@@ -50,8 +50,9 @@ public class LatheRecipeLogic extends RecipeLogic {
         }
     };
 
-    private static boolean isLubricatedRod(GTRecipe recipe) {
-        return recipe.data.contains(LUBRICATED_ROD);
+    // Probed against the cached recipes before the superclass null-checks them, so both may be absent.
+    private static boolean isLubricatedRod(@Nullable GTRecipe recipe) {
+        return recipe != null && recipe.data.contains(LUBRICATED_ROD);
     }
 
     @Override
