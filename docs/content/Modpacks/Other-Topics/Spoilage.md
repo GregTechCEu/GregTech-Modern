@@ -56,7 +56,7 @@ The `SpoilableBehavior.builder()` can accept a function as a `result`, so you ca
 - `.result(Supplier<? extends EntityType<? extends Mob>>`
     same as `.result(EntityType<? extends Mob>)`, exists for convenience
 - `.result(SpoilResultProvider)`
-    used to specify a result function ((`ItemStack`, `SpoilContext`, `simulate`) -> `ItemStack`) for custom spoiling logic
+    used to specify a result function ((`ItemStack`, `SpoilContext`, `ticksOverdue`, `simulate`) -> `ItemStack`) for custom spoiling logic
 - `.multiplyResult(int)`
     multiply all previously specified results (spoil into multiple items, spawn multiple mobs, etc.)
 - `.tooltip(Component)`
