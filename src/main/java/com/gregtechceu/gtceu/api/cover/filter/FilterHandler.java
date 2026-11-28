@@ -58,6 +58,12 @@ public class FilterHandler<T> implements ISyncManaged {
             public int getSlotLimit(int slot) {
                 return 1;
             }
+
+            @Override
+            protected void onLoad() {
+                // the filter is not saved, it has to be rebuilt from the slot that was just deserialized
+                updateFilter();
+            }
         };
 
         this.filterSlot.setFilter(this::canInsertFilterItem);
