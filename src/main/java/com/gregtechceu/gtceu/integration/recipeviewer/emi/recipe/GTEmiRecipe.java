@@ -24,6 +24,7 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
         super(recipe.getId(), () -> new GTRecipeViewerWidget(recipe));
         this.category = category;
         this.recipe = recipe;
+        calculateSize();
     }
 
     @Override
