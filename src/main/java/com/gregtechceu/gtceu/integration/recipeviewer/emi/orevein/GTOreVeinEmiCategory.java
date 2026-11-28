@@ -54,6 +54,7 @@ public class GTOreVeinEmiCategory extends EmiRecipeCategory {
             super(Objects.requireNonNull(oreDefinition.getKey()).location().withPrefix("/ore_vein_diagram/"),
                     () -> new OreVeinRecipeWidget(oreDefinition.value()));
             this.oreDefinition = oreDefinition;
+            calculateSize();
         }
 
         @Override

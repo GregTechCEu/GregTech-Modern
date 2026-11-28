@@ -29,6 +29,7 @@ public class GTModuleEMIRecipe extends ModularUIEmiRecipe {
     public GTModuleEMIRecipe(RecipeHolder<EquipmentFoundryRecipe> recipe) {
         super(recipe.id(), () -> new ModuleRecipeWidget(recipe.value()));
         this.recipe = recipe.value();
+        calculateSize();
     }
 
     @Override
