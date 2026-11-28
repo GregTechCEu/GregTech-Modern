@@ -21,7 +21,8 @@ Custom recipe modifiers in are done through a function. For this example, we wil
 
         int recipeTemp = recipe.data.getInt("RequiredTemp");
         if (recipeTemp > temp) {
-            return ModifierFunction.NULL; // Cancels recipe
+            // Cancels recipe, and tells the player why
+            return ModifierFunction.cancel(Component.translatable("gtceu.recipe_modifier.coil_temperature_too_low"));
         }
         return ModifierFunction.IDENTITY; // Runs recipe
     }
@@ -31,6 +32,7 @@ Custom recipe modifiers in are done through a function. For this example, we wil
     const $GTRecipe = Java.loadClass("com.gregtechceu.gtceu.api.recipe.GTRecipe");
     const $MetaMachine = Java.loadClass("com.gregtechceu.gtceu.api.machine.MetaMachine");
     const $RecipeModifier = Java.loadClass("com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier");
+    const $ModifierFunction = Java.loadClass("com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction");
     
     function TemperatureModifier(machine, recipe) {
         if (!(machine instanceof $CoilWorkableElectricMultiblockMachine)) {
@@ -41,12 +43,17 @@ Custom recipe modifiers in are done through a function. For this example, we wil
     
             let recipeTemp = recipe.data.getInt("RequiredTemp") // (2)
             if (recipeTemp > temp) {
-                return ModifierFunction.NULL // Cancels recipe
+                // Cancels recipe, and tells the player why
+                return $ModifierFunction.cancel(Text.translatable("gtceu.recipe_modifier.coil_temperature_too_low"))
             }
-            return ModifierFunction.IDENTITY // Runs recipe
+            return $ModifierFunction.IDENTITY // Runs recipe
         }
     }
     ```
+
+!!! note "Always give a failure reason"
+    `ModifierFunction.NULL` also cancels the recipe, but gives the player no reason in the machine's UI and logs a
+    "failed without a failure reason" warning (once per machine type). Prefer `ModifierFunction.cancel(reason)`.
 
 1. Getting the coil temperature, multiblock **must** contain ``.heatingCoils()`` in any of its keys.
 2. Checking if coil temperature is high enough.

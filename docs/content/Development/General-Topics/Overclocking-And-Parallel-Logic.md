@@ -19,7 +19,7 @@ machine's `RecipeModifier`s, which are set on the machine definition with `.reci
  * @param machine the machine that is running the recipe
  * @param recipe  recipe from detected from GTRecipeType
  * @return a ModifierFunction that will be applied to the recipe.
- *         ModifierFunction.NULL -- this recipe is unavailable
+ *         ModifierFunction.cancel(reason) -- this recipe is unavailable, with the reason shown to the player
  */
 ModifierFunction getModifier(MetaMachine machine, GTRecipe recipe);
 ```
@@ -33,7 +33,7 @@ In general, a simple electric overclocking can be done this way. For details, se
 public static ModifierFunction overclock(MetaMachine machine, GTRecipe recipe) {
     if (!(machine instanceof IOverclockMachine overclockMachine)) return ModifierFunction.IDENTITY;
     if (RecipeHelper.getRecipeEUtTier(recipe) > overclockMachine.getMaxOverclockTier()) {
-        return ModifierFunction.NULL;
+        return ModifierFunction.cancel(Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
     }
 
     return OverclockingLogic.NON_PERFECT_OVERCLOCK.getModifier(
