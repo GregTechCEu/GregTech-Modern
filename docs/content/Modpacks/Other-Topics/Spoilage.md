@@ -128,7 +128,8 @@ It can be chained if you want to make multiple items spoil using the same behavi
 ### Frozen stacks
 
 To freeze a stack's spoiling progress, you can use `spoilable.freezeSpoiling()`, and `spoilable.unfreezeSpoiling()`
-to unfreeze. A frozen stack's freshness will never be changed unless `spoilable.setTicksUntilSpoiled(value)` is called.
+to unfreeze. While frozen, the stack stores its remaining time in place of its creation time,
+so its freshness does not change, and spoiling resumes from that value when it is unfrozen.
 Currently, a stack is frozen only if it is in a phantom slot (in a GregTech filter).
 !!! warning "`ItemHandlerHelper.canItemStacksStack` behaviour is different for spoilables"
 
