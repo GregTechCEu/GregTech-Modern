@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -4988,24 +4988,27 @@
 Spoilable items spoil based on the amount of ticks that passed from their creation,
 or, more specifically, from one of these events (due to Minecraft's limitations):</p>
 <ul>
-<li>The item was in an <code>IItemHandler</code> that is a capability of a <code>BlockEntity</code> that had <code>Level#getBlockEntity</code> called</li>
+<li>The item is in a block entity exposing an <code>IItemHandlerModifiable</code> capability</li>
+<li>The item is in an entity exposing an <code>IItemHandlerModifiable</code> capability</li>
 <li>The item was crafted in a GregTech recipe</li>
 <li>The item was crafted in a crafting table</li>
 <li>The item was in a player's inventory for at least 1 tick</li>
 <li>The item was dropped</li>
 <li><code>SpoilUtils.update(ItemStack, SpoilContext)</code> was called</li>
 </ul>
-<p>If you want to make an item spoil, you need to attack the <code>ISpoilableItem</code> capability to it.
+<p>By default, all block entities with item handlers will be updated by the spoilage handler. To blacklist a block entity from being updated, add the class to <code>BlockEntitySpoilTicker#BLACKLISTED_BLOCK_ENTITIES</code>.
+By default, all AE2 block entities are blacklisted.</p>
+<p>If you want to make an item spoil, you need to attach the <code>ISpoilableItem</code> capability to it.
 Please note that the spoilage timer still decrements even if the stack is in an unloaded chunk.</p>
 <h3 id="spoilcontext">SpoilContext</h3>
 <p>A <code>SpoilContext</code> is an object that represents the environment in which an item spoils.
-It may represent:</p>
+It may contain:</p>
 <ul>
-<li>Nothing (all values are null, obtained by just calling the constructor without arguments)</li>
+<li>Nothing, if the environment is unavailable.</li>
 <li>A block (contains <code>Level</code> and <code>BlockPos</code>)</li>
-<li>A block and an item handler (contains <code>Level</code>, <code>BlockPos</code>, <code>IItemHandler</code> and the number of the slot in that <code>IItemHandler</code>, that may be <code>-1</code>)</li>
-<li>An entity, usually a player (contains <code>Entity</code> and the number of the slot in that entity's inventory, that may be <code>-1</code>)</li>
+<li>An entity, usually a player (contains <code>Level</code>, <code>BlockPos</code>, <code>Entity</code>)</li>
 </ul>
+<p>The <code>SpoilContext</code> must also have a way to set the result stack, typically by setting the slot in the handler where the stack is located.</p>
 <p>This info is used to spawn entities when the item spoils, or do something more complex.
 The <code>SpoilableBehavior.builder()</code> can accept a function as a <code>result</code>, so you can do whatever you want there :)</p>
 <h3 id="spoilablebehavior">SpoilableBehavior</h3>
@@ -5085,18 +5088,12 @@ It can be chained if you want to make multiple items spoil using the same behavi
 <a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">        </span><span class="p">}</span>
 <a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">makeStackStartSpoiling</span><span class="p">(</span><span class="n">ItemStack</span><span class="w"> </span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">Level</span><span class="w"> </span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">BlockPos</span><span class="w"> </span><span class="n">pos</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">makeStackStartSpoiling</span><span class="p">(</span><span class="n">ItemStack</span><span class="w"> </span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">Level</span><span class="w"> </span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">BlockPos</span><span class="w"> </span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="n">IItemHandler</span><span class="w"> </span><span class="n">handler</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">slot</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="w">        </span><span class="c1">// If for some reason the stack still hasn't started spoiling, you can start the spoiling progress using this</span>
 <a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">        </span><span class="c1">// That may happen if it is the result of a non-GT recipe and not a crafting result for example</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">        </span><span class="n">SpoilUtils</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SpoilContext</span><span class="p">(</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">));</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">        </span><span class="n">SpoilUtils</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SpoilContext</span><span class="p">(</span><span class="n">level</span><span class="p">,</span><span class="w"> </span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="n">handler</span><span class="p">,</span><span class="w"> </span><span class="n">slot</span><span class="p">));</span>
 <a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">disableFrozenAndNonFrozenEquality</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">        </span><span class="c1">// If you want the player to have frozen stacks in their inventory, do this</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="w">        </span><span class="c1">// A side effect of this is that filtering by ticks remaining until spoiled will no longer work</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="w">        </span><span class="n">SpoilUtils</span><span class="p">.</span><span class="na">FROZEN_EQUALITY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="p">}</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="p">}</span>
 </code></pre></div>
 </div>
 <div class="admonition warning">
