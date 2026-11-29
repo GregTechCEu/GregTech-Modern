@@ -82,6 +82,10 @@ public class BlockSpoilTicker {
             return;
         }
 
+        this.innerScheduleInitialTick(block, pos);
+    }
+
+    private void innerScheduleInitialTick(Block block, BlockPos pos) {
         this.scheduleTick(block, pos, BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
     }
 
@@ -155,7 +159,7 @@ public class BlockSpoilTicker {
         chunk.findBlocks(BlockSpoilTicker::canAddBlockTicker, (state, pos) -> {
             return canAddBlockTicker(state) && !this.blockTicks.hasScheduledTick(pos, state.getBlock());
         }, (pos, state) -> {
-            this.scheduleInitialTick(state, pos);
+            this.innerScheduleInitialTick(state.getBlock(), pos);
         });
     }
 
