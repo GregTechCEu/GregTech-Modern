@@ -106,6 +106,7 @@ public class OreGenerator {
             return Optional.empty();
         }
 
+        // TODO optimize this too
         Map<ChunkPos, OreIndicatorPlacer> generatedIndicators = new HashMap<>();
         for (IndicatorGenerator gen : definition.indicatorGenerators()) {
             Map<ChunkPos, OreIndicatorPlacer> generated = gen.generate(level, config.forkRandom(), config.data);
