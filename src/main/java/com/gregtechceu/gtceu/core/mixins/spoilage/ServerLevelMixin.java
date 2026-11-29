@@ -17,7 +17,10 @@ public class ServerLevelMixin {
 
     @Inject(method = "onBlockStateChange", at = @At(value = "TAIL"))
     public void gtceu$updateSpoilageOnBlockStateChange(BlockPos pos, BlockState blockState, BlockState newState, CallbackInfo ci) {
-        BlockSpoilTicker ticker = BlockSpoilTicker.get((ServerLevel) (Object) this);
-        ticker.scheduleInitialTick(blockState.getBlock(), pos, BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
+        ServerLevel self = (ServerLevel) (Object) this;
+        if (!self.getServer().isSameThread()) return;
+        if (!newState.hasBlockEntity()) return;
+        BlockSpoilTicker.get(self).scheduleInitialTick(newState.getBlock(), pos,
+                BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
     }
 }
