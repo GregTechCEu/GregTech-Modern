@@ -61,7 +61,6 @@ public class OreGenerator {
     public List<GeneratedVeinMetadata> generateMetadata(final WorldGenLevel level, ChunkGenerator chunkGenerator,
                                                         ChunkPos chunkPos) {
         return createConfigs(level, chunkGenerator, chunkPos)
-                .map(entry -> entry.data)
                 .peek(OreGenerator::logVeinGeneration)
                 .peek(data -> {
                     int gridX = Math.floorDiv(chunkPos.x, ConfigHolder.INSTANCE.worldgen.oreVeins.oreVeinGridSize);
@@ -120,7 +119,7 @@ public class OreGenerator {
         return Optional.of(new GeneratedVein(chunkPos, definition.layer(), oresBySection, generatedIndicators));
     }
 
-    private Stream<VeinConfiguration> createConfigs(WorldGenLevel level, ChunkGenerator generator, ChunkPos chunkPos) {
+    private Stream<GeneratedVeinMetadata> createConfigs(WorldGenLevel level, ChunkGenerator generator, ChunkPos chunkPos) {
         RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong());
 
         return OreVeinUtil.getVeinCenter(chunkPos, random).stream()
@@ -132,7 +131,7 @@ public class OreGenerator {
                             .orElseThrow(() -> new IllegalStateException(
                                     "Cannot determine y coordinate for the vein at " + veinCenter));
 
-                    return new VeinConfiguration(new GeneratedVeinMetadata(id, chunkPos, origin, entry), random);
+                    return new GeneratedVeinMetadata(id, chunkPos, origin, entry);
                 }));
     }
 
