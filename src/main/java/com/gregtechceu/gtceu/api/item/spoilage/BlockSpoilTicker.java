@@ -136,9 +136,9 @@ public class BlockSpoilTicker {
         return level.areEntitiesLoaded(chunkPos) && level.getChunkSource().isPositionTicking(chunkPos);
     }
 
-    public static class ChunkTickSerialiser implements IAttachmentSerializer<ListTag, LevelChunkTicks<Block>> {
+    public static class ChunkTickSerializer implements IAttachmentSerializer<ListTag, LevelChunkTicks<Block>> {
 
-        public static final ChunkTickSerialiser INSTANCE = new ChunkTickSerialiser();
+        public static final ChunkTickSerializer INSTANCE = new ChunkTickSerializer();
 
         @Override
         public LevelChunkTicks<Block> read(IAttachmentHolder holder, ListTag tag, HolderLookup.Provider provider) {
