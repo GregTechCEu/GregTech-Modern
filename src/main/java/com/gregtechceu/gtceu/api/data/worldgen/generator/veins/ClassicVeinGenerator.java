@@ -15,8 +15,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -117,7 +115,7 @@ public class ClassicVeinGenerator extends VeinGenerator {
                 sectionX + xzRadius, sectionY + this.yRadius, sectionZ + xzRadius)
                 .forEach(pos -> {
                     final long randomSeed = random.nextLong(); // Fully deterministic regardless of chunk order
-                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, layerTarget, sectionPos) -> {
+                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
                         placeSection(worldGenLevel, access, section, layerTarget, randomSeed, entry, sectionPos, origin,
                                 xzRadius, xySqr, xzSqr, xyzSqr);
                     });

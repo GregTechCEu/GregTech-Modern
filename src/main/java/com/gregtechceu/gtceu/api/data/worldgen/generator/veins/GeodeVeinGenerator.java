@@ -173,7 +173,7 @@ public class GeodeVeinGenerator extends VeinGenerator {
                         origin.getX() + maxGenOffset, origin.getY() + maxGenOffset, origin.getZ() + maxGenOffset)
                 .forEach(pos -> {
                     final long randomSeed = random.nextLong(); // Fully deterministic regardless of chunk order
-                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos) -> {
+                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
                         placeSection(worldGenLevel, access, section, origin, sectionPos, randomSeed, distributionSample,
                                 doCrack, points, normalNoise, offsets, positions, crackSize);
                     });

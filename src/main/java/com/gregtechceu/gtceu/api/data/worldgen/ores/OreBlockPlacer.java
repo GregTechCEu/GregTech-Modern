@@ -20,5 +20,5 @@ public interface OreBlockPlacer {
      * Place blocks at the (precomputed) location this placer is mapped to.
      */
     void placeSectionBlocks(WorldGenLevel worldGenLevel, BulkSectionAccess access,
-                            LevelChunkSection section, RuleTest layerTarget, SectionPos sectionPos);
+                            LevelChunkSection section, SectionPos sectionPos, RuleTest layerTarget);
 }

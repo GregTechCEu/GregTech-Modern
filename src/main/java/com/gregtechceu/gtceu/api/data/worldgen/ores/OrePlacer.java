@@ -66,7 +66,7 @@ public class OrePlacer {
 
         OreBlockPlacer placer = generatedVein.consumeOres(sectionPos);
         if (placer == null) return;
-        placer.placeSectionBlocks(level, access, section, layerTarget, SectionPos.of(sectionPos));
+        placer.placeSectionBlocks(level, access, section, SectionPos.of(sectionPos), layerTarget);
     }
 
     private void placeIndicators(WorldGenLevel level, ChunkPos chunkPos, BulkSectionAccess access,

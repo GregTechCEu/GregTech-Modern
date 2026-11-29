@@ -150,7 +150,7 @@ public class CuboidVeinGenerator extends VeinGenerator {
                         layersInSection = Math.min(totalLayers, SECTION_MAX_INDEX - sectionRelativeStartY);
                     }
 
-                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, layerTarget, sectionPos) -> {
+                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
                         placeSection(worldGenLevel, access, section, layerTarget, sectionPos, origin, randomSeed,
                                 entry, westBound, eastBound, northBound, southBound,
                                 sectionRelativeStartY, layerOffsetFromSectionBase, layersInSection);

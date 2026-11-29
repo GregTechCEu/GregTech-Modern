@@ -100,7 +100,7 @@ public class LayeredVeinGenerator extends VeinGenerator {
         SectionPos.betweenClosedStream(sectionX0, sectionY0, sectionZ0, sectionX1, sectionY1, sectionZ1)
                 .forEach(pos -> {
                     final long randomSeed = random.nextLong(); // Fully deterministic regardless of chunk order
-                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, layerTarget, sectionPos) -> {
+                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
                         placeSection(worldGenLevel, access, section, layerTarget, sectionPos, randomSeed, entry, size,
                                 resolvedLayers, layerDiameterOffsets, layerCoordinate, slantyCoordinate, slope,
                                 xMin, yMin, zMin);

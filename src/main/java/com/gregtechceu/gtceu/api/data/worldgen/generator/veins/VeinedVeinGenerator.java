@@ -216,7 +216,7 @@ public class VeinedVeinGenerator extends VeinGenerator {
                             sectionRelativeMinCellY;
 
                     final long randomSeed = random.nextLong(); // Fully deterministic regardless of chunk order
-                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, layerTarget, sectionPos) -> {
+                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
                         placeSection(worldGenLevel, access, section, layerTarget, sectionPos, entry, randomSeed, veinBounds,
                                 noiseSettings, sectionRelativeMinCellY, sectionRelativeCellCountY,
                                 sampleOffsetX, sampleOffsetY, sampleOffsetZ);

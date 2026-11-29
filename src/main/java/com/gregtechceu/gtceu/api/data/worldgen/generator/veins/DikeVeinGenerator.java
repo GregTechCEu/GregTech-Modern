@@ -92,7 +92,7 @@ public class DikeVeinGenerator extends VeinGenerator {
                 sectionX + radius, blockToSectionCoord(maxYLevel), sectionZ + radius)
                 .forEach(pos -> {
                     final long randomSeed = random.nextLong(); // Fully deterministic regardless of chunk order
-                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, layerTarget, sectionPos) -> {
+                    generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
                         placeSection(access, section, layerTarget, sectionPos, randomSeed, entry, normalNoise, radius,
                                 xPos, zPos);
                     });
