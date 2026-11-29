@@ -26,10 +26,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.chunk.BulkSectionAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.material.FluidState;
 
@@ -47,6 +47,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static net.minecraft.core.SectionPos.*;
 
 @Accessors(chain = true, fluent = true)
 @AllArgsConstructor
@@ -167,14 +169,12 @@ public class GeodeVeinGenerator extends VeinGenerator {
         }
         List<BlockPos> positions = new ArrayList<>();
 
-        SectionPos
-                .betweenClosedStream(origin.getX() - minGenOffset, origin.getY() - minGenOffset,
-                        origin.getZ() - minGenOffset,
+        SectionPos.betweenClosedStream(origin.getX() - minGenOffset, origin.getY() - minGenOffset, origin.getZ() - minGenOffset,
                         origin.getX() + maxGenOffset, origin.getY() + maxGenOffset, origin.getZ() + maxGenOffset)
                 .forEach(pos -> {
                     final long randomSeed = random.nextLong(); // Fully deterministic regardless of chunk order
                     generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
-                        placeSection(worldGenLevel, access, section, origin, sectionPos, randomSeed, distributionSample,
+                        placeSection(worldGenLevel, section, origin, sectionPos, layerTarget, randomSeed, distributionSample,
                                 doCrack, points, normalNoise, offsets, positions, crackSize);
                     });
                 });
@@ -183,13 +183,13 @@ public class GeodeVeinGenerator extends VeinGenerator {
     }
 
     // TODO refactor this code it sucks
-    private void placeSection(WorldGenLevel level, BulkSectionAccess access, LevelChunkSection section, BlockPos origin,
-                              SectionPos sectionPos, long randomSeed, int distributionSample,
+    private void placeSection(WorldGenLevel level, LevelChunkSection section, BlockPos origin,
+                              SectionPos sectionPos, RuleTest layerTarget, long randomSeed, int distributionSample,
                               boolean doCrack, List<ObjectIntPair<BlockPos>> points, NormalNoise normalNoise,
                               List<BlockPos> offsets, List<BlockPos> positions, double crackSize) {
         RandomSource random = new XoroshiroRandomSource(randomSeed);
 
-        double wallDistance = (double) distributionSample / (double) this.outerWallDistance.getMaxValue();
+        double wallDistance = distributionSample / (double) this.outerWallDistance.getMaxValue();
         double fillingSize = 1.0 / Math.sqrt(geodeLayerSettings.filling);
         double innerSize = 1.0 / Math.sqrt(geodeLayerSettings.innerLayer + wallDistance);
         double middleSize = 1.0 / Math.sqrt(geodeLayerSettings.middleLayer + wallDistance);
@@ -198,91 +198,83 @@ public class GeodeVeinGenerator extends VeinGenerator {
         Iterable<BlockPos> allBlocks = BlockPos.betweenClosed(origin.offset(minGenOffset, minGenOffset, minGenOffset),
                 origin.offset(maxGenOffset, maxGenOffset, maxGenOffset));
         for (BlockPos pos : allBlocks) {
-            if (SectionPos.blockToSection(pos.asLong()) != sectionPos.asLong()) continue;
+            if (blockToSection(pos.asLong()) != sectionPos.asLong()) continue;
+            int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+            int sX = sectionRelative(x), sY = sectionRelative(y), sZ = sectionRelative(z);
+            BlockState existing = section.getBlockState(sX, sY, sZ);
+            if (!layerTarget.test(existing, random)) continue;
+            if (existing.is(this.geodeBlockSettings.cannotReplace)) continue;
 
-            double noiseValue = normalNoise.getValue(pos.getX(), pos.getY(), pos.getZ()) * this.noiseMultiplier;
+            double noiseValue = normalNoise.getValue(x, y, z) * this.noiseMultiplier;
             double filling = 0.0;
             double crack = 0.0;
             for (var pair : points) {
                 filling += Mth.invSqrt(pos.distSqr(pair.first()) + (double) pair.secondInt()) + noiseValue;
             }
             for (BlockPos off : offsets) {
-                crack += Mth.invSqrt(pos.distSqr(off) + (double) geodeCrackSettings.crackPointOffset) + noiseValue;
+                crack += Mth.invSqrt(pos.distSqr(off) + geodeCrackSettings.crackPointOffset) + noiseValue;
             }
             if (filling < outerSize) continue;
             if (!level.ensureCanWrite(pos)) continue;
 
             if (doCrack && crack >= crackSize && filling < fillingSize) {
-                this.safeSetBlock(access, section, pos, Blocks.AIR.defaultBlockState());
+                section.setBlockState(sX, sY, sZ, Blocks.AIR.defaultBlockState());
                 for (Direction direction : GTUtil.DIRECTIONS) {
                     BlockPos rel = pos.relative(direction);
                     FluidState fluidState = level.getFluidState(rel);
                     if (fluidState.isEmpty()) continue;
                     level.scheduleTick(rel, fluidState.getType(), 0);
                 }
-                continue;
-            }
-            if (filling >= fillingSize) {
-                this.safeSetBlock(access, section, pos,
-                        getStateFromEither(geodeBlockSettings.fillingProvider, geodeBlockSettings, random, pos));
-                continue;
-            }
-            if (filling >= innerSize) {
+            } else if (filling >= fillingSize) {
+                BlockState state = getStateFromEither(geodeBlockSettings.fillingProvider, geodeBlockSettings, random, pos);
+                section.setBlockState(sX, sY, sZ, state);
+            } else if (filling >= innerSize) {
                 boolean useAltLayer = random.nextDouble() < this.useAlternateLayer0Chance;
+                BlockState state;
                 if (useAltLayer) {
-                    BlockState state = getStateFromEither(geodeBlockSettings.alternateInnerLayerProvider,
-                            geodeBlockSettings, random, pos);
-                    this.safeSetBlock(access, section, pos, state);
+                    state = getStateFromEither(geodeBlockSettings.alternateInnerLayerProvider, geodeBlockSettings, random, pos);
                 } else {
-                    BlockState state = getStateFromEither(geodeBlockSettings.innerLayerProvider, geodeBlockSettings,
-                            random, pos);
-                    this.safeSetBlock(access, section, pos, state);
+                    state = getStateFromEither(geodeBlockSettings.innerLayerProvider, geodeBlockSettings, random, pos);
                 }
-                if (this.placementsRequireLayer0Alternate && !useAltLayer ||
-                        random.nextDouble() >= this.usePotentialPlacementsChance)
+                section.setBlockState(sX, sY, sZ, state);
+
+                if (this.placementsRequireLayer0Alternate && !useAltLayer || random.nextDouble() >= this.usePotentialPlacementsChance) {
                     continue;
-
+                }
                 positions.add(pos.immutable());
-                continue;
+            } else if (filling >= middleSize) {
+                BlockState state = getStateFromEither(geodeBlockSettings.middleLayerProvider, geodeBlockSettings, random, pos);
+                section.setBlockState(sX, sY, sZ, state);
+            } else if (filling >= outerSize) {
+                BlockState state = getStateFromEither(geodeBlockSettings.outerLayerProvider, geodeBlockSettings, random, pos);
+                section.setBlockState(sX, sY, sZ, state);
             }
-            if (filling >= middleSize) {
-                this.safeSetBlock(access, section, pos,
-                        getStateFromEither(geodeBlockSettings.middleLayerProvider, geodeBlockSettings, random, pos));
-                continue;
-            }
-            if (filling < outerSize) continue;
-
-            this.safeSetBlock(access, section, pos,
-                    getStateFromEither(geodeBlockSettings.outerLayerProvider, geodeBlockSettings, random, pos));
         }
 
         placementLoop:
         for (BlockPos pos : positions) {
             BlockState state = Util.getRandom(geodeBlockSettings.innerPlacements, random);
-            for (Direction dir : GTUtil.DIRECTIONS) {
+            for (Direction face : GTUtil.DIRECTIONS) {
                 if (state.hasProperty(BlockStateProperties.FACING)) {
-                    state = state.setValue(BlockStateProperties.FACING, dir);
+                    state = state.setValue(BlockStateProperties.FACING, face);
                 }
-                BlockPos relativePos = pos.relative(dir);
-                BlockState relative = access.getBlockState(relativePos);
+                BlockPos relativePos = pos.relative(face);
+                if (blockToSection(relativePos.asLong()) != sectionPos.asLong()) continue;
+                if (!level.ensureCanWrite(relativePos)) continue;
+
+                int sX = sectionRelative(pos.getX()), sY = sectionRelative(pos.getY()), sZ = sectionRelative(pos.getZ());
+                BlockState relative = section.getBlockState(sX, sY, sZ);
+                if (!layerTarget.test(relative, random)) continue;
+                if (relative.is(this.geodeBlockSettings.cannotReplace)) continue;
+
                 if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
                     state = state.setValue(BlockStateProperties.WATERLOGGED,
                             relative.getFluidState().isSource());
                 }
-                if (!level.ensureCanWrite(relativePos)) continue;
+                section.setBlockState(sX, sY, sZ, state);
 
-                this.safeSetBlock(access, section, relativePos, state);
                 continue placementLoop;
             }
-        }
-    }
-
-    protected void safeSetBlock(BulkSectionAccess level, LevelChunkSection section, BlockPos pos, BlockState state) {
-        if (!level.getBlockState(pos).is(this.geodeBlockSettings.cannotReplace)) {
-            int x = SectionPos.sectionRelative(pos.getX());
-            int y = SectionPos.sectionRelative(pos.getY());
-            int z = SectionPos.sectionRelative(pos.getZ());
-            section.setBlockState(x, y, z, state, false);
         }
     }
 
@@ -319,26 +311,18 @@ public class GeodeVeinGenerator extends VeinGenerator {
                                      List<BlockState> innerPlacements, TagKey<Block> cannotReplace,
                                      TagKey<Block> invalidBlocks, @NotNull TagPrefix providerMaterialPrefix) {
 
+        // spotless:off
         public static final Codec<GeodeBlockSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("filling_provider")
-                        .forGetter(config -> config.fillingProvider),
-                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("inner_layer_provider")
-                        .forGetter(config -> config.innerLayerProvider),
-                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec())
-                        .fieldOf("alternate_inner_layer_provider")
-                        .forGetter(config -> config.alternateInnerLayerProvider),
-                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec())
-                        .fieldOf("middle_layer_provider").forGetter(config -> config.middleLayerProvider),
-                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("outer_layer_provider")
-                        .forGetter(config -> config.outerLayerProvider),
-                ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("inner_placements")
-                        .forGetter(config -> config.innerPlacements),
-                TagKey.hashedCodec(Registries.BLOCK).fieldOf("cannot_replace")
-                        .forGetter(config -> config.cannotReplace),
-                TagKey.hashedCodec(Registries.BLOCK).fieldOf("invalid_blocks")
-                        .forGetter(config -> config.invalidBlocks),
-                GTRegistries.TAG_PREFIXES.codec().optionalFieldOf("provider_material_prefix", TagPrefix.block)
-                        .forGetter(config -> config.providerMaterialPrefix))
-                .apply(instance, GeodeBlockSettings::new));
+                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("filling_provider").forGetter(GeodeBlockSettings::fillingProvider),
+                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("inner_layer_provider").forGetter(GeodeBlockSettings::innerLayerProvider),
+                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("alternate_inner_layer_provider").forGetter(GeodeBlockSettings::alternateInnerLayerProvider),
+                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("middle_layer_provider").forGetter(GeodeBlockSettings::middleLayerProvider),
+                Codec.either(BlockStateProvider.CODEC, GTRegistries.MATERIALS.codec()).fieldOf("outer_layer_provider").forGetter(GeodeBlockSettings::outerLayerProvider),
+                ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("inner_placements").forGetter(GeodeBlockSettings::innerPlacements),
+                TagKey.hashedCodec(Registries.BLOCK).fieldOf("cannot_replace").forGetter(GeodeBlockSettings::cannotReplace),
+                TagKey.hashedCodec(Registries.BLOCK).fieldOf("invalid_blocks").forGetter(GeodeBlockSettings::invalidBlocks),
+                GTRegistries.TAG_PREFIXES.codec().optionalFieldOf("provider_material_prefix", TagPrefix.block).forGetter(GeodeBlockSettings::providerMaterialPrefix)
+        ).apply(instance, GeodeBlockSettings::new));
+        // spotless:on
     }
 }
