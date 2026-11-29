@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -124,14 +123,11 @@ public class OreGenerator {
 
         return OreVeinUtil.getVeinCenter(chunkPos, random).stream()
                 .flatMap(veinCenter -> getEntries(level, veinCenter, random).map(entry -> {
-                    if (entry == null) return null;
-                    ResourceLocation id = GTRegistries.ORE_VEINS.getKey(entry);
-
                     BlockPos origin = computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry)
                             .orElseThrow(() -> new IllegalStateException(
                                     "Cannot determine y coordinate for the vein at " + veinCenter));
 
-                    return new GeneratedVeinMetadata(id, chunkPos, origin, entry);
+                    return new GeneratedVeinMetadata(chunkPos, origin, entry);
                 }));
     }
 

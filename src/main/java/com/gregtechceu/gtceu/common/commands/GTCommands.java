@@ -324,7 +324,6 @@ public class GTCommands {
 
     private static int placeVein(CommandContext<CommandSourceStack> context, BlockPos sourcePos) {
         GTOreDefinition vein = context.getArgument("vein", GTOreDefinition.class);
-        ResourceLocation id = GTRegistries.ORE_VEINS.getKey(vein);
 
         ChunkPos chunkPos = new ChunkPos(sourcePos);
         ServerLevel level = context.getSource().getLevel();
@@ -341,7 +340,7 @@ public class GTCommands {
         }
         OreGenerator generator = placer.getOreGenCache().getOreGenerator();
 
-        GeneratedVeinMetadata metadata = new GeneratedVeinMetadata(id, chunkPos, sourcePos, vein);
+        GeneratedVeinMetadata metadata = new GeneratedVeinMetadata(chunkPos, sourcePos, vein);
         RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong());
 
         try (BulkSectionAccess access = new BulkSectionAccess(level)) {
@@ -349,7 +348,7 @@ public class GTCommands {
                     chunkPos);
             if (generated.isEmpty()) {
                 throw new CommandRuntimeException(Component.translatable("command.gtceu.place_vein.failure",
-                        id.toString(), sourcePos.toString()));
+                        GTRegistries.ORE_VEINS.getKey(vein).toString(), sourcePos.toShortString()));
             }
             for (long sectionPos : generated.get().getGeneratedSections()) {
                 placer.placeVein(sectionPos, level, access, generated.get(), AlwaysTrueTest.INSTANCE);
@@ -360,7 +359,7 @@ public class GTCommands {
                 }
             }
             context.getSource().sendSuccess(() -> Component.translatable("command.gtceu.place_vein.success",
-                    id.toString(), sourcePos.toString()), true);
+                    GTRegistries.ORE_VEINS.getKey(vein).toString(), sourcePos.toShortString()), true);
         }
 
         return 1;

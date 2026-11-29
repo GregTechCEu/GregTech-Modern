@@ -35,14 +35,12 @@ public final class GeneratedVeinMetadata {
     });
 
     public static final Codec<GeneratedVeinMetadata> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("id").forGetter(GeneratedVeinMetadata::id),
             CHUNK_POS_CODEC.fieldOf("origin_chunk").forGetter(GeneratedVeinMetadata::originChunk),
             BlockPos.CODEC.fieldOf("center").forGetter(GeneratedVeinMetadata::center),
             GTRegistries.ORE_VEINS.codec().fieldOf("definition").forGetter(GeneratedVeinMetadata::definition),
             Codec.BOOL.optionalFieldOf("depleted", false).forGetter(GeneratedVeinMetadata::depleted)
     ).apply(instance, GeneratedVeinMetadata::new));
     public static final Codec<GeneratedVeinMetadata> CLIENT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ResourceLocation.CODEC.fieldOf("id").forGetter(GeneratedVeinMetadata::id),
             CHUNK_POS_CODEC.fieldOf("origin_chunk").forGetter(GeneratedVeinMetadata::originChunk),
             BlockPos.CODEC.fieldOf("center").forGetter(GeneratedVeinMetadata::center),
             CLIENT_DEFINITION_CODEC.fieldOf("definition").forGetter(GeneratedVeinMetadata::definition),
@@ -68,19 +66,17 @@ public final class GeneratedVeinMetadata {
     @Setter
     private boolean depleted;
 
-    public GeneratedVeinMetadata(@NotNull ResourceLocation id,
-                                 @NotNull ChunkPos originChunk,
+    public GeneratedVeinMetadata(@NotNull ChunkPos originChunk,
                                  @NotNull BlockPos center,
                                  @NotNull GTOreDefinition definition) {
-        this(id, originChunk, center, definition, false);
+        this(originChunk, center, definition, false);
     }
 
-    public GeneratedVeinMetadata(@NotNull ResourceLocation id,
-                                 @NotNull ChunkPos originChunk,
+    public GeneratedVeinMetadata(@NotNull ChunkPos originChunk,
                                  @NotNull BlockPos center,
                                  @NotNull GTOreDefinition definition,
                                  boolean depleted) {
-        this.id = id;
+        this.id = GTRegistries.ORE_VEINS.getKey(definition);
         this.originChunk = originChunk;
         this.center = center;
         this.definition = definition;
@@ -88,16 +84,14 @@ public final class GeneratedVeinMetadata {
     }
 
     public static GeneratedVeinMetadata readFromPacket(FriendlyByteBuf buf) {
-        ResourceLocation id = buf.readResourceLocation();
         ChunkPos originChunk = buf.readChunkPos();
         BlockPos origin = buf.readBlockPos();
         GTOreDefinition def = ClientProxy.CLIENT_ORE_VEINS.get(buf.readResourceLocation());
         boolean depleted = buf.readBoolean();
-        return new GeneratedVeinMetadata(id, originChunk, origin, def, depleted);
+        return new GeneratedVeinMetadata(originChunk, origin, def, depleted);
     }
 
     public void writeToPacket(FriendlyByteBuf buf) {
-        buf.writeResourceLocation(this.id);
         buf.writeChunkPos(this.originChunk);
         buf.writeBlockPos(this.center);
         buf.writeResourceLocation(GTRegistries.ORE_VEINS.getKey(this.definition));
