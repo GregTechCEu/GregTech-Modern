@@ -39,23 +39,23 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
     }
 
     public long getCreationTick() {
-        return stack.getOrDefault(GTDataComponents.SPOILABLE_CREATION_TIME, Long.MAX_VALUE);
+        return this.stack.getOrDefault(GTDataComponents.SPOILABLE_CREATION_TIME, Long.MAX_VALUE);
     }
 
     public void setCreationTick(long creationTick) {
-        stack.set(GTDataComponents.SPOILABLE_CREATION_TIME, creationTick);
+        this.stack.set(GTDataComponents.SPOILABLE_CREATION_TIME, creationTick);
     }
 
     public boolean isFrozen() {
-        return stack.has(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME);
+        return this.stack.has(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME);
     }
 
     public long getFrozenRemainingTicks() {
-        return stack.getOrDefault(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME, Long.MAX_VALUE);
+        return this.stack.getOrDefault(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME, Long.MAX_VALUE);
     }
 
     public void setFrozenRemainingTicks(long ticks) {
-        stack.set(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME, ticks);
+        this.stack.set(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME, ticks);
     }
 
     /**
@@ -76,20 +76,18 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
      */
     public void updateFreshness(SpoilContext spoilContext, boolean startSpoiling) {
         if (isFrozen()) return;
-        if (!startSpoiling && !stack.has(GTDataComponents.SPOILABLE_CREATION_TIME)) return;
+        if (!startSpoiling && !this.stack.has(GTDataComponents.SPOILABLE_CREATION_TIME)) return;
 
-        Level level = SpoilContext.getDefaultLevel();
+        Level level = spoilContext.level() != null ? spoilContext.level() : SpoilContext.getDefaultLevel();
         if (level == null) return;
 
-        if (startSpoiling && !stack.has(GTDataComponents.SPOILABLE_CREATION_TIME)) {
+        if (startSpoiling && !this.stack.has(GTDataComponents.SPOILABLE_CREATION_TIME)) {
             setCreationTick(level.getGameTime());
         }
-
         if (!this.shouldSpoil()) return;
 
-        long spoilTicks = this.getSpoilTicks();
-        long timeDifference = level.getGameTime() - getCreationTick() - spoilTicks;
-        if (timeDifference < 0) return;
+        long timeDifference = level.getGameTime() - this.getCreationTick() - this.getSpoilTicks();
+        if (timeDifference < 0L) return;
 
         ItemStack newStack = this.getSpoilResult(spoilContext, timeDifference, GTCEu.isClientThread());
         spoilContext.setResultStack(newStack);
@@ -107,7 +105,7 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
 
     @Override
     public long getTicksUntilSpoiled() {
-        if (isFrozen()) return getFrozenRemainingTicks();
+        if (this.isFrozen()) return getFrozenRemainingTicks();
 
         Level level = SpoilContext.getDefaultLevel();
         if (level == null) {
@@ -128,16 +126,16 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
         if (freeze == this.isFrozen()) return;
         Level level = SpoilContext.getDefaultLevel();
 
-        if (!stack.has(GTDataComponents.SPOILABLE_CREATION_TIME) && level != null) {
+        if (!this.stack.has(GTDataComponents.SPOILABLE_CREATION_TIME) && level != null) {
             setCreationTick(level.getGameTime() - getSpoilTicks());
         }
 
         if (freeze) {
             setFrozenRemainingTicks(getTicksUntilSpoiled());
-            stack.remove(GTDataComponents.SPOILABLE_CREATION_TIME);
+            this.stack.remove(GTDataComponents.SPOILABLE_CREATION_TIME);
         } else {
             setTicksUntilSpoiled(getFrozenRemainingTicks());
-            stack.remove(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME);
+            this.stack.remove(GTDataComponents.FROZEN_SPOILABLE_REMAINING_TIME);
         }
     }
 
@@ -157,39 +155,34 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
-                                TooltipFlag isAdvanced) {
-        long time = getTicksUntilSpoiled();
-        MutableComponent timeTooltip;
-
-        if (getCreationTick() == Long.MAX_VALUE) {
-            time = getSpoilTicks();
-        }
-
-        if (time <= 0) {
-            timeTooltip = Component.translatable("gtceu.tooltip.spoil_imminent")
-                    .withStyle(ChatFormatting.DARK_GREEN);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
+        long time;
+        if (stack.has(GTDataComponents.SPOILABLE_CREATION_TIME)) {
+            time = this.getTicksUntilSpoiled();
         } else {
-            timeTooltip = Component.literal(FormattingUtil.formatTime(time))
-                    .withStyle(ChatFormatting.DARK_AQUA);
+            time = this.getSpoilTicks();
         }
-        tooltipComponents.add(Component.translatable(
-                "gtceu.tooltip.spoil_time_remaining",
-                timeTooltip));
-        tooltipComponents.add(Component.translatable(
-                "gtceu.tooltip.spoils_into", getSpoilResultTooltip()));
+
+        MutableComponent timeTooltip;
+        if (time <= 0L) {
+            timeTooltip = Component.translatable("gtceu.tooltip.spoil_imminent").withStyle(ChatFormatting.DARK_GREEN);
+        } else {
+            timeTooltip = Component.literal(FormattingUtil.formatTime(time)).withStyle(ChatFormatting.DARK_AQUA);
+        }
+        tooltipComponents.add(Component.translatable("gtceu.tooltip.spoil_time_remaining", timeTooltip));
+        tooltipComponents.add(Component.translatable("gtceu.tooltip.spoils_into", this.getSpoilResultTooltip()));
+
         if (isAdvanced.isAdvanced()) {
             tooltipComponents.add(Component.translatable(
                     "gtceu.tooltip.spoil_time_total",
-                    Component.literal(FormattingUtil.formatTime(getSpoilTicks()))
-                            .withStyle(ChatFormatting.GREEN)));
-            if (getCreationTick() != Long.MAX_VALUE) tooltipComponents.add(Component.translatable(
-                    "gtceu.tooltip.creation_tick",
-                    getCreationTick()));
+                    Component.literal(FormattingUtil.formatTime(getSpoilTicks())).withStyle(ChatFormatting.GREEN)));
+            if (getCreationTick() != Long.MAX_VALUE) {
+                tooltipComponents.add(Component.translatable("gtceu.tooltip.creation_tick", this.getCreationTick()));
+            }
         }
     }
 
     protected Component getSpoilResultTooltip() {
-        return getSpoilResult(SpoilContext.EMPTY, -1, false).getDisplayName();
+        return getSpoilResult(SpoilContext.EMPTY, 0, true).getDisplayName();
     }
 }

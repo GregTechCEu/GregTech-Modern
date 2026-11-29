@@ -128,8 +128,8 @@ public class BlockSpoilTicker {
     }
 
     private @Nullable IItemHandlerModifiable resolveHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        var cap = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
-        return cap instanceof IItemHandlerModifiable m ? m : null;
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        return handler instanceof IItemHandlerModifiable m ? m : null;
     }
 
     @SuppressWarnings("RedundantIfStatement") // neater this way
