@@ -138,14 +138,15 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 .coverChildrenWidth(26)
                 .childPadding(1)
                 .height(height)
+                .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                .paddingTop(3)
                 .children(this.multiblockSchemaInfo.getBlockCounts().reference2IntEntrySet(), e -> {
                     ItemStack stack = new ItemStack(e.getKey(), e.getIntValue());
                     return RecipeViewerSlotWidget.create(ItemStack.class)
                             .recipeSlotRole(RecipeSlotRole.OUTPUT)
                             .value(stack)
                             .background(IDrawable.EMPTY)
-                            .size(16)
-                            // .margin(1)
+                            .size(18)
                             .tooltip(r -> r.addFromItem(stack));
                 })
                 .horizontalCenter());
@@ -240,9 +241,10 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         this.coverChildren()
                 .padding(7)
                 .childIf(terminal, () -> new ButtonWidget<>()
-                        .overlay(new ItemDrawable(GTDimensionMarkers.OVERWORLD.getIcon()).asIcon().size(16))
+                        .overlay(new ItemDrawable(GTDimensionMarkers.OVERWORLD.getIcon()).asIcon())
                         .tooltip(r -> r.addLine(Component.literal("Press to display preview in world!")))
                         .rightRel(1.0f)
+                        .size(20)
                         .onMousePressed((c, b) -> {
                             if (controllerPos != null &&
                                     !this.getMultiblockSchemaInfo().getStructureBlocks().isEmpty()) {
@@ -257,9 +259,10 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         }))
                 // todo serialize these values as part of the schema nbt
                 .child(new ToggleButton()
-                        .overlay(GTGuiTextures.PROGRESS_MIXER[1].asIcon().size(16))
+                        .overlay(GTGuiTextures.PROGRESS_MIXER[1].asIcon().size(18))
                         .tooltip(r -> r.addLine(Component.literal("Press to flip structure")))
-                        .left(26)
+                        .left(28)
+                        .size(20)
                         .value(new BoolValue.Dynamic(() -> isFlipped, v -> {
                             setFlipped(!isFlipped);
                             refreshSchema();
@@ -270,7 +273,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                 () -> Component.literal(yLevel == Integer.MAX_VALUE ? "A" : String.valueOf(yLevel)))
                                 .asIcon()))
                         .tooltip(r -> r.addLine(Component.literal("Layer Selection")))
-                        .left(45)
+                        .left(49)
+                        .size(20)
                         .onMousePressed((c, b) -> {
                             var bounds = multiblockSchemaInfo.getMapSchema().getBounds();
                             int min = bounds.getFirst().getY();
@@ -350,7 +354,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 .childIf(terminal, () -> new ButtonWidget<>()
                         .right(5)
                         .overlay(new DrawableStack(new ItemDrawable(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack()),
-                                new ItemDrawable(Items.BARRIER)))
+                                new ItemDrawable(Items.BARRIER)).asIcon().size(18))
+                        .size(20)
                         .onMousePressed((guiContext, button) -> {
                             clearMulti = true;
                             ((ModularGuiContext) guiContext).getScreen().getMainPanel().closeIfOpen();
@@ -358,9 +363,10 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         })
                         .tooltip(r -> r.addLine(Component.translatable("gtceu.terminal.clear_multi"))))
                 .childIf(terminal, () -> new ButtonWidget<>()
-                        .right(24)
+                        .right(26)
+                        .size(20)
                         .overlay(new DrawableStack(new ItemDrawable(GTBlocks.COIL_CUPRONICKEL),
-                                new ItemDrawable(Items.BARRIER)))
+                                new ItemDrawable(Items.BARRIER)).asIcon().size(18))
                         .onMousePressed((guiContext, button) -> {
                             clearPreferences = true;
                             ((ModularGuiContext) guiContext).getScreen().getMainPanel().closeIfOpen();
@@ -368,9 +374,10 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         })
                         .tooltip(r -> r.addLine(Component.translatable("gtceu.terminal.clear_preference"))))
                 .childIf(terminal, () -> new ToggleButton()
-                        .right(43)
+                        .right(47)
+                        .size(20)
                         .overlay(new DrawableStack(new ItemDrawable(GTMachines.ITEM_EXPORT_BUS[0].asStack()),
-                                new ItemDrawable(Items.BARRIER)))
+                                new ItemDrawable(Items.BARRIER)).asIcon().size(18))
                         .value(new BoolValue.Dynamic(() -> this.multiblockSchemaInfo.isIgnorePreviewCount(), value -> {
                             this.multiblockSchemaInfo.setIgnorePreviewCount(value);
                             refreshSchema();
@@ -476,7 +483,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                     .requiresClick()
                     .menuList(l -> l
                             .maxSize(80)
-                            .coverChildrenWidth()
+                            .width(22)
                             .collapseDisabledChildren()
                             .childSeparator(Icon.EMPTY_2PX)
                             .children(predicate.expand(), basePredicate -> {
