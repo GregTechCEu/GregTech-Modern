@@ -343,13 +343,13 @@ public class GTCommands {
         GeneratedVeinMetadata metadata = new GeneratedVeinMetadata(chunkPos, sourcePos, vein);
         RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong());
 
+        var generated = generator.generateOres(new OreGenerator.VeinConfiguration(metadata, random), level, chunkPos);
+        if (generated.isEmpty()) {
+            throw new CommandRuntimeException(Component.translatable("command.gtceu.place_vein.failure",
+                    GTRegistries.ORE_VEINS.getKey(vein).toString(), sourcePos.toShortString()));
+        }
+
         try (BulkSectionAccess access = new BulkSectionAccess(level)) {
-            var generated = generator.generateOres(new OreGenerator.VeinConfiguration(metadata, random), level,
-                    chunkPos);
-            if (generated.isEmpty()) {
-                throw new CommandRuntimeException(Component.translatable("command.gtceu.place_vein.failure",
-                        GTRegistries.ORE_VEINS.getKey(vein).toString(), sourcePos.toShortString()));
-            }
             for (long sectionPos : generated.get().getGeneratedSections()) {
                 placer.placeVein(sectionPos, level, access, generated.get(), AlwaysTrueTest.INSTANCE);
                 ChunkAccess chunk = level.getChunk(SectionPos.x(sectionPos), SectionPos.z(sectionPos), ChunkStatus.FULL,
@@ -358,10 +358,10 @@ public class GTCommands {
                     chunk.setUnsaved(true);
                 }
             }
-            context.getSource().sendSuccess(() -> Component.translatable("command.gtceu.place_vein.success",
-                    GTRegistries.ORE_VEINS.getKey(vein).toString(), sourcePos.toShortString()), true);
         }
 
-        return 1;
+        context.getSource().sendSuccess(() -> Component.translatable("command.gtceu.place_vein.success",
+                GTRegistries.ORE_VEINS.getKey(vein).toString(), sourcePos.toShortString()), true);
+        return generated.get().getGeneratedSections().size();
     }
 }
