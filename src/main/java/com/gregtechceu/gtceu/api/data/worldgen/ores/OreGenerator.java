@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.placement.*;
 
 import com.google.common.cache.CacheBuilder;
@@ -45,6 +47,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class OreGenerator {
 
     public static final PlacementModifier GENERATION_ATTEMPTS = CountPlacement.of(8);
+    private static final PlacementModifier VALID_LOCATION_FINDER = EnvironmentScanPlacement.scanningFor(Direction.DOWN,
+            BlockPredicate.not(BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE), 32);
     private static final LoadingCache<Integer, PlacementModifier> BELOW_SURFACE_FILTER_CACHE = CacheBuilder.newBuilder()
             .expireAfterAccess(30, TimeUnit.SECONDS)
             .softValues()
@@ -173,6 +177,7 @@ public class OreGenerator {
         return Stream.of(veinCenter)
                 .flatMap(p -> GENERATION_ATTEMPTS.getPositions(placementContext, layeredRandom, p))
                 .flatMap(p -> entry.range().getPositions(placementContext, layeredRandom, p))
+                .flatMap(p -> VALID_LOCATION_FINDER.getPositions(placementContext, layeredRandom, p))
                 .flatMap(p -> belowSurface.getPositions(placementContext, layeredRandom, p))
                 .findAny();
     }
