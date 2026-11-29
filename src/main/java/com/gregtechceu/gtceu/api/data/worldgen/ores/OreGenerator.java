@@ -123,11 +123,12 @@ public class OreGenerator {
 
         return OreVeinUtil.getVeinCenter(chunkPos, random).stream()
                 .flatMap(veinCenter -> getEntries(level, veinCenter, random).map(entry -> {
-                    BlockPos origin = computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry)
-                            .orElseThrow(() -> new IllegalStateException(
-                                    "Cannot determine y coordinate for the vein at " + veinCenter));
-
-                    return new GeneratedVeinMetadata(chunkPos, origin, entry);
+                    return computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry)
+                            .map(origin -> new GeneratedVeinMetadata(chunkPos, origin, entry))
+                            .orElseGet(() -> {
+                                logUnknownVeinOrigin(entry, veinCenter);
+                                return new GeneratedVeinMetadata(chunkPos, veinCenter, entry);
+                            });
                 }));
     }
 
@@ -173,7 +174,7 @@ public class OreGenerator {
                 .flatMap(p -> GENERATION_ATTEMPTS.getPositions(placementContext, layeredRandom, p))
                 .flatMap(p -> entry.range().getPositions(placementContext, layeredRandom, p))
                 .flatMap(p -> belowSurface.getPositions(placementContext, layeredRandom, p))
-                .findFirst();
+                .findAny();
     }
 
     // /////////////////////////// //
@@ -189,6 +190,12 @@ public class OreGenerator {
     private static void logEmptyVein(VeinConfiguration config) {
         if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
             GTCEu.LOGGER.debug("No blocks generated for vein {} at {}", config.data.id(), config.data.center());
+        }
+    }
+
+    private static void logUnknownVeinOrigin(GTOreDefinition vein, BlockPos veinCenterY0) {
+        if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
+            GTCEu.LOGGER.debug("Cannot determine y coordinate for {} vein at {}", GTRegistries.ORE_VEINS.getKey(vein), veinCenterY0);
         }
     }
 
