@@ -80,6 +80,7 @@ public class GTOreProcessingEmiCategory extends EmiRecipeCategory {
                     () -> new OreProcessingRecipeWidget(material));
             this.material = material;
             byProduct = new GTOreByProduct(material);
+            calculateSize();
         }
 
         @Override

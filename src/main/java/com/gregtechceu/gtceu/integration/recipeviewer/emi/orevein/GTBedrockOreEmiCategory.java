@@ -53,6 +53,7 @@ public class GTBedrockOreEmiCategory extends EmiRecipeCategory {
             super(ClientProxy.CLIENT_BEDROCK_ORE_VEINS.inverse().get(bedrockOre).withPrefix("/bedrock_ore_diagram/"),
                     () -> new OreVeinRecipeWidget(bedrockOre));
             this.bedrockOre = bedrockOre;
+            calculateSize();
         }
 
         @Override
