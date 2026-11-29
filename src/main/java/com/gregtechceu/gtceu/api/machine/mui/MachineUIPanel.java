@@ -1,22 +1,23 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
-import brachy.modularui.api.IPanelHandler;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.value.BoolValue;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.ToggleButton;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.IDrawable;
+import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.UITexture;
+import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.theme.ThemeAPI;
 import brachy.modularui.utils.Alignment;
+import brachy.modularui.value.BoolValue;
+import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.SlotGroupWidget;
+import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -36,7 +37,8 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
 
     protected final @Nullable IPanelHandler previewWidgetPanelHandler;
 
-    public MachineUIPanel(MetaMachine machine, PanelSyncManager syncManager, UISettings settings, boolean attachPlayerInventory,
+    public MachineUIPanel(MetaMachine machine, PosGuiData data, PanelSyncManager syncManager, UISettings settings,
+                          boolean attachPlayerInventory,
                           boolean addTitleBar, boolean drawGTLogo, UITexture gtLogoTexture, boolean displayEIOWidget) {
         super(machine.getDefinition().getId().getPath());
         this.machine = machine;
@@ -44,12 +46,12 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         UITexture themeBackground = null;
         if (!machine.getDefinition().getThemeId().equals(ThemeAPI.DEFAULT_ID)) {
             themeBackground = (UITexture) ThemeAPI.INSTANCE.getTheme(machine.getDefinition().getThemeId())
-                    .getPanelTheme()
+                    .getPanelThemeEntry()
                     .theme().getBackground();
         }
 
         if (themeBackground == null) {
-            themeBackground = (UITexture) ThemeAPI.INSTANCE.getTheme(settings.getTheme()).getPanelTheme()
+            themeBackground = (UITexture) ThemeAPI.INSTANCE.getTheme(settings.getTheme()).getPanelThemeEntry()
                     .theme().getBackground();
         }
 
