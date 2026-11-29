@@ -23,7 +23,7 @@ You need two model files - one for the base state and one for the active state -
 
 === "Java"
     ```java title="AddonBlocks.java"
-        public static final BlockEntry<ActiveBlock> CUSTOM_ENGINE_INTAKE_CASING =  REGISTRATE.block("custom_engine_intake", ActiveBlock::new)
+        public static final BlockEntry<ActiveBlock> CUSTOM_ENGINE_INTAKE_CASING =  REGISTRATE.block("custom_engine_intake_casing", ActiveBlock::new)
             .initialProperties(() -> Blocks.IRON_BLOCK)
             .lang("Test Engine Intake")
             .properties(properties -> properties.strength(5.0f, 6.0f).sound(SoundType.METAL))
@@ -73,7 +73,7 @@ You need two model files - one for the base state and one for the active state -
             .tagBlock("forge:mineable/wrench")
             .requiresTool(true)
     
-        event.create('custom_firebox', 'gtceu:active')
+        event.create('custom_firebox_casing', 'gtceu:active')
             .firebox('gtceu:block/casings/solid/machine_casing_bronze_plated_bricks',
                 'gtceu:block/casings/firebox/machine_casing_firebox_bronze',
                 'gtceu:block/casings/solid/machine_casing_bronze_plated_bricks')
@@ -84,7 +84,7 @@ You need two model files - one for the base state and one for the active state -
             .tagBlock("forge:mineable/wrench")
             .requiresTool(true)
     
-        event.create('custom_bloom', 'gtceu:active')
+        event.create('custom_bloom_casing', 'gtceu:active')
             .bloom('gtceu:block/casings/fusion/superconducting_coil') 
             // The bloom texture should be 'gtceu:block/casings/fusion/superconducting_coil_bloom'
             .displayName('Test Bloom')

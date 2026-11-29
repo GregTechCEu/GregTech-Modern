@@ -71,7 +71,7 @@ does not exist yet, construct your own:
 
 ```java
 public static final ProgressBarTextureSet ALWAYS_FULL_ARROW =
-        new ProgressBarTextureSet(20, ProgressDrawable.Direction.RIGHT, MY_ARROW_TEXTURE, null, null);
+        new ProgressBarTextureSet(20, ProgressDrawable.Direction.RIGHT, MY_ARROW_TEXTURE);
 ```
 
 For anything that is not a simple filling texture, use `setProgressBarSupplier` and return a widget.

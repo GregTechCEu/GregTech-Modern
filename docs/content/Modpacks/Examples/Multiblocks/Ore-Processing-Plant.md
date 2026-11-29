@@ -75,7 +75,7 @@ title: "Ore Processing Plant"
                     .slice("AFFFA", "F P F", "F P F", "F P F", " FPF ", " FMF ", " B B ")
                     .slice("AFFFA", "FG GF", "F   F", " F F ", " FFF ", "  F  ", "  B  ")
                     .slice(" AAA ", " FFF ", " FFF ", "  F  ", "     ", "     ", "     ")
-                    .where("C", Predicates.controller(Predicates.blocks(definition.get())))
+                    .where("C", Predicates.controller(definition))
                     .where("F", Predicates.blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get())
                         .and(Predicates.autoAbilities(definition.getRecipeTypes()))
                         .and(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))

@@ -69,7 +69,7 @@ Steam multiblocks such as the Steam Grinder and Steam Oven use this class.
                 .where('E', Predicates.blocks("gtceu:bronze_brick_casing"))
                 .where('F', Predicates.blocks("gtceu:bronze_firebox_casing"))
                 .where('G', Predicates.blocks("gtceu:bronze_machine_casing"))
-                .where('H', Predicates.controller(Predicates.blocks(definition.get())))
+                .where('H', Predicates.controller(definition))
                 .build())
             .workableCasingModel("gtceu:block/casings/steam/bronze/bottom",
                 "gtceu:block/machines/compressor")

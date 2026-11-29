@@ -35,7 +35,7 @@ In this case, there's ambiguity between the following 2 java functions:
     }
 ```
 
-You would want to select one of the two, and this can be done in the following way:
+You would want to select one of them, and this can be done in the following way:
 ```js
 GTCEuStartupEvents.registry('gtceu:machine', event => {
     event.create('unboxinator', 'multiblock')
@@ -52,7 +52,7 @@ GTCEuStartupEvents.registry('gtceu:machine', event => {
 })
 ```
 
-Because of the way javascript indexing works, `.foo` and `["foo"]` are the same thing, so you can just keep chaning your functions afterward, since it's just a "normal" builder method, just called in a more specific way.
+Because of the way javascript indexing works, `.foo` and `["foo"]` are the same thing, so if the method is a builder method you can just keep chaining your functions afterward, since it's just a "normal" method, just called in a more specific way.
 
 ## Ambiguous Constructors
 This same problem can occur when trying to call a constructor.  
@@ -72,7 +72,7 @@ dev.latvian.mods.rhino.EvaluatorException: The choice of Java constructor com.gr
     MaterialIconSet(net.minecraft.resources.ResourceLocation) (startup_scripts:example.js#4)
 ```
 
-You would want to select one of the two, and this can be done in the following way:
+You would want to select one of them, and this can be done in the following way:
 ```js
 GTCEuStartupEvents.registry("gtceu:material_icon_set", event => {
   let unboxiniumIconSet = $MaterialIconSet["(java.lang.String)"]("kubejs:unboxinium")

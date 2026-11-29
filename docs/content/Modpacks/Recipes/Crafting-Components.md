@@ -19,27 +19,25 @@ You can replace singular entries, or do bulk modification of components.
 You can also change the fallback entry.
 
 ```js title="startup/modification.js"
-const Map = Java.loadClass('java.util.Map')
-
 GTCEuStartupEvents.craftingComponents(event => {
     event.setItem(GTCraftingComponents.CIRCUIT, GTValues.MV, Item.of('minecraft:dirt')) // (1)
-    event.setItems(GTCraftingComponents.PUMP, Map.of(
-        GTValues.LV, Item.of('gtceu:lv_robot_arm'),
-        GTValues.MV, Item.of('gtceu:mv_robot_arm'),
-        GTValues.HV, Item.of('gtceu:hv_robot_arm'),
-        GTValues.LuV, Item.of('gtceu:luv_robot_arm')
-    )) // (2)
+    event.setItems(GTCraftingComponents.PUMP, {
+        LV: Item.of('gtceu:lv_robot_arm'),
+        MV: Item.of('gtceu:mv_robot_arm'),
+        HV: Item.of('gtceu:hv_robot_arm'),
+        LuV: Item.of('gtceu:luv_robot_arm')
+    }) // (2)
     event.setTag(GTCraftingComponents.CASING, GTValues.EV, 'minecraft:logs') // (3)
-    event.setMaterialEntry(GTCraftingComponents.PLATE, GTValues.UEV, new MaterialEntry('plate', 'gtceu:neutronium')) // (4)
+    event.setMaterialEntry(GTCraftingComponents.PLATE, GTValues.UEV, 'plate:neutronium') // (4)
     event.removeTier(GTCraftingComponents.SENSOR, GTValues.HV) // (5)
-    event.setFallbackItem(GTCraftingComponents.MOTOR, Item.of('minecraft:stone')) // 6
+    event.setFallbackItem(GTCraftingComponents.MOTOR, Item.of('minecraft:stone')) // (6)
 })
 ```
 
 1. Replaces the MV circuit tag in all GT machine crafting recipes with a single block of `minecraft:dirt`.
 2. Modifies the LV, MV, HV, and LuV Pumps in GT machine crafting recipes by replacing the Pump with a Robot Arm.
 3. Replaces the EV casing with the `#minecraft:logs` tag. Note the lack of `#` at the beginning of the tag!
-4. Adds a new entry to the plate component for UEV with prefix `plate` and material `gtceu:neutronium`.
+4. Adds a new entry to the plate component for UEV with prefix `plate` and material `gtceu:neutronium`. A `MaterialEntry` can be written as a `'prefix:material'` string.
 5. Removes the HV Tier entry of the Sensor Crafting Component, so it will default to the fallback for the component `(LV Sensor)`
 6. Replaces the fallback item for the Motor Crafting Component with a block of `minecraft:stone`.
 
@@ -67,8 +65,8 @@ setTag(component: CraftingComponent, tier: int, tag: Tag): void;
  * Set a component's MaterialEntry for a tier.
  * @param component The component to modify
  * @param tier      The tier to set the MaterialEntry for
- * @param entry     The Entry to set, as a Java MaterialEntry Object.
- *                  E.g. `new MaterialEntry('plate', 'gtceu:brass')`.
+ * @param entry     The Entry to set, as a `'prefix:material'` string or a MaterialEntry.
+ *                  E.g. `'plate:brass'`.
  */
 setMaterialEntry(component: CraftingComponent, tier: int, entry: MaterialEntry): void;
 
@@ -76,7 +74,7 @@ setMaterialEntry(component: CraftingComponent, tier: int, entry: MaterialEntry):
  * Set a component's Items for many tiers.
  * @param component The component to modify
  * @param map       The map of Tiers to ItemStacks to set
- *                  E.g. `Map.of(GTValues.LV, Item.of('minecraft:dirt'), GTValues.HV, Item.of('minecraft:stone'))`.
+ *                  E.g. `{ LV: Item.of('minecraft:dirt'), HV: Item.of('minecraft:stone') }`.
  */
 setItems(component: CraftingComponent, map: Map<int, ItemStack>): void;
 
@@ -84,7 +82,7 @@ setItems(component: CraftingComponent, map: Map<int, ItemStack>): void;
  * Set a component's Tags for many tiers.
  * @param component The component to modify
  * @param map       The map of Tiers to Item Tag ResourceLocation strings to set
- *                  E.g. `Map.of(GTValues.LV, 'minecraft:logs', GTValues.HV, 'forge:ingots')`.
+ *                  E.g. `{ LV: 'minecraft:logs', HV: 'forge:ingots' }`.
  */
 setTags(component: CraftingComponent, map: Map<int, Tag>): void;
 
@@ -92,16 +90,16 @@ setTags(component: CraftingComponent, map: Map<int, Tag>): void;
  * Set a component's MaterialEntries for many tiers.
  * @param component The component to modify
  * @param map       The map of Tiers to MaterialEntries to set
- *                  E.g. `Map.of(GTValues.LV, new MaterialEntry('plate', 'gtceu:brass'), GTValues.HV, new MaterialEntry('plate', 'gtceu:silver'))`.
+ *                  E.g. `{ LV: 'plate:brass', HV: 'plate:silver' }`.
  */
 setMaterialEntries(component: CraftingComponent, map: Map<int, MaterialEntry>): void;
 
 /**
  * Set a component's Objects for many tiers.
- * Functions identically to `setItems`, `setTags`, and `setEntries`, but allows providing a map containing all three types of objects.
+ * Functions identically to `setItems`, `setTags`, and `setMaterialEntries`, but allows providing a map containing all three types of objects.
  * @param component The component to modify
  * @param map       The map of Tiers to Objects to set
- *                  E.g. `Map.of(GTValues.LV, Item.of('minecraft:dirt'), GTValues.HV, new MaterialEntry('plate', 'gtceu:silver'))`.
+ *                  E.g. `{ LV: Item.of('minecraft:dirt'), HV: 'plate:silver' }`.
  */
 set(component: CraftingComponent, map: Map<int, ItemStack | Tag | MaterialEntry>): void;
 
@@ -127,8 +125,8 @@ setFallbackTag(component: CraftingComponent, tag: Tag): void;
  * Set a component's fallback MaterialEntry.
  *
  * @param component The component to modify
- * @param entry     The Entry to set, as a Java MaterialEntry Object.
- *                  E.g. `new MaterialEntry('plate', 'gtceu:brass')`.
+ * @param entry     The Entry to set, as a `'prefix:material'` string or a MaterialEntry.
+ *                  E.g. `'plate:brass'`.
  */
 setFallbackMaterialEntry(component: CraftingComponent, entry: MaterialEntry): void;
 
@@ -148,7 +146,7 @@ removeTier(component: CraftingComponent, tier: int): void;
  * @param component The component to modify
  * @param tiers     The tiers to remove
  */
-removeTiers(component: CraftingComponent, tier: int...): void;
+removeTiers(component: CraftingComponent, tiers: int...): void;
 ```
 
 ## Creating new components
@@ -160,8 +158,6 @@ You can add entries by chaining `.addX(tier, value)` method calls after construc
 You are free to use any combination of Items, Tags, and MaterialEntries in all CraftingComponents.
 
 ```js title="creation.js"
-const GTCraftingComponents = Java.loadClass('com.gregtechceu.gtceu.data.recipe.GTCraftingComponents')
-
 let ITEM_CRAFTING_COMPONENT = null
 let TAG_CRAFTING_COMPONENT = null
 let MATERIAL_ENTRY_CRAFTING_COMPONENT = null
@@ -188,15 +184,15 @@ GTCEuStartupEvents.craftingComponents(event => {
         .addTag(GTValues.ZPM, 'forge:cobblestone/mossy')
         .addTag(GTValues.UV, 'forge:cobblestone/deepslate')
     // (3)
-    MATERIAL_ENTRY_CRAFTING_COMPONENT = event.createMaterialEntry('material_entry_component', new MaterialEntry('plate', 'gtceu:neutronium'))
-        .addMaterialEntry(GTValues.LV, new MaterialEntry('block', 'gtceu:neutronium'))
+    MATERIAL_ENTRY_CRAFTING_COMPONENT = event.createMaterialEntry('material_entry_component', 'plate:neutronium')
+        .addMaterialEntry(GTValues.LV, 'block:neutronium')
         .addMaterialEntry(GTValues.MV, 'ingot', 'gtceu:neutronium')
-        .addMaterialEntry(GTValues.HV, new MaterialEntry('dust', 'gtceu:neutronium'))
-        .addMaterialEntry(GTValues.EV, new MaterialEntry('round', 'gtceu:neutronium'))
-        .addMaterialEntry(GTValues.IV, new MaterialEntry('foil', 'gtceu:neutronium'))
+        .addMaterialEntry(GTValues.HV, 'dust:neutronium')
+        .addMaterialEntry(GTValues.EV, 'round:neutronium')
+        .addMaterialEntry(GTValues.IV, 'foil:neutronium')
         .addMaterialEntry(GTValues.LuV, 'longRod', 'gtceu:neutronium')
-        .addMaterialEntry(GTValues.ZPM, new MaterialEntry('rod', 'gtceu:neutronium'))
-        .addMaterialEntry(GTValues.UV, new MaterialEntry('bolt', 'gtceu:neutronium'))
+        .addMaterialEntry(GTValues.ZPM, 'rod:neutronium')
+        .addMaterialEntry(GTValues.UV, 'bolt:neutronium')
 })
 ```
 

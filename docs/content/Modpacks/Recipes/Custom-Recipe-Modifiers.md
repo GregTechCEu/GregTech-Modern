@@ -84,7 +84,7 @@ GTCEuStartupEvents.registry('gtceu:machine', event => {
 			.slice("###","HHH","###")
 			.slice("###","H H","###")
 			.slice("#C#","HHH","###")
-			.where('C', Predicates.controller(Predicates.blocks(definition.get())))
+			.where('C', Predicates.controller(definition))
 			.where('#', Predicates.blocks("gtceu:solid_machine_casing")
 				.and(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))
 				.and(Predicates.abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1))

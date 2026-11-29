@@ -76,7 +76,7 @@ title: "Greenhouse"
                  .slice("CKC", "CGC", "CGC", "CLC", "CNC")
                  .slice("CMC", "G#G", "G#G", "LIL", "COC")
                  .slice("CCC", "CGC", "CGC", "CLC", "CCC")
-                .where('K', Predicates.controller(Predicates.blocks(definition.get())))
+                .where('K', Predicates.controller(definition))
                 .where('M', Predicates.blocks('moss_block')
                     .or(Predicates.blocks('dirt'))
                     .or(Predicates.blocks('grass_block'))
