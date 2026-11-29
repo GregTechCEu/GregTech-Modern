@@ -19,7 +19,6 @@ public class ServerLevelMixin {
     public void gtceu$updateSpoilageOnBlockStateChange(BlockPos pos, BlockState blockState, BlockState newState, CallbackInfo ci) {
         ServerLevel self = (ServerLevel) (Object) this;
         if (!self.getServer().isSameThread()) return;
-        if (!newState.hasBlockEntity()) return;
         BlockSpoilTicker.get(self).scheduleInitialTick(newState.getBlock(), pos,
                 BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
     }
