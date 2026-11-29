@@ -71,14 +71,15 @@ public class BlockSpoilTicker {
     }
 
     @ApiStatus.Internal
-    public void scheduleInitialTick(Block block, BlockPos pos, long delay, TickPriority priority) {
+    public void scheduleInitialTick(BlockState state, BlockPos pos) {
+        Block block = state.getBlock();
         if (BLACKLISTED_BLOCKS.stream().anyMatch(v -> v.isAssignableFrom(block.getClass()))) return;
 
         if (this.blockTicks.hasScheduledTick(pos, block)) {
             return;
         }
 
-        this.scheduleTick(block, pos, delay, priority);
+        this.scheduleTick(block, pos, BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
     }
 
     @ApiStatus.Internal
