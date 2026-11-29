@@ -50,6 +50,7 @@ Depending on the amount passed, the functions will return different items:
 Takes a `TagPrefix` and a non-`null` `Material` as input and returns the first item or block tag
 (or a Java list of all item tags if `.getTags()` is used) possessed by the item represented by
 that `TagPrefix`-`Material` combination.
+To get all block tags, use `tagPrefix.getBlockTags(material)`.
 
 
 ### `.get()`

@@ -49,7 +49,7 @@ title: Custom Machines
     ```
 
 
-1. Machine ID. Without a machine type, a simple tiered machine is created
+1. Machine ID
 2. Voltage Tiers
 
 ## Creating Custom Generator

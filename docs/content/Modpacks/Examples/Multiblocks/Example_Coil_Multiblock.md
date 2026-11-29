@@ -11,7 +11,6 @@ Below is an example of a multiblock using the CoilWorkableElectricMultiblockMach
 
 === "Java"
     ```java title="MultiMachines.java"
-    
         public static final MachineEntry<MultiblockMachineDefinition> SUPERHEATED_PYROLYZING_OVEN = REGISTRATE
                 .multiblock("superheated_pyrolyzing_oven", (info) -> new CoilWorkableElectricMultiblockMachine(info))
                 .rotationState(RotationState.NON_Y_AXIS)

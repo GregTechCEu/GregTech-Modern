@@ -50,6 +50,7 @@ public void formStructure(String substructureName) {
 Machine classes can extend `formStructure(name)` for additional information gathering, like the coiled multiblocks. 
 ```java title="WorkableCoilElectricMultiblock.java"
 public class CoilWorkableElectricMultiblockMachine extends WorkableElectricMultiblockMachine { // (1)
+    @SyncToClient
     @Getter
     private ICoilType coilType = CoilBlock.CoilType.CUPRONICKEL;
     @SyncToClient
@@ -81,6 +82,7 @@ public class CoilWorkableElectricMultiblockMachine extends WorkableElectricMulti
         if (coilType != null) {
             this.coilType = coilType;
             this.coilTier = coilType.getTier();
+            getSyncDataHolder().markClientSyncFieldDirty("coilType");
             getSyncDataHolder().markClientSyncFieldDirty("coilTier");
         }
     }
