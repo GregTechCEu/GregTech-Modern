@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.fluids.attribute.IAttributedFluid;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.Fluid;
@@ -88,7 +89,7 @@ public interface IPropertyFluidFilter extends Predicate<FluidStack> {
         if (GTUtil.isShiftDown()) {
             if (showTemperatureInfo)
                 tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
-                        FormattingUtil.formatTemperature(getMaxFluidTemperature())));
+                        GTCommonComponents.temperature(getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE)));
             if (isGasProof()) tooltip
                     .add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
             else tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof")

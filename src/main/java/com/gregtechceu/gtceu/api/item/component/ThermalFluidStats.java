@@ -86,7 +86,7 @@ public class ThermalFluidStats implements IItemComponent, IComponentCapability, 
         }
         if (GTUtil.isShiftDown()) {
             tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
-                    FormattingUtil.formatTemperature(maxFluidTemperature)));
+                    GTCommonComponents.temperature(maxFluidTemperature).withStyle(ChatFormatting.WHITE)));
             if (gasProof) tooltipComponents
                     .add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
             else tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof")

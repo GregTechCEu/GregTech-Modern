@@ -562,7 +562,8 @@ public class GTMachineUtils {
                         Component.translatable("machine.gtceu.multiblock.tank.tooltip"),
                         GTCommonComponents.Tooltips.fluidStorageCapacity(capacity),
                         (filter != null) ? Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
-                                FormattingUtil.formatTemperature(filter.getMaxFluidTemperature())) : null)
+                                GTCommonComponents.temperature(filter.getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE))
+                                : null)
                 .rotationState(RotationState.ALL)
                 .recipeType(DUMMY_RECIPES)
                 .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)

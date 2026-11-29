@@ -10,15 +10,12 @@ public class ItemLang {
     }
 
     private static void initItemTooltips(GTLangProvider provider) {
-        // Battery Behavior
-        provider.add("item.gtceu.battery.charge_time", "§aHolds %s %s of Power (%s)");
-        provider.add("item.gtceu.battery.charge_detailed", "%s/%s EU - Tier %s (%s/%s remaining)");
 
         // Cover Tooltips
-        provider.add("item.gtceu.electric.pump.tooltip", "Transfers §fFluids§r at specific rates as §fCover§r.");
-        provider.add("item.gtceu.fluid.regulator.tooltip", "Limits §fFluids§r to specific quantities as §fCover§r.");
-        provider.add("item.gtceu.conveyor.module.tooltip", "Transfers §fItems§r at specific rates as §fCover§r.");
-        provider.add("item.gtceu.robot.arm.tooltip", "Limits §fItems§r to specific quantities as §fCover§r.");
+        provider.add("item.gtceu.electric_pump.tooltip", "Transfers §fFluids§r at specific rates as §fCover§r.");
+        provider.add("item.gtceu.fluid_regulator.tooltip", "Limits §fFluids§r to specific quantities as §fCover§r.");
+        provider.add("item.gtceu.conveyor_module.tooltip", "Transfers §fItems§r at specific rates as §fCover§r.");
+        provider.add("item.gtceu.robot_arm.tooltip", "Limits §fItems§r to specific quantities as §fCover§r.");
 
         // Programmed Circuit
         provider.add("item.gtceu.circuit.integrated.gui", "Programmed Circuit Configuration");
@@ -33,11 +30,17 @@ public class ItemLang {
                 "Produces §fEnergy§r from the §eSun§r as §fCover§r");
 
         // General Electric Tools
+        provider.add("item.gtceu.electric.tooltip.tier", "Tier: %s");
+        provider.add("item.gtceu.electric.tooltip.charge", "%s/%s EU");
+        provider.add("item.gtceu.electric.tooltip.remaining", "%s/%s remaining");
         provider.add("item.gtceu.electric.tooltip", "%s/%s EU - Tier %s");
-        provider.add("item.gtceu.electric.stored", "%s/%s EU (%s)");
-        provider.add("item.electric.discharge_mode.enabled", "Discharge Mode Enabled");
-        provider.add("item.electric.discharge_mode.disabled", "Discharge Mode Disabled");
-        provider.add("item.electric.discharge_mode.tooltip", "Use while sneaking to toggle discharge mode");
+        provider.add("item.gtceu.electric.charge_detailed", "%s/%s EU - Tier %s (%s/%s remaining)");
+        provider.add("item.gtceu.electric.discharge_mode.enabled", "Discharge Mode Enabled");
+        provider.add("item.gtceu.electric.discharge_mode.disabled", "Discharge Mode Disabled");
+        provider.add("item.gtceu.electric.discharge_mode.tooltip", "Use while sneaking to toggle discharge mode");
+        
+        // Hot Ingot tooltip
+        provider.add("item.gtceu.hot_ingot.tooltip", "Hot! Handle with care!");
     }
 
     public static void generateBehaviorKeys(GTLangProvider provider) {

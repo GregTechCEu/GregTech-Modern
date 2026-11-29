@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.utils.EntityDamageUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -94,12 +95,14 @@ public class FluidPipeBlock extends MaterialPipeBlock<FluidPipeType, FluidPipePr
         super.appendHoverText(stack, level, tooltip, flag);
         FluidPipeProperties properties = createProperties(defaultBlockState(), stack);
 
-        tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.throughput", properties.getThroughput()));
+        tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.throughput",
+                GTCommonComponents.mbPerTick(properties.getThroughput()).withStyle(ChatFormatting.WHITE)));
         tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
-                FormattingUtil.formatTemperature(properties.getMaxFluidTemperature())));
+                GTCommonComponents.temperature(properties.getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE)));
 
         if (properties.getChannels() > 1) {
-            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.channels", properties.getChannels()));
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.channels",
+                    Component.literal(String.valueOf(properties.getChannels())).withStyle(ChatFormatting.WHITE)));
         }
 
         if (!GTUtil.isShiftDown()) {

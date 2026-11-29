@@ -45,10 +45,9 @@ public class BlockLang {
         provider.add("tooltip.gtceu.cable.superconductor", "%s §dSuperconductor");
 
         // Fluid Pipes
-        provider.add("tooltip.gtceu.fluid_pipe.capacity", "§9Capacity: §f%s mB");
-        provider.add("tooltip.gtceu.fluid_pipe.throughput", "§bTransfer Rate: §f%s mB/t");
-        provider.add("tooltip.gtceu.fluid_pipe.channels", "§eChannels: §f%s");
-        provider.add("tooltip.gtceu.fluid_pipe.max_temperature", "§cTemperature Limit: §f%s");
+        provider.add("tooltip.gtceu.fluid_pipe.throughput", "§bTransfer Rate: %s");
+        provider.add("tooltip.gtceu.fluid_pipe.channels", "§eChannels: %s");
+        provider.add("tooltip.gtceu.fluid_pipe.max_temperature", "§cTemperature Limit: %s");
         provider.add("tooltip.gtceu.fluid_pipe.gas_proof", "Can handle Gases");
         provider.add("tooltip.gtceu.fluid_pipe.not_gas_proof", "Gases may leak!");
         provider.add("tooltip.gtceu.fluid_pipe.acid_proof", "Can handle Acids");
@@ -56,7 +55,7 @@ public class BlockLang {
         provider.add("tooltip.gtceu.fluid_pipe.plasma_proof", "Can handle all Plasmas");
 
         // Item Pipes
-        provider.add("tooltip.gtceu.item_pipe.priority", "§9Priority: §f%s");
+        provider.add("tooltip.gtceu.item_pipe.priority", "§9Priority: %s");
 
         // Duct Pipes
         provider.add("tooltip.gtceu.duct_pipe.transfer_rate", "§bAir transfer rate: %s");

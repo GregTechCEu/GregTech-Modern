@@ -13,6 +13,8 @@ import com.gregtechceu.gtceu.common.data.GTBlockEntities;
 import com.gregtechceu.gtceu.common.pipelike.item.ItemPipeType;
 import com.gregtechceu.gtceu.common.pipelike.item.LevelItemPipeNet;
 
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -77,7 +79,8 @@ public class ItemPipeBlock extends MaterialPipeBlock<ItemPipeType, ItemPipePrope
                     (int) properties.getTransferRate()));
         }
 
-        tooltip.add(Component.translatable("tooltip.gtceu.item_pipe.priority", properties.getPriority()));
+        tooltip.add(Component.translatable("tooltip.gtceu.item_pipe.priority",
+                Component.literal(FormattingUtil.formatNumbers(properties.getPriority())).withStyle(ChatFormatting.WHITE)));
     }
 
     @Override

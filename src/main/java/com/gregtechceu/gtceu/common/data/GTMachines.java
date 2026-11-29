@@ -1031,8 +1031,7 @@ public class GTMachines {
                     .tooltips(LangUtil.getFromMultiLang("machine.gtceu.muffler_hatch.tooltip", 0),
                             Component.translatable("gui.gtceu.machine.muffler.recovery_chance", Math.max(1, tier * 10)),
                             LangUtil.getFromMultiLang("machine.gtceu.muffler_hatch.tooltip", 1)
-                                    .withStyle(ChatFormatting.DARK_RED),
-                            GTCommonComponents.PART_SHARING_ENABLED)
+                                    .withStyle(ChatFormatting.DARK_RED))
                     .register(),
             ELECTRIC_TIERS);
 
@@ -1165,8 +1164,7 @@ public class GTMachines {
                     .modelProperty(IS_FORMED, false)
                     .overlayTieredHullModel("item_passthrough_hatch")
                     .tooltips(
-                            GTCommonComponents.Tooltips.itemSlots((1 + Math.min(9, tier)) * (1 + Math.min(9, tier))),
-                            GTCommonComponents.PART_SHARING_ENABLED)
+                            GTCommonComponents.Tooltips.itemSlots((1 + Math.min(9, tier)) * (1 + Math.min(9, tier))))
                     .register(),
             ELECTRIC_TIERS);
 
@@ -1182,8 +1180,7 @@ public class GTMachines {
                     .overlayTieredHullModel("fluid_passthrough_hatch")
                     .tooltips(
                             GTCommonComponents.Tooltips.fluidStorageCapacity(
-                                    FluidHatchPartMachine.getTankCapacity(8, tier) * (long) FluidType.BUCKET_VOLUME),
-                            GTCommonComponents.PART_SHARING_ENABLED)
+                                    FluidHatchPartMachine.getTankCapacity(8, tier) * (long) FluidType.BUCKET_VOLUME))
                     .register(),
             ELECTRIC_TIERS);
 
@@ -1194,9 +1191,7 @@ public class GTMachines {
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.IMPORT_FLUIDS)
             .modelProperty(IS_FORMED, false)
-            .tooltips(
-                    GTCommonComponents.Tooltips.fluidStorageCapacity(ReservoirHatchPartMachine.FLUID_AMOUNT),
-                    GTCommonComponents.PART_SHARING_ENABLED)
+            .tooltips(GTCommonComponents.Tooltips.fluidStorageCapacity(ReservoirHatchPartMachine.FLUID_AMOUNT))
             .overlayTieredHullModel("reservoir_hatch")
             .register();
 
@@ -1215,8 +1210,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.fluidStorageCapacity(
                                     DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY,
                                             tier),
-                                    tier - 4),
-                            GTCommonComponents.PART_SHARING_ENABLED)
+                                    tier - 4))
                     .register(),
             DUAL_HATCH_TIERS);
 
@@ -1235,8 +1229,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.fluidStorageCapacity(
                                     DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY,
                                             tier),
-                                    tier - 4),
-                            GTCommonComponents.PART_SHARING_ENABLED)
+                                    tier - 4))
                     .register(),
             DUAL_HATCH_TIERS);
 

@@ -777,7 +777,7 @@ public class GTItems {
                 .onRegister(attach(new TieredBehaviour(tier)))
                 .onRegister(attach(new CoverPlaceBehavior(GTCovers.PUMPS[tier])))
                 .onRegister(attach(new TooltipBehavior(t -> {
-                    t.tooltip(Component.translatable("item.gtceu.electric.pump.tooltip"));
+                    t.tooltip(Component.translatable("item.gtceu.electric_pump.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.fluidTransferRate(PumpCover.PUMP_SCALING.applyAsInt(tier)));
                 })));
         if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_PUMPS);
@@ -817,7 +817,7 @@ public class GTItems {
                 .lang("%s Fluid Regulator".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new CoverPlaceBehavior(GTCovers.FLUID_REGULATORS[tier])))
                 .onRegister(attach(new TooltipBehavior(t -> {
-                    t.tooltip(Component.translatable("item.gtceu.fluid.regulator.tooltip"));
+                    t.tooltip(Component.translatable("item.gtceu.fluid_regulator.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.fluidTransferRate(PumpCover.PUMP_SCALING.applyAsInt(tier)));
                 })));
         if (tier <= GTValues.UV) builder.tag(CustomTags.FLUID_REGULATORS);
@@ -858,7 +858,7 @@ public class GTItems {
                 .onRegister(attach(new TieredBehaviour(tier)))
                 .onRegister(attach(new CoverPlaceBehavior(GTCovers.CONVEYORS[tier])))
                 .onRegister(attach(new TooltipBehavior(t -> {
-                    t.tooltip(Component.translatable("item.gtceu.conveyor.module.tooltip"));
+                    t.tooltip(Component.translatable("item.gtceu.conveyor_module.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.itemTransferRate(ConveyorCover.CONVEYOR_SCALING.applyAsInt(tier)));
                 })));
         if (tier <= GTValues.UV) builder.tag(CustomTags.CONVEYOR_MODULES);
@@ -934,7 +934,7 @@ public class GTItems {
                 .onRegister(
                         attach(new CoverPlaceBehavior(GTCovers.ROBOT_ARMS[tier]), new TieredBehaviour(tier)))
                 .onRegister(attach(new TooltipBehavior(t -> {
-                    t.tooltip(Component.translatable("item.gtceu.robot.arm.tooltip"));
+                    t.tooltip(Component.translatable("item.gtceu.robot_arm.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.itemTransferRate(ConveyorCover.CONVEYOR_SCALING.applyAsInt(tier)));
                 })));
         if (tier <= GTValues.UV) builder.tag(CustomTags.ROBOT_ARMS);

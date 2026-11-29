@@ -25,8 +25,7 @@ public class GTAEMachines {
             .tooltips(
                     Component.translatable("machine.gtceu.item_bus.import.tooltip"),
                     Component.translatable("machine.gtceu.me.item_import.tooltip"),
-                    Component.translatable("machine.gtceu.me.copy_paste.tooltip"),
-                    GTCommonComponents.PART_SHARING_ENABLED)
+                    Component.translatable("machine.gtceu.me.copy_paste.tooltip"))
             .register();
 
     public final static MachineDefinition STOCKING_IMPORT_BUS_ME = REGISTRATE
@@ -41,8 +40,7 @@ public class GTAEMachines {
                     Component.translatable("machine.gtceu.me.stocking_item.tooltip.0"),
                     Component.translatable("machine.gtceu.me.stocking_item.tooltip.1"),
                     Component.translatable("machine.gtceu.me.copy_paste.tooltip"),
-                    Component.translatable("machine.gtceu.me.stocking_item.tooltip.2"),
-                    GTCommonComponents.PART_SHARING_ENABLED)
+                    Component.translatable("machine.gtceu.me.stocking_item.tooltip.2"))
             .register();
 
     public final static MachineDefinition ITEM_EXPORT_BUS_ME = REGISTRATE
@@ -55,8 +53,7 @@ public class GTAEMachines {
             .tooltips(
                     Component.translatable("machine.gtceu.item_bus.export.tooltip"),
                     Component.translatable("machine.gtceu.me.item_export.tooltip"),
-                    Component.translatable("machine.gtceu.me.export.tooltip"),
-                    GTCommonComponents.PART_SHARING_ENABLED)
+                    Component.translatable("machine.gtceu.me.export.tooltip"))
             .register();
 
     public final static MachineDefinition FLUID_IMPORT_HATCH_ME = REGISTRATE
@@ -69,8 +66,7 @@ public class GTAEMachines {
             .tooltips(
                     Component.translatable("machine.gtceu.fluid_hatch.import.tooltip"),
                     Component.translatable("machine.gtceu.me.fluid_import.tooltip"),
-                    Component.translatable("machine.gtceu.me.copy_paste.tooltip"),
-                    GTCommonComponents.PART_SHARING_ENABLED)
+                    Component.translatable("machine.gtceu.me.copy_paste.tooltip"))
             .register();
 
     public final static MachineDefinition STOCKING_IMPORT_HATCH_ME = REGISTRATE
@@ -85,8 +81,7 @@ public class GTAEMachines {
                     Component.translatable("machine.gtceu.me.stocking_fluid.tooltip.0"),
                     Component.translatable("machine.gtceu.me.stocking_fluid.tooltip.1"),
                     Component.translatable("machine.gtceu.me.copy_paste.tooltip"),
-                    Component.translatable("machine.gtceu.me.stocking_fluid.tooltip.2"),
-                    GTCommonComponents.PART_SHARING_ENABLED)
+                    Component.translatable("machine.gtceu.me.stocking_fluid.tooltip.2"))
             .register();
 
     public final static MachineDefinition FLUID_EXPORT_HATCH_ME = REGISTRATE
@@ -99,8 +94,7 @@ public class GTAEMachines {
             .tooltips(
                     Component.translatable("machine.gtceu.fluid_hatch.export.tooltip"),
                     Component.translatable("machine.gtceu.me.fluid_export.tooltip"),
-                    Component.translatable("machine.gtceu.me.export.tooltip"),
-                    GTCommonComponents.PART_SHARING_ENABLED)
+                    Component.translatable("machine.gtceu.me.export.tooltip"))
             .register();
 
     public static final MachineDefinition ME_PATTERN_BUFFER = REGISTRATE
@@ -115,7 +109,6 @@ public class GTAEMachines {
                     "AE2 Patterns can utilize anything stored in the §6shared inventory§r widget.",
                     "Link §6Pattern Buffer Proxies§r with a §bdatastick§r to link machines together!")
             .defaultTooltip()
-            .tooltips(GTCommonComponents.PART_SHARING_ENABLED)
             .register();
 
     public static final MachineDefinition ME_PATTERN_BUFFER_PROXY = REGISTRATE
@@ -130,7 +123,6 @@ public class GTAEMachines {
                     "All connected proxies will share the patterns held within the §6original buffer§r.",
                     "Let the factory grow!")
             .defaultTooltip()
-            .tooltips(GTCommonComponents.PART_SHARING_ENABLED)
             .register();
 
     public static void init() {}
