@@ -9,8 +9,8 @@
     "compatibilityLevel": "JAVA_21",
     "plugin": "com.gregtechceu.gtceu.core.mixins.GTMixinPlugin",
     "client": [
-        "jei.RecipesGuiAccessor",
-        "jei.FluidTankRendererMixin"
+        "jei.FluidTankRendererMixin",
+        "jei.RecipesGuiAccessor"
     ],
     "mixins": [
         "jei.FluidHelperMixin"
