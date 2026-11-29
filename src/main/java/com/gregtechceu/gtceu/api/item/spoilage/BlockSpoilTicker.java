@@ -100,7 +100,9 @@ public class BlockSpoilTicker {
     public void tick() {
         long gameTime = this.level.getGameTime();
         this.blockTicks.tick(gameTime, MAX_TICKS_PER_UPDATE, (pos, block) -> {
-
+            if (!level.getBlockState(pos).is(block)) {
+                return;
+            }
             IItemHandlerModifiable handler;
             boolean anyHandlerPresent = false;
 
