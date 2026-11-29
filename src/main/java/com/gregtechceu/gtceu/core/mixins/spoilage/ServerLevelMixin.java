@@ -20,4 +20,11 @@ public class ServerLevelMixin {
         BlockSpoilTicker ticker = BlockSpoilTicker.get((ServerLevel) (Object) this);
         ticker.scheduleInitialTick(blockState.getBlock(), pos, BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
     }
+
+    @Inject(method = "startTickingChunk", at = @At("TAIL"))
+    public void gtceu$startTickingBlockSpoilage(LevelChunk chunk, CallbackInfo ci) {
+        // this is only called on the main thread so we can safely skip telling the main thread to do it for us
+        BlockSpoilTicker ticker = BlockSpoilTicker.get((ServerLevel) (Object) this);
+        ticker.unpackChunkTicks(chunk);
+    }
 }

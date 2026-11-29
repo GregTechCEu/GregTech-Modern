@@ -132,6 +132,11 @@ public class BlockSpoilTicker {
         this.blockTicks.removeContainer(chunk.getPos());
     }
 
+    @ApiStatus.Internal
+    public void unpackChunkTicks(LevelChunk chunk) {
+        chunk.getData(GTAttachmentTypes.SPOILAGE_CHUNK_TICKS).unpack(this.level.getGameTime());
+    }
+
     private boolean isPositionTickingWithEntitiesLoaded(long chunkPos) {
         return level.areEntitiesLoaded(chunkPos) && level.getChunkSource().isPositionTicking(chunkPos);
     }
