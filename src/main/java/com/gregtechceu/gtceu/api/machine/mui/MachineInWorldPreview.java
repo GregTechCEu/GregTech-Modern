@@ -24,6 +24,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.fml.relauncher.Side;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -36,6 +37,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     private PreviewSchemaRenderer schemaRenderer;
     private SchemaWidget schemaWidget;
     private final MetaMachine machine;
+    private final PanelSyncManager psm;
 
     private final Flow mainCol = Flow.col().coverChildren();
 
@@ -47,6 +49,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     public MachineInWorldPreview(MetaMachine machine, PanelSyncManager syncManager) {
         super();
         this.machine = machine;
+        this.psm = syncManager;
 
         if (machine.getLevel().isClientSide()) {
             createSchemaWidget();
@@ -56,6 +59,35 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         padding(2);
         background(GuiTextures.DISPLAY);
         child(mainCol);
+
+        syncManager.registerSyncedAction("preview_modify_auto_output", Side.SERVER,packet -> {
+            boolean fluids = packet.readBoolean();
+            boolean changeDirection = packet.readBoolean();
+            Direction newDirection = changeDirection ? packet.readEnum(Direction.class) : null;
+            boolean toggleEnabled = packet.readBoolean();
+
+            var autoOutput = machine.getTrait(AutoOutputTrait.class);
+            if (autoOutput == null) return;
+
+            if (changeDirection) {
+                if (fluids) autoOutput.setFluidOutputDirection(newDirection);
+                else autoOutput.setItemOutputDirection(newDirection);
+            }
+
+            if (toggleEnabled) {
+                if (fluids) autoOutput.setAutoOutputFluids(!autoOutput.isAutoOutputFluids());
+                else autoOutput.setAutoOutputItems(!autoOutput.isAutoOutputItems());
+            }
+        });
+    }
+
+    private void sendUpdatePacket(boolean fluids, @Nullable Direction newSide, boolean toggleEnabled) {
+        psm.callSyncedAction("preview_modify_auto_output", buf -> {
+            buf.writeBoolean(fluids);
+            buf.writeBoolean(newSide != null);
+            if (newSide != null) buf.writeEnum(newSide);
+            buf.writeBoolean(toggleEnabled);
+        });
     }
 
     private void createSchemaWidget() {
@@ -78,8 +110,6 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     }
 
     private IGuiAction.MouseReleased getAutoOutputHandler() {
-        AutoOutputTrait autoOutputTrait = machine.getTrait(AutoOutputTrait.class);
-
         return (ctx, m) -> {
 
             if (lastTraceHit != null && lastTraceHit.getType() == HitResult.Type.BLOCK && lastTraceHit.getDirection() != selectedSide) {
@@ -89,24 +119,24 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                 return false;
             }
 
-            if (autoOutputTrait == null) return false;
+            if (lastTraceHit == null || lastTraceHit.getType() != HitResult.Type.BLOCK) return false;
 
             if (m == InputConstants.MOUSE_BUTTON_LEFT) {
                 leftClickCount += 1;
 
                 if (leftClickCount == 1) {
-                    autoOutputTrait.setItemOutputDirection(selectedSide);
+                    sendUpdatePacket(false, selectedSide, false);
                 } else if (leftClickCount >= 2) {
-                    autoOutputTrait.setAutoOutputItems(autoOutputTrait.isAutoOutputItems());
+                    sendUpdatePacket(false, null, true);
                 }
 
             } else if (m == InputConstants.MOUSE_BUTTON_RIGHT) {
                 rightClickCount += 1;
 
                 if (rightClickCount == 1) {
-                    autoOutputTrait.setFluidOutputDirection(selectedSide);
+                    sendUpdatePacket(true, selectedSide, false);
                 } else if (rightClickCount >= 2) {
-                    autoOutputTrait.setAutoOutputFluids(autoOutputTrait.isAutoOutputFluids());
+                    sendUpdatePacket(true, null, true);
                 }
             }
 
