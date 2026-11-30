@@ -190,7 +190,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         return allowFluidInputFromOutputSide;
     }
 
-    public void setAllowAutoOutputItems(boolean allow) {
+    public void setAutoOutputItems(boolean allow) {
         if (supportsAutoOutputItems()) {
             this.autoOutputItems = allow;
             syncDataHolder.markClientSyncFieldDirty("autoOutputItems");
@@ -198,7 +198,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         }
     }
 
-    public void setAllowAutoOutputFluids(boolean allow) {
+    public void setAutoOutputFluids(boolean allow) {
         if (supportsAutoOutputFluids()) {
             this.autoOutputFluids = allow;
             syncDataHolder.markClientSyncFieldDirty("autoOutputFluids");
@@ -394,11 +394,11 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
 
         } else {
             if (getItemOutputDirection() == gridSide) {
-                setAllowAutoOutputItems(!isAutoOutputItems());
+                setAutoOutputItems(!isAutoOutputItems());
                 hasChanged = true;
             }
             if (getFluidOutputDirection() == gridSide) {
-                setAllowAutoOutputFluids(!isAutoOutputFluids());
+                setAutoOutputFluids(!isAutoOutputFluids());
                 hasChanged = true;
             }
         }

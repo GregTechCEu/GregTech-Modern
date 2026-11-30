@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
+import brachy.modularui.drawable.GuiTextures;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
@@ -30,7 +31,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Consumer;
 
 @Accessors(fluent = true)
@@ -67,6 +70,8 @@ public class MachineUIPanelBuilder {
 
     private final MetaMachine machine;
 
+    private final List<MachineUIPage> pages = new ArrayList<>();
+
     @Getter
     private Consumer<Flow> leftConfigurators = (f) -> {};
     @Getter
@@ -77,9 +82,21 @@ public class MachineUIPanelBuilder {
         this.machine = machine;
     }
 
+    /**
+     * Adds a page to the machine UI
+     */
+    public MachineUIPanelBuilder uiPage(MachineUIPage page) {
+        pages.add(page);
+        return this;
+    }
+
     public MachineUIPanel build(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        if (hasEIOWidget) {
+            pages.add(0, new MachineUIPage(GuiTextures.GEAR, MachineInWorldPreview::new));
+        }
+
         var panel = new MachineUIPanel(machine, data, syncManager, settings, attachInventory, addTitleBar, drawGTLogo,
-                gtLogoTexture, hasEIOWidget);
+                gtLogoTexture, pages);
 
         var attachLeft = panel.getLeftConfiguratorPanel();
         var attachRight = panel.getRightConfiguratorPanel();

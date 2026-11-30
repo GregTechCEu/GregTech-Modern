@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
-import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.UITexture;
@@ -22,10 +21,13 @@ import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.Objects;
+
 public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
 
-    public static final int DEFAULT_CONTENT_WIDTH = 169;
-    public static final int DEFAULT_CONTENT_HEIGHT = 77;
+    public static final int DEFAULT_CONTENT_WIDTH = 168;
+    public static final int DEFAULT_CONTENT_HEIGHT = 76;
 
     private final MetaMachine machine;
     @Getter
@@ -35,11 +37,13 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
     @Getter
     protected final ParentWidget<?> mainContents;
 
-    protected final @Nullable IPanelHandler previewWidgetPanelHandler;
+    protected final ParentWidget<?>[] pages;
+    protected final IDrawable[] pageButtonTextures;
+    protected int selectedPage = -1;
 
     public MachineUIPanel(MetaMachine machine, PosGuiData data, PanelSyncManager syncManager, UISettings settings,
                           boolean attachPlayerInventory,
-                          boolean addTitleBar, boolean drawGTLogo, UITexture gtLogoTexture, boolean displayEIOWidget) {
+                          boolean addTitleBar, boolean drawGTLogo, UITexture gtLogoTexture, List<MachineUIPage> pages) {
         super(machine.getDefinition().getId().getPath());
         this.machine = machine;
 
@@ -60,21 +64,29 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         leftConfiguratorPanel = createLeftConfiguratorPanel(themeBackground);
         rightConfiguratorPanel = createRightConfiguratorBackground(themeBackground);
 
-        if (displayEIOWidget) {
+        this.pageButtonTextures = pages.stream().map(MachineUIPage::tabButtonIcon).toArray(IDrawable[]::new);
+        this.pages = pages.stream().map(v -> v.pageSupplier().apply(machine, syncManager)).toArray(ParentWidget[]::new);
+
+        if (!pages.isEmpty()) {
             tabTogglePanel = createTabButtonPanel(themeBackground);
-            previewWidgetPanelHandler = syncManager.syncedPanel("world_preview_panel", true,
-                    (psm, sync) -> new MachineInWorldPreview(machine, psm));
         } else {
             tabTogglePanel = null;
-            previewWidgetPanelHandler = null;
         }
 
         Flow panelContents = Flow.col().coverChildren().collapseDisabledChildren();
         panelContents.margin(4);
         mainContents = new ParentWidget<>()
-                .coverChildren(DEFAULT_CONTENT_WIDTH, DEFAULT_CONTENT_HEIGHT);
+                .coverChildren(DEFAULT_CONTENT_WIDTH, DEFAULT_CONTENT_HEIGHT)
+                .setEnabledIf(v -> selectedPage == -1);
 
         panelContents.child(mainContents);
+
+        for (int i = 0; i < this.pages.length; i++) {
+            var page = this.pages[i];
+            int finalI = i;
+            page.setEnabledIf(w -> selectedPage == finalI);
+            panelContents.child(page);
+        }
 
         if (attachPlayerInventory) {
             panelContents.childPadding(2);
@@ -89,8 +101,8 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         }
 
         if (drawGTLogo) {
-            panelContents.child(new IDrawable.DrawableWidget(gtLogoTexture)
-                    .right(7).bottom(7 + (attachPlayerInventory ? 78 : 0)).decoration());
+            mainContents.child(new IDrawable.DrawableWidget(gtLogoTexture)
+                    .right(4).bottom(3).decoration());
         }
 
         coverChildren();
@@ -101,7 +113,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
     }
 
     private Flow createTabButtonPanel(UITexture themeBackground) {
-        return Flow.col()
+        var tabs = Flow.col()
                 .coverChildren()
                 .rightRel(1.0f)
                 .padding(4, 2, 4, 4)
@@ -110,15 +122,21 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .childPadding(2)
                 .excludeAreaInRecipeViewer()
                 .background(themeBackground.getSubArea(0f, 0f, 0.75f, 1.0f))
-                .child(new ToggleButton()
-                        .value(new BoolValue.Dynamic(
-                                () -> previewWidgetPanelHandler != null && previewWidgetPanelHandler.isPanelOpen(),
-                                (b) -> {
-                                    if (previewWidgetPanelHandler != null) previewWidgetPanelHandler.togglePanel();
-                                }))
-                        .size(16)
-                        .overlay(GuiTextures.GEAR))
                 .decoration();
+
+        for (int i=0; i<pages.length; i++) {
+            int finalI = i;
+            tabs.child(new ToggleButton()
+                    .value(new BoolValue.Dynamic(
+                            () -> selectedPage == finalI,
+                            (b) -> {
+                                if (b) selectedPage = finalI;
+                                else selectedPage = -1;
+                            }))
+                    .size(16)
+                    .overlay(pageButtonTextures[i]));
+        }
+        return tabs;
     }
 
     private Flow createLeftConfiguratorPanel(UITexture themeBackground) {

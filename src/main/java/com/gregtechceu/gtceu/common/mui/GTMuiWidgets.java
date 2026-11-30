@@ -229,12 +229,12 @@ public class GTMuiWidgets {
     }
 
     public static ToggleButton createAutoOutputItemButton(AutoOutputTrait autoOutput) {
-        return createToggleButton(autoOutput::isAutoOutputItems, autoOutput::setAllowAutoOutputItems,
+        return createToggleButton(autoOutput::isAutoOutputItems, autoOutput::setAutoOutputItems,
                 GTGuiTextures.BUTTON_ITEM_OUTPUT, "gtceu.gui.item_auto_output");
     }
 
     public static ToggleButton createAutoOutputFluidButton(AutoOutputTrait autoOutput) {
-        return createToggleButton(autoOutput::isAutoOutputFluids, autoOutput::setAllowAutoOutputFluids,
+        return createToggleButton(autoOutput::isAutoOutputFluids, autoOutput::setAutoOutputFluids,
                 GTGuiTextures.BUTTON_FLUID_OUTPUT, "gtceu.gui.fluid_auto_output");
     }
 
