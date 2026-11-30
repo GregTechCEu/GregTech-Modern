@@ -259,7 +259,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                                   UISettings settings) {
         var channelManager = syncManager.syncedPanel(
                 "channelManager." + data.getSide().getName().toLowerCase(Locale.ROOT), true,
-                (sm, sh) -> createChannelManagerPanel(data, sm, settings));
+                (sm, sh) -> createChannelManagerPanel(data, sm, settings, column));
 
         var colorSyncer = new IntSyncValue(this::getColor);
         EnumSyncValue<IO> ioSync = new EnumSyncValue<>(IO.class, this::getIo, this::setIo).allowC2S();
@@ -367,12 +367,19 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     }
 
     protected ModularPanel<?> createChannelManagerPanel(GuiData data, PanelSyncManager syncManager,
-                                                        UISettings settings) {
+                                                        UISettings settings, Flow parentFlow) {
         var panel = new Dialog<>("channel_manager")
                 .disablePanelsBelow(false)
                 .draggable(true)
                 .closeOnOutOfBoundsClick(true)
+//                .excludeAreaInRecipeViewer(true)
                 .child(GTMuiWidgets.createTitleBar(this::getAttachItem, 176, GTGuiTextures.BACKGROUND));
+
+        if(syncManager.isClient()){
+            panel.relative(parentFlow.getPanel())
+                    .leftRel(1f)
+                    .top(0);
+        }
 
         MutableSingletonList<String> searchString = new MutableSingletonList<>("");
         var searchSync = SyncHandlers.string(searchString::get, searchString::set)
