@@ -65,7 +65,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         rightConfiguratorPanel = createRightConfiguratorBackground(themeBackground);
 
         this.pageButtonTextures = pages.stream().map(MachineUIPage::tabButtonIcon).toArray(IDrawable[]::new);
-        this.pages = pages.stream().map(v -> v.pageSupplier().apply(machine, syncManager)).toArray(ParentWidget[]::new);
+        this.pages = pages.stream().map(v -> v.pageSupplier().buildPage(machine, data, syncManager, settings)).toArray(ParentWidget[]::new);
 
         if (!pages.isEmpty()) {
             tabTogglePanel = createTabButtonPanel(themeBackground);
