@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.mui;
 
+import brachy.modularui.widgets.dynamic.DynamicWidget;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -436,15 +437,17 @@ public class GTMuiWidgets {
                                                     PanelSyncManager syncManager, UISettings settings) {
         if (!(cover instanceof IMuiCover muiCover)) return null;
         IPanelHandler panelHandler = syncManager.syncedPanel(
-                cover.getAttachItem().getItem() + "." + cover.attachedSide.name().toLowerCase(Locale.ROOT), true,
+                cover.getAttachItem().getItem() + "." + cover.attachedSide.getSerializedName(), true,
                 (sm, sh) -> muiCover.buildUI(data, sm, settings)
                         .closeOnOutOfBoundsClick(true));
+
         return flow.child(new ButtonWidget<>()
                 .overlay(new ItemDrawable(cover.getAttachItem()).asIcon().size(14))
                 .tooltip(r -> {
                     r.addFromItem(cover.getAttachItem());
                     r.addLine(
-                            Component.translatable("gui.gtceu.cover.direction", cover.attachedSide.getSerializedName())
+                            Component.translatable("gui.gtceu.cover.direction",
+                                            Component.translatable("gtceu.direction.tooltip." + cover.attachedSide.getSerializedName()))
                                     .withStyle(ChatFormatting.DARK_PURPLE));
                 })
                 .onMousePressed((context, button) -> {

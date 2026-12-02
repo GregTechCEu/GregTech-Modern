@@ -1,17 +1,12 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
+import brachy.modularui.drawable.SchemaRenderer;
 import brachy.modularui.drawable.schema.*;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
-import brachy.modularui.screen.viewport.GuiContext;
-import brachy.modularui.theme.WidgetTheme;
-import brachy.modularui.utils.MatrixUtils;
-import brachy.modularui.value.sync.ItemSlotSyncHandler;
-import brachy.modularui.widget.sizer.Area;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
-import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -21,9 +16,6 @@ import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
@@ -33,31 +25,24 @@ import brachy.modularui.utils.Color;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.SchemaWidget;
-import brachy.modularui.widgets.layout.Flow;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.fml.relauncher.Side;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector3fc;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
 
-    private PreviewSchemaRenderer schemaRenderer;
+    private SchemaRenderer schemaRenderer;
     private final MetaMachine machine;
     private final PanelSyncManager psm;
     private final PosGuiData data;
 
     private @Nullable Direction selectedSide = null;
-    private @Nullable BlockHitResult lastTraceHit = null;
     private int leftClickCount = 0;
     private int rightClickCount = 0;
 
@@ -184,24 +169,21 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         });
     }
 
+    private final BlockHighlight selectedHighlight = new BlockHighlight(Color.LIGHT_GREEN.main, false, 0.1f);
+    private final BlockHighlight hoverHighlight = new BlockHighlight(Color.WHITE.main, false, 0.1f);
+
     private void createSchemaWidget() {
-        List<BlockPos> positions = new ArrayList<>();
-        positions.add(machine.getBlockPos());
 
-        for (var dir : Direction.values()) {
-            positions.add(machine.getBlockPos().relative(dir));
-        }
-
-        this.schemaRenderer = new PreviewSchemaRenderer(new PosListSchema(machine.getLevel(), List.of(machine.getBlockPos())) {
+        this.schemaRenderer = new SchemaRenderer(BoxSchema.of(machine.getLevel(), machine.getBlockPos(), 1)) {
             @Override
-            public Vector3fc getFocus() {
-                return machine.getBlockPos().getCenter().toVector3f();
+            protected boolean validateRayIntersection(BlockPos pos, BlockState blockState, @Nullable FluidState fluidState) {
+                return super.validateRayIntersection(pos, blockState, fluidState) && pos.equals(machine.getBlockPos());
             }
+        };
 
-            @Override
-            public BlockPos getOrigin() {
-                return machine.getBlockPos();
-            }
+        schemaRenderer.highlightRenderer(hoverHighlight);
+        schemaRenderer.renderAdditional(pose -> {
+            if (selectedSide != null) selectedHighlight.renderHighlight(pose, machine.getBlockPos(), selectedSide, schemaRenderer.camera().pos());
         });
 
         IGuiAction.MouseReleased selectSide = getAutoOutputHandler();
@@ -216,6 +198,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     private IGuiAction.MouseReleased getAutoOutputHandler() {
         return (ctx, m) -> {
 
+            BlockHitResult lastTraceHit = schemaRenderer.lastRayTrace();
             if (lastTraceHit != null && lastTraceHit.getType() == HitResult.Type.BLOCK && lastTraceHit.getDirection() != selectedSide) {
                 selectedSide = lastTraceHit.getDirection();
                 leftClickCount = 0;
@@ -257,103 +240,5 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
 
             return false;
         };
-    }
-
-    private class PreviewSchemaRenderer extends BaseSchemaRenderer {
-
-        private final BlockHighlight selectedHighlight = new BlockHighlight(Color.LIGHT_GREEN.main, false, 0.1f);
-        private final BlockHighlight hoverHighlight = new BlockHighlight(Color.WHITE.main, false, 0.1f);
-
-        public PreviewSchemaRenderer(ISchema schema) {
-            super(schema);
-        }
-
-        @Override
-        public boolean doRayTrace() {
-            return true;
-        }
-
-        @Override
-        protected void setupCamera(int width, int height) {
-            // setup viewport and clear GL buffers
-            int clearColor = getClearColor();
-            RenderSystem.clearColor(Color.getRedF(clearColor), Color.getGreenF(clearColor), Color.getBlueF(clearColor), Color.getAlphaF(clearColor));
-            RenderSystem.backupProjectionMatrix();
-
-            float near = 0.05f;
-            float far = 10000.0f;
-            float fovY = 60.0f * Mth.DEG_TO_RAD; // Field of view in the Y direction
-            float aspect = (float) width / height; // width and height are the dimensions of your window
-            float top = -near * (float) Math.tan(fovY * 0.5);
-            float bottom = -top;
-            float left = aspect * bottom;
-            float right = aspect * top;
-            Matrix4f projection = new Matrix4f();
-            if (isIsometric()) {
-                projection.setOrtho(left, right, bottom, top, near, far);
-                RenderSystem.setProjectionMatrix(projection, VertexSorting.ORTHOGRAPHIC_Z);
-            } else {
-                projection.setPerspective(fovY, aspect, near, far);
-                RenderSystem.setProjectionMatrix(projection, VertexSorting.byDistance(camera().pos()));
-            }
-
-            // set up model view matrix
-            PoseStack modelViewStack = RenderSystem.getModelViewStack();
-            modelViewStack.pushPose();
-            modelViewStack.setIdentity();
-
-            if (isIsometric()) {
-                // see GameRenderer:935
-                // Vanilla uses a -2000 z translation for isometric rendering
-                modelViewStack.translate(0.0f, 0.0f, -2000.0f);
-            }
-            MatrixUtils.lookAt(modelViewStack, this.camera().pos(), this.camera().lookAt());
-            modelViewStack.translate(camera().pos().x, camera().pos().y, camera().pos().z);
-            RenderSystem.applyModelViewMatrix();
-
-            this.projection().set(RenderSystem.getModelViewMatrix());
-            this.projection().translate(-this.camera().pos().x, -this.camera().pos().y, -this.camera().pos().z);
-            RenderSystem.getProjectionMatrix().mul(this.projection(), this.projection());
-        }
-
-        @Override
-        public void draw(GuiContext context, int x, int y, int width, int height, WidgetTheme widgetTheme) {
-            int mouseX = context.getMouseX();
-            int mouseY = context.getMouseY();
-
-            context.getGraphics().flush();
-            context.graphicsPose().pushPose();
-
-            Matrix4f pose = context.getLastGraphicsPose();
-            Vector3f min = pose.transformPosition(x, y, 0, new Vector3f());
-            Vector3f max = pose.transformPosition(x + width, y + height, 0, new Vector3f());
-            int vx = Mth.floor(Math.min(min.x, max.x));
-            int vy = Mth.floor(Math.min(min.y, max.y));
-            int vw = Mth.ceil(Math.abs(max.x - min.x));
-            int vh = Mth.ceil(Math.abs(max.y - min.y));
-            this.viewport.calculateOpenGLViewportFromRectangle(vx, vy, vw, vh);
-            this.viewport.applyViewport();
-
-            setupCamera(width, height);
-            renderWorld(context.getGraphics().bufferSource(), context.getRenderPartialTicks());
-
-            if (doRayTrace() || captureDebugInfo()) {
-                BlockHitResult result = null;
-                if (Area.isInside(x, y, width, height, mouseX, mouseY)) {
-                    result = rayTrace(mouseX, mouseY, width, height);
-                }
-                if (result != null && result.getType() == HitResult.Type.BLOCK) {
-                    hoverHighlight.renderHighlight(createWorldRenderPose(), result, camera().pos());
-                }
-                lastTraceHit = result;
-            }
-
-            if (selectedSide != null) {
-                selectedHighlight.renderHighlight(createWorldRenderPose(), machine.getBlockPos(), selectedSide, camera().pos());
-            }
-
-            resetCamera();
-            context.graphicsPose().popPose();
-        }
     }
 }
