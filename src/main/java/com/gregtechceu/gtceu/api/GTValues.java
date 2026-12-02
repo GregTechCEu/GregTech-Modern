@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api;
 
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
@@ -160,7 +161,7 @@ public class GTValues {
     public static final Int2ObjectFunction<Component> MAX_PLUS_FORMAT_COMP = (value) -> Component.literal("MAX")
             .withStyle(BOLD).withStyle(TooltipHelper.RAINBOW_HSL)
             .append(Component.literal("+").withStyle(YELLOW, BOLD))
-            .append(Component.literal(String.valueOf(value)).withStyle(RED, BOLD));
+            .append(GTCommonComponents.formattedNumber(value).withStyle(RED, BOLD));
 
     /**
      * Formatted components for the voltage short names

@@ -27,12 +27,14 @@ import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
@@ -342,13 +344,13 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
             MutableComponent data;
 
             if (fluidCoolantDemand.getIntValue() > 0) {
-                data = FormattingUtil.prepend("common.gtceu.millibucket", fluidCoolantDemand.getIntValue())
-                        .withStyle(ChatFormatting.YELLOW).append(" ");
+                data = GTCommonComponents.milliBuckets(fluidCoolantDemand.getIntValue())
+                        .withStyle(ChatFormatting.YELLOW);
 
                 Component coolantName = Component.translatable("gui.gtceu.machine.hpca.info.coolant_name")
                         .withStyle(ChatFormatting.YELLOW);
 
-                data.append(coolantName);
+                data.append(CommonComponents.SPACE).append(coolantName);
             } else {
                 data = Component.literal("0").withStyle(ChatFormatting.GREEN);
             }

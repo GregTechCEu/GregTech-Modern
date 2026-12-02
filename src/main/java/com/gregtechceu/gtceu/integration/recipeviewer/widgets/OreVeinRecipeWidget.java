@@ -187,17 +187,17 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
 
     public static String getOreName(GTOreDefinition oreDefinition) {
         ResourceLocation id = ClientProxy.CLIENT_ORE_VEINS.inverse().get(oreDefinition);
-        return "gtceu.jei.ore_vein." + id.getPath();
+        return id.toLanguageKey("ore_vein");
     }
 
     public static String getFluidName(BedrockFluidDefinition fluid) {
         ResourceLocation id = ClientProxy.CLIENT_FLUID_VEINS.inverse().get(fluid);
-        return "gtceu.jei.bedrock_fluid." + id.getPath();
+        return id.toLanguageKey("bedrock_fluid");
     }
 
     public static String getBedrockOreName(BedrockOreDefinition oreDefinition) {
         ResourceLocation id = ClientProxy.CLIENT_BEDROCK_ORE_VEINS.inverse().get(oreDefinition);
-        return "gtceu.jei.bedrock_ore." + id.getPath();
+        return id.toLanguageKey("bedrock_ore");
     }
 
     private static String veinYield(BedrockFluidDefinition fluidDefinition) {
