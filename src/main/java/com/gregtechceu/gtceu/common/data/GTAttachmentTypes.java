@@ -31,7 +31,7 @@ public class GTAttachmentTypes {
     @ApiStatus.Internal
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LevelChunkTicks<Block>>> SPOILAGE_CHUNK_TICKS = ATTACHMENT_TYPES
             .register("spoilage_chunk_ticks", () -> AttachmentType.builder(() -> new LevelChunkTicks<Block>())
-                    .serialize(BlockSpoilTicker.ChunkTickSerialiser.INSTANCE).build());
+                    .serialize(BlockSpoilTicker.ChunkTickSerializer.INSTANCE).build());
 
     public static void init(IEventBus modBus) {
         ATTACHMENT_TYPES.register(modBus);

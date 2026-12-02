@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.LevelAttached;
@@ -15,11 +16,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.ticks.*;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -42,8 +45,7 @@ public class BlockSpoilTicker {
     public static final long UPDATE_FREQUENCY = 10;
     public static final long INITIAL_TICK_DELAY = 5;
 
-    private static final Set<Class<? extends Block>> BLACKLISTED_BLOCKS = ReferenceOpenHashSet
-            .of(MetaMachineBlock.class);
+    private static final Set<Class<? extends Block>> BLACKLISTED_BLOCKS = ReferenceOpenHashSet.of(MetaMachineBlock.class);
 
     public static BlockSpoilTicker get(ServerLevel level) {
         return TICKERS.get(level);
@@ -71,14 +73,20 @@ public class BlockSpoilTicker {
     }
 
     @ApiStatus.Internal
-    public void scheduleInitialTick(Block block, BlockPos pos, long delay, TickPriority priority) {
-        if (BLACKLISTED_BLOCKS.stream().anyMatch(v -> v.isAssignableFrom(block.getClass()))) return;
+    public void scheduleInitialTick(BlockState state, BlockPos pos) {
+        // assume this method is only called on positions that are loaded because it's internal and all callers check the position is loaded
+        if (!canAddBlockTicker(state)) return;
 
+        Block block = state.getBlock();
         if (this.blockTicks.hasScheduledTick(pos, block)) {
             return;
         }
 
-        this.scheduleTick(block, pos, delay, priority);
+        this.innerScheduleInitialTick(block, pos);
+    }
+
+    private void innerScheduleInitialTick(Block block, BlockPos pos) {
+        this.scheduleTick(block, pos, BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
     }
 
     @ApiStatus.Internal
@@ -92,7 +100,9 @@ public class BlockSpoilTicker {
     public void tick() {
         long gameTime = this.level.getGameTime();
         this.blockTicks.tick(gameTime, MAX_TICKS_PER_UPDATE, (pos, block) -> {
-
+            if (!level.getBlockState(pos).is(block)) {
+                return;
+            }
             IItemHandlerModifiable handler;
             boolean anyHandlerPresent = false;
 
@@ -118,8 +128,19 @@ public class BlockSpoilTicker {
     }
 
     private @Nullable IItemHandlerModifiable resolveHandler(Level level, BlockPos pos, @Nullable Direction side) {
-        var cap = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
-        return cap instanceof IItemHandlerModifiable m ? m : null;
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        return handler instanceof IItemHandlerModifiable m ? m : null;
+    }
+
+    @SuppressWarnings("RedundantIfStatement") // neater this way
+    private static boolean canAddBlockTicker(BlockState state) {
+        if (state.isAir()) return false;
+
+        final Block block = state.getBlock();
+        if (BLACKLISTED_BLOCKS.stream().anyMatch(v -> v.isAssignableFrom(block.getClass()))) return false;
+        if (!GTCapabilityHelper.isBlockRegistered(Capabilities.ItemHandler.BLOCK, block)) return false;
+
+        return true;
     }
 
     @ApiStatus.Internal
@@ -132,13 +153,25 @@ public class BlockSpoilTicker {
         this.blockTicks.removeContainer(chunk.getPos());
     }
 
+    @ApiStatus.Internal
+    public void unpackChunkTicks(LevelChunk chunk) {
+        chunk.getData(GTAttachmentTypes.SPOILAGE_CHUNK_TICKS).unpack(this.level.getGameTime());
+
+        // add any tickers we didn't previously know of
+        chunk.findBlocks(BlockSpoilTicker::canAddBlockTicker, (state, pos) -> {
+            return canAddBlockTicker(state) && !this.blockTicks.hasScheduledTick(pos, state.getBlock());
+        }, (pos, state) -> {
+            this.innerScheduleInitialTick(state.getBlock(), pos);
+        });
+    }
+
     private boolean isPositionTickingWithEntitiesLoaded(long chunkPos) {
         return level.areEntitiesLoaded(chunkPos) && level.getChunkSource().isPositionTicking(chunkPos);
     }
 
-    public static class ChunkTickSerialiser implements IAttachmentSerializer<ListTag, LevelChunkTicks<Block>> {
+    public static class ChunkTickSerializer implements IAttachmentSerializer<ListTag, LevelChunkTicks<Block>> {
 
-        public static final ChunkTickSerialiser INSTANCE = new ChunkTickSerialiser();
+        public static final ChunkTickSerializer INSTANCE = new ChunkTickSerializer();
 
         @Override
         public LevelChunkTicks<Block> read(IAttachmentHolder holder, ListTag tag, HolderLookup.Provider provider) {
