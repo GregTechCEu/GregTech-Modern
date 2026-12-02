@@ -1200,7 +1200,7 @@ public class GTPlaceholders {
             GTCreateIntegration.initPlaceholders();
         }
 
-        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.PLACEHOLDERS, Placeholder.class));
+        ModLoader.get().postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.PLACEHOLDERS, Placeholder.class));
         GTRegistries.PLACEHOLDERS.freeze();
     }
 

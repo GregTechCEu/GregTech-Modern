@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.events.ModifyMachineEvent;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
@@ -30,7 +30,8 @@ import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
-import com.gregtechceu.gtceu.integration.kjs.events.ModifyMachineEventJS;
+import com.gregtechceu.gtceu.integration.kjs.events.modification.ModifyMachineEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.utils.data.RuntimeBlockstateProvider;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -49,7 +50,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.ModLoader;
 
 import brachy.modularui.theme.ThemeAPI;
 import com.tterrag.registrate.AbstractRegistrate;
@@ -94,6 +95,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     protected final BiFunction<BlockBehaviour.Properties, DEFINITION, MetaMachineBlock> blockFactory;
     protected final BiFunction<MetaMachineBlock, Item.Properties, MetaMachineItem> itemFactory;
+    @Getter
     protected MachineInstanceFactory<MACHINE> instanceFactory;
 
     protected final Function<ResourceLocation, DEFINITION> definition;
@@ -678,11 +680,12 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     @HideFromJS
     public DEFINITION register() {
-        ModifyMachineEvent event = new ModifyMachineEvent(this);
-        FMLJavaModLoadingContext.get().getModEventBus().post(event);
+        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
+        ModLoader.get().postEventWrapContainerInModOrder(event);
         if (GTCEu.Mods.isKubeJSLoaded()) {
-            KJSCallWrapper.fireKJSEvent(event);
+            GTKubeJSEventHooks.machineModification(event);
         }
+
         this.registrate.object(name);
         var definition = createDefinition();
 
@@ -859,7 +862,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
             }
         }
 
-        public static void fireKJSEvent(ModifyMachineEvent event) {
+        public static void fireKJSEvent(ContentModificationEvent.Machine event) {
             GTCEuStartupEvents.MACHINE_MODIFICATION.post(new ModifyMachineEventJS(event));
         }
     }

@@ -2,10 +2,12 @@ package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 
 import net.minecraftforge.fml.ModLoader;
@@ -42,7 +44,18 @@ public class GTRecipeCategories {
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.RECIPE_CATEGORIES.getRegistryName());
         }
-        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_CATEGORIES, GTRecipeCategory.class));
+
+        ModLoader.get()
+                .postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_CATEGORIES, GTRecipeCategory.class));
+
+        for (GTRecipeCategory category : GTRegistries.RECIPE_CATEGORIES) {
+            var event = new ContentModificationEvent.RecipeCategory(category);
+            ModLoader.get().postEventWrapContainerInModOrder(event);
+            if (GTCEu.Mods.isKubeJSLoaded()) {
+                GTKubeJSEventHooks.recipeCategoryModification(event);
+            }
+        }
+
         GTRegistries.RECIPE_CATEGORIES.freeze();
     }
 

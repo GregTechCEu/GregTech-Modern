@@ -47,7 +47,7 @@ public final class SyncedKeyMappings {
         if (GTCEu.isClientSide()) {
             MinecraftForge.EVENT_BUS.register(SyncedKeyMapping.class);
         }
-        ModLoader.get().postEvent(new SyncedKeyMappingEvent());
+        ModLoader.get().postEventWrapContainerInModOrder(new SyncedKeyMappingEvent());
     }
 
     private SyncedKeyMappings() {}
