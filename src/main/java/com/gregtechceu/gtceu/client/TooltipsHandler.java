@@ -60,9 +60,8 @@ public class TooltipsHandler {
 
         Either<Material, MaterialEntry> material = HazardProperty.getValidHazardMaterial(stack);
         if (material != null) {
-            return;
+            GTUtil.appendHazardTooltips(material.map(UnaryOperator.identity(), MaterialEntry::material), tooltips);
         }
-        GTUtil.appendHazardTooltips(material.map(UnaryOperator.identity(), MaterialEntry::material), tooltips);
     }
 
     public static void appendFluidTooltips(FluidStack fluidStack, Consumer<Component> tooltips, TooltipFlag flag) {

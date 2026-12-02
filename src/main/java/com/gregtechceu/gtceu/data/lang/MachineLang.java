@@ -198,22 +198,22 @@ public class MachineLang {
 
         /// Miners (& Large Miners)
 
-        provider.addMultiLang("gui.gtceu.machine.miner.silk_touch.enabled",
+        provider.addMultiLang("gui.gtceu.machine.large_miner.silk_touch.enabled",
                 "Silk Touch Enabled: Click to Disable.",
                 "Switching requires an idle machine.");
-        provider.addMultiLang("gui.gtceu.machine.miner.silk_touch.disabled",
+        provider.addMultiLang("gui.gtceu.machine.large_miner.silk_touch.disabled",
                 "Silk Touch Disabled: Click to Enable.",
                 "Switching requires an idle machine.");
-        provider.addMultiLang("gui.gtceu.machine.miner.chunk_mode.enabled",
+        provider.addMultiLang("gui.gtceu.machine.large_miner.chunk_mode.enabled",
                 "Chunk Mode Enabled: Click to Disable.",
                 "Switching requires an idle machine.");
-        provider.addMultiLang("gui.gtceu.machine.miner.chunk_mode.disabled",
+        provider.addMultiLang("gui.gtceu.machine.large_miner.chunk_mode.disabled",
                 "Chunk Mode Disabled: Click to Enable.",
                 "Switching requires an idle machine.");
 
+        provider.add("machine.gtceu.large_miner.chunk_mode", "Chunk Mode");
+        provider.add("machine.gtceu.large_miner.silk_touch", "Silk Touch Mode");
         provider.add("machine.gtceu.miner.working_area", "§bWorking Area: §f%sx%s");
-        provider.add("machine.gtceu.miner.chunk_mode", "Chunk Mode");
-        provider.add("machine.gtceu.miner.silk_touch", "Silk Touch Mode");
         provider.add("machine.gtceu.miner.working_area_chunks", "§bWorking Area: §f%sx%s Chunks");
         provider.add("machine.gtceu.miner.working_area_max", "§bMax Working Area: §f%sx%s");
         provider.add("machine.gtceu.miner.working_area_chunks_max", "§bMax Working Area: §f%sx%s Chunks");
@@ -274,7 +274,7 @@ public class MachineLang {
         /// Fisher
         provider.addMultiLang("gui.gtceu.machine.fisher.fisher_mode",
                 "Toggle junk items",
-                "Off costs 2 string per operation");
+                "Having this disabled costs 2 string per operation");
 
         /// Drums
         provider.add("machine.gtceu.drum.enable_output", "Will drain Fluid to downward adjacent Tanks");
@@ -301,22 +301,6 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.primitive_water_pump.production", "Production: %s mB/s");
         provider.add("gui.gtceu.machine.primitive_water_pump.description",
                 "The Primitive Water Pump is a pre-Steam Era multiblock that collects water once per second, depending on the Biome it is in. It can use a Pump, ULV, or LV Output Hatch, increasing the amount of water per tier. Follows the formula: Biome Coefficient * Hatch Multiplier.");
-        provider.addMultiLang("gui.gtceu.machine.primitive_water_pump.extra1",
-                "Biome Coefficient:",
-                "  Ocean, River: 1000 mB/s",
-                "  Swamp: 800 mB/s",
-                "  Jungle: 350 mB/s",
-                "  Snowy: 300 mB/s",
-                "  Plains, Forest: 250 mB/s",
-                "  Taiga: 175 mB/s",
-                "  Beach: 170 mB/s",
-                "  Other: 100 mB/s");
-        provider.addMultiLang("gui.gtceu.machine.primitive_water_pump.extra2",
-                "Hatch Multipliers:",
-                "  Pump Hatch: 1x",
-                "  ULV Output Hatch: 2x",
-                "  LV Output Hatch: 4x",
-                "While raining in the Pump's Biome, the total water production will be increased by 50%%.");
 
         // Electric Blast Furnace
         provider.add("gui.gtceu.machine.electric_blast_furnace.max_temp", "Heat Capacity: %s");

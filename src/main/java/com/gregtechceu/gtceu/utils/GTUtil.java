@@ -658,9 +658,9 @@ public class GTUtil {
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
                     Component.translatable("enchantment.level." + (effect.getAmplifier() + 1))
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
-                    Component.literal(String.valueOf(effect.getDuration()))
+                    GTCommonComponents.formattedNumber(effect.getDuration())
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)),
-                    Component.literal(String.valueOf(100 * probability))
+                    GTCommonComponents.formattedNumber(100 * probability)
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN))));
         });
     }

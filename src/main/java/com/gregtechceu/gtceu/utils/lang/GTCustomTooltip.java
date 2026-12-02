@@ -28,7 +28,7 @@ import java.util.function.UnaryOperator;
 public class GTCustomTooltip {
 
     protected final Map<DisplayType, List<TooltipEntry>> tooltips = new Object2ObjectOpenHashMap<>();
-    protected final Map<DisplayType, CustomTooltipBuilder> customTooltipBuilders = new Object2ObjectOpenHashMap<>();
+    protected final Map<DisplayType, CustomTooltipProvider> customTooltipProviders = new Object2ObjectOpenHashMap<>();
 
     /**
      * The default component style, applied to all components added by this tooltip if they don't have a style already.
@@ -61,21 +61,21 @@ public class GTCustomTooltip {
     /**
      * Adds a custom tooltip function which can add/modify all tooltips.
      * 
-     * @param type                 The display type when this custom tooltip function should be called.
-     * @param customTooltipBuilder The custom tooltip builder.
+     * @param type                  The display type when this custom tooltip function should be called.
+     * @param customTooltipProvider The custom tooltip provider.
      */
-    public GTCustomTooltip customTooltipBuilder(DisplayType type, CustomTooltipBuilder customTooltipBuilder) {
-        customTooltipBuilders.put(type, customTooltipBuilder);
+    public GTCustomTooltip customTooltipProvider(DisplayType type, CustomTooltipProvider customTooltipProvider) {
+        customTooltipProviders.put(type, customTooltipProvider);
         return this;
     }
 
     /**
      * Adds a custom tooltip function which can add/modify all tooltips.
      * 
-     * @param customTooltipBuilder The custom tooltip builder.
+     * @param customTooltipProvider The custom tooltip builder.
      */
-    public GTCustomTooltip customTooltipBuilder(CustomTooltipBuilder customTooltipBuilder) {
-        customTooltipBuilders.put(DisplayType.NORMAL, customTooltipBuilder);
+    public GTCustomTooltip customTooltipProvider(CustomTooltipProvider customTooltipProvider) {
+        customTooltipProviders.put(DisplayType.NORMAL, customTooltipProvider);
         return this;
     }
 
@@ -103,11 +103,11 @@ public class GTCustomTooltip {
     /**
      * Adds a dynamic tooltip
      * 
-     * @param type        The display type of this tooltip line
-     * @param tooltipFunc The tooltip function
+     * @param type    The display type of this tooltip line
+     * @param tooltip The tooltip function
      */
-    public GTCustomTooltip tooltip(DisplayType type, Function<ItemStack, Component> tooltipFunc) {
-        return tooltip(type, new TooltipEntry(tooltipFunc));
+    public GTCustomTooltip tooltip(DisplayType type, Function<ItemStack, Component> tooltip) {
+        return tooltip(type, new TooltipEntry(tooltip));
     }
 
     /**
@@ -131,10 +131,10 @@ public class GTCustomTooltip {
     /**
      * Adds a dynamic tooltip with normal display type.
      * 
-     * @param tooltipFunc The tooltip function
+     * @param tooltip The tooltip function
      */
-    public GTCustomTooltip tooltip(Function<ItemStack, Component> tooltipFunc) {
-        return tooltip(new TooltipEntry(tooltipFunc));
+    public GTCustomTooltip tooltip(Function<ItemStack, Component> tooltip) {
+        return tooltip(new TooltipEntry(tooltip));
     }
 
     /**
@@ -150,11 +150,11 @@ public class GTCustomTooltip {
     /**
      * Adds a conditional dynamic tooltip with normal display type.
      * 
-     * @param predicate   A predicate determining if this tooltip should be displayed.
-     * @param tooltipFunc The tooltip function.
+     * @param predicate A predicate determining if this tooltip should be displayed.
+     * @param tooltip   The tooltip function.
      */
-    public GTCustomTooltip conditionalTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltipFunc) {
-        return tooltip(new TooltipEntry(tooltipFunc, predicate));
+    public GTCustomTooltip conditionalTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltip) {
+        return tooltip(new TooltipEntry(tooltip, predicate));
     }
 
     /**
@@ -190,10 +190,10 @@ public class GTCustomTooltip {
     /**
      * Adds a dynamic tooltip displayed when shift is held.
      * 
-     * @param tooltipFunc The tooltip function
+     * @param tooltip The tooltip function
      */
-    public GTCustomTooltip shiftTooltip(Function<ItemStack, Component> tooltipFunc) {
-        return shiftTooltip(new TooltipEntry(tooltipFunc));
+    public GTCustomTooltip shiftTooltip(Function<ItemStack, Component> tooltip) {
+        return shiftTooltip(new TooltipEntry(tooltip));
     }
 
     /**
@@ -209,11 +209,11 @@ public class GTCustomTooltip {
     /**
      * Adds a conditional dynamic tooltip displayed when shift is held.
      * 
-     * @param predicate   A predicate determining if this tooltip should be displayed.
-     * @param tooltipFunc The tooltip function
+     * @param predicate A predicate determining if this tooltip should be displayed.
+     * @param tooltip   The tooltip function
      */
-    public GTCustomTooltip conditionalShiftTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltipFunc) {
-        return shiftTooltip(new TooltipEntry(tooltipFunc, predicate));
+    public GTCustomTooltip conditionalShiftTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltip) {
+        return shiftTooltip(new TooltipEntry(tooltip, predicate));
     }
 
     /**
@@ -239,7 +239,7 @@ public class GTCustomTooltip {
 
     /**
      * Adds a tooltip displayed when ctrl is held.
-     * 
+     *
      * @param tooltip The tooltip component
      */
     public GTCustomTooltip ctrlTooltip(Component tooltip) {
@@ -249,10 +249,10 @@ public class GTCustomTooltip {
     /**
      * Adds a dynamic tooltip displayed when ctrl is held.
      * 
-     * @param tooltipFunc The tooltip function
+     * @param tooltip The tooltip function
      */
-    public GTCustomTooltip ctrlTooltip(Function<ItemStack, Component> tooltipFunc) {
-        return ctrlTooltip(new TooltipEntry(tooltipFunc));
+    public GTCustomTooltip ctrlTooltip(Function<ItemStack, Component> tooltip) {
+        return ctrlTooltip(new TooltipEntry(tooltip));
     }
 
     /**
@@ -268,11 +268,11 @@ public class GTCustomTooltip {
     /**
      * Adds a conditional dynamic tooltip displayed when ctrl is held.
      * 
-     * @param predicate   A predicate determining if this tooltip should be displayed.
-     * @param tooltipFunc The tooltip function
+     * @param predicate A predicate determining if this tooltip should be displayed.
+     * @param tooltip   The tooltip function
      */
-    public GTCustomTooltip conditionalCtrlTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltipFunc) {
-        return ctrlTooltip(new TooltipEntry(tooltipFunc, predicate));
+    public GTCustomTooltip conditionalCtrlTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltip) {
+        return ctrlTooltip(new TooltipEntry(tooltip, predicate));
     }
 
     /**
@@ -308,10 +308,10 @@ public class GTCustomTooltip {
     /**
      * Adds a dynamic tooltip displayed when alt is held.
      * 
-     * @param tooltipFunc The tooltip function
+     * @param tooltip The tooltip function
      */
-    public GTCustomTooltip altTooltip(Function<ItemStack, Component> tooltipFunc) {
-        return altTooltip(new TooltipEntry(tooltipFunc));
+    public GTCustomTooltip altTooltip(Function<ItemStack, Component> tooltip) {
+        return altTooltip(new TooltipEntry(tooltip));
     }
 
     /**
@@ -327,11 +327,11 @@ public class GTCustomTooltip {
     /**
      * Adds a conditional dynamic tooltip displayed when alt is held.
      * 
-     * @param predicate   A predicate determining if this tooltip should be displayed.
-     * @param tooltipFunc The tooltip function
+     * @param predicate A predicate determining if this tooltip should be displayed.
+     * @param tooltip   The tooltip function
      */
-    public GTCustomTooltip conditionalAltTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltipFunc) {
-        return altTooltip(new TooltipEntry(tooltipFunc, predicate));
+    public GTCustomTooltip conditionalAltTooltip(Predicate<ItemStack> predicate, Function<ItemStack, Component> tooltip) {
+        return altTooltip(new TooltipEntry(tooltip, predicate));
     }
 
     /**
@@ -392,9 +392,9 @@ public class GTCustomTooltip {
             tooltipList.add(component);
         }
 
-        var customTooltipBuilder = customTooltipBuilders.get(type);
-        if (customTooltipBuilder != null) {
-            customTooltipBuilder.addTooltips(stack, level, tooltipList);
+        var customTooltipProvider = customTooltipProviders.get(type);
+        if (customTooltipProvider != null) {
+            customTooltipProvider.addTooltips(stack, level, tooltipList);
         }
     }
 
@@ -440,8 +440,8 @@ public class GTCustomTooltip {
         }
 
         public @Nullable Component get(ItemStack stack) {
-            if (condition != null && !condition.test(stack)) return null;
-            return component.map(UnaryOperator.identity(), f -> f.apply(stack));
+            if (this.condition != null && !this.condition.test(stack)) return null;
+            return this.component.map(UnaryOperator.identity(), f -> f.apply(stack));
         }
     }
 }

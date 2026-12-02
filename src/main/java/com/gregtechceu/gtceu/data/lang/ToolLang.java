@@ -109,7 +109,7 @@ public class ToolLang {
         provider.add("tool.gtceu.tooltip.usable_as", "Usable as: %s");
 
         // Rotors
-        provider.add("item.gtceu.turbine_rotor.tooltip.primary_material", "§fMaterial:§e %s");
+        provider.add("item.gtceu.turbine_rotor.tooltip.primary_material", "Material: %s");
         provider.add("item.gtceu.turbine_rotor.tooltip.durability", "§fDurability: §a%s / %s");
         provider.add("item.gtceu.turbine_rotor.tooltip.efficiency", "Turbine Efficiency: §9%s%%");
         provider.add("item.gtceu.turbine_rotor.tooltip.power", "Turbine Power: §9%s%%");

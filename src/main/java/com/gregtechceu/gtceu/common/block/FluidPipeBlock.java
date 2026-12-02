@@ -17,9 +17,8 @@ import com.gregtechceu.gtceu.common.pipelike.fluidpipe.FluidPipeType;
 import com.gregtechceu.gtceu.common.pipelike.fluidpipe.LevelFluidPipeNet;
 import com.gregtechceu.gtceu.utils.EntityDamageUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
-
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -102,7 +101,7 @@ public class FluidPipeBlock extends MaterialPipeBlock<FluidPipeType, FluidPipePr
 
         if (properties.getChannels() > 1) {
             tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.channels",
-                    Component.literal(String.valueOf(properties.getChannels())).withStyle(ChatFormatting.WHITE)));
+                    GTCommonComponents.formattedNumber(properties.getChannels()).withStyle(ChatFormatting.WHITE)));
         }
 
         if (!GTUtil.isShiftDown()) {

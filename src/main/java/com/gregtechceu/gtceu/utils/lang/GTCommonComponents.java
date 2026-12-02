@@ -44,6 +44,22 @@ public final class GTCommonComponents {
 
     // Common units and amount components
 
+    public static MutableComponent formattedNumber(int value) {
+        return Component.literal(FormattingUtil.formatNumbers(value));
+    }
+
+    public static MutableComponent formattedNumber(long value) {
+        return Component.literal(FormattingUtil.formatNumbers(value));
+    }
+
+    public static MutableComponent formattedNumber(float value) {
+        return Component.literal(FormattingUtil.formatNumbers(value));
+    }
+
+    public static MutableComponent formattedNumber(double value) {
+        return Component.literal(FormattingUtil.formatNumbers(value));
+    }
+
     public static MutableComponent temperature(int tempKelvin) {
         return Component.literal(FormattingUtil.formatTemperature(tempKelvin));
     }
@@ -52,7 +68,7 @@ public final class GTCommonComponents {
         return Component.translatable("common.gtceu.seconds", amount);
     }
 
-    public static MutableComponent milibuckets(long amount) {
+    public static MutableComponent milliBuckets(long amount) {
         return FormattingUtil.prepend("common.gtceu.millibucket", FormattingUtil.formatNumbers(amount));
     }
 
@@ -64,8 +80,8 @@ public final class GTCommonComponents {
         return FormattingUtil.prepend("common.gtceu.mb_per_tick", FormattingUtil.formatNumbers(amount));
     }
 
-    public static MutableComponent mbPerSec(long amount) {
-        return FormattingUtil.prepend("common.gtceu.mb_per_sec", FormattingUtil.formatNumbers(amount));
+    public static MutableComponent mbPerSecond(long amount) {
+        return FormattingUtil.prepend("common.gtceu.mb_per_second", FormattingUtil.formatNumbers(amount));
     }
 
     public static MutableComponent mbPerHour(long amount) {
@@ -84,8 +100,8 @@ public final class GTCommonComponents {
         return FormattingUtil.prepend("common.gtceu.eu_per_tick", FormattingUtil.formatNumbers(amount));
     }
 
-    public static MutableComponent euPerSec(long amount) {
-        return FormattingUtil.prepend("common.gtceu.eu_per_sec", FormattingUtil.formatNumbers(amount));
+    public static MutableComponent euPerSecond(long amount) {
+        return FormattingUtil.prepend("common.gtceu.eu_per_second", FormattingUtil.formatNumbers(amount));
     }
 
     public static MutableComponent computation(long amount) {
@@ -111,7 +127,7 @@ public final class GTCommonComponents {
          * @param tier The voltage tier.
          */
         public static MutableComponent voltage(IO io, int tier) {
-            var key = "common.gtceu.tooltip.voltage_" + io.name().toLowerCase();
+            var key = "common.gtceu.tooltip.voltage_" + io.getSerializedName();
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.GREEN))
@@ -128,7 +144,7 @@ public final class GTCommonComponents {
          * @param tier The voltage tier.
          */
         public static MutableComponent maxVoltage(IO io, int tier) {
-            var key = "common.gtceu.tooltip.max_voltage_" + io.name().toLowerCase();
+            var key = "common.gtceu.tooltip.max_voltage_" + io.getSerializedName();
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.GREEN))
@@ -144,7 +160,7 @@ public final class GTCommonComponents {
          * @param amperage The number of amps.
          */
         public static MutableComponent amperage(IO io, long amperage) {
-            var key = "common.gtceu.tooltip.amperage_" + io.name().toLowerCase();
+            var key = "common.gtceu.tooltip.amperage_" + io.getSerializedName();
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.YELLOW))
@@ -159,7 +175,7 @@ public final class GTCommonComponents {
          * @param amperage The number of amps.
          */
         public static MutableComponent amperageUpTo(IO io, long amperage) {
-            var key = "common.gtceu.tooltip.amperage_up_to_" + io.name().toLowerCase();
+            var key = "common.gtceu.tooltip.amperage_up_to_" + io.getSerializedName();
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.YELLOW))
@@ -236,9 +252,10 @@ public final class GTCommonComponents {
         }
 
         public static MutableComponent itemTransferRate(int items) {
-            String itemStr = items > 64 ? FormattingUtil.formatNumber2Places((double) items / 64) : String.valueOf(items);
+            String itemStr = items > Item.MAX_STACK_SIZE ? FormattingUtil.formatNumber2Places((double) items / Item.MAX_STACK_SIZE) :
+                    String.valueOf(items);
 
-            var rateKey = items > 64 ? "common.gtceu.stacks_per_sec" : "common.gtceu.items_per_sec";
+            var rateKey = items > Item.MAX_STACK_SIZE ? "common.gtceu.stacks_per_second" : "common.gtceu.items_per_second";
 
             return Component.empty()
                     .append(Component.translatable("common.gtceu.transfer_rate").withStyle(ChatFormatting.AQUA))
@@ -268,7 +285,7 @@ public final class GTCommonComponents {
             MutableComponent comp = Component.translatable("common.gtceu.fluid_capacity").withStyle(ChatFormatting.BLUE);
 
             if (tanks == 1) {
-                return Component.empty().append(comp).append(milibuckets(capacityMillibuckets).withStyle(ChatFormatting.WHITE));
+                return Component.empty().append(comp).append(milliBuckets(capacityMillibuckets).withStyle(ChatFormatting.WHITE));
             } else {
                 return Component.empty().append(comp)
                         .append(Component.translatable("common.gtceu.tooltip.fluid_storage_capacity_mult",
@@ -287,7 +304,7 @@ public final class GTCommonComponents {
                     .withStyle(ChatFormatting.DARK_GREEN))
                     .append(stack.getDisplayName())
                     .append(GTCommonComponents.COMMA_SPACE)
-                    .append(milibuckets(stack.getAmount()).withStyle(ChatFormatting.WHITE));
+                    .append(milliBuckets(stack.getAmount()).withStyle(ChatFormatting.WHITE));
         }
 
         /**
@@ -302,13 +319,13 @@ public final class GTCommonComponents {
                     .withStyle(ChatFormatting.DARK_GREEN))
                     .append(new FluidStack(fluid, 1).getDisplayName())
                     .append(GTCommonComponents.COMMA_SPACE)
-                    .append(milibuckets(amount).withStyle(ChatFormatting.WHITE));
+                    .append(milliBuckets(amount).withStyle(ChatFormatting.WHITE));
         }
 
         public static MutableComponent fluidTransferRate(int mb) {
             return Component.empty()
                     .append(Component.translatable("common.gtceu.transfer_rate").withStyle(ChatFormatting.AQUA))
-                    .append(milibuckets(mb).withStyle(ChatFormatting.WHITE));
+                    .append(milliBuckets(mb).withStyle(ChatFormatting.WHITE));
         }
     }
 }

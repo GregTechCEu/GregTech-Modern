@@ -10,7 +10,6 @@ public class ItemLang {
     }
 
     private static void initItemTooltips(GTLangProvider provider) {
-
         // Cover Tooltips
         provider.add("item.gtceu.electric_pump.tooltip", "Transfers §fFluids§r at specific rates as §fCover§r.");
         provider.add("item.gtceu.fluid_regulator.tooltip", "Limits §fFluids§r to specific quantities as §fCover§r.");
@@ -38,7 +37,7 @@ public class ItemLang {
         provider.add("item.gtceu.electric.discharge_mode.enabled", "Discharge Mode Enabled");
         provider.add("item.gtceu.electric.discharge_mode.disabled", "Discharge Mode Disabled");
         provider.add("item.gtceu.electric.discharge_mode.tooltip", "Use while sneaking to toggle discharge mode");
-        
+
         // Hot Ingot tooltip
         provider.add("item.gtceu.hot_ingot.tooltip", "Hot! Handle with care!");
     }

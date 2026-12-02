@@ -8,6 +8,8 @@ import com.gregtechceu.gtceu.common.data.GTBedrockFluids;
 import com.gregtechceu.gtceu.common.data.GTOres;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import net.minecraft.resources.ResourceLocation;
+
 public class IntegrationLang {
 
     public static void init(GTLangProvider provider) {
@@ -64,14 +66,14 @@ public class IntegrationLang {
         GTRegistries.ORE_VEINS.unfreeze();
         GTOres.init();
         for (GTOreDefinition oreDefinition : GTRegistries.ORE_VEINS) {
-            String name = GTRegistries.ORE_VEINS.getKey(oreDefinition).getPath();
-            provider.add("recipeviewer.gtceu.ore_vein." + name, FormattingUtil.toEnglishName(name));
+            ResourceLocation id = GTRegistries.ORE_VEINS.getKey(oreDefinition);
+            provider.add(id.toLanguageKey("ore_vein"), FormattingUtil.toEnglishName(id.getPath()));
         }
         GTRegistries.BEDROCK_FLUID_DEFINITIONS.unfreeze();
         GTBedrockFluids.init();
         for (BedrockFluidDefinition fluid : GTRegistries.BEDROCK_FLUID_DEFINITIONS) {
-            String name = GTRegistries.BEDROCK_FLUID_DEFINITIONS.getKey(fluid).getPath();
-            provider.add("recipeviewer.gtceu.bedrock_fluid." + name, FormattingUtil.toEnglishName(name));
+            ResourceLocation id = GTRegistries.BEDROCK_FLUID_DEFINITIONS.getKey(fluid);
+            provider.add(id.toLanguageKey("bedrock_fluid"), FormattingUtil.toEnglishName(id.getPath()));
         }
     }
 

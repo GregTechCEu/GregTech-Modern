@@ -85,7 +85,7 @@ public class GCYMMachines {
             .multiblock("large_maceration_tower", LargeMacerationTowerMachine::new)
             .langValue("Large Maceration Tower")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(MACERATOR_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(MACERATOR_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(MACERATOR_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -111,7 +111,7 @@ public class GCYMMachines {
             .multiblock("large_chemical_bath", GTMachineInstanceFactories.LARGE_CHEM_BATH)
             .langValue("Large Chemical Bath")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(ORE_WASHER_RECIPES, CHEMICAL_BATH_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ORE_WASHER_RECIPES, CHEMICAL_BATH_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(CHEMICAL_BATH_RECIPES, ORE_WASHER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -142,7 +142,7 @@ public class GCYMMachines {
             .multiblock("large_centrifuge", WorkableElectricMultiblockMachine::new)
             .langValue("Large Centrifugal Unit")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -169,7 +169,7 @@ public class GCYMMachines {
             .multiblock("large_mixer", GTMachineInstanceFactories.LARGE_MIXER)
             .langValue("Large Mixing Vessel")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(MIXER_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(MIXER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(MIXER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -201,7 +201,7 @@ public class GCYMMachines {
             .multiblock("large_electrolyzer", WorkableElectricMultiblockMachine::new)
             .langValue("Large Electrolysis Chamber")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(ELECTROLYZER_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ELECTROLYZER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(ELECTROLYZER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -225,7 +225,7 @@ public class GCYMMachines {
             .multiblock("large_electromagnet", WorkableElectricMultiblockMachine::new)
             .langValue("Large Electromagnet")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -249,7 +249,7 @@ public class GCYMMachines {
             .multiblock("large_packer", WorkableElectricMultiblockMachine::new)
             .langValue("Large Packaging Machine")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(PACKER_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(PACKER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(GTRecipeTypes.PACKER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -278,7 +278,7 @@ public class GCYMMachines {
                 t.tooltips(
                         GTCommonComponents.CAN_PARALLEL,
                         Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip"),
-                        GTMachineUtils.getAvailableRecipeMapTooltip(ASSEMBLER_RECIPES));
+                        GTMachineUtils.availableRecipeTypesTooltip(ASSEMBLER_RECIPES));
                 t.tooltip(DEFAULT_ENV_REQUIREMENT);
             })
             .rotationState(RotationState.ALL)
@@ -311,7 +311,7 @@ public class GCYMMachines {
                 t.tooltips(
                         GTCommonComponents.CAN_PARALLEL,
                         Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip"),
-                        GTMachineUtils.getAvailableRecipeMapTooltip(CIRCUIT_ASSEMBLER_RECIPES));
+                        GTMachineUtils.availableRecipeTypesTooltip(CIRCUIT_ASSEMBLER_RECIPES));
                 t.tooltip(DEFAULT_ENV_REQUIREMENT);
             })
             .rotationState(RotationState.ALL)
@@ -345,7 +345,7 @@ public class GCYMMachines {
             .multiblock("large_arc_smelter", WorkableElectricMultiblockMachine::new)
             .langValue("Large Arc Smelter")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(ARC_FURNACE_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ARC_FURNACE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(ARC_FURNACE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -376,7 +376,7 @@ public class GCYMMachines {
                 t.tooltips(
                         GTCommonComponents.CAN_PARALLEL,
                         Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip"),
-                        GTMachineUtils.getAvailableRecipeMapTooltip(LASER_ENGRAVER_RECIPES));
+                        GTMachineUtils.availableRecipeTypesTooltip(LASER_ENGRAVER_RECIPES));
                 t.tooltip(DEFAULT_ENV_REQUIREMENT);
             })
             .rotationState(RotationState.ALL)
@@ -407,7 +407,7 @@ public class GCYMMachines {
             .multiblock("large_sifting_funnel", WorkableElectricMultiblockMachine::new)
             .langValue("Large Sifting Funnel")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(SIFTER_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(SIFTER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(SIFTER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -433,7 +433,7 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition BLAST_ALLOY_SMELTER = REGISTRATE
             .multiblock("alloy_blast_smelter", CoilWorkableElectricMultiblockMachine::new)
             .langValue("Alloy Blast Smelter")
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(ALLOY_BLAST_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ALLOY_BLAST_RECIPES))
             .tooltips(LangUtil.getMultiLang("machine.gtceu.electric_blast_furnace.tooltip"))
             .rotationState(RotationState.ALL)
             .recipeType(ALLOY_BLAST_RECIPES)
@@ -481,7 +481,7 @@ public class GCYMMachines {
             .multiblock("large_autoclave", WorkableElectricMultiblockMachine::new)
             .langValue("Large Crystallization Chamber")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(AUTOCLAVE_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(AUTOCLAVE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(AUTOCLAVE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -507,7 +507,7 @@ public class GCYMMachines {
             .multiblock("large_material_press", WorkableElectricMultiblockMachine::new)
             .langValue("Large Material Press")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(BENDER_RECIPES, COMPRESSOR_RECIPES,
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(BENDER_RECIPES, COMPRESSOR_RECIPES,
                     FORGE_HAMMER_RECIPES, FORMING_PRESS_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(BENDER_RECIPES, COMPRESSOR_RECIPES, FORGE_HAMMER_RECIPES, FORMING_PRESS_RECIPES)
@@ -533,7 +533,7 @@ public class GCYMMachines {
             .multiblock("large_brewer", WorkableElectricMultiblockMachine::new)
             .langValue("Large Brewing Vat")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(BREWING_RECIPES, FERMENTING_RECIPES,
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(BREWING_RECIPES, FERMENTING_RECIPES,
                     FLUID_HEATER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(BREWING_RECIPES, FERMENTING_RECIPES, FLUID_HEATER_RECIPES)
@@ -562,7 +562,7 @@ public class GCYMMachines {
             .multiblock("large_cutter", info -> new WorkableElectricMultiblockMachine(info, new LatheRecipeLogic()))
             .langValue("Large Cutting Saw")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(CUTTER_RECIPES, LATHE_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(CUTTER_RECIPES, LATHE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(CUTTER_RECIPES, LATHE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -589,7 +589,7 @@ public class GCYMMachines {
             .multiblock("large_distillery", DistillationTowerMachine::new)
             .langValue("Large Fractionating Distillery")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(DISTILLATION_RECIPES, DISTILLERY_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(DISTILLATION_RECIPES, DISTILLERY_RECIPES))
             .rotationState(RotationState.NON_Y_AXIS)
             .recipeTypes(DISTILLATION_RECIPES, DISTILLERY_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -628,7 +628,7 @@ public class GCYMMachines {
             .multiblock("large_extractor", WorkableElectricMultiblockMachine::new)
             .langValue("Large Extraction Machine")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(EXTRACTOR_RECIPES, CANNER_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(EXTRACTOR_RECIPES, CANNER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(EXTRACTOR_RECIPES, CANNER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -652,7 +652,7 @@ public class GCYMMachines {
             .multiblock("large_extruder", WorkableElectricMultiblockMachine::new)
             .langValue("Large Extrusion Machine")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(EXTRUDER_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(EXTRUDER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(EXTRUDER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -680,7 +680,7 @@ public class GCYMMachines {
             .multiblock("large_solidifier", WorkableElectricMultiblockMachine::new)
             .langValue("Large Solidification Array")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(FLUID_SOLIDFICATION_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(FLUID_SOLIDFICATION_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(FLUID_SOLIDFICATION_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -707,7 +707,7 @@ public class GCYMMachines {
             .multiblock("large_wiremill", WorkableElectricMultiblockMachine::new)
             .langValue("Large Wire Factory")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(WIREMILL_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(WIREMILL_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(WIREMILL_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -731,7 +731,7 @@ public class GCYMMachines {
             .multiblock("large_welder", WorkableElectricMultiblockMachine::new)
             .langValue("Large Welder")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(getAvailableRecipeMapTooltip(WELDER_RECIPES))
+            .tooltips(availableRecipeTypesTooltip(WELDER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(WELDER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -759,7 +759,7 @@ public class GCYMMachines {
             .multiblock("large_spooler", WorkableElectricMultiblockMachine::new)
             .langValue("Large Spooler")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(getAvailableRecipeMapTooltip(SPOOLING_RECIPES))
+            .tooltips(availableRecipeTypesTooltip(SPOOLING_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(SPOOLING_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -788,7 +788,7 @@ public class GCYMMachines {
             .multiblock("mega_blast_furnace", CoilWorkableElectricMultiblockMachine::new)
             .langValue("Rotary Hearth Furnace")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(BLAST_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(BLAST_RECIPES))
             .tooltips(LangUtil.getMultiLang("machine.gtceu.electric_blast_furnace.tooltip"))
             .rotationState(RotationState.ALL)
             .recipeType(BLAST_RECIPES)
@@ -854,7 +854,7 @@ public class GCYMMachines {
             .multiblock("mega_vacuum_freezer", WorkableElectricMultiblockMachine::new)
             .langValue("Bulk Blast Chiller")
             .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.getAvailableRecipeMapTooltip(VACUUM_RECIPES))
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(VACUUM_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(VACUUM_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)

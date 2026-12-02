@@ -479,7 +479,7 @@ public class GTMachineUtils {
                     t.tooltip(Component.translatable("machine.gtceu.quantum_tank.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.fluidStorageCapacity(capacity));
 
-                    t.customTooltipBuilder((s, l, tooltips) -> {
+                    t.customTooltipProvider((s, l, tooltips) -> {
                         if (material.hasProperty(PropertyKey.FLUID_PIPE)) {
                             FluidPipeProperties pipeprops = material.getPropertyOrThrow(PropertyKey.FLUID_PIPE);
                             pipeprops.appendTooltips(tooltips, false, true);
@@ -562,8 +562,7 @@ public class GTMachineUtils {
                         Component.translatable("machine.gtceu.multiblock.tank.tooltip"),
                         GTCommonComponents.Tooltips.fluidStorageCapacity(capacity),
                         (filter != null) ? Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
-                                GTCommonComponents.temperature(filter.getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE))
-                                : null)
+                                GTCommonComponents.temperature(filter.getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE)) : null)
                 .rotationState(RotationState.ALL)
                 .recipeType(DUMMY_RECIPES)
                 .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
@@ -858,7 +857,7 @@ public class GTMachineUtils {
         return tooltipComponents.toArray(Component[]::new);
     }
 
-    public static Component getAvailableRecipeMapTooltip(GTRecipeType... recipeTypes) {
+    public static Component availableRecipeTypesTooltip(GTRecipeType... recipeTypes) {
         if (recipeTypes != null) {
             var components = Arrays.stream(recipeTypes)
                     .map(s -> Component.translatable(s.getCategory().getLanguageKey()).withStyle(ChatFormatting.YELLOW))

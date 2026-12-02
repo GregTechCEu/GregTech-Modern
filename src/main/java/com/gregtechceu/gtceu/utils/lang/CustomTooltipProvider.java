@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 @FunctionalInterface
-public interface CustomTooltipBuilder {
+public interface CustomTooltipProvider {
 
     void addTooltips(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltips);
 }

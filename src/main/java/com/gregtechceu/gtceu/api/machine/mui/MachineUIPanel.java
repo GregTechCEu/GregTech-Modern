@@ -88,7 +88,8 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .child(GTGuiTextures.INFO.asWidget().tooltip(t -> {
                     List<Component> lines = new ArrayList<>();
                     lines.add(machine.getDefinition().asStack().getHoverName());
-                    machine.getDefinition().getTooltip().addTooltips(machine.getDefinition().asStack(), null, lines, TooltipFlag.NORMAL);
+                    machine.getDefinition().getTooltip().addTooltips(machine.getDefinition().asStack(), machine.getLevel(), lines,
+                            TooltipFlag.NORMAL);
                     lines.forEach(t::addLine);
                 })));
 

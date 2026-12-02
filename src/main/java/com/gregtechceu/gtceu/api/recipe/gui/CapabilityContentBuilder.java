@@ -200,7 +200,7 @@ public interface CapabilityContentBuilder {
                     .withStyle(ChatFormatting.UNDERLINE);
 
             RichTooltip tooltip = new RichTooltip();
-            tooltip.addLine(GTCommonComponents.euPerSec(eu.getTotalEU()).withStyle(ChatFormatting.UNDERLINE));
+            tooltip.addLine(GTCommonComponents.euPerSecond(eu.getTotalEU()).withStyle(ChatFormatting.UNDERLINE));
 
             if (euWidget != null) ((TextWidget<?>) euWidget).value(euText).tooltip(tooltip);
             else flow.child(euText.asWidget().tooltip(tooltip).marginBottom(1).name("eu"));

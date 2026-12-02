@@ -63,19 +63,19 @@ public class CommonLang {
         provider.add("common.gtceu.millibucket", "mB");
         provider.add("common.gtceu.bucket", "B");
         provider.add("common.gtceu.mb_per_tick", "mB/t");
-        provider.add("common.gtceu.mb_per_sec", "mB/s");
+        provider.add("common.gtceu.mb_per_second", "mB/s");
         provider.add("common.gtceu.mb_per_hour", "mB/h");
 
         provider.add("common.gtceu.amperage", "A");
         provider.add("common.gtceu.eu", "EU");
         provider.add("common.gtceu.eu_per_tick", "EU/t");
-        provider.add("common.gtceu.eu_per_sec", "EU/s");
+        provider.add("common.gtceu.eu_per_second", "EU/s");
 
         provider.add("common.gtceu.cwu", "CWU");
         provider.add("common.gtceu.cwu_per_tick", "CWU/t");
 
-        provider.add("common.gtceu.items_per_sec", "items/s");
-        provider.add("common.gtceu.stacks_per_sec", "stacks/s");
+        provider.add("common.gtceu.items_per_second", "items/s");
+        provider.add("common.gtceu.stacks_per_second", "stacks/s");
 
         // Base mc has gui.minutes/hours/days
         provider.add("common.gtceu.seconds", "%s second(s)");
