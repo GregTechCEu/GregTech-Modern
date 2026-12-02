@@ -791,7 +791,7 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
 
         var defaultEnchants = getDefaultEnchantments(stack);
         if (!defaultEnchants.isEmpty()) {
-            tooltip.add(Component.translatable("tool.gtceu.tooltip.default_enchantments")
+            tooltip.add(Component.translatable("tool.gtceu.tooltip.innate_enchantments")
                     .withStyle(ChatFormatting.DARK_PURPLE));
             for (var entry : defaultEnchants.entrySet()) {
                 Enchantment enchant = entry.getKey();

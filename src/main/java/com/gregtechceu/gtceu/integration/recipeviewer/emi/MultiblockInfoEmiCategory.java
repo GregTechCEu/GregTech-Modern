@@ -49,6 +49,7 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
             super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null, 200, 180, false));
             this.definition = definition;
+            calculateSize();
         }
 
         @Override

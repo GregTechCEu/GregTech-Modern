@@ -40,6 +40,7 @@ import com.gregtechceu.gtceu.common.pipelike.fluidpipe.longdistance.LDFluidEndpo
 import com.gregtechceu.gtceu.common.pipelike.item.longdistance.LDItemEndpointMachine;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
@@ -576,6 +577,24 @@ public class GTMachines {
     public static final MachineDefinition[] BATTERY_BUFFER_16 = registerBatteryBuffer(REGISTRATE, 16);
 
     public static final MachineDefinition[] CHARGER_4 = registerCharger(REGISTRATE, 4);
+
+    public static final MachineDefinition[] WIRELESS_CHARGER = registerTieredMachines(REGISTRATE,
+            "wireless_charger", WirelessChargerMachine::new,
+            (tier, builder) -> builder
+                    .langValue("%s Wireless Charger".formatted(VN[tier]))
+                    .tooltips(Component.translatable("gtceu.machine.wireless_charger.tooltip"),
+                            Component.translatable("gtceu.machine.wireless_charger.range.standard",
+                                    FormattingUtil.formatNumbers(WirelessChargerMachine.getRange(tier, false))),
+                            Component.translatable("gtceu.machine.wireless_charger.range.turbo",
+                                    FormattingUtil.formatNumbers(WirelessChargerMachine.getRange(tier, true))),
+                            Component.translatable("gtceu.machine.wireless_charger.toggle"),
+                            Component.translatable("gtceu.universal.tooltip.voltage_in",
+                                    FormattingUtil.formatNumbers(V[tier]), VNF[tier]),
+                            Component.translatable("gtceu.universal.tooltip.energy_storage_capacity",
+                                    FormattingUtil.formatNumbers(V[tier] * 64L)))
+                    .overlayTieredHullModel(GTCEu.id("block/machine/wireless_charger"))
+                    .register(),
+            GTMachineUtils.ELECTRIC_TIERS);
 
     public static final MachineDefinition[] PUMP = registerTieredMachines(REGISTRATE, "pump", PumpMachine::new,
             (tier, builder) -> builder
