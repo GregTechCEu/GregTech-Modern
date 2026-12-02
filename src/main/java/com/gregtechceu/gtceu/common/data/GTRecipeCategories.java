@@ -46,11 +46,11 @@ public class GTRecipeCategories {
         }
 
         ModLoader.get()
-                .postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_CATEGORIES, GTRecipeCategory.class));
+                .postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_CATEGORIES, GTRecipeCategory.class));
 
         for (GTRecipeCategory category : GTRegistries.RECIPE_CATEGORIES) {
             var event = new ContentModificationEvent.RecipeCategory(category);
-            ModLoader.get().postEventWrapContainerInModOrder(event);
+            ModLoader.get().postEvent(event);
             if (GTCEu.Mods.isKubeJSLoaded()) {
                 GTKubeJSEventHooks.recipeCategoryModification(event);
             }

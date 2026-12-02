@@ -681,7 +681,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     @HideFromJS
     public DEFINITION register() {
         ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
-        ModLoader.get().postEventWrapContainerInModOrder(event);
+        ModLoader.get().postEvent(event);
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTKubeJSEventHooks.machineModification(event);
         }

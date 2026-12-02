@@ -362,7 +362,7 @@ public abstract class ChanceLogic {
 
     @ApiStatus.Internal
     public static void init() {
-        ModLoader.get().postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.CHANCE_LOGICS, ChanceLogic.class));
+        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.CHANCE_LOGICS, ChanceLogic.class));
         GTRegistries.CHANCE_LOGICS.freeze();
     }
 }
