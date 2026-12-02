@@ -503,14 +503,14 @@ public final class PartsRecipeHandler {
         if (material.hasProperty(PropertyKey.GEM)) {
             VanillaRecipeHelper.addShapedRecipe(provider,
                     String.format("stick_long_gem_flawless_%s", material.getName()),
-                    stickStack,
+                    stack,
                     "sf",
                     "G ",
                     'G', new MaterialEntry(gemFlawless, material));
 
             VanillaRecipeHelper.addShapedRecipe(provider,
                     String.format("stick_long_gem_exquisite_%s", material.getName()),
-                    stickStack.copyWithCount(2),
+                    stack.copyWithCount(2),
                     "sf", "G ",
                     'G', new MaterialEntry(gemExquisite, material));
 
