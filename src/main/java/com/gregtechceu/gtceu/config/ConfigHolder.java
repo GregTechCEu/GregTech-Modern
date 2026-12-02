@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.client.bloom.BloomType;
 
+import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
 import net.minecraft.commands.Commands;
 
 import brachy.modularui.screen.RichTooltip;
@@ -158,6 +159,14 @@ public class ConfigHolder {
                 "Default: false" })
         @Configurable.UpdateRestriction(UpdateRestrictions.MAIN_MENU)
         public boolean enchantedTools = false;
+
+        @Configurable
+        @Configurable.Comment({
+                "How many rods should be produced by rod recipes. ONE means that one rod and two small dust will be produced. TWO means that two rods will be produced.",
+                "LUBRICATED means that one will be produced without lubricant, and two will be produced with lubricant",
+                "Default: LUBRICATED" })
+        @Configurable.UpdateRestriction(UpdateRestrictions.MAIN_MENU)
+        public LatheRecipeLogic.RodConfig rodRecipeMode = LatheRecipeLogic.RodConfig.LUBRICATED;
 
         @Configurable
         @Configurable.Comment({ "Whether to enable macerator decomposition recycling", "Default: true" })

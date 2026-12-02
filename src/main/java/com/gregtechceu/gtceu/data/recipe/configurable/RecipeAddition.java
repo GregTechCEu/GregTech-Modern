@@ -770,16 +770,31 @@ public class RecipeAddition {
     private static void stoneRods(Consumer<FinishedRecipe> provider) {
         var cobblestone = LATHE_RECIPES.recipeBuilder("stone_rod_from_cobblestone")
                 .inputItems(ItemTags.STONE_CRAFTING_MATERIALS)
-                .duration(20).EUt(VA[ULV]);
+                .duration(20)
+                .EUt(VA[ULV]);
+
         var stone = LATHE_RECIPES.recipeBuilder("stone_rod_from_stone")
                 .inputItems(new ItemStack(Blocks.STONE))
-                .duration(20).EUt(VA[ULV]);
+                .duration(20)
+                .EUt(VA[ULV]);
+
+        var rodMode = ConfigHolder.INSTANCE.recipes.rodRecipeMode;
+
         for (var builder : new GTRecipeBuilder[] { cobblestone, stone }) {
-            builder.addData(LatheRecipeLogic.LUBRICATED_ROD,
-                    BuiltInRegistries.ITEM.getKey(ChemicalHelper.get(rod, Stone).getItem()).toString())
-                    .outputItems(rod, Stone)
-                    .outputItems(dustSmall, Stone, 2)
-                    .save(provider);
+            ItemStack rod = ChemicalHelper.get(TagPrefix.rod, Stone);
+
+            if (rodMode != LatheRecipeLogic.RodConfig.TWO) {
+                builder.outputItems(rod)
+                        .outputItems(dustSmall, Stone, 2);
+            } else {
+                builder.outputItems(rod, 2);
+            }
+
+            if (rodMode == LatheRecipeLogic.RodConfig.LUBRICATED) {
+                builder.addData(LatheRecipeLogic.BOOST_WITH_LUBRICANT, BuiltInRegistries.ITEM.getKey(rod.getItem()).toString());
+            }
+
+            builder.save(provider);
         }
     }
 

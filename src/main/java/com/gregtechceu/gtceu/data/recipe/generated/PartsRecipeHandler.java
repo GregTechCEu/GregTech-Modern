@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeCategories;
 import com.gregtechceu.gtceu.common.item.behavior.TurbineRotorBehaviour;
 import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 
@@ -26,6 +27,7 @@ import java.util.function.Consumer;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
+import static com.gregtechceu.gtceu.common.data.GTMaterials.Stone;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 
 public final class PartsRecipeHandler {
@@ -444,7 +446,9 @@ public final class PartsRecipeHandler {
             return;
         }
 
+        var rodMode = ConfigHolder.INSTANCE.recipes.rodRecipeMode;
         if (material.hasProperty(PropertyKey.GEM) || material.hasProperty(PropertyKey.INGOT)) {
+
             GTRecipeBuilder builder = LATHE_RECIPES.recipeBuilder("lathe_" + material.getName() + "_to_rod")
                     .inputItems(material.hasProperty(PropertyKey.GEM) ? gem : ingot, material)
                     .duration((int) Math.max(material.getMass() * 2, 1))
@@ -452,11 +456,20 @@ public final class PartsRecipeHandler {
 
             Material magMaterial = getMagneticResult(material);
 
-            builder.addData(LatheRecipeLogic.LUBRICATED_ROD,
-                    BuiltInRegistries.ITEM.getKey(ChemicalHelper.get(rod, magMaterial).getItem()).toString())
-                    .outputItems(rod, magMaterial)
-                    .outputItems(dustSmall, magMaterial, 2)
-                    .save(provider);
+            ItemStack rod = ChemicalHelper.get(TagPrefix.rod, magMaterial);
+
+            if (rodMode != LatheRecipeLogic.RodConfig.TWO) {
+                builder.outputItems(rod)
+                        .outputItems(dustSmall, magMaterial, 2);
+            } else {
+                builder.outputItems(rod, 2);
+            }
+
+            if (rodMode == LatheRecipeLogic.RodConfig.LUBRICATED) {
+                builder.addData(LatheRecipeLogic.BOOST_WITH_LUBRICANT, BuiltInRegistries.ITEM.getKey(rod.getItem()).toString());
+            }
+
+            builder.save(provider);
         }
 
         if (material.hasFlag(GENERATE_BOLT_SCREW)) {

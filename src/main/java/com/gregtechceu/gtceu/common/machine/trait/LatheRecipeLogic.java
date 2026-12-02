@@ -14,15 +14,17 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
+import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public class LatheRecipeLogic extends RecipeLogic {
 
     // Non-Rod recipes retain normal lathe behavior.
-    public static final String LUBRICATED_ROD = "lubricated_rod";
+    public static final String BOOST_WITH_LUBRICANT = "boost_with_lubricant";
     public static final int LUBRICANT_AMOUNT = 25;
 
     public static final GTRecipeType.ICustomRecipeLogic REPRESENTATIVE_RECIPES = new GTRecipeType.ICustomRecipeLogic() {
@@ -50,32 +52,41 @@ public class LatheRecipeLogic extends RecipeLogic {
         }
     };
 
-    private static boolean isLubricatedRod(GTRecipe recipe) {
-        return recipe.data.contains(LUBRICATED_ROD);
+    private static boolean useRodLogic(GTRecipe recipe) {
+        return recipe.data.contains(BOOST_WITH_LUBRICANT);
+    }
+
+    private static @Nullable Item getRodItem(GTRecipe recipe) {
+        if (!recipe.data.contains(BOOST_WITH_LUBRICANT)) return null;
+
+        var rodId = ResourceLocation.tryParse(recipe.data.getString(BOOST_WITH_LUBRICANT));
+        if (rodId != null && BuiltInRegistries.ITEM.containsKey(rodId)) {
+            return BuiltInRegistries.ITEM.get(rodId);
+        }
+        return null;
     }
 
     @Override
     public boolean checkMatchedRecipeAvailable(GTRecipe match) {
         var prepared = createLubricatedRecipe(match);
-        if (prepared == null || !RecipeHelper.handleRecipe(getRLMachine(), match, IO.IN,
+        if (prepared == null) return super.checkMatchedRecipeAvailable(match);
+
+        if (RecipeHelper.handleRecipe(getRLMachine(), match, IO.IN,
                 Collections.singletonMap(FluidRecipeCapability.CAP, prepared.inputs.get(FluidRecipeCapability.CAP)),
                 Collections.emptyMap(), false, true).isSuccess()) {
-            return super.checkMatchedRecipeAvailable(match);
+            return super.checkMatchedRecipeAvailable(prepared);
         }
-        return super.checkMatchedRecipeAvailable(prepared);
+        return super.checkMatchedRecipeAvailable(match);
     }
 
     /** Creates the lubricated variant shared by XEI's and logic. */
     public static @Nullable GTRecipe createLubricatedRecipe(GTRecipe match) {
-        if (!isLubricatedRod(match)) return null;
+        var rod = getRodItem(match);
+        if (rod == null) return null;
 
-        var rodId = ResourceLocation.tryParse(match.data.getString(LUBRICATED_ROD));
-        if (rodId == null || !BuiltInRegistries.ITEM.containsKey(rodId)) {
-            return null;
-        }
         var wet = match.recipeType.recipeBuilder(match.id)
                 .inputFluids(GTMaterials.Lubricant, LUBRICANT_AMOUNT)
-                .outputItems(BuiltInRegistries.ITEM.get(rodId), 2).buildRawRecipe();
+                .outputItems(rod, 2).buildRawRecipe();
         // Handle before modifiers so lube is handled properly, eg. 2 parallel = 50mb lube.
         var prepared = match.copy();
         prepared.inputs.putAll(wet.inputs);
@@ -86,14 +97,23 @@ public class LatheRecipeLogic extends RecipeLogic {
     @Override
     public void findAndHandleRecipe() {
         // Recheck lubricant before reusing a cached rod recipe.
-        if (lastUnrolledRecipe != null && isLubricatedRod(lastUnrolledRecipe)) markLastRecipeDirty();
+        if (lastUnrolledRecipe != null && useRodLogic(lastUnrolledRecipe)) markLastRecipeDirty();
         super.findAndHandleRecipe();
     }
 
     @Override
     public void onRecipeFinish() {
         // Finish the current operation unchanged, then recheck it.
-        if (isLubricatedRod(lastRecipe)) markLastRecipeDirty();
+        if (useRodLogic(Objects.requireNonNull(lastRecipe))) markLastRecipeDirty();
         super.onRecipeFinish();
+    }
+
+    public enum RodConfig {
+        // Always output 1 rod + 2 small dust
+        ONE,
+        // Output 2 rods if lubricated
+        LUBRICATED,
+        // Always output 2 rods.
+        TWO
     }
 }
