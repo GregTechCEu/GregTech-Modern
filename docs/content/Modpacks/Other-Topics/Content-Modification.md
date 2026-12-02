@@ -26,7 +26,7 @@ public static void modifyMachines(ContentModificationEvent.Machine event) {
     // Add a machine trait to all lathes. 
     if (event.getId().getPath().endsWith("lathe")) {
         event.afterCreation(m -> {
-            m.addTrait(new CustomMachineTrait());
+            m.attachTrait(new CustomMachineTrait());
         });
     }
 }

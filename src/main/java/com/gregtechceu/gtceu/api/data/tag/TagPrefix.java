@@ -24,7 +24,9 @@ import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.integration.kjs.events.modification.ModifyTagPrefixEventJS;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
@@ -83,11 +85,15 @@ public class TagPrefix {
             GTRegistryInfo.registerFor(GTRegistries.TAG_PREFIXES.getRegistryName());
         }
 
-        GTRegistries.TAG_PREFIXES.freeze();
-
         for (TagPrefix tagPrefix : GTRegistries.TAG_PREFIXES) {
-            ModLoader.get().postEvent(new ContentModificationEvent.TagPrefix(tagPrefix));
+            var event = new ContentModificationEvent.ModifyTagPrefix(tagPrefix);
+            ModLoader.get().postEvent(event);
+            if (GTCEu.Mods.isKubeJSLoaded()) {
+                KJSCallWrapper.fireKJSEvent(event);
+            }
         }
+
+        GTRegistries.TAG_PREFIXES.freeze();
     }
 
     /**
@@ -1425,5 +1431,12 @@ public class TagPrefix {
     public interface BlockItemConstructor {
 
         BlockItem create(Block block, Item.Properties properties, TagPrefix prefix, Material material);
+    }
+
+    protected static final class KJSCallWrapper {
+
+        public static void fireKJSEvent(ContentModificationEvent.ModifyTagPrefix event) {
+            GTCEuStartupEvents.TAG_PREFIX_MODIFICATION.post(new ModifyTagPrefixEventJS(event));
+        }
     }
 }

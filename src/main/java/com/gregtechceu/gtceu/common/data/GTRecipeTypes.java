@@ -24,7 +24,9 @@ import com.gregtechceu.gtceu.common.mui.GTRecipeTypeUIs;
 import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeUIModifiers;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.integration.kjs.events.modification.ModifyRecipeTypeEventJS;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.ResearchManager;
 
@@ -760,7 +762,11 @@ public class GTRecipeTypes {
         ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_TYPES, GTRecipeType.class));
 
         for (GTRecipeType recipeType : GTRegistries.RECIPE_TYPES) {
-            ModLoader.get().postEvent(new ContentModificationEvent.RecipeType(recipeType));
+            var event = new ContentModificationEvent.ModifyRecipeType(recipeType);
+            ModLoader.get().postEvent(event);
+            if (GTCEu.Mods.isKubeJSLoaded()) {
+                KJSCallWrapper.fireKJSEvent(event);
+            }
         }
 
         GTRegistries.RECIPE_TYPES.freeze();
@@ -781,5 +787,12 @@ public class GTRecipeTypes {
 
     public static GTRecipeType get(String name) {
         return GTRegistries.RECIPE_TYPES.get(GTCEu.id(name));
+    }
+
+    protected static final class KJSCallWrapper {
+
+        public static void fireKJSEvent(ContentModificationEvent.ModifyRecipeType event) {
+            GTCEuStartupEvents.RECIPE_TYPE_MODIFICATION.post(new ModifyRecipeTypeEventJS(event));
+        }
     }
 }

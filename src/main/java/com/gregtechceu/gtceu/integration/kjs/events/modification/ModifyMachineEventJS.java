@@ -1,4 +1,4 @@
-package com.gregtechceu.gtceu.integration.kjs.events;
+package com.gregtechceu.gtceu.integration.kjs.events.modification;
 
 import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -12,9 +12,9 @@ import java.util.function.Consumer;
 
 public class ModifyMachineEventJS extends EventJS {
 
-    private final ContentModificationEvent.Machine event;
+    private final ContentModificationEvent.ModifyMachine event;
 
-    public ModifyMachineEventJS(ContentModificationEvent.Machine event) {
+    public ModifyMachineEventJS(ContentModificationEvent.ModifyMachine event) {
         this.event = event;
     }
 

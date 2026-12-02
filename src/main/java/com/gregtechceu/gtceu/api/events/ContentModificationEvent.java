@@ -40,12 +40,12 @@ public abstract class ContentModificationEvent<T> extends Event implements IModB
         this.registry = registry;
     }
 
-    public static class Machine extends ContentModificationEvent<MachineDefinition> {
+    public static class ModifyMachine extends ContentModificationEvent<MachineDefinition> {
 
         @Getter
         private final MachineBuilder<?, ?, ?> builder;
 
-        public Machine(MachineBuilder<?, ?, ?> builder) {
+        public ModifyMachine(MachineBuilder<?, ?, ?> builder) {
             super(builder.id, GTRegistries.MACHINES);
             this.builder = builder;
         }
@@ -62,34 +62,34 @@ public abstract class ContentModificationEvent<T> extends Event implements IModB
         }
     }
 
-    public static class TagPrefix extends ContentModificationEvent<com.gregtechceu.gtceu.api.data.tag.TagPrefix> {
+    public static class ModifyTagPrefix extends ContentModificationEvent<TagPrefix> {
 
         @Getter
-        private final com.gregtechceu.gtceu.api.data.tag.TagPrefix tagPrefix;
+        private final TagPrefix tagPrefix;
 
-        public TagPrefix(com.gregtechceu.gtceu.api.data.tag.TagPrefix tagPrefix) {
+        public ModifyTagPrefix(TagPrefix tagPrefix) {
             super(tagPrefix.id, GTRegistries.TAG_PREFIXES);
             this.tagPrefix = tagPrefix;
         }
     }
 
-    public static class RecipeType extends ContentModificationEvent<GTRecipeType> {
+    public static class ModifyRecipeType extends ContentModificationEvent<GTRecipeType> {
 
         @Getter
         private final GTRecipeType recipeType;
 
-        public RecipeType(GTRecipeType recipeType) {
+        public ModifyRecipeType(GTRecipeType recipeType) {
             super(recipeType.registryName, GTRegistries.RECIPE_TYPES);
             this.recipeType = recipeType;
         }
     }
 
-    public static class RecipeCategory extends ContentModificationEvent<GTRecipeCategory> {
+    public static class ModifyRecipeCategory extends ContentModificationEvent<GTRecipeCategory> {
 
         @Getter
         private final GTRecipeCategory recipeCategory;
 
-        public RecipeCategory(GTRecipeCategory recipeCategory) {
+        public ModifyRecipeCategory(GTRecipeCategory recipeCategory) {
             super(recipeCategory.registryKey, GTRegistries.RECIPE_CATEGORIES);
             this.recipeCategory = recipeCategory;
         }
