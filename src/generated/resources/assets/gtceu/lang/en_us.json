@@ -1962,6 +1962,7 @@
   "config.gtceu.option.replaceWithCobbleVersion": "replaceWithCobbleVersion",
   "config.gtceu.option.requireGTToolsForBlocks": "requireGTToolsForBlocks",
   "config.gtceu.option.rngDamageElectricTools": "rngDamageElectricTools",
+  "config.gtceu.option.rodRecipeMode": "rodRecipeMode",
   "config.gtceu.option.rubberTreeSpawnChance": "rubberTreeSpawnChance",
   "config.gtceu.option.sandOresFall": "sandOresFall",
   "config.gtceu.option.shouldWeatherOrTerrainExplosion": "shouldWeatherOrTerrainExplosion",
