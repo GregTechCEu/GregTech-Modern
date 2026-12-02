@@ -8,7 +8,7 @@ The `ContentModificationEvent` can be used to perform modification of multiple t
 
 # Machine Modification
 
-If you want to modify an existing machine's definition, you can do so using the `ContentModificationEvent.Machine` forge event or the
+If you want to modify an existing machine's definition, you can do so using the `ContentModificationEvent.ModifyMachine` forge event or the
 `GTCEuStartupEvents.machineModification` KJS event. 
 
 It is fired right before a machine gets registered, so that its builder is still accessible through the `event.getBuilder()` method. For examples of methods that machine builders
@@ -34,8 +34,9 @@ public static void modifyMachines(ContentModificationEvent.Machine event) {
 
 # Tag Prefix Modification
 
-To modify tag prefixes, use the `ContentModificationEvent.TagPrefix` forge event.
+To modify tag prefixes, use the `ContentModificationEvent.ModifyTagPrefix` event, or the `GTCEuStartupEvents.tagPrefixModification` KJS event.
 
 # Recipe Type & Category Modification
 
-To modify recipe types & categories, use the `ContentModificationEvent.RecipeType` and `ContentModificationEvent.RecipeCategory` events.
+To modify recipe types & categories, use the `ContentModificationEvent.RecipeType` and `ContentModificationEvent.RecipeCategory` events, 
+or the `GTCEuStartupEvents.recipeTypeModification` and `GTCEuStartupEvents.recipeCategoryModification` KJS events.
