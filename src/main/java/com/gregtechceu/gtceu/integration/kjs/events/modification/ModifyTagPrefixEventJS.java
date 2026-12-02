@@ -9,9 +9,9 @@ import dev.latvian.mods.kubejs.event.EventJS;
 
 public class ModifyTagPrefixEventJS extends EventJS {
 
-    private final ContentModificationEvent.ModifyTagPrefix event;
+    private final ContentModificationEvent.TagPrefix event;
 
-    public ModifyTagPrefixEventJS(ContentModificationEvent.ModifyTagPrefix event) {
+    public ModifyTagPrefixEventJS(ContentModificationEvent.TagPrefix event) {
         this.event = event;
     }
 

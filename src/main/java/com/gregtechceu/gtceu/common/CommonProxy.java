@@ -51,9 +51,8 @@ import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.integration.ae2.AECompat;
 import com.gregtechceu.gtceu.integration.cctweaked.CCTweakedPlugin;
 import com.gregtechceu.gtceu.integration.create.GTCreateIntegration;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
-import com.gregtechceu.gtceu.integration.kjs.events.modification.MaterialModificationEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
@@ -194,7 +193,7 @@ public class CommonProxy {
         // Then, register addon Materials
         GTCEu.LOGGER.info("Registering addon Materials");
         MaterialEvent materialEvent = new MaterialEvent();
-        ModLoader.get().postEvent(materialEvent);
+        ModLoader.get().postEventWrapContainerInModOrder(materialEvent);
         if (GTCEu.Mods.isKubeJSLoaded()) {
             KJSEventWrapper.materialRegistry();
         }
@@ -202,9 +201,9 @@ public class CommonProxy {
         // Fire Post-Material event, intended for when Materials need to be iterated over in-full before freezing
         // Block entirely new Materials from being added in the Post event
         GTRegistries.MATERIALS.closeRegistry();
-        ModLoader.get().postEvent(new PostMaterialEvent());
+        ModLoader.get().postEventWrapContainerInModOrder(new PostMaterialEvent());
         if (GTCEu.Mods.isKubeJSLoaded()) {
-            KJSEventWrapper.materialModification();
+            GTKubeJSEventHooks.materialModification();
         }
 
         // Register all material manager registries, for materials with mod ids.
@@ -232,7 +231,7 @@ public class CommonProxy {
     }
 
     @SubscribeEvent
-    public void addSpoilTransferModifier(ContentModificationEvent.ModifyMachine event) {
+    public void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
         event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 
@@ -365,10 +364,6 @@ public class CommonProxy {
 
         public static void materialRegistry() {
             GTRegistryInfo.registerFor(GTRegistries.MATERIALS.getRegistryName());
-        }
-
-        public static void materialModification() {
-            GTCEuStartupEvents.MATERIAL_MODIFICATION.post(new MaterialModificationEventJS());
         }
     }
 }

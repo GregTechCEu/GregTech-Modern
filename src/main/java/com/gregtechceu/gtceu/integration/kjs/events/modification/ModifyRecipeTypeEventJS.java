@@ -9,9 +9,9 @@ import dev.latvian.mods.kubejs.event.EventJS;
 
 public class ModifyRecipeTypeEventJS extends EventJS {
 
-    private final ContentModificationEvent.ModifyRecipeType event;
+    private final ContentModificationEvent.RecipeType event;
 
-    public ModifyRecipeTypeEventJS(ContentModificationEvent.ModifyRecipeType event) {
+    public ModifyRecipeTypeEventJS(ContentModificationEvent.RecipeType event) {
         this.event = event;
     }
 

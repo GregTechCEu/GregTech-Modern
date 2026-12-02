@@ -24,9 +24,8 @@ import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
-import com.gregtechceu.gtceu.integration.kjs.events.modification.ModifyTagPrefixEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
@@ -80,16 +79,16 @@ public class TagPrefix {
 
     public static void init() {
         AddonFinder.getAddons().forEach(IGTAddon::registerTagPrefixes);
-        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.TAG_PREFIXES, TagPrefix.class));
+        ModLoader.get().postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.TAG_PREFIXES, TagPrefix.class));
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.TAG_PREFIXES.getRegistryName());
         }
 
         for (TagPrefix tagPrefix : GTRegistries.TAG_PREFIXES) {
-            var event = new ContentModificationEvent.ModifyTagPrefix(tagPrefix);
-            ModLoader.get().postEvent(event);
+            var event = new ContentModificationEvent.TagPrefix(tagPrefix);
+            ModLoader.get().postEventWrapContainerInModOrder(event);
             if (GTCEu.Mods.isKubeJSLoaded()) {
-                KJSCallWrapper.fireKJSEvent(event);
+                GTKubeJSEventHooks.tagPrefixModification(event);
             }
         }
 
@@ -1431,12 +1430,5 @@ public class TagPrefix {
     public interface BlockItemConstructor {
 
         BlockItem create(Block block, Item.Properties properties, TagPrefix prefix, Material material);
-    }
-
-    protected static final class KJSCallWrapper {
-
-        public static void fireKJSEvent(ContentModificationEvent.ModifyTagPrefix event) {
-            GTCEuStartupEvents.TAG_PREFIX_MODIFICATION.post(new ModifyTagPrefixEventJS(event));
-        }
     }
 }

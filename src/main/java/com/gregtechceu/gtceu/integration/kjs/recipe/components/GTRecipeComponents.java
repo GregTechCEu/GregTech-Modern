@@ -381,7 +381,7 @@ public class GTRecipeComponents {
 
         KJSRecipeKeyEvent event = new KJSRecipeKeyEvent();
         AddonFinder.getAddons().forEach(addon -> addon.registerRecipeKeys(event));
-        ModLoader.get().postEvent(event);
+        ModLoader.get().postEventWrapContainerInModOrder(event);
         VALID_CAPS.putAll(event.getRegisteredKeys());
     }
 

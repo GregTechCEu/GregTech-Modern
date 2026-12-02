@@ -31,6 +31,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.events.modification.ModifyMachineEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.utils.data.RuntimeBlockstateProvider;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -679,10 +680,10 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     @HideFromJS
     public DEFINITION register() {
-        ContentModificationEvent.ModifyMachine event = new ContentModificationEvent.ModifyMachine(this);
-        ModLoader.get().postEvent(event);
+        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
+        ModLoader.get().postEventWrapContainerInModOrder(event);
         if (GTCEu.Mods.isKubeJSLoaded()) {
-            KJSCallWrapper.fireKJSEvent(event);
+            GTKubeJSEventHooks.machineModification(event);
         }
 
         this.registrate.object(name);
@@ -861,7 +862,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
             }
         }
 
-        public static void fireKJSEvent(ContentModificationEvent.ModifyMachine event) {
+        public static void fireKJSEvent(ContentModificationEvent.Machine event) {
             GTCEuStartupEvents.MACHINE_MODIFICATION.post(new ModifyMachineEventJS(event));
         }
     }

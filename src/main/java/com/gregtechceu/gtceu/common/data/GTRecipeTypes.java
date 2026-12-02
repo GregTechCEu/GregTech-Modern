@@ -24,9 +24,8 @@ import com.gregtechceu.gtceu.common.mui.GTRecipeTypeUIs;
 import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeUIModifiers;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
-import com.gregtechceu.gtceu.integration.kjs.events.modification.ModifyRecipeTypeEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.ResearchManager;
 
@@ -101,7 +100,8 @@ public class GTRecipeTypes {
     //////////////////////////////////////
     // ********* Common *********//
     //////////////////////////////////////
-    public final static GTRecipeType FURNACE_RECIPES = register("electric_furnace", ELECTRIC, RecipeType.SMELTING)
+    public final static GTRecipeType FURNACE_RECIPES = register("electric_furnace", ELECTRIC,
+            net.minecraft.world.item.crafting.RecipeType.SMELTING)
             .setMaxIOSize(1, 1, 0, 0).setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.EUt(4))
             .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW)
@@ -759,13 +759,13 @@ public class GTRecipeTypes {
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.RECIPE_TYPES.getRegistryName());
         }
-        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_TYPES, GTRecipeType.class));
+        ModLoader.get().postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_TYPES, GTRecipeType.class));
 
         for (GTRecipeType recipeType : GTRegistries.RECIPE_TYPES) {
-            var event = new ContentModificationEvent.ModifyRecipeType(recipeType);
-            ModLoader.get().postEvent(event);
+            var event = new ContentModificationEvent.RecipeType(recipeType);
+            ModLoader.get().postEventWrapContainerInModOrder(event);
             if (GTCEu.Mods.isKubeJSLoaded()) {
-                KJSCallWrapper.fireKJSEvent(event);
+                GTKubeJSEventHooks.recipeTypeModification(event);
             }
         }
 
@@ -787,12 +787,5 @@ public class GTRecipeTypes {
 
     public static GTRecipeType get(String name) {
         return GTRegistries.RECIPE_TYPES.get(GTCEu.id(name));
-    }
-
-    protected static final class KJSCallWrapper {
-
-        public static void fireKJSEvent(ContentModificationEvent.ModifyRecipeType event) {
-            GTCEuStartupEvents.RECIPE_TYPE_MODIFICATION.post(new ModifyRecipeTypeEventJS(event));
-        }
     }
 }

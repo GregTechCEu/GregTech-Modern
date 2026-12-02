@@ -12,9 +12,9 @@ import java.util.function.Consumer;
 
 public class ModifyMachineEventJS extends EventJS {
 
-    private final ContentModificationEvent.ModifyMachine event;
+    private final ContentModificationEvent.Machine event;
 
-    public ModifyMachineEventJS(ContentModificationEvent.ModifyMachine event) {
+    public ModifyMachineEventJS(ContentModificationEvent.Machine event) {
         this.event = event;
     }
 
