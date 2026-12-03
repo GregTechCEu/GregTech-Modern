@@ -49,7 +49,7 @@ public abstract sealed class MachineOwner permits PlayerOwner, FTBOwner, Argonau
         } else {
             event.register(0, PlayerOwner::new);
         }
-        ModLoader.get().postEventWrapContainerInModOrder(event);
+        ModLoader.get().postEvent(event);
         machineOwnerGenerator = event.ownershipProvider;
     }
 

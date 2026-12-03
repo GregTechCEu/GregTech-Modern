@@ -79,14 +79,14 @@ public class TagPrefix {
 
     public static void init() {
         AddonFinder.getAddons().forEach(IGTAddon::registerTagPrefixes);
-        ModLoader.get().postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.TAG_PREFIXES, TagPrefix.class));
+        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.TAG_PREFIXES, TagPrefix.class));
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.TAG_PREFIXES.getRegistryName());
         }
 
         for (TagPrefix tagPrefix : GTRegistries.TAG_PREFIXES) {
             var event = new ContentModificationEvent.TagPrefix(tagPrefix);
-            ModLoader.get().postEventWrapContainerInModOrder(event);
+            ModLoader.get().postEvent(event);
             if (GTCEu.Mods.isKubeJSLoaded()) {
                 GTKubeJSEventHooks.tagPrefixModification(event);
             }

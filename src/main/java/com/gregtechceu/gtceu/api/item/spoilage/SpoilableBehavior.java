@@ -41,7 +41,7 @@ public class SpoilableBehavior {
         if (!SpoilUtils.spoilageEnabled()) return;
 
         RegisterSpoilablesEvent event = new RegisterSpoilablesEvent(SpoilableBehavior::builder);
-        ModLoader.get().postEventWrapContainerInModOrder(event);
+        ModLoader.get().postEvent(event);
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTKubeJSEventHooks.registerSpoilables(event);
         }

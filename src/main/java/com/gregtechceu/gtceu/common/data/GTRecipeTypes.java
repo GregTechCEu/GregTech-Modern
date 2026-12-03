@@ -759,11 +759,11 @@ public class GTRecipeTypes {
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.RECIPE_TYPES.getRegistryName());
         }
-        ModLoader.get().postEventWrapContainerInModOrder(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_TYPES, GTRecipeType.class));
+        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_TYPES, GTRecipeType.class));
 
         for (GTRecipeType recipeType : GTRegistries.RECIPE_TYPES) {
             var event = new ContentModificationEvent.RecipeType(recipeType);
-            ModLoader.get().postEventWrapContainerInModOrder(event);
+            ModLoader.get().postEvent(event);
             if (GTCEu.Mods.isKubeJSLoaded()) {
                 GTKubeJSEventHooks.recipeTypeModification(event);
             }
