@@ -22,6 +22,8 @@ import dev.latvian.mods.kubejs.DevProperties;
 import dev.latvian.mods.kubejs.script.ScriptType;
 import dev.latvian.mods.kubejs.util.ConsoleJS;
 import dev.latvian.mods.kubejs.util.UtilsJS;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -151,15 +153,35 @@ public class GTRegistryInfo<K, V> {
         for (var type : POST_AT.getOrDefault(registry, List.of())) {
             type.postEvent();
 
+            AdditionalObjects toRegister = new AdditionalObjects();
             for (var builder : type.objects.values()) {
-                builder.registerAdditional();
+                builder.registerAdditional(toRegister);
             }
+            toRegister.registerAdditions();
 
             for (var builder : type.objects.values()) {
                 if (DevProperties.get().debugInfo) {
                     ConsoleJS.STARTUP.info("+ " + registry + " | " + builder.id);
                 }
                 builder.register();
+            }
+        }
+    }
+
+    public static class AdditionalObjects {
+
+        private final Map<GTRegistryInfo<?, ?>, List<BuilderBase<?>>> toAdd = new Object2ObjectOpenHashMap<>();
+
+        public <T> void add(GTRegistryInfo<?, T> registry, BuilderBase<? extends T> builder) {
+            toAdd.putIfAbsent(registry, new ObjectArrayList<>());
+            toAdd.get(registry).add(builder);
+        }
+
+        @SuppressWarnings({ "unchecked", "rawtypes" })
+        public void registerAdditions() {
+            for (var entry : toAdd.entrySet()) {
+                var type = entry.getKey();
+                entry.getValue().forEach(v -> type.addBuilder((BuilderBase) v));
             }
         }
     }

@@ -28,10 +28,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
-import com.gregtechceu.gtceu.integration.kjs.events.modification.ModifyMachineEventJS;
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
-import com.gregtechceu.gtceu.utils.data.RuntimeBlockstateProvider;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.RenderType;
@@ -168,6 +165,10 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     @SuppressWarnings("unchecked")
     public SELF getThis() {
         return (SELF) this;
+    }
+
+    public ResourceLocation getId() {
+        return registrate.makeResourceLocation(name);
     }
 
     public SELF instanceFactory(MachineInstanceFactory<MACHINE> instanceFactory) {

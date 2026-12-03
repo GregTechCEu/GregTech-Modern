@@ -44,16 +44,11 @@ public class OreTagPrefixBuilderJS extends TagPrefixBuilderJS {
         defaultTagPath("ores/%s");
         prefixOnlyTagPath("ores_in_ground/%s");
         unformattedTagPath("ores");
-    }
 
-    @Override
-    public TagPrefix create(ResourceLocation id) {
         materialIconType(MaterialIconType.ore);
         unificationEnabled(true);
         blockConstructor(OreBlock::new);
         generationCondition(hasOreProperty);
-
-        return super.create(id);
     }
 
     @Override

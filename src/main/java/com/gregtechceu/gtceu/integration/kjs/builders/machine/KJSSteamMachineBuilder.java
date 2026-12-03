@@ -32,7 +32,7 @@ public class KJSSteamMachineBuilder extends BuilderBase<MachineDefinition> {
     }
 
     @Override
-    public void registerAdditional() {
+    public void registerAdditional(GTRegistryInfo.AdditionalObjects additionalObjects) {
         var registrate = GTRegistrate.createIgnoringListenerErrors(this.id.getNamespace());
 
         if (hasLowPressure) {
@@ -52,7 +52,7 @@ public class KJSSteamMachineBuilder extends BuilderBase<MachineDefinition> {
 
             definition.apply(false, lowPressureBuilder);
 
-            GTRegistryInfo.MACHINE.addBuilder(lowPressureBuilder);
+            additionalObjects.add(GTRegistryInfo.MACHINE, lowPressureBuilder);
         }
 
         if (hasHighPressure) {
@@ -72,7 +72,7 @@ public class KJSSteamMachineBuilder extends BuilderBase<MachineDefinition> {
 
             definition.apply(true, highPressureBuilder);
 
-            GTRegistryInfo.MACHINE.addBuilder(highPressureBuilder);
+            additionalObjects.add(GTRegistryInfo.MACHINE, highPressureBuilder);
         }
     }
 

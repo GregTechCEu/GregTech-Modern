@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.registry.registrate;
 
+import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+
 import net.minecraft.resources.ResourceLocation;
 
 import dev.latvian.mods.kubejs.client.LangEventJS;
@@ -23,7 +25,7 @@ public abstract class BuilderBase<T> implements Supplier<T> {
 
     public void generateLang(LangEventJS lang) {}
 
-    public void registerAdditional() {}
+    public void registerAdditional(GTRegistryInfo.AdditionalObjects additionalObjects) {}
 
     public abstract T register();
 

@@ -33,7 +33,7 @@ public class KJSTieredMultiblockBuilder extends BuilderBase<MultiblockMachineDef
     }
 
     @Override
-    public void registerAdditional() {
+    public void registerAdditional(GTRegistryInfo.AdditionalObjects additionalObjects) {
         Preconditions.checkNotNull(tiers, "Tiers can't be null!");
         Preconditions.checkArgument(tiers.length > 0, "tiers must have at least one tier!");
         Preconditions.checkNotNull(machine, "You must set a machine creation function! " +
@@ -57,7 +57,7 @@ public class KJSTieredMultiblockBuilder extends BuilderBase<MultiblockMachineDef
                     .tier(tier);
 
             this.definition.apply(tier, builder);
-            GTRegistryInfo.MACHINE.addBuilder(builder);
+            additionalObjects.add(GTRegistryInfo.MACHINE, builder);
 
         }
     }

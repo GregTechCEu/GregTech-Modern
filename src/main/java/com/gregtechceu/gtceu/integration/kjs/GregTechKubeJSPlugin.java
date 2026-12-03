@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.ArmorProperty
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.ToolProperty;
+import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialStack;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
@@ -76,11 +77,7 @@ import com.gregtechceu.gtceu.data.recipe.misc.RecyclingRecipes;
 import com.gregtechceu.gtceu.integration.kjs.builders.block.ActiveBlockBuilder;
 import com.gregtechceu.gtceu.integration.kjs.builders.block.CoilBlockBuilder;
 import com.gregtechceu.gtceu.integration.kjs.builders.machine.*;
-import com.gregtechceu.gtceu.integration.kjs.builders.material.ElementBuilderJS;
-import com.gregtechceu.gtceu.integration.kjs.builders.material.MaterialIconSetBuilderJS;
-import com.gregtechceu.gtceu.integration.kjs.builders.material.MaterialIconTypeBuilderJS;
-import com.gregtechceu.gtceu.integration.kjs.builders.material.OreTagPrefixBuilderJS;
-import com.gregtechceu.gtceu.integration.kjs.builders.material.TagPrefixBuilderJS;
+import com.gregtechceu.gtceu.integration.kjs.builders.material.*;
 import com.gregtechceu.gtceu.integration.kjs.builders.recipe.GTRecipeCategoryBuilderJS;
 import com.gregtechceu.gtceu.integration.kjs.builders.recipe.GTRecipeTypeBuilderJS;
 import com.gregtechceu.gtceu.integration.kjs.builders.worldgen.DimensionMarkerBuilderJS;
@@ -88,7 +85,6 @@ import com.gregtechceu.gtceu.integration.kjs.builders.worldgen.WorldGenLayerBuil
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTResourceLocation;
 import com.gregtechceu.gtceu.integration.kjs.helpers.MachineConstructors;
 import com.gregtechceu.gtceu.integration.kjs.helpers.MachineModifiers;
-import com.gregtechceu.gtceu.integration.kjs.helpers.MaterialStackWrapper;
 import com.gregtechceu.gtceu.integration.kjs.recipe.GTRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.GTShapedRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.KJSHelpers;
@@ -157,7 +153,7 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
                 MaterialIconTypeBuilderJS::new,
                 true);
 
-        GTRegistryInfo.MATERIAL.addType("basic", Material.Builder.class, Material.Builder::new, true);
+        GTRegistryInfo.MATERIAL.addType("basic", MaterialBuilderJS.class, MaterialBuilderJS::new, true);
 
         GTRegistryInfo.RECIPE_TYPE.addType("basic", GTRecipeTypeBuilderJS.class, GTRecipeTypeBuilderJS::new, true);
         GTRegistryInfo.RECIPE_CATEGORY.addType("basic", GTRecipeCategoryBuilderJS.class, GTRecipeCategoryBuilderJS::new,
@@ -398,11 +394,12 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
             if (o instanceof CharSequence chars) return MaterialStack.fromString(chars);
             return null;
         });
-        registry.registerSimple(MaterialStackWrapper.class, o -> {
-            if (o instanceof MaterialStackWrapper wrapper) return wrapper;
-            if (o instanceof MaterialStack stack) return new MaterialStackWrapper(stack::material, stack.amount());
-            if (o instanceof Material material) return new MaterialStackWrapper(() -> material, 1);
-            if (o instanceof CharSequence chars) return MaterialStackWrapper.fromString(chars);
+        registry.registerSimple(DeferredMaterialStack.class, o -> {
+            o = Wrapper.unwrapped(o);
+            if (o instanceof DeferredMaterialStack wrapper) return wrapper;
+            if (o instanceof MaterialStack stack) return new DeferredMaterialStack(stack::material, stack.amount());
+            if (o instanceof Material material) return new DeferredMaterialStack(() -> material, 1);
+            if (o instanceof CharSequence chars) return DeferredMaterialStack.fromString(chars);
             return null;
         });
         registry.registerSimple(HeightRangePlacement.class, o -> {

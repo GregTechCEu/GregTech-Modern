@@ -24,23 +24,23 @@ public record GTResourceLocation(ResourceLocation wrapped) {
             GTResourceLocation::wrapped);
 
     public static @Nullable GTResourceLocation wrap(@Nullable Object o) {
-        ResourceLocation inner = switch (o) {
-            case null -> null;
-            case ResourceLocation id -> id;
-            case ResourceKey<?> key -> key.location();
-            case Holder<?> holder -> holder.getKey() == null ? null : holder.getKey().location();
-            case RegistryObjectKJS<?> key -> key.kjs$getIdLocation();
-            default -> {
-                var s = o instanceof JsonPrimitive p ? p.getAsString() : o.toString();
-                s = GTCEu.appendIdString(s);
+        ResourceLocation inner = null;
 
-                try {
-                    yield ResourceLocation.parse(s);
-                } catch (ResourceLocationException ex) {
-                    throw new KubeRuntimeException("Could not create ID from '%s'!".formatted(s));
-                }
+        if (o == null) return null;
+        else if (o instanceof ResourceLocation id) inner = id;
+        else if (o instanceof ResourceKey<?> key) o = key.location();
+        else if (o instanceof Holder<?> holder) o = holder.unwrapKey().map(ResourceKey::location).orElse(null);
+        else {
+            var s = o instanceof JsonPrimitive p ? p.getAsString() : o.toString();
+            s = GTCEu.appendIdString(s);
+
+            try {
+                inner = ResourceLocation.parse(s);
+            } catch (ResourceLocationException ex) {
+                throw new RuntimeException("Could not create ID from '%s'!".formatted(s));
             }
-        };
+        }
+
         if (inner == null) return null;
         return new GTResourceLocation(inner);
     }
