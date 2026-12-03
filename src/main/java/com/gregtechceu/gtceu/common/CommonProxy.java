@@ -15,7 +15,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.IndicatorGenerators;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerators;
-import com.gregtechceu.gtceu.api.events.ModifyMachineEvent;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilableBehavior;
 import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
@@ -51,9 +51,8 @@ import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.integration.ae2.AECompat;
 import com.gregtechceu.gtceu.integration.cctweaked.CCTweakedPlugin;
 import com.gregtechceu.gtceu.integration.create.GTCreateIntegration;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
-import com.gregtechceu.gtceu.integration.kjs.events.MaterialModificationEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
@@ -204,7 +203,7 @@ public class CommonProxy {
         GTRegistries.MATERIALS.closeRegistry();
         ModLoader.get().postEvent(new PostMaterialEvent());
         if (GTCEu.Mods.isKubeJSLoaded()) {
-            KJSEventWrapper.materialModification();
+            GTKubeJSEventHooks.materialModification();
         }
 
         // Register all material manager registries, for materials with mod ids.
@@ -232,7 +231,7 @@ public class CommonProxy {
     }
 
     @SubscribeEvent
-    public void addSpoilTransferModifier(ModifyMachineEvent event) {
+    public void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
         event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 
@@ -365,10 +364,6 @@ public class CommonProxy {
 
         public static void materialRegistry() {
             GTRegistryInfo.registerFor(GTRegistries.MATERIALS.getRegistryName());
-        }
-
-        public static void materialModification() {
-            GTCEuStartupEvents.MATERIAL_MODIFICATION.post(new MaterialModificationEventJS());
         }
     }
 }
