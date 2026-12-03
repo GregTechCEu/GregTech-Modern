@@ -14,6 +14,6 @@ public record MachineUIPage(IDrawable tabButtonIcon, PageFactory pageSupplier) {
     @FunctionalInterface
     public interface PageFactory {
 
-        ParentWidget<?> buildPage(MetaMachine machine, PosGuiData data, PanelSyncManager panelSyncManager, UISettings settings);
+        ParentWidget<?> buildPage(MachineUIPanel panel, MetaMachine machine, PosGuiData data, PanelSyncManager panelSyncManager, UISettings settings);
     }
 }

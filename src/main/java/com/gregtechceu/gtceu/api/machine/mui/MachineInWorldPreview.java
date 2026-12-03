@@ -46,7 +46,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     private int leftClickCount = 0;
     private int rightClickCount = 0;
 
-    public MachineInWorldPreview(MetaMachine machine, PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+    public MachineInWorldPreview(MachineUIPanel panel, MetaMachine machine, PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
         super();
         this.machine = machine;
         this.psm = syncManager;

@@ -433,29 +433,6 @@ public class GTMuiWidgets {
         return cycleButton;
     }
 
-    public static ParentWidget<?> createCoverWidget(Flow flow, CoverBehavior cover, SidedPosGuiData data,
-                                                    PanelSyncManager syncManager, UISettings settings) {
-        if (!(cover instanceof IMuiCover muiCover)) return null;
-        IPanelHandler panelHandler = syncManager.syncedPanel(
-                cover.getAttachItem().getItem() + "." + cover.attachedSide.getSerializedName(), true,
-                (sm, sh) -> muiCover.buildUI(data, sm, settings)
-                        .closeOnOutOfBoundsClick(true));
-
-        return flow.child(new ButtonWidget<>()
-                .overlay(new ItemDrawable(cover.getAttachItem()).asIcon().size(14))
-                .tooltip(r -> {
-                    r.addFromItem(cover.getAttachItem());
-                    r.addLine(
-                            Component.translatable("gui.gtceu.cover.direction",
-                                            Component.translatable("gtceu.direction.tooltip." + cover.attachedSide.getSerializedName()))
-                                    .withStyle(ChatFormatting.DARK_PURPLE));
-                })
-                .onMousePressed((context, button) -> {
-                    panelHandler.togglePanel();
-                    return true;
-                }));
-    }
-
     public static <T> ParentWidget<?> createFilterRow(Flow existingRow,
                                                       FilterHandler<T> filterHandler,
                                                       GuiData data,

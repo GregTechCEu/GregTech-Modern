@@ -1,7 +1,18 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
+import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.drawable.ItemDrawable;
+import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.value.sync.*;
+import brachy.modularui.widget.EmptyWidget;
+import brachy.modularui.widgets.ButtonWidget;
+import brachy.modularui.widgets.dynamic.DynamicHandler;
+import brachy.modularui.widgets.dynamic.DynamicWidget;
 import com.gregtechceu.gtceu.api.capability.IControllable;
+import com.gregtechceu.gtceu.api.cover.CoverBehavior;
+import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
@@ -15,6 +26,8 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.common.mui.widgets.SteamDialWidget;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.drawable.UITexture;
@@ -22,18 +35,17 @@ import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.utils.Color;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 @Accessors(fluent = true)
@@ -65,8 +77,14 @@ public class MachineUIPanelBuilder {
      * the machine supports them.
      */
     private boolean addDefaultConfigurators = true;
-
-    private boolean hasEIOWidget = true;
+    /**
+     * If buttons to access the cover UIs should be shown on the side of the machine panel.
+     */
+    private boolean showCovers = true;
+    /**
+     * If the machine in-world preview tab should be added.
+     */
+    private boolean hasPreviewWidget = true;
 
     private final MetaMachine machine;
 
@@ -91,7 +109,7 @@ public class MachineUIPanelBuilder {
     }
 
     public MachineUIPanel build(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        if (hasEIOWidget) {
+        if (hasPreviewWidget) {
             pages.add(0, new MachineUIPage(GuiTextures.GEAR, MachineInWorldPreview::new));
         }
 
@@ -179,13 +197,78 @@ public class MachineUIPanelBuilder {
                     .excludeAreaInRecipeViewer());
         }
 
-        for (var cover : machine.getCoverContainer().getCovers()) {
-            GTMuiWidgets.createCoverWidget(attachLeft, cover,
-                    new SidedPosGuiData(data.getPlayer(), data.getBlockPos(), cover.attachedSide), syncManager,
-                    settings);
+        if (showCovers) {
+            attachCoverSideButtons(panel, data, syncManager, settings);
         }
 
         return panel;
+    }
+
+    private void attachCoverSideButtons(MachineUIPanel machinePanel, PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        MachineCoverContainer coverContainer = machine.getCoverContainer();
+
+        for (Direction direction: new Direction[] {Direction.UP}) {
+
+            AtomicReference<@Nullable IPanelHandler> panelHandler = new AtomicReference<>();
+            AtomicReference<@Nullable CoverBehavior> currentCover = new AtomicReference<>();
+
+            syncManager.registerSyncedAction("recreate_cover_config_panel", buf -> {
+                if (!buf.readBoolean()) {
+                    panelHandler.set(null);
+                    return;
+                }
+
+                panelHandler.set(syncManager.syncedPanel(
+                        "cover_gui_" + direction.getSerializedName() + buf.readInt(), true,
+                        (sm, sh) -> {
+                            var cover = coverContainer.getCoverAtSide(direction);
+                            if (cover instanceof IMuiCover muiCover) {
+                                return muiCover.buildUI(new SidedPosGuiData(data.getPlayer(), data.getBlockPos(), cover.attachedSide), sm, settings)
+                                        .closeOnOutOfBoundsClick(true);
+                            }
+                            // This shouldn't happen
+                            return new ModularPanel<>("cover_" + direction + "_empty");
+                        }));
+            });
+
+            DynamicHandler coverButtonHandler = new DynamicHandler()
+                    .widgetProvider(() -> {
+                        var cover = coverContainer.getCoverAtSide(direction);
+                        if (!(cover instanceof IMuiCover)) return new EmptyWidget();
+
+                        return new ButtonWidget<>()
+                                .overlay(new ItemDrawable(cover.getAttachItem()).asIcon().size(14))
+                                .tooltip(r -> {
+                                    r.addLine(cover.getAttachItem().getHoverName());
+                                    r.addLine(
+                                            Component.translatable("gui.gtceu.cover.direction",
+                                                            Component.translatable("gtceu.direction.tooltip." + cover.attachedSide.getSerializedName()))
+                                                    .withStyle(ChatFormatting.DARK_PURPLE));
+                                })
+                                .onMousePressed((context, button) -> {
+                                    var selectedPanel = panelHandler.get();
+                                    if (selectedPanel != null) selectedPanel.togglePanel();
+                                    return true;
+                                });
+                    });
+
+            machinePanel.getLeftConfiguratorPanel().child(new DynamicWidget<>()
+                    .clientOnlyHandler(coverButtonHandler)
+                    .onUpdateListener(w -> {
+                        var newCover = coverContainer.getCoverAtSide(direction);
+                        if (currentCover.get() != coverContainer.getCoverAtSide(direction)) {
+                            currentCover.set(coverContainer.getCoverAtSide(direction));
+                            var selectedPanel = panelHandler.get();
+                            if (selectedPanel != null) selectedPanel.closePanel();
+                            coverButtonHandler.notifyUpdate();
+                            syncManager.callSyncedAction("recreate_cover_config_panel", buf -> {
+                                buf.writeBoolean(newCover != null);
+                                if (newCover != null) buf.writeInt(newCover.hashCode());
+                            });
+                        }
+                    })
+                    .setEnabledIf($ -> coverContainer.getCoverAtSide(direction) instanceof IMuiCover));
+        }
     }
 
     public static MachineUIPanelBuilder panelBuilder(MetaMachine machine) {

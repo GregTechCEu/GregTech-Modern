@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
+import brachy.modularui.api.widget.IWidget;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
@@ -65,7 +66,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         rightConfiguratorPanel = createRightConfiguratorBackground(themeBackground);
 
         this.pageButtonTextures = pages.stream().map(MachineUIPage::tabButtonIcon).toArray(IDrawable[]::new);
-        this.pages = pages.stream().map(v -> v.pageSupplier().buildPage(machine, data, syncManager, settings)).toArray(ParentWidget[]::new);
+        this.pages = pages.stream().map(v -> v.pageSupplier().buildPage(this, machine, data, syncManager, settings)).toArray(ParentWidget[]::new);
 
         if (!pages.isEmpty()) {
             tabTogglePanel = createTabButtonPanel(themeBackground);
@@ -142,6 +143,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
     private Flow createLeftConfiguratorPanel(UITexture themeBackground) {
         return Flow.col()
                 .coverChildren()
+                .collapseDisabledChildren()
                 .rightRel(1.0f)
                 .reverseLayout(true)
                 .padding(4, 2, 4, 4)
@@ -150,13 +152,14 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .childPadding(2)
                 .excludeAreaInRecipeViewer()
                 .background(themeBackground.getSubArea(0f, 0f, 0.75f, 1.0f))
-                .setEnabledIf(f -> !f.getChildren().isEmpty())
+                .setEnabledIf(f -> !f.getChildren().isEmpty() || f.getChildren().stream().noneMatch(IWidget::isEnabled))
                 .decoration();
     }
 
     private Flow createRightConfiguratorBackground(UITexture themeBackground) {
         return Flow.col()
                 .coverChildren()
+                .collapseDisabledChildren()
                 .leftRel(1.0f)
                 .reverseLayout(true)
                 .padding(2, 4, 4, 4)
@@ -165,7 +168,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .childPadding(2)
                 .excludeAreaInRecipeViewer()
                 .background(themeBackground.getSubArea(0.25f, 0f, 1.0f, 1.0f))
-                .setEnabledIf(f -> !f.getChildren().isEmpty())
+                .setEnabledIf(f -> !f.getChildren().isEmpty() || f.getChildren().stream().noneMatch(IWidget::isEnabled))
                 .decoration();
     }
 }
