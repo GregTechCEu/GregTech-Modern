@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.integration.kjs.builders.material;
 import com.gregtechceu.gtceu.api.block.MaterialBlock;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
-import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
+import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.tag.TagType;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import com.google.common.collect.Table;
 import dev.latvian.mods.kubejs.client.LangEventJS;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -33,8 +35,8 @@ import java.util.function.*;
 @Accessors(fluent = true)
 public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
 
-    @Getter
-    private final List<MaterialStack> secondaryMaterials = new ArrayList<>();
+    private final List<DeferredMaterialStack> secondaryMaterials = new ArrayList<>();
+    private final Map<Material, List<ItemLike>> setIgnored = new Object2ObjectOpenHashMap<>();
 
     @Getter
     @Setter
@@ -164,6 +166,16 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
         return this.blockProperties(new TagPrefix.BlockProperties(renderType, properties));
     }
 
+    public TagPrefixBuilderJS addSecondaryMaterial(DeferredMaterialStack secondaryMaterial) {
+        secondaryMaterials.add(secondaryMaterial);
+        return this;
+    }
+
+    public TagPrefixBuilderJS setIgnored(Material material, ItemLike... items) {
+        setIgnored.getOrDefault(material, new ObjectArrayList<>()).addAll(Arrays.stream(items).toList());
+        return this;
+    }
+
     public TagPrefix create(ResourceLocation id) {
         return new TagPrefix(id)
                 .idPattern(idPattern)
@@ -194,6 +206,12 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
 
         newPrefix.setTags(tags);
         newPrefix.miningToolTag().addAll(miningToolTag);
+        for (var material : secondaryMaterials) {
+            newPrefix.addSecondaryMaterial(material.toMatStack());
+        }
+        for (var entry : setIgnored.entrySet()) {
+            entry.getValue().forEach(v -> newPrefix.setIgnored(entry.getKey(), v));
+        }
 
         return newPrefix;
     }

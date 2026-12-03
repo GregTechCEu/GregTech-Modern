@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.kjs.builders.machine;
 
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
+import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
@@ -12,17 +13,25 @@ import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
 import com.gregtechceu.gtceu.api.registry.registrate.MachineBuilder;
+import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTResourceLocation;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import com.tterrag.registrate.builders.BlockBuilder;
+import com.tterrag.registrate.builders.ItemBuilder;
+import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateLangProvider;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import dev.latvian.mods.kubejs.client.LangEventJS;
 import dev.latvian.mods.kubejs.generator.AssetJsonGenerator;
 import dev.latvian.mods.rhino.util.HideFromJS;
@@ -157,6 +166,11 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
     public final S recipeTypes(GTResourceLocation... types) {
         internal.recipeTypes(Arrays.stream(types).map(v -> GTRegistries.RECIPE_TYPES.get(v.wrapped()))
                 .toArray(GTRecipeType[]::new));
+        return getThis();
+    }
+
+    public S blockModel(NonNullBiConsumer<DataGenContext<Block, ? extends Block>, GTBlockstateProvider> blockModel) {
+        internal.blockModel(blockModel);
         return getThis();
     }
 
@@ -320,6 +334,22 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
+    public S modelPropertyBool(Property<Boolean> property, boolean defaultValue) {
+        internal.modelProperty(property, defaultValue);
+        return getThis();
+    }
+
+    public S modelPropertyInt(Property<Integer> property, int defaultValue) {
+        internal.modelProperty(property, defaultValue);
+        return getThis();
+    }
+
+    public <T extends Enum<T> & Comparable<T>> S modelPropertyEnum(Property<T> property,
+                                                                   T defaultValue) {
+        internal.modelProperty(property, defaultValue);
+        return getThis();
+    }
+
     @Tolerate
     public S modelProperties(Map<Property<?>, ? extends Comparable<?>> modelProperties) {
         internal.modelProperties(modelProperties);
@@ -368,6 +398,31 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
 
     public S ui(PanelFactory factory) {
         internal.ui(factory);
+        return getThis();
+    }
+
+    public S itemProp(NonNullUnaryOperator<Item.Properties> itemProp) {
+        internal.itemProp(itemProp);
+        return getThis();
+    }
+
+    public S blockProp(NonNullUnaryOperator<BlockBehaviour.Properties> blockProp) {
+        internal.blockProp(blockProp);
+        return getThis();
+    }
+
+    public S itemColor(BiFunction<ItemStack, Integer, Integer> itemColor) {
+        internal.itemColor(itemColor);
+        return getThis();
+    }
+
+    public S blockBuilder(Consumer<BlockBuilder<? extends Block, ?>> blockBuilder) {
+        internal.blockBuilder(blockBuilder);
+        return getThis();
+    }
+
+    public S itemBuilder(Consumer<ItemBuilder<? extends MetaMachineItem, ?>> itemBuilder) {
+        internal.itemBuilder(itemBuilder);
         return getThis();
     }
 

@@ -15,6 +15,9 @@ import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 import dev.latvian.mods.kubejs.client.LangEventJS;
 import dev.latvian.mods.kubejs.typings.Info;
@@ -677,6 +680,21 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
 
     public MaterialBuilderJS itemPipeProperties(int priority, float stacksPerSec) {
         internal.itemPipeProperties(priority, stacksPerSec);
+        return this;
+    }
+
+    public MaterialBuilderJS armorStats(ArmorProperty armorProperty) {
+        internal.armorStats(armorProperty);
+        return this;
+    }
+
+    public MaterialBuilderJS addDefaultEnchant(Enchantment enchant, int level) {
+        internal.addDefaultEnchant(enchant, level);
+        return this;
+    }
+
+    public MaterialBuilderJS customTags(TagKey<Item> key) {
+        internal.customTags(key);
         return this;
     }
 
