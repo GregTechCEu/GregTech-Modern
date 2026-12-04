@@ -361,7 +361,6 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
     private <T> void registryObjectTypeWrapper(TypeWrappers typeWrappers, Class<T> clazz,
                                                GTRegistry<ResourceLocation, T> registry) {
         typeWrappers.registerSimple(clazz, o -> {
-            o = Wrapper.unwrapped(o);
             if (clazz.isInstance(o)) return clazz.cast(o);
             GTResourceLocation wrapper = GTResourceLocation.wrap(o);
             if (wrapper == null) return null;

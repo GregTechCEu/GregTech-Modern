@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
 
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -147,8 +148,8 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
         return this;
     }
 
-    public TagPrefixBuilderJS miningToolTag(TagKey<Block> tag) {
-        this.miningToolTag.add(tag);
+    public TagPrefixBuilderJS miningToolTag(ResourceLocation tag) {
+        this.miningToolTag.add(TagKey.create(Registries.BLOCK, tag));
         return this;
     }
 

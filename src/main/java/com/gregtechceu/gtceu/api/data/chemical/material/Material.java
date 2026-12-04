@@ -1221,7 +1221,7 @@ public final class Material implements Comparable<Material> {
          * Will default to <strong>0xFFFFFF</strong> if a components list is not specified.
          */
         public Builder colorAverage() {
-            materialInfo.setUseAverageRGB(true);
+            materialInfo.useAverageRGB = true;
             return this;
         }
 
@@ -2007,8 +2007,6 @@ public final class Material implements Comparable<Material> {
         /*
          * Temporary value to use to determine how to calculate default RGB.
          */
-        @Getter
-        @Setter
         private boolean useAverageRGB = false;
 
         private MaterialInfo(ResourceLocation resourceLocation) {

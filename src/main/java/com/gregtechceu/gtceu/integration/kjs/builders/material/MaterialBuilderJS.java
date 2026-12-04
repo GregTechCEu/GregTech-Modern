@@ -14,9 +14,9 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import dev.latvian.mods.kubejs.client.LangEventJS;
@@ -693,8 +693,8 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
         return this;
     }
 
-    public MaterialBuilderJS customTags(TagKey<Item> key) {
-        internal.customTags(key);
+    public MaterialBuilderJS customTags(ResourceLocation key) {
+        internal.customTags(TagKey.create(Registries.ITEM, key));
         return this;
     }
 
