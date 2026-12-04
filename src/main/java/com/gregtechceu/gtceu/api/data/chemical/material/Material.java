@@ -134,7 +134,6 @@ public final class Material implements Comparable<Material> {
         this.properties = properties;
         this.flags = flags;
         this.properties.setMaterial(this);
-        verifyMaterial();
     }
 
     public MaterialStack asStack(long amount) {
@@ -560,13 +559,6 @@ public final class Material implements Comparable<Material> {
         return hasProperty(PropertyKey.FLUID);
     }
 
-    public void verifyMaterial() {
-        properties.verify();
-        flags.verify(this);
-        this.chemicalFormula = calculateChemicalFormula();
-        calculateDecompositionType();
-    }
-
     private boolean inheritedPropertiesResolved = false;
 
     private void resolveInheritedProperties() {
@@ -653,17 +645,7 @@ public final class Material implements Comparable<Material> {
         private String formula = null;
         private boolean formatFormula = true;
 
-        /*
-         * The temporary list of components for this Material.
-         */
-        private List<MaterialStack> composition = new ArrayList<>();
-
         private List<DeferredMaterialStack> compositionSupplier = new ArrayList<>();
-
-        /*
-         * Temporary value to use to determine how to calculate default RGB.
-         */
-        private boolean averageRGB = false;
 
         /**
          * Constructs a {@link Material}. This Builder replaces the old constructors, and

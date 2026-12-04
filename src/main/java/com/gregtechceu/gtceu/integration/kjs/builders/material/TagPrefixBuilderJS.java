@@ -173,7 +173,7 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
     }
 
     public TagPrefixBuilderJS setIgnored(Material material, ItemLike... items) {
-        setIgnored.getOrDefault(material, new ObjectArrayList<>()).addAll(Arrays.stream(items).toList());
+        setIgnored.computeIfAbsent(material, $ -> new ObjectArrayList<>()).addAll(Arrays.stream(items).toList());
         return this;
     }
 
