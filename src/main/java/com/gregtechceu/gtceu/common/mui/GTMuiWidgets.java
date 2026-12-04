@@ -690,7 +690,7 @@ public class GTMuiWidgets {
                 var newCover = coverContainer.getCoverAtSide(direction);
                 if (currentCover.get() != newCover) {
                     currentCover.set(newCover);
-                    syncManager.callSyncedAction("recreate_cover_config_panel", buf -> {
+                    syncManager.callSyncedAction("recreate_cover_config_panel_" + direction.getSerializedName(), buf -> {
                         buf.writeBoolean(newCover != null);
                         if (newCover != null) buf.writeInt(newCover.hashCode());
                     });
@@ -702,7 +702,7 @@ public class GTMuiWidgets {
 
         syncManager.syncValue("cover_item_" + direction.getSerializedName(), coverItemSync);
 
-        syncManager.registerSyncedAction("recreate_cover_config_panel", buf -> {
+        syncManager.registerSyncedAction("recreate_cover_config_panel_" + direction.getSerializedName(), buf -> {
             if (syncManager.isClient()) {
                 var currentPanel = panelHandler.get();
                 if (currentPanel != null) currentPanel.closePanel();

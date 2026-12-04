@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import com.gregtechceu.gtceu.utils.GTUtil;
 import net.minecraft.core.Direction;
 
 import brachy.modularui.drawable.GuiTextures;
@@ -147,7 +148,7 @@ public class MachineUIPanelBuilder {
         }
 
         if (showCovers) {
-            for (Direction direction : new Direction[] { Direction.UP }) {
+            for (Direction direction : GTUtil.DIRECTIONS) {
                 panel.getLeftConfiguratorPanel().child(GTMuiWidgets.createCoverSideButton(panel, direction, data, syncManager, settings));
             }
         }
