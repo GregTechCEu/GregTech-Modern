@@ -49,13 +49,12 @@ import brachy.modularui.theme.ThemeAPI;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.utils.MouseData;
+import brachy.modularui.utils.serialization.network.ByteBufAdapters;
 import brachy.modularui.value.BoolValue;
 import brachy.modularui.value.sync.*;
-import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.*;
-import brachy.modularui.widgets.dynamic.DynamicHandler;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.layout.Grid;
@@ -676,38 +675,39 @@ public class GTMuiWidgets {
                                                          PanelSyncManager syncManager, UISettings settings) {
         MachineCoverContainer coverContainer = machinePanel.getMachine().getCoverContainer();
 
-        GenericSyncValue<ItemStack> coverItemSync = GenericSyncValue.forItem(() -> {
+        AtomicReference<@Nullable CoverBehavior> currentCover = new AtomicReference<>();
+        AtomicReference<@Nullable IPanelHandler> panelHandler = new AtomicReference<>();
+
+        GenericSyncValue<ItemStack> coverItemSync = new GenericSyncValue<>(ItemStack.class, () -> {
             var cover = coverContainer.getCoverAtSide(direction);
             if (cover == null) return ItemStack.EMPTY;
             return cover.getAttachItem();
-        }, null);
+        }, null, ByteBufAdapters.ITEM_STACK) {
+
+            // Nasty way to add extra code to run each tick on the server.
+            @Override
+            public void detectAndSendChanges(boolean init) {
+                var newCover = coverContainer.getCoverAtSide(direction);
+                if (currentCover.get() != newCover) {
+                    currentCover.set(newCover);
+                    syncManager.callSyncedAction("recreate_cover_config_panel", buf -> {
+                        buf.writeBoolean(newCover != null);
+                        if (newCover != null) buf.writeInt(newCover.hashCode());
+                    });
+                }
+
+                super.detectAndSendChanges(init);
+            }
+        };
 
         syncManager.syncValue("cover_item_" + direction.getSerializedName(), coverItemSync);
 
-        AtomicReference<@Nullable IPanelHandler> panelHandler = new AtomicReference<>();
-        AtomicReference<@Nullable CoverBehavior> currentCover = new AtomicReference<>();
-
-        DynamicLinkedSyncHandler<GenericSyncValue<ItemStack>> linkedHandler = new DynamicLinkedSyncHandler<>(coverItemSync)
-                .widgetProvider((psm, v) -> {
-                    var cover = coverContainer.getCoverAtSide(direction);
-                    if (!(cover instanceof IMuiCover)) return new EmptyWidget();
-
-                    return new ButtonWidget<>()
-                            .overlay(new ItemDrawable(cover.getAttachItem()).asIcon().size(14))
-                            .tooltip(r -> {
-                                r.addLine(cover.getAttachItem().getHoverName());
-                                r.addLine(Component.translatable("gui.gtceu.cover.direction",
-                                        Component.translatable("gtceu.direction.tooltip." + cover.attachedSide.getSerializedName()))
-                                        .withStyle(ChatFormatting.DARK_PURPLE));
-                            })
-                            .onMousePressed((context, button) -> {
-                                var selectedPanel = panelHandler.get();
-                                if (selectedPanel != null) selectedPanel.togglePanel();
-                                return true;
-                            });
-                });
-
         syncManager.registerSyncedAction("recreate_cover_config_panel", buf -> {
+            if (syncManager.isClient()) {
+                var currentPanel = panelHandler.get();
+                if (currentPanel != null) currentPanel.closePanel();
+            }
+
             if (!buf.readBoolean()) {
                 panelHandler.set(null);
                 return;
@@ -727,42 +727,23 @@ public class GTMuiWidgets {
                     }));
         });
 
-        DynamicHandler coverButtonHandler = new DynamicHandler()
-                .widgetProvider(() -> {
-                    var cover = coverContainer.getCoverAtSide(direction);
-                    if (!(cover instanceof IMuiCover)) return new EmptyWidget();
-
-                    return new ButtonWidget<>()
-                            .overlay(new DynamicDrawable(() -> new ItemDrawable(cover.getAttachItem()).asIcon().size(14)))
-                            .tooltipDynamic(r -> {
-                                r.addLine(cover.getAttachItem().getHoverName());
-                                r.addLine(
-                                        Component.translatable("gui.gtceu.cover.direction",
-                                                Component.translatable("gtceu.direction.tooltip." + cover.attachedSide.getSerializedName()))
-                                                .withStyle(ChatFormatting.DARK_PURPLE));
-                            })
-                            .onMousePressed((context, button) -> {
-                                var selectedPanel = panelHandler.get();
-                                if (selectedPanel != null) selectedPanel.togglePanel();
-                                return true;
-                            });
-                });
+        DynamicLinkedSyncHandler<GenericSyncValue<ItemStack>> linkedHandler = new DynamicLinkedSyncHandler<>(coverItemSync)
+                .widgetProvider((psm, v) -> new ButtonWidget<>()
+                        .overlay(new ItemDrawable(v.getValue()).asIcon().size(14))
+                        .tooltip(r -> {
+                            r.addLine(v.getValue().getHoverName());
+                            r.addLine(Component.translatable("gui.gtceu.cover.direction",
+                                    Component.translatable("gtceu.direction.tooltip." + direction.getSerializedName()))
+                                    .withStyle(ChatFormatting.DARK_PURPLE));
+                        })
+                        .onMousePressed((context, button) -> {
+                            var selectedPanel = panelHandler.get();
+                            if (selectedPanel != null) selectedPanel.togglePanel();
+                            return true;
+                        }));
 
         return new DynamicWidget<>()
-                .clientOnlyHandler(coverButtonHandler)
-                .onUpdateListener(w -> {
-                    var newCover = coverContainer.getCoverAtSide(direction);
-                    if (currentCover.get() != coverContainer.getCoverAtSide(direction)) {
-                        currentCover.set(coverContainer.getCoverAtSide(direction));
-                        var selectedPanel = panelHandler.get();
-                        if (selectedPanel != null) selectedPanel.closePanel();
-                        coverButtonHandler.notifyUpdate();
-                        syncManager.callSyncedAction("recreate_cover_config_panel", buf -> {
-                            buf.writeBoolean(newCover != null);
-                            if (newCover != null) buf.writeInt(newCover.hashCode());
-                        });
-                    }
-                })
+                .syncHandler(linkedHandler)
                 .setEnabledIf($ -> coverContainer.getCoverAtSide(direction) instanceof IMuiCover);
     }
 
