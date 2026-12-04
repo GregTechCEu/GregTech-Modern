@@ -1,31 +1,17 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
-import brachy.modularui.drawable.SchemaRenderer;
-import brachy.modularui.drawable.schema.*;
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.widgets.slot.ItemSlot;
-import brachy.modularui.widgets.slot.ModularSlot;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.GTUtil;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-
-import brachy.modularui.api.widget.IGuiAction;
-import brachy.modularui.drawable.GuiTextures;
-import brachy.modularui.utils.Color;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.SchemaWidget;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +19,20 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.fml.relauncher.Side;
+
+import brachy.modularui.api.widget.IGuiAction;
+import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.drawable.SchemaRenderer;
+import brachy.modularui.drawable.schema.*;
+import brachy.modularui.factory.PosGuiData;
+import brachy.modularui.screen.UISettings;
+import brachy.modularui.utils.Color;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.SchemaWidget;
+import brachy.modularui.widgets.slot.ItemSlot;
+import brachy.modularui.widgets.slot.ModularSlot;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.Nullable;
 
 public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
@@ -46,7 +46,8 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     private int leftClickCount = 0;
     private int rightClickCount = 0;
 
-    public MachineInWorldPreview(MachineUIPanel panel, MetaMachine machine, PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+    public MachineInWorldPreview(MachineUIPanel panel, MetaMachine machine, PosGuiData data, PanelSyncManager syncManager,
+                                 UISettings settings) {
         super();
         this.machine = machine;
         this.psm = syncManager;
@@ -61,6 +62,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         background(GuiTextures.DISPLAY);
 
         CustomItemStackHandler coverHandler = new CustomItemStackHandler(GTUtil.DIRECTIONS.length) {
+
             @Override
             public int getSlotLimit(int slot) {
                 return 1;
@@ -69,7 +71,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
 
         MachineCoverContainer coverContainer = machine.getCoverContainer();
 
-        for (var direction: GTUtil.DIRECTIONS) {
+        for (var direction : GTUtil.DIRECTIONS) {
             int i = direction.ordinal();
 
             CoverBehavior cover = coverContainer.getCoverAtSide(direction);
@@ -92,7 +94,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                     .setEnabledIf($ -> selectedSide == direction));
         }
 
-        syncManager.registerSyncedAction("preview_modify_auto_output", Side.SERVER,packet -> {
+        syncManager.registerSyncedAction("preview_modify_auto_output", Side.SERVER, packet -> {
             boolean fluids = packet.readBoolean();
             boolean changeDirection = packet.readBoolean();
             Direction newDirection = changeDirection ? packet.readEnum(Direction.class) : null;
@@ -119,7 +121,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         MachineCoverContainer coverContainer = machine.getCoverContainer();
         CoverPlaceBehavior coverPlaceBehavior = null;
 
-        for (var component: item.getComponents()) {
+        for (var component : item.getComponents()) {
             if (component instanceof CoverPlaceBehavior c) {
                 coverPlaceBehavior = c;
                 break;
@@ -135,12 +137,11 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     }
 
     private void updateCover(Direction side, ItemStack newStack) {
-
         CoverPlaceBehavior coverPlaceBehavior = null;
         MachineCoverContainer coverContainer = machine.getCoverContainer();
 
         if (newStack.getItem() instanceof ComponentItem item) {
-            for (var component: item.getComponents()) {
+            for (var component : item.getComponents()) {
                 if (component instanceof CoverPlaceBehavior c) {
                     coverPlaceBehavior = c;
                     break;
@@ -154,7 +155,8 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                 coverContainer.placeCoverOnSide(side, newStack, coverPlaceBehavior.coverDefinition(), sPlayer);
             }
         } else {
-            CoverBehavior behaviour = coverPlaceBehavior == null ? null : coverPlaceBehavior.coverDefinition().createCoverBehavior(coverContainer, side);
+            CoverBehavior behaviour = coverPlaceBehavior == null ? null :
+                    coverPlaceBehavior.coverDefinition().createCoverBehavior(coverContainer, side);
             coverContainer.setCoverAtSide(behaviour, side);
             schemaRenderer.notifyRecompile();
         }
@@ -173,8 +175,8 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     private final BlockHighlight hoverHighlight = new BlockHighlight(Color.WHITE.main, false, 0.1f);
 
     private void createSchemaWidget() {
-
         this.schemaRenderer = new SchemaRenderer(BoxSchema.of(machine.getLevel(), machine.getBlockPos(), 1)) {
+
             @Override
             protected boolean validateRayIntersection(BlockPos pos, BlockState blockState, @Nullable FluidState fluidState) {
                 return super.validateRayIntersection(pos, blockState, fluidState) && pos.equals(machine.getBlockPos());
@@ -183,7 +185,8 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
 
         schemaRenderer.highlightRenderer(hoverHighlight);
         schemaRenderer.renderAdditional(pose -> {
-            if (selectedSide != null) selectedHighlight.renderHighlight(pose, machine.getBlockPos(), selectedSide, schemaRenderer.camera().pos());
+            if (selectedSide != null)
+                selectedHighlight.renderHighlight(pose, machine.getBlockPos(), selectedSide, schemaRenderer.camera().pos());
         });
 
         IGuiAction.MouseReleased selectSide = getAutoOutputHandler();

@@ -1,12 +1,11 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
-import brachy.modularui.api.widget.IWidget;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import brachy.modularui.api.drawable.IDrawable;
-import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.ModularPanel;
@@ -23,13 +22,13 @@ import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 
 public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
 
     public static final int DEFAULT_CONTENT_WIDTH = 168;
     public static final int DEFAULT_CONTENT_HEIGHT = 76;
 
+    @Getter
     private final MetaMachine machine;
     @Getter
     protected final Flow leftConfiguratorPanel, rightConfiguratorPanel;
@@ -66,7 +65,8 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         rightConfiguratorPanel = createRightConfiguratorBackground(themeBackground);
 
         this.pageButtonTextures = pages.stream().map(MachineUIPage::tabButtonIcon).toArray(IDrawable[]::new);
-        this.pages = pages.stream().map(v -> v.pageSupplier().buildPage(this, machine, data, syncManager, settings)).toArray(ParentWidget[]::new);
+        this.pages = pages.stream().map(v -> v.pageSupplier().buildPage(this, machine, data, syncManager, settings))
+                .toArray(ParentWidget[]::new);
 
         if (!pages.isEmpty()) {
             tabTogglePanel = createTabButtonPanel(themeBackground);
@@ -125,7 +125,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .background(themeBackground.getSubArea(0f, 0f, 0.75f, 1.0f))
                 .decoration();
 
-        for (int i=0; i<pages.length; i++) {
+        for (int i = 0; i < pages.length; i++) {
             int finalI = i;
             tabs.child(new ToggleButton()
                     .value(new BoolValue.Dynamic(
