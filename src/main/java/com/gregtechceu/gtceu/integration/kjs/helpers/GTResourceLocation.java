@@ -28,8 +28,8 @@ public record GTResourceLocation(ResourceLocation wrapped) {
 
         if (o == null) return null;
         else if (o instanceof ResourceLocation id) inner = id;
-        else if (o instanceof ResourceKey<?> key) o = key.location();
-        else if (o instanceof Holder<?> holder) o = holder.unwrapKey().map(ResourceKey::location).orElse(null);
+        else if (o instanceof ResourceKey<?> key) inner = key.location();
+        else if (o instanceof Holder<?> holder) inner = holder.unwrapKey().map(ResourceKey::location).orElse(null);
         else {
             var s = o instanceof JsonPrimitive p ? p.getAsString() : o.toString();
             s = GTCEu.appendIdString(s);
