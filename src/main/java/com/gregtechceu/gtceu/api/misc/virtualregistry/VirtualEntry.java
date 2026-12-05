@@ -51,8 +51,7 @@ public abstract class VirtualEntry implements INBTSerializable<CompoundTag> {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof VirtualEntry other)) return false;
-        return this.getType() == other.getType() && this.color == other.color &&
-                this.description.equals(other.description);
+        return this.getType() == other.getType() && this.color == other.color;
     }
 
     @Override
@@ -68,7 +67,7 @@ public abstract class VirtualEntry implements INBTSerializable<CompoundTag> {
 
     @Override
     public void deserializeNBT(CompoundTag nbt) {
-        setColor(nbt.getString(COLOR_KEY));
+        setColor(nbt.getString(COLOR_KEY).toUpperCase(Locale.ROOT));
 
         if (nbt.contains(DESC_KEY))
             this.description = nbt.getString(DESC_KEY);
