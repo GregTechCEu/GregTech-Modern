@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-import dev.latvian.mods.rhino.util.HideFromJS;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
 import lombok.Getter;
 import lombok.experimental.Accessors;
@@ -115,7 +114,6 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
     }
 
     @Override
-    @HideFromJS
     public DEFINITION register() {
         var definition = super.register();
         definition.setGenerator(generator);
@@ -134,6 +132,6 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
         definition.setPartSorter(partSorter);
         definition.setPartAppearance(partAppearance);
         definition.setAdditionalDisplay(additionalDisplay);
-        return value = definition;
+        return definition;
     }
 }
