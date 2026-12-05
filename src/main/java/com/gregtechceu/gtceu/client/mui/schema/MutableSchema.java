@@ -109,6 +109,11 @@ public class MutableSchema implements ISchema {
     }
 
     @Override
+    public boolean containsPos(BlockPos pos) {
+        return blocks.containsKey(pos.asLong());
+    }
+
+    @Override
     public @NotNull Iterator<Map.Entry<BlockPos, BlockState>> iterator() {
         return blocks.long2ReferenceEntrySet().stream()
                 .map(e -> Map.entry(BlockPos.of(e.getLongKey()), e.getValue()))
