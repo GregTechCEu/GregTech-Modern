@@ -45,7 +45,7 @@ public abstract class ContentModificationEvent<T> extends Event implements IModB
         private final MachineBuilder<?, ?, ?> builder;
 
         public Machine(MachineBuilder<?, ?, ?> builder) {
-            super(builder.id, GTRegistries.MACHINES);
+            super(builder.getId(), GTRegistries.MACHINES);
             this.builder = builder;
         }
 
