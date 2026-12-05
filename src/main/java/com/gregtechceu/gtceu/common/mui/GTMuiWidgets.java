@@ -6,17 +6,22 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.IMuiCover;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
+import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
+import com.gregtechceu.gtceu.common.mui.widgets.SteamDialWidget;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
 
 import net.minecraft.ChatFormatting;
@@ -35,6 +40,7 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.drawable.*;
 import brachy.modularui.drawable.text.TextRenderer;
 import brachy.modularui.factory.GuiData;
+import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.RichTooltip;
@@ -43,11 +49,13 @@ import brachy.modularui.theme.ThemeAPI;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.utils.MouseData;
+import brachy.modularui.utils.serialization.network.ByteBufAdapters;
 import brachy.modularui.value.BoolValue;
 import brachy.modularui.value.sync.*;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.*;
+import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.layout.Grid;
 import brachy.modularui.widgets.slot.FluidSlot;
@@ -63,6 +71,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.*;
 
 public class GTMuiWidgets {
@@ -229,12 +238,12 @@ public class GTMuiWidgets {
     }
 
     public static ToggleButton createAutoOutputItemButton(AutoOutputTrait autoOutput) {
-        return createToggleButton(autoOutput::isAutoOutputItems, autoOutput::setAllowAutoOutputItems,
+        return createToggleButton(autoOutput::isAutoOutputItems, autoOutput::setAutoOutputItems,
                 GTGuiTextures.BUTTON_ITEM_OUTPUT, "gtceu.gui.item_auto_output");
     }
 
     public static ToggleButton createAutoOutputFluidButton(AutoOutputTrait autoOutput) {
-        return createToggleButton(autoOutput::isAutoOutputFluids, autoOutput::setAllowAutoOutputFluids,
+        return createToggleButton(autoOutput::isAutoOutputFluids, autoOutput::setAutoOutputFluids,
                 GTGuiTextures.BUTTON_FLUID_OUTPUT, "gtceu.gui.fluid_auto_output");
     }
 
@@ -432,27 +441,6 @@ public class GTMuiWidgets {
         return cycleButton;
     }
 
-    public static ParentWidget<?> createCoverWidget(Flow flow, CoverBehavior cover, SidedPosGuiData data,
-                                                    PanelSyncManager syncManager, UISettings settings) {
-        if (!(cover instanceof IMuiCover muiCover)) return null;
-        IPanelHandler panelHandler = syncManager.syncedPanel(
-                cover.getAttachItem().getItem() + "." + cover.attachedSide.name().toLowerCase(Locale.ROOT), true,
-                (sm, sh) -> muiCover.buildUI(data, sm, settings)
-                        .closeOnOutOfBoundsClick(true));
-        return flow.child(new ButtonWidget<>()
-                .overlay(new ItemDrawable(cover.getAttachItem()).asIcon().size(14))
-                .tooltip(r -> {
-                    r.addFromItem(cover.getAttachItem());
-                    r.addLine(
-                            Component.translatable("gui.gtceu.cover.direction", cover.attachedSide.getSerializedName())
-                                    .withStyle(ChatFormatting.DARK_PURPLE));
-                })
-                .onMousePressed((context, button) -> {
-                    panelHandler.togglePanel();
-                    return true;
-                }));
-    }
-
     public static <T> ParentWidget<?> createFilterRow(Flow existingRow,
                                                       FilterHandler<T> filterHandler,
                                                       GuiData data,
@@ -644,6 +632,119 @@ public class GTMuiWidgets {
                             syncValue.setLongValue(value < min ? min : Math.min(value, max), true, true);
                             return true;
                         }).onUpdateListener(w -> w.overlay(createAdjustOverlay(true, step))));
+    }
+
+    public static ParentWidget<?> createSteamGaugeWidget(SimpleSteamMachine steamMachine, PanelSyncManager syncManager) {
+        IntSyncValue steamAmount = syncManager.getOrCreateSyncHandler("steamTank", IntSyncValue.class,
+                () -> new IntSyncValue(() -> steamMachine.steamTank.getFluidInTank(0).getAmount()));
+        IntSyncValue steamCapacity = syncManager.getOrCreateSyncHandler("steamCapacity", IntSyncValue.class,
+                () -> new IntSyncValue(() -> steamMachine.steamTank.getTankCapacity(0)));
+
+        DoubleSyncValue steamProgress = syncManager.getOrCreateSyncHandler("steamTankRatio", DoubleSyncValue.class,
+                () -> new DoubleSyncValue(() -> steamMachine.steamTank.getFluidInTank(0).getAmount() /
+                        (float) steamMachine.steamTank.getTankCapacity(0)));
+        final int dialWidth = 4;
+        final int dialHeight = 12;
+        UITexture background = steamMachine.isHighPressure() ? GTGuiTextures.STEAM_DIAL_STEEL :
+                GTGuiTextures.STEAM_DIAL_BRONZE;
+        return new ParentWidget<>()
+                .child(background.asWidget()
+                        .size(32, 32)
+                        .tooltipAutoUpdate(true)
+                        .tooltipDynamic(r -> r.addLine(Component.translatable("gtceu.multiblock.steam.steam_stored",
+                                FormattingUtil.formatNumbers(steamAmount.getIntValue()),
+                                FormattingUtil.formatNumbers(steamCapacity.getIntValue())))))
+                .child(new SteamDialWidget(steamProgress)
+                        .setMinAngle((float) Math.PI)
+                        .setMaxAngle((float) 0.0f)
+                        .setColor(Color.BLACK.brighterSafe(4))
+                        .asWidget().decoration()
+
+                        .size(dialHeight, dialWidth)
+                        .left(16)
+                        .top(16)
+                        .tooltipAutoUpdate(true)
+                        .tooltipDynamic(r -> r.addLine(Component.translatable("gtceu.multiblock.steam.steam_stored",
+                                FormattingUtil.formatNumbers(steamAmount.getIntValue()),
+                                FormattingUtil.formatNumbers(steamCapacity.getIntValue())))))
+                .leftRel(0.0f).left(-36).top(4)
+                .excludeAreaInRecipeViewer();
+    }
+
+    public static DynamicWidget<?> createCoverSideButton(MachineUIPanel machinePanel, Direction direction, PosGuiData data,
+                                                         PanelSyncManager syncManager, UISettings settings) {
+        MachineCoverContainer coverContainer = machinePanel.getMachine().getCoverContainer();
+
+        AtomicReference<@Nullable CoverBehavior> currentCover = new AtomicReference<>();
+        AtomicReference<@Nullable IPanelHandler> panelHandler = new AtomicReference<>();
+
+        GenericSyncValue<ItemStack> coverItemSync = new GenericSyncValue<>(ItemStack.class, () -> {
+            var cover = coverContainer.getCoverAtSide(direction);
+            if (cover == null) return ItemStack.EMPTY;
+            return cover.getAttachItem();
+        }, null, ByteBufAdapters.ITEM_STACK) {
+
+            // Nasty way to add extra code to run each tick on the server.
+            @Override
+            public void detectAndSendChanges(boolean init) {
+                var newCover = coverContainer.getCoverAtSide(direction);
+                if (currentCover.get() != newCover) {
+                    currentCover.set(newCover);
+                    syncManager.callSyncedAction("recreate_cover_config_panel_" + direction.getSerializedName(), buf -> {
+                        buf.writeBoolean(newCover != null);
+                        if (newCover != null) buf.writeInt(newCover.hashCode());
+                    });
+                }
+
+                super.detectAndSendChanges(init);
+            }
+        };
+
+        syncManager.syncValue("cover_item_" + direction.getSerializedName(), coverItemSync);
+
+        syncManager.registerSyncedAction("recreate_cover_config_panel_" + direction.getSerializedName(), buf -> {
+            if (syncManager.isClient()) {
+                var currentPanel = panelHandler.get();
+                if (currentPanel != null) currentPanel.closePanel();
+            }
+
+            if (!buf.readBoolean()) {
+                panelHandler.set(null);
+                return;
+            }
+
+            panelHandler.set(syncManager.syncedPanel(
+                    "cover_gui_" + direction.getSerializedName() + buf.readInt(), true,
+                    (sm, sh) -> {
+                        var cover = coverContainer.getCoverAtSide(direction);
+                        if (cover instanceof IMuiCover muiCover) {
+                            return muiCover
+                                    .buildUI(new SidedPosGuiData(data.getPlayer(), data.getBlockPos(), cover.attachedSide), sm, settings)
+                                    .closeOnOutOfBoundsClick(true);
+                        }
+                        // This shouldn't happen
+                        return new ModularPanel<>("cover_" + direction + "_empty");
+                    }));
+        });
+
+        DynamicLinkedSyncHandler<GenericSyncValue<ItemStack>> linkedHandler = new DynamicLinkedSyncHandler<>(coverItemSync)
+                .widgetProvider((psm, v) -> new ButtonWidget<>()
+                        .overlay(new ItemDrawable(v.getValue()).asIcon().size(14))
+                        .tooltip(r -> {
+                            r.addLine(v.getValue().getHoverName());
+                            r.addLine(Component.translatable("gui.gtceu.cover.direction",
+                                    Component.translatable("gtceu.direction.tooltip." + direction.getSerializedName()))
+                                    .withStyle(ChatFormatting.DARK_PURPLE));
+                        })
+                        .onMousePressed((context, button) -> {
+                            var selectedPanel = panelHandler.get();
+                            if (selectedPanel != null) selectedPanel.togglePanel();
+                            return true;
+                        }));
+
+        return new DynamicWidget<>()
+                .syncHandler(linkedHandler)
+                .setEnabledIf($ -> coverContainer.getCoverAtSide(direction) instanceof IMuiCover);
     }
 
     public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,
