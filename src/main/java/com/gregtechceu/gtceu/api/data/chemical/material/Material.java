@@ -1965,7 +1965,7 @@ public final class Material implements Comparable<Material> {
          */
         @Getter
         @Setter
-        private MaterialIconSet iconSet;
+        private MaterialIconSet iconSet = MaterialIconSet.DULL;
 
         /**
          * The components of this Material.
