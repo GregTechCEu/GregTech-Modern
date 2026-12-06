@@ -136,8 +136,7 @@ public class MachineUIPanelBuilder {
         mainContents.accept(attachMain);
 
         if (addTraitConfigurators) {
-            for (var attachConfiguratorsTrait : machine.getTraitHolder()
-                    .getTraitsByInterface(IAttachConfiguratorsTrait.class)) {
+            for (var attachConfiguratorsTrait : machine.getTraitHolder().getTraitsByInterface(IAttachConfiguratorsTrait.class)) {
                 attachConfiguratorsTrait.attachLeftConfigurators(attachLeft, panel, syncManager);
                 attachConfiguratorsTrait.attachRightConfigurators(attachRight, panel, syncManager);
             }
