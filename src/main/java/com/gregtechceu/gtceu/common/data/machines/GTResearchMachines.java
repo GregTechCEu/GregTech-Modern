@@ -232,7 +232,8 @@ public class GTResearchMachines {
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
             .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
-                    Component.translatable("machine.gtceu.data_access_hatch.tooltip.1", 4),
+                    Component.translatable("machine.gtceu.data_access_hatch.tooltip.1",
+                            GTCommonComponents.formattedNumber(4).withStyle(ChatFormatting.WHITE)),
                     GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();
@@ -244,7 +245,7 @@ public class GTResearchMachines {
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
             .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
-                    Component.translatable("machine.gtceu.data_access_hatch.tooltip.1", 9),
+                    GTCommonComponents.formattedNumber(9).withStyle(ChatFormatting.WHITE),
                     GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();
@@ -256,7 +257,7 @@ public class GTResearchMachines {
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
             .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
-                    Component.translatable("machine.gtceu.data_access_hatch.tooltip.1", 16),
+                    GTCommonComponents.formattedNumber(16).withStyle(ChatFormatting.WHITE),
                     GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();

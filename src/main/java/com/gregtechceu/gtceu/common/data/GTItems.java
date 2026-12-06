@@ -2526,7 +2526,9 @@ public class GTItems {
     }
 
     public static <T extends IComponentItem> NonNullConsumer<T> attach(IItemComponent components) {
-        return item -> item.attachComponents(components);
+        return item -> {
+            item.attachComponents(components);
+        };
     }
 
     public static <T extends IComponentItem> NonNullConsumer<T> attach(IItemComponent... components) {

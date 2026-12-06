@@ -112,6 +112,16 @@ public final class GTCommonComponents {
         return FormattingUtil.prepend("common.gtceu.cwu_per_tick", FormattingUtil.formatNumbers(amount));
     }
 
+    private static String getIOTooltip(String baseKey, IO io) {
+        String postfix = switch (io) {
+            case IN -> "in";
+            case OUT -> "out";
+            case BOTH -> "both";
+            case NONE -> "";
+        };
+        return baseKey + postfix;
+    }
+
     /**
      * Common tooltips used for machine stats, cover stats, etc
      */
@@ -127,7 +137,7 @@ public final class GTCommonComponents {
          * @param tier The voltage tier.
          */
         public static MutableComponent voltage(IO io, int tier) {
-            var key = "common.gtceu.tooltip.voltage_" + io.getSerializedName();
+            var key = getIOTooltip("common.gtceu.tooltip.voltage_", io);
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.GREEN))
@@ -144,7 +154,7 @@ public final class GTCommonComponents {
          * @param tier The voltage tier.
          */
         public static MutableComponent maxVoltage(IO io, int tier) {
-            var key = "common.gtceu.tooltip.max_voltage_" + io.getSerializedName();
+            var key = getIOTooltip("common.gtceu.tooltip.max_voltage_", io);
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.GREEN))
@@ -160,7 +170,7 @@ public final class GTCommonComponents {
          * @param amperage The number of amps.
          */
         public static MutableComponent amperage(IO io, long amperage) {
-            var key = "common.gtceu.tooltip.amperage_" + io.getSerializedName();
+            var key = getIOTooltip("common.gtceu.tooltip.amperage_", io);
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.YELLOW))
@@ -175,7 +185,7 @@ public final class GTCommonComponents {
          * @param amperage The number of amps.
          */
         public static MutableComponent amperageUpTo(IO io, long amperage) {
-            var key = "common.gtceu.tooltip.amperage_up_to_" + io.getSerializedName();
+            var key = getIOTooltip("common.gtceu.tooltip.amperage_up_to_", io);
 
             return Component.empty()
                     .append(Component.translatable(key).withStyle(ChatFormatting.YELLOW))

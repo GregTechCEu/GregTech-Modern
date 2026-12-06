@@ -269,7 +269,7 @@ public class TagPrefix {
             .unificationEnabled(true)
             .generateItem(true)
             .tooltip((m, l) -> l.add(Component.translatable("item.gtceu.hot_ingot.tooltip")
-                    .withStyle(ChatFormatting.YELLOW)))
+                    .withStyle(ChatFormatting.GOLD)))
             .generationCondition(
                     hasBlastProperty.and(mat -> mat.getProperty(PropertyKey.BLAST).getBlastTemperature() > 1750));
 

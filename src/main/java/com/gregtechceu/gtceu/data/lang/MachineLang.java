@@ -152,13 +152,13 @@ public class MachineLang {
         provider.add("machine.gtceu.energy_converter.tooltip_tool_usage",
                 "Starts as §fFE Converter§r, use Soft Mallet to change");
         provider.add("machine.gtceu.energy_converter.tooltip_conversion_native",
-                "§cNative Conversion: §f%s FE -> %sA %s EU (%s§f)");
+                "§FE Conversion:§fr %s FE -> %sA %s EU (%s)");
         provider.add("machine.gtceu.energy_converter.message_conversion_native",
-                "Converting Native Energy, In: %s FE, Out: %sA %s EU");
+                "Converting FE Energy, In: %s FE, Out: %sA %s EU");
         provider.add("machine.gtceu.energy_converter.tooltip_conversion_eu",
-                "§aEU Conversion: §f%sA %s EU (%s§f) -> %s Native");
+                "§aEU Conversion: §f%sA %s EU (%s) -> %s FE");
         provider.add("machine.gtceu.energy_converter.message_conversion_eu",
-                "Converting EU, In: %sA %s EU, Out: %s Native");
+                "Converting EU, In: %sA %s EU, Out: %s FE");
 
         // Pump
         provider.add("machine.gtceu.pump.tooltip", "The best way to empty Oceans!");
