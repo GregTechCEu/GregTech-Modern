@@ -1,12 +1,13 @@
 package com.gregtechceu.gtceu.core.mixins.registrate;
 
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import com.mojang.datafixers.util.Pair;
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AbstractRegistrate.class)
+@Mixin(value = AbstractRegistrate.class, remap = false)
 public class AbstractRegistrateMixin {
 
     @Shadow
@@ -27,5 +28,4 @@ public class AbstractRegistrateMixin {
     private void gtceu$modifyRegisterCallbacks(CallbackInfo ci) {
         this.registerCallbacks = ArrayListMultimap.create();
     }
-
 }

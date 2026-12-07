@@ -273,15 +273,14 @@ public class GTMachineUtils {
                             t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_tool_usage"));
 
                             t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_transform_down",
-                                        GTCommonComponents.amps(baseAmp).withStyle(ChatFormatting.WHITE)
-                                                .append(CommonComponents.SPACE)
-                                                .append(GTCommonComponents.eu(GTValues.V[tier + 1])),
-                                        VNC[tier + 1],
-                                        GTCommonComponents.amps(baseAmp * 4L).withStyle(ChatFormatting.WHITE)
-                                                .append(CommonComponents.SPACE)
-                                                .append(GTCommonComponents.eu(GTValues.V[tier])),
-                                        VNC[tier]
-                                    ));
+                                    GTCommonComponents.amps(baseAmp).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier + 1])),
+                                    VNC[tier + 1],
+                                    GTCommonComponents.amps(baseAmp * 4L).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier])),
+                                    VNC[tier]));
 
                             t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_transform_up",
                                     GTCommonComponents.amps(baseAmp * 4L).withStyle(ChatFormatting.WHITE)
@@ -291,8 +290,7 @@ public class GTMachineUtils {
                                     GTCommonComponents.amps(baseAmp).withStyle(ChatFormatting.WHITE)
                                             .append(CommonComponents.SPACE)
                                             .append(GTCommonComponents.eu(GTValues.V[tier + 1])),
-                                    VNC[tier + 1]
-                            ));
+                                    VNC[tier + 1]));
                         })
                         .register(),
                 GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? OpV : UV));

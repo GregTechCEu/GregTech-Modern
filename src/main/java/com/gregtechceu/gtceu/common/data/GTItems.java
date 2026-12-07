@@ -38,7 +38,6 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.ChatFormatting;
@@ -2465,7 +2464,7 @@ public class GTItems {
                 if (tooltipComponents.length == 1) {
                     tooltipComponents[0] = Component.translatable(baseKey).withStyle(ChatFormatting.GRAY);
                 } else {
-                    for (int i=0; i<tooltipComponents.length; i++) {
+                    for (int i = 0; i < tooltipComponents.length; i++) {
                         tooltipComponents[i] = Component.translatable(baseKey + "." + i).withStyle(ChatFormatting.GRAY);
                     }
                 }

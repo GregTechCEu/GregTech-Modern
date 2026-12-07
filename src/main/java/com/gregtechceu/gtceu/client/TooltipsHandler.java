@@ -65,7 +65,6 @@ public class TooltipsHandler {
             }
         }
 
-
         if (stack.getItem() instanceof BucketItem bucket) {
             var fluid = bucket.getFluid();
             if (!(fluid instanceof EmptyFluid)) {
