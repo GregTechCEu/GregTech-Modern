@@ -129,9 +129,7 @@ public final class Material implements Comparable<Material> {
     }
 
     public Material setComponents(MaterialStack... components) {
-        this.materialInfo.setComponents(Arrays.stream(components)
-                .map(MaterialStack::toDeferred)
-                .toList());
+        this.materialInfo.setResolvedComponentList(ImmutableList.copyOf(components));
         return this;
     }
 
