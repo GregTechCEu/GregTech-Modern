@@ -55,7 +55,6 @@ import com.gregtechceu.gtceu.common.mui.GTSingleblockMachinePanels;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
@@ -946,9 +945,7 @@ public class GTMachineUtils {
                         } else if (defaultTooltipLang != null) {
                             builder.tooltipLang(defaultTooltipLang);
                         }
-                        builder.tooltips(Arrays
-                                .stream(LangUtil.getSingleOrMultiLang(builder.id.toLanguageKey("machine", "tooltip")))
-                                .map(c -> c.withStyle(ChatFormatting.GRAY)).toList());
+                        builder.defaultTooltip();
 
                         builder.tooltips(workableTiered(tier, GTValues.V[tier] * 64, recipeType,
                                 tankScalingFunction.applyAsInt(tier), true));
