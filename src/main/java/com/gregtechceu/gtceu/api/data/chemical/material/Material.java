@@ -130,7 +130,7 @@ public final class Material implements Comparable<Material> {
 
     public Material setComponents(MaterialStack... components) {
         this.materialInfo.setComponents(Arrays.stream(components)
-                .map(stack -> new DeferredMaterialStack(stack::material, stack.amount()))
+                .map(MaterialStack::toDeferred)
                 .toList());
         return this;
     }
