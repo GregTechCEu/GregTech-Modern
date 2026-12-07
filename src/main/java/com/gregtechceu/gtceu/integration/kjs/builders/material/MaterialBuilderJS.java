@@ -535,6 +535,12 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
         return this;
     }
 
+    public MaterialBuilderJS blastTemp(int temp, BlastProperty.GasTier gasTier, int eutOverride,
+                                       int durationOverride) {
+        internal.blastTemp(temp, gasTier, eutOverride, durationOverride);
+        return this;
+    }
+
     public MaterialBuilderJS blast(int temp) {
         internal.blast(temp);
         return this;
