@@ -6,31 +6,21 @@ public class MachineLang {
 
     public static void init(GTLangProvider provider) {
         generateGeneralMachineLang(provider);
-        generateMachineTooltips(provider);
         generateCustomMachineLang(provider);
+
+        generateGeneralMultiblockLang(provider);
 
         generateCustomMultiblockLang(provider);
         generateCustomMultiblockPartLang(provider);
 
-        generateMultiblockKeys(provider);
         generateCentralMonitorGuiLang(provider);
-    }
-
-    private static void generateMachineTooltips(GTLangProvider provider) {
-        provider.add("gui.gtceu.machine.terrain_resist", "This Machine will not explode when exposed to the Elements");
-
-        // Distinctness
-        provider.add("gui.gtceu.machine.distinct.title", "Distinct Buses:");
-
-        provider.add("gui.gtceu.machine.distinct.enabled", "Distinct Buses: §eEnabled");
-        provider.add("gui.gtceu.machine.distinct.disabled", "Distinct Buses: §eDisabled");
-
-        provider.add("gui.gtceu.machine.distinct.info",
-                "If enabled, each Item Input Bus will be treated as fully distinct from each other for recipe lookup. Useful for things like Programmed Circuits, Extruder Shapes, etc.");
     }
 
     private static void generateGeneralMachineLang(GTLangProvider provider) {
         // General Machine Behavior
+
+        provider.add("gui.gtceu.machine.terrain_resist", "This Machine will not explode when exposed to the Elements");
+
         provider.add("machine.gtceu.basic.input_from_output_side.allow", "Allow Input from Output Side: ");
         provider.add("machine.gtceu.basic.input_from_output_side.disallow",
                 "Disallow Input from Output Side: ");
@@ -112,9 +102,6 @@ public class MachineLang {
         provider.add("gui.gtceu.directional_setting.tab_tooltip", "Change Directional Setting");
     }
 
-    /**
-     * For Tooltips that are NOT in the form {@code mod.machine.tier_name.tooltip}
-     */
     private static void generateCustomMachineLang(GTLangProvider provider) {
         // Steam Boilers
         provider.add("gui.gtceu.machine.boiler.heating_up", "Heating up");
@@ -1097,7 +1084,16 @@ public class MachineLang {
         provider.add("tooltip.gtceu.player_bind", "Bound to player: %s");
     }
 
-    public static void generateMultiblockKeys(GTLangProvider provider) {
+    public static void generateGeneralMultiblockLang(GTLangProvider provider) {
+        // Distinctness
+        provider.add("gui.gtceu.machine.distinct.title", "Distinct Buses:");
+
+        provider.add("gui.gtceu.machine.distinct.enabled", "Distinct Buses: §eEnabled");
+        provider.add("gui.gtceu.machine.distinct.disabled", "Distinct Buses: §eDisabled");
+
+        provider.add("gui.gtceu.machine.distinct.info",
+                "If enabled, each Item Input Bus will be treated as fully distinct from each other for recipe lookup. Useful for things like Programmed Circuits, Extruder Shapes, etc.");
+
         // Recipe Logic
         provider.add("gui.gtceu.machine.work_paused", "Work Paused.");
         provider.add("gui.gtceu.machine.running", "Running perfectly.");
