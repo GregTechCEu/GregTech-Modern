@@ -2459,10 +2459,16 @@ public class GTItems {
                 }
             });
             builder.onRegister(item -> {
-                var tooltipComponents = Arrays
-                        .stream(LangUtil.getSingleOrMultiLang(item.getDescriptionId() + ".tooltip"))
-                        .map(v -> v.withStyle(ChatFormatting.GRAY))
-                        .toArray(MutableComponent[]::new);
+                String baseKey = item.getDescriptionId() + ".tooltip";
+                MutableComponent[] tooltipComponents = new MutableComponent[tooltips.length];
+
+                if (tooltipComponents.length == 1) {
+                    tooltipComponents[0] = Component.translatable(baseKey).withStyle(ChatFormatting.GRAY);
+                } else {
+                    for (int i=0; i<tooltipComponents.length; i++) {
+                        tooltipComponents[i] = Component.translatable(baseKey + "." + i).withStyle(ChatFormatting.GRAY);
+                    }
+                }
 
                 item.attachComponents(new TooltipBehavior(t -> t.tooltips(tooltipComponents)));
             });

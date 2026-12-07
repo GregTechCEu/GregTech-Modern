@@ -76,7 +76,7 @@ public class GCYMMachines {
                                 model.addReplaceableTextures("bottom", "top", "side");
                             }))
                     .tooltips(Component.translatable("machine.gtceu.parallel_hatch.tooltip",
-                            ParallelHatchPartMachine.getMaxParallel(tier)),
+                            GTCommonComponents.formattedNumber(ParallelHatchPartMachine.getMaxParallel(tier))),
                             GTCommonComponents.PART_SHARING_DISABLED)
                     .register(),
             IV, LuV, ZPM, UV);

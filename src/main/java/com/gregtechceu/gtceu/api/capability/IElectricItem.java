@@ -178,7 +178,7 @@ public interface IElectricItem {
         IElectricItem.addCurrentChargeTooltip(tooltipComponents, getCharge(), getMaxCharge(),
                 getTier(), canProvideChargeExternally());
         if (canProvideChargeExternally()) {
-            tooltipComponents.add(Component.translatable("item.gtceu.electric.discharge_mode.tooltip"));
+            tooltipComponents.add(Component.translatable("item.gtceu.electric.discharge_mode.tooltip").withStyle(ChatFormatting.GRAY));
         }
     }
 

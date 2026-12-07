@@ -299,7 +299,8 @@ public final class GTCommonComponents {
             } else {
                 return Component.empty().append(comp)
                         .append(Component.translatable("common.gtceu.tooltip.fluid_storage_capacity_mult",
-                                tanks, FormattingUtil.formatNumbers(capacityMillibuckets)));
+                                GTCommonComponents.formattedNumber(tanks).withStyle(ChatFormatting.WHITE),
+                                GTCommonComponents.milliBuckets(capacityMillibuckets).withStyle(ChatFormatting.WHITE)));
             }
         }
 

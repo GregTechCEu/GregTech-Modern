@@ -131,11 +131,11 @@ public class MachineLang {
         provider.add("machine.gtceu.transformer.tooltip_tool_usage",
                 "Starts as §fTransform Down§r, use Screwdriver to change");
         provider.add("machine.gtceu.transformer.tooltip_transform_down",
-                "§aTransform Down:§r %sA %s EU (%s) -> %sA %s EU (%s)");
+                "§aTransform Down:§r %s (%s) -> %s (%s)");
         provider.add("machine.gtceu.transformer.message_transform_down",
                 "Transforming Down, In: %s EU %sA, Out: %s EU %sA");
         provider.add("machine.gtceu.transformer.tooltip_transform_up",
-                "§cTransform Up:§r %sA %s EU (%s) -> %sA %s EU (%s)");
+                "§cTransform Up:§r %s (%s) -> %s (%s)");
         provider.add("machine.gtceu.transformer.message_transform_up",
                 "Transforming Up, In: %s EU %sA, Out: %s EU %sA");
 
@@ -152,11 +152,11 @@ public class MachineLang {
         provider.add("machine.gtceu.energy_converter.tooltip_tool_usage",
                 "Starts as §fFE Converter§r, use Soft Mallet to change");
         provider.add("machine.gtceu.energy_converter.tooltip_conversion_native",
-                "§FE Conversion:§fr %s FE -> %sA %s EU (%s)");
+                "FE Conversion: %s §fFE§r -> %s (%s)");
+        provider.add("machine.gtceu.energy_converter.tooltip_conversion_eu",
+                "§aEU Conversion:§r %s (%s) -> %s §fFE§r");
         provider.add("machine.gtceu.energy_converter.message_conversion_native",
                 "Converting FE Energy, In: %s FE, Out: %sA %s EU");
-        provider.add("machine.gtceu.energy_converter.tooltip_conversion_eu",
-                "§aEU Conversion: §f%sA %s EU (%s) -> %s FE");
         provider.add("machine.gtceu.energy_converter.message_conversion_eu",
                 "Converting EU, In: %sA %s EU, Out: %s FE");
 
@@ -533,7 +533,7 @@ public class MachineLang {
 
         // Parallel Hatch
         provider.add("machine.gtceu.parallel_hatch.display", "Adjust the maximum parallel of the multiblock");
-        provider.add("machine.gtceu.parallel_hatch.tooltip", "Allows to run up to %s recipes in parallel.");
+        provider.add("machine.gtceu.parallel_hatch.tooltip", "Allows running up to %s recipes in parallel.");
         provider.add("gui.gtceu.supports_parallel", "Can parallelize with Parallel Control Hatches.");
         provider.add("gui.gtceu.machine.parallel_hatch.parallels", "Parallels");
 

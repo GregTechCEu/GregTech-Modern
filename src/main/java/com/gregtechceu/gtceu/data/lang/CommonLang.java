@@ -112,7 +112,7 @@ public class CommonLang {
 
         // Fluid Storage/Transfer
         provider.add("common.gtceu.tooltip.fluid_storage_capacity_mult",
-                "§f%s§r Tanks, §f%s mB§r each");
+                "%s Tanks, %s each");
 
         // General Consumption
         provider.add("common.gtceu.tooltip.uses_per_tick", "Uses §f%s EU/t§r while working");

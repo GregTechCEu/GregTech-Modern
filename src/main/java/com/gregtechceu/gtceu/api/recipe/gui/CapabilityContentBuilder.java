@@ -194,7 +194,7 @@ public interface CapabilityContentBuilder {
             else flow.child(maxEu.asWidget().name("max_eu"));
 
             var euText = Text
-                    .lang(io == IO.IN ? "gui.gtceu.recipe.eu" : "gui.gtceu.recipe.eu_inverted")
+                    .lang(io == IO.IN ? "gui.gtceu.recipe.eu_usage" : "gui.gtceu.recipe.eu_inverted")
                     .append(CommonComponents.SPACE)
                     .append(FormattingUtil.formattedEUt(minAmperage, eu.voltage(), false))
                     .withStyle(ChatFormatting.UNDERLINE);

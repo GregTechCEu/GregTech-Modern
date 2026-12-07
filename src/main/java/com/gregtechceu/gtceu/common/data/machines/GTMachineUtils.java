@@ -96,6 +96,7 @@ import static com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine
 import static com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine.TANK_CAPACITY;
 import static com.gregtechceu.gtceu.utils.lang.FormattingUtil.*;
 
+@SuppressWarnings("unused")
 public class GTMachineUtils {
 
     public static final int[] ALL_TIERS = GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? MAX : UHV);
@@ -251,7 +252,7 @@ public class GTMachineUtils {
                 tiers);
     }
 
-    public static MachineDefinition[] registerTransformerMachines(GTRegistrate registrate, String langName,
+    public static MachineDefinition[] registerTransformerMachines(GTRegistrate registrate, String langPrefix,
                                                                   int baseAmp) {
         return registerTieredMachines(registrate, "transformer_%sa".formatted(baseAmp),
                 (holder, tier) -> new TransformerMachine(holder, tier, baseAmp),
@@ -266,18 +267,33 @@ public class GTMachineUtils {
                         .modelProperty(GTMachineModelProperties.IS_TRANSFORM_UP, false)
                         .model(createTransformerModel(baseAmp))
                         .langValue("%s %sTransformer".formatted(VCF[tier] + VOLTAGE_NAMES[tier] + ChatFormatting.RESET,
-                                langName.isEmpty() ? "" : langName + " "))
-                        .tooltips(Component.translatable("machine.gtceu.transformer.tooltip"),
-                                Component.translatable("machine.gtceu.transformer.tooltip_tool_usage"),
-                                Component.translatable("machine.gtceu.transformer.tooltip_transform_down",
-                                        baseAmp, FormattingUtil.formatNumbers(GTValues.V[tier + 1]),
-                                        GTValues.VNC[tier + 1],
-                                        baseAmp * 4, FormattingUtil.formatNumbers(GTValues.V[tier]),
-                                        GTValues.VNC[tier]),
-                                Component.translatable("machine.gtceu.transformer.tooltip_transform_up",
-                                        baseAmp * 4, FormattingUtil.formatNumbers(GTValues.V[tier]), GTValues.VNC[tier],
-                                        baseAmp, FormattingUtil.formatNumbers(GTValues.V[tier + 1]),
-                                        GTValues.VNC[tier + 1]))
+                                langPrefix.isEmpty() ? "" : langPrefix + " "))
+                        .tooltip(t -> {
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip"));
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_tool_usage"));
+
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_transform_down",
+                                        GTCommonComponents.amps(baseAmp).withStyle(ChatFormatting.WHITE)
+                                                .append(CommonComponents.SPACE)
+                                                .append(GTCommonComponents.eu(GTValues.V[tier + 1])),
+                                        VNC[tier + 1],
+                                        GTCommonComponents.amps(baseAmp * 4L).withStyle(ChatFormatting.WHITE)
+                                                .append(CommonComponents.SPACE)
+                                                .append(GTCommonComponents.eu(GTValues.V[tier])),
+                                        VNC[tier]
+                                    ));
+
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_transform_up",
+                                    GTCommonComponents.amps(baseAmp * 4L).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier])),
+                                    VNC[tier],
+                                    GTCommonComponents.amps(baseAmp).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier + 1])),
+                                    VNC[tier + 1]
+                            ));
+                        })
                         .register(),
                 GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? OpV : UV));
         // UHV not needed, as a UV transformer transforms up to UHV
@@ -400,19 +416,26 @@ public class GTMachineUtils {
                                 amperage))
                         .modelProperty(GTMachineModelProperties.IS_FE_TO_EU, false)
                         .model(GTMachineModels.createConverterModel(amperage))
-                        .tooltips(
-                                Component.translatable("machine.gtceu.energy_converter.description")
-                                        .withStyle(ChatFormatting.GRAY),
-                                Component.translatable("machine.gtceu.energy_converter.tooltip_tool_usage")
-                                        .withStyle(ChatFormatting.GRAY),
-                                Component.translatable("machine.gtceu.energy_converter.tooltip_conversion_native",
-                                        FeCompat.toFeLong(V[tier] * amperage,
-                                                FeCompat.ratio(true)),
-                                        amperage, V[tier], VNC[tier]),
-                                Component.translatable("machine.gtceu.energy_converter.tooltip_conversion_eu", amperage,
-                                        V[tier], VNC[tier],
-                                        FeCompat.toFeLong(V[tier] * amperage,
-                                                FeCompat.ratio(false))))
+                        .tooltip(t -> {
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.description")
+                                    .withStyle(ChatFormatting.GRAY));
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.tooltip_tool_usage")
+                                    .withStyle(ChatFormatting.GRAY));
+
+                            Component ampsComponent = GTCommonComponents.amps(amperage).withStyle(ChatFormatting.WHITE)
+                                    .append(CommonComponents.SPACE)
+                                    .append(GTCommonComponents.eu(GTValues.V[tier]));
+
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.tooltip_conversion_native",
+                                    GTCommonComponents.formattedNumber(FeCompat.toFeLong(V[tier] * amperage, FeCompat.ratio(true)))
+                                            .withStyle(ChatFormatting.WHITE),
+                                    ampsComponent, VNC[tier]));
+
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.tooltip_conversion_eu",
+                                    ampsComponent, VNC[tier],
+                                    GTCommonComponents.formattedNumber(FeCompat.toFeLong(V[tier] * amperage, FeCompat.ratio(false)))
+                                            .withStyle(ChatFormatting.WHITE)));
+                        })
                         .register(),
                 ALL_TIERS);
 
@@ -569,7 +592,7 @@ public class GTMachineUtils {
                         .slice("CCC", "CCC", "CCC")
                         .slice("CCC", "C#C", "CCC")
                         .slice("CCC", "CSC", "CCC")
-                        .where('S', controller(blocks(definition.get())))
+                        .where('S', controller(definition))
                         .where('C', blocks(casing.get())
                                 .and(blocks(valve.get()).setMaxGlobalLimited(2, 0)))
                         .where('#', air())
@@ -774,7 +797,7 @@ public class GTMachineUtils {
                         .slice("CCCC", "CHHC", "CCCC")
                         .slice("CHHC", "RGGR", "CHHC")
                         .slice("CCCC", "CSHC", "CCCC")
-                        .where('S', controller(blocks(definition.getBlock())))
+                        .where('S', controller(definition))
                         .where('G', blocks(gear.get()))
                         .where('C', blocks(casing.get()))
                         .where('R', rotorHolder(tier).setExactLimit(1)
@@ -788,7 +811,8 @@ public class GTMachineUtils {
                                 ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash) })
                 .workableCasingModel(casingTexture, overlayModel)
                 .tooltips(
-                        Component.translatable("common.gtceu.tooltip.base_production_eut", V[tier] * 2),
+                        Component.translatable("common.gtceu.tooltip.base_production",
+                                GTCommonComponents.euPerTick(V[tier] * 2).withStyle(ChatFormatting.WHITE)),
                         Component.translatable("gui.gtceu.machine.large_turbine.efficiency_tooltip", VNC[tier]));
         if (langName != null) multi.langValue(langName);
         return multi.register();

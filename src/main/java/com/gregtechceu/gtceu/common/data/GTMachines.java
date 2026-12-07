@@ -1012,10 +1012,10 @@ public class GTMachines {
                     .rotationState(RotationState.ALL)
                     .abilities(PartAbility.SUBSTATION_OUTPUT_ENERGY)
                     .modelProperty(IS_FORMED, false)
-                    .tooltips(GTCommonComponents.Tooltips.voltage(OUT, tier),
+                    .tooltips(Component.translatable("machine.gtceu.substation_hatch.output.tooltip"),
+                            GTCommonComponents.Tooltips.voltage(OUT, tier),
                             GTCommonComponents.Tooltips.amperage(OUT, 64),
-                            GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 64)),
-                            Component.translatable("machine.gtceu.substation_hatch.output.tooltip"))
+                            GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 64)))
                     .overlayTieredHullModel("energy_output_hatch_64a")
                     .register(),
             GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
