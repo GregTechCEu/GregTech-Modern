@@ -128,6 +128,13 @@ public final class Material implements Comparable<Material> {
         return materialInfo.getComponentList();
     }
 
+    public Material setComponents(MaterialStack... components) {
+        this.materialInfo.setComponents(Arrays.stream(components)
+                .map(stack -> new DeferredMaterialStack(stack::material, stack.amount()))
+                .toList());
+        return this;
+    }
+
     private Material(@NotNull MaterialInfo materialInfo, @NotNull MaterialProperties properties,
                      @NotNull MaterialFlags flags) {
         this.materialInfo = materialInfo;
