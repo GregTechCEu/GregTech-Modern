@@ -25,7 +25,7 @@ public class GTMuiCoverUtil {
                 .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
                 .overlay(16, GTGuiTextures.MANUAL_IO_OVERLAY_IN)
                 .lang(Text.comp(Component.translatable(ManualIOMode.getTitle())))
-                .multiLangTooltip(manualIODesc)
+                .langTooltip(manualIODesc)
                 .build());
     }
 
@@ -45,7 +45,7 @@ public class GTMuiCoverUtil {
                 .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
                 .overlay(16, GTGuiTextures.DISTRIBUTION_MODE_OVERLAY)
                 .lang(Text.comp(Component.translatable(DistributionMode.getTitle())))
-                .multiLangTooltip(distributionModeDesc)
+                .langTooltip(distributionModeDesc)
                 .build());
     }
 
@@ -60,7 +60,7 @@ public class GTMuiCoverUtil {
                 .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
                 .overlay(16, GTGuiTextures.FILTER_MODE_OVERLAY)
                 .lang(Text.comp(Component.translatable(FilterMode.getTitle())))
-                .multiLangTooltip(filterModeDesc)
+                .langTooltip(filterModeDesc)
                 .build());
     }
 
@@ -71,7 +71,7 @@ public class GTMuiCoverUtil {
                 .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
                 .overlay(16, GTGuiTextures.TRANSFER_MODE_OVERLAY)
                 .lang(Text.comp(Component.translatable(TransferMode.getTitle())))
-                .multiLangTooltip(transferModeDesc)
+                .langTooltip(transferModeDesc)
                 .build());
     }
 }

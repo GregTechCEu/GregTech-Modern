@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover.voiding;
 
+import brachy.modularui.widgets.ToggleButton;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
@@ -86,10 +87,16 @@ public class FluidVoidingCover extends PumpCover {
     @Override
     public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
                                   UISettings settings) {
-        var row = coverUIRow()
-                .child(GTMuiWidgets.createPowerButton(this));
-        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, data.getSide());
+        ToggleButton toggleVoiding = GTMuiWidgets.createToggleButton(
+                this::isWorkingEnabled,
+                this::setWorkingEnabled,
+                GTGuiTextures.BUTTON_POWER[0],
+                GTGuiTextures.BUTTON_POWER[1],
+                "gui.gtceu.fluid_voiding");
 
+        Flow row = coverUIRow().child(toggleVoiding);
+
+        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, data.getSide());
         column.child(row);
     }
 

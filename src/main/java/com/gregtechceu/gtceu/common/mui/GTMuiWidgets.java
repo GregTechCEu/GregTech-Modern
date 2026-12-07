@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
-import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
@@ -57,13 +56,10 @@ import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.demonwav.mcdev.annotations.Translatable;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.*;
 
 public class GTMuiWidgets {
@@ -198,13 +194,6 @@ public class GTMuiWidgets {
 
     public static FluidSlot createTankWidget() {
         return new FluidSlot().size(20, 58).alwaysShowFull(false);
-    }
-
-    public static ItemSlot createBatterySlot(BatterySlotTrait batterySlot, PanelSyncManager syncManager) {
-        ItemSlotSyncHandler battery = new ItemSlotSyncHandler(
-                new ModularSlot(batterySlot.getStorage(), 0).singletonSlotGroup(10));
-        syncManager.syncValue("battery", battery);
-        return new ItemSlot().syncHandler("battery").background(GTGuiTextures.SLOT, GTGuiTextures.CHARGER_OVERLAY);
     }
 
     public static CycleButtonWidget createVoidingButton(IVoidable voidable) {
@@ -482,7 +471,14 @@ public class GTMuiWidgets {
         });
         return existingRow
                 .child(new ItemSlot().syncHandler(filterSlotHandler)
-                        .background(GTGuiTextures.SLOT, GTGuiTextures.FILTER_SLOT_OVERLAY))
+                        .background(GTGuiTextures.SLOT, GTGuiTextures.FILTER_SLOT_OVERLAY)
+                        .tooltipBuilder(r -> {
+                            if (filterHandler.getFilterableType() == ItemStack.class) {
+                                r.addLine(Component.translatable("gui.gtceu.machine.item_filter_slot"));
+                            } else if (filterHandler.getFilterableType() == FluidStack.class) {
+                                r.addLine(Component.translatable("gui.gtceu.machine.fluid_filter_slot"));
+                            }
+                        }))
                 .child(new ButtonWidget<>()
                         .background(GuiTextures.MC_BUTTON)
                         .size(16)
@@ -749,7 +745,7 @@ public class GTMuiWidgets {
         private @Nullable EnumSyncValue<T> syncValue;
         private final Class<T> enumValue;
         private @Nullable Component lang;
-        private @Nullable List<Component> langTooltip;
+        private @Nullable Consumer<RichTooltip> langTooltip;
         private @Nullable Function<T, Supplier<Component>> buttonTooltipSupplier;
         private IDrawable @Nullable [] background;
         private @Nullable IDrawable selectedBackground;
@@ -769,18 +765,17 @@ public class GTMuiWidgets {
             return this;
         }
 
-        public EnumRowBuilder<T> langTooltip(Component tooltip) {
-            this.langTooltip = Collections.singletonList(tooltip);
+        public EnumRowBuilder<T> langTooltip(Component... tooltips) {
+            return langTooltip(r -> Arrays.stream(tooltips).forEach(r::addLine));
+        }
+
+        public EnumRowBuilder<T> langTooltip(Consumer<RichTooltip> tooltipConsumer) {
+            this.langTooltip = tooltipConsumer;
             return this;
         }
 
-        public EnumRowBuilder<T> multiLangTooltip(Component... tooltips) {
-            this.langTooltip = List.of(tooltips);
-            return this;
-        }
-
-        public EnumRowBuilder<T> multiLangTooltip(List<Component> tooltips) {
-            this.langTooltip = tooltips;
+        public EnumRowBuilder<T> buttonTooltipSupplier(Function<T, Supplier<Component>> buttonTooltipSupplier) {
+            this.buttonTooltipSupplier = buttonTooltipSupplier;
             return this;
         }
 
@@ -804,11 +799,6 @@ public class GTMuiWidgets {
             for (int i = 0; i < overlay.length; i++) {
                 this.overlay[i] = overlay[i].asIcon().size(size);
             }
-            return this;
-        }
-
-        public EnumRowBuilder<T> buttonTooltipSupplier(Function<T, Supplier<Component>> buttonTooltipSupplier) {
-            this.buttonTooltipSupplier = buttonTooltipSupplier;
             return this;
         }
 
@@ -852,7 +842,7 @@ public class GTMuiWidgets {
                         .rightRel(0.f)
                         .height(18);
                 if (this.langTooltip != null) {
-                    text.tooltip(r -> langTooltip.forEach(r::addLine));
+                    text.tooltip(langTooltip);
                 }
                 row.child(text);
             }

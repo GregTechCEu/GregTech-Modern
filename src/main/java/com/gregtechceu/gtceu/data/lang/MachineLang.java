@@ -38,16 +38,19 @@ public class MachineLang {
         provider.add("gui.gtceu.auto_input.item.tooltip.enabled", "Item Auto-Input Enabled");
         provider.add("gui.gtceu.auto_input.item.tooltip.disabled", "Item Auto-Input Disabled");
 
-        provider.addMultiLang("gui.gtceu.charger_slot.tooltip",
-                "§fCharger Slot§r",
-                "Draws power from %s batteries",
-                "Charges %s tools and batteries");
+        provider.addMultiLang("gui.gtceu.machine.battery_slot",
+                "Charger Slot",
+                "Draws power from %s batteries.",
+                "Charges %s tools and batteries.");
 
         provider.addMultiLang("gui.gtceu.configurator_slot.tooltip",
                 "§fConfigurator Slot§r",
                 "Place a §6Programmed Circuit§r in this slot to change its configured value.",
                 "Hold §6Shift§r when clicking buttons to change by §65.",
                 "§aA Programmed Circuit in this slot is valid for recipe inputs.");
+
+        provider.add("gui.gtceu.machine.item_filter_slot", "Item Filter Slot");
+        provider.add("gui.gtceu.machine.fluid_filter_slot", "Fluid Filter Slot");
 
         provider.add("gui.gtceu.fluid_locking.enabled", "Fluid Locking Enabled");
         provider.add("gui.gtceu.fluid_locking.disabled", "Fluid Locking Disabled");
@@ -69,13 +72,13 @@ public class MachineLang {
         provider.addMultiLang("gui.gtceu.output_settings_tune.tooltips", "left-click to tune the item auto output",
                 "right-click to tune the fluid auto output.");
 
-        provider.add("gui.gtceu.auto_output.item.allow_input.enabled",
-                "Allow items input from the output side.");
-        provider.add("gui.gtceu.auto_output.item.allow_input.disabled",
-                "Disable items input from the output side.");
 
         provider.add("gui.gtceu.auto_output.item.enabled", "Item Auto Output: §aEnabled");
         provider.add("gui.gtceu.auto_output.item.disabled", "Item Auto Output: §cDisabled");
+
+        provider.add("gui.gtceu.auto_output.item.allow_input.enabled", "Allow Item Input From Output Side: §aEnabled");
+        provider.add("gui.gtceu.auto_output.item.allow_input.disabled", "Allow Item Input From Output Side: §cDisabled");
+
         provider.addMultiLang("gui.gtceu.auto_output.item.unselected",
                 "Item Auto Output",
                 "Select a side of the machine to configure its output.");
@@ -85,12 +88,12 @@ public class MachineLang {
                 "The machine's item output is set to another direction.",
                 "Click to move the output to the currently selected side.");
 
-        provider.add("gui.gtceu.auto_output.fluid.allow_input.enabled",
-                "Allow fluids input from the output side.");
-        provider.add("gui.gtceu.auto_output.fluid.allow_input.disabled",
-                "Disable fluids input from the output side.");
         provider.add("gui.gtceu.auto_output.fluid.enabled", "Fluid Auto Output: §aEnabled");
         provider.add("gui.gtceu.auto_output.fluid.disabled", "Fluid Auto Output: §cDisabled");
+
+        provider.add("gui.gtceu.auto_output.fluid.allow_input.enabled", "Allow Fluid Input From Output Side: §aEnabled");
+        provider.add("gui.gtceu.auto_output.fluid.allow_input.disabled", "Allow Fluid Input From Output Side: §cDisabled");
+
         provider.addMultiLang("gui.gtceu.auto_output.fluid.unselected",
                 "Fluid Auto Output",
                 "Select a side of the machine to configure its output.");

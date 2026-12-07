@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover.voiding;
 
+import brachy.modularui.widgets.ToggleButton;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
@@ -85,11 +86,17 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable {
     @Override
     public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
                                   UISettings settings) {
-        column.child(GTMuiWidgets.createFilterRow(
-                coverUIRow().child(
-                        GTMuiWidgets.createPowerButton(this)),
-                filterHandler, data, syncManager,
-                settings, data.getSide()));
+        ToggleButton toggleVoiding = GTMuiWidgets.createToggleButton(
+                this::isWorkingEnabled,
+                this::setWorkingEnabled,
+                GTGuiTextures.BUTTON_POWER[0],
+                GTGuiTextures.BUTTON_POWER[1],
+                "gui.gtceu.item_voiding");
+
+        Flow row = coverUIRow().child(toggleVoiding);
+
+        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, data.getSide());
+        column.child(row);
     }
 
     @Override

@@ -16,14 +16,14 @@ public enum DistributionMode {
     }
 
     public static String getTitle() {
-        return "cover.distribution.mode.title";
+        return "cover.gtceu.conveyor.distribution_mode.title";
     }
 
     public String getTooltip() {
-        return "cover.distribution.mode." + localeName;
+        return "cover.gtceu.conveyor.distribution_mode." + localeName;
     }
 
     public String getDescription() {
-        return "cover.distribution.mode." + localeName + ".description";
+        return "cover.gtceu.conveyor.distribution_mode." + localeName + ".description";
     }
 }

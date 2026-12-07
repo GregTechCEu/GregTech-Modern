@@ -16,12 +16,11 @@ public class CoverLang {
         provider.add("cover.gtceu.filter.blacklist.enabled", "Blacklist");
 
         // Filter IO
-        provider.add("cover.gtceu.filter.mode.filter_insert", "Filter Insert");
-        provider.add("cover.gtceu.filter.mode.filter_extract", "Filter Extract");
-        provider.add("cover.gtceu.filter.mode.filter_both", "Filter Insert/Extract");
+        provider.add("cover.gtceu.filter_mode.title", "Filter Mode");
+        provider.add("cover.gtceu.filter_mode.filter_insert", "Filter Insert");
+        provider.add("cover.gtceu.filter_mode.filter_extract", "Filter Extract");
+        provider.add("cover.gtceu.filter_mode.filter_both", "Filter Insert/Extract");
 
-        provider.add("cover.gtceu.ender_item_link.title", "Ender Item Link");
-        provider.add("cover.gtceu.ender_redstone_link.title", "Ender Redstone Link");
         provider.add("cover.gtceu.ender_redstone_link.label", "Redstone power: %s");
 
         // Common cover key entries
@@ -85,6 +84,9 @@ public class CoverLang {
         provider.add("cover.gtceu.voiding.message.enabled", "Voiding Cover Enabled");
 
         // Conveyors
+
+        provider.add("cover.gtceu.conveyor.distribution_mode.title", "Distribution Mode");
+
         provider.addMultiLang("cover.gtceu.conveyor.distribution_mode.round_robin_global",
                 "Distribution Mode: §bRound Robin",
                 "Splits items equally across connected inventories");
@@ -100,6 +102,7 @@ public class CoverLang {
                 "Restrictive item pipes lower the priority of a path.");
 
         // Robot arm
+        provider.add("cover.gtceu.robot_arm.transfer_mode.title", "Transfer Mode");
         provider.add("cover.gtceu.robot_arm.transfer_mode.transfer_any", "Transfer Any");
         provider.add("cover.gtceu.robot_arm.transfer_mode.transfer_exact", "Supply Exact");
         provider.add("cover.gtceu.robot_arm.transfer_mode.keep_exact", "Keep Exact");

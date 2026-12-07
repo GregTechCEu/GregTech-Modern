@@ -20,6 +20,9 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.SlotGroupWidget;
 import brachy.modularui.widgets.layout.Flow;
 
+import java.util.Objects;
+import java.util.function.UnaryOperator;
+
 public interface IMuiCover extends IUIHolder<SidedPosGuiData> {
 
     default CoverBehavior self() {
@@ -48,7 +51,7 @@ public interface IMuiCover extends IUIHolder<SidedPosGuiData> {
     default ModularPanel<?> buildUI(SidedPosGuiData data, PanelSyncManager syncManager, UISettings settings) {
         ModularPanel<?> panel = ModularPanel
                 .defaultPanel(this.self().coverDefinition.getId().getPath() + "." + data.getSide(), 176, 192 + 18);
-        ItemStack stack = this.self().coverHolder.getCoverAtSide(this.self().attachedSide).getAttachItem();
+        ItemStack stack = Objects.requireNonNull(this.self().coverHolder.getCoverAtSide(this.self().attachedSide)).getAttachItem();
         panel.child(GTMuiWidgets.createTitleBar(() -> stack, 176, GTGuiTextures.BACKGROUND));
 
         panel.coverChildrenHeight();
