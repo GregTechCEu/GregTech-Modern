@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
+import com.gregtechceu.gtceu.api.cover.CoverInventoryItemHandler;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -40,7 +41,6 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     private SchemaRenderer schemaRenderer;
     private final MetaMachine machine;
     private final PanelSyncManager psm;
-    private final PosGuiData data;
 
     private @Nullable Direction selectedSide = null;
     private int leftClickCount = 0;
@@ -51,39 +51,16 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         super();
         this.machine = machine;
         this.psm = syncManager;
-        this.data = data;
-
-        if (machine.getLevel().isClientSide()) {
-            createSchemaWidget();
-        }
-
-        coverChildren();
-        padding(2);
-        background(GuiTextures.DISPLAY);
-
-        CustomItemStackHandler coverHandler = new CustomItemStackHandler(GTUtil.DIRECTIONS.length) {
-
-            @Override
-            public int getSlotLimit(int slot) {
-                return 1;
-            }
-        };
 
         MachineCoverContainer coverContainer = machine.getCoverContainer();
-
+        CoverInventoryItemHandler coverHandler = new CoverInventoryItemHandler(coverContainer, data.getPlayer());
         for (var direction : GTUtil.DIRECTIONS) {
             int i = direction.ordinal();
 
-            CoverBehavior cover = coverContainer.getCoverAtSide(direction);
-            coverHandler.setStackInSlot(i, cover != null ? cover.getAttachItem() : ItemStack.EMPTY);
-
             ModularSlot slot = new ModularSlot(coverHandler, i)
                     .singletonSlotGroup()
-                    .filter(s -> isValidCover(direction, s))
                     .changeListener((oldStack, newStack, client, init) -> {
-                        if (init) return;
-                        if (ItemStack.isSameItemSameTags(oldStack, newStack)) return;
-                        updateCover(direction, newStack);
+                        if (client) schemaRenderer.notifyRecompile();
                     });
 
             child(new ItemSlot()
@@ -93,6 +70,14 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                     .background(GTGuiTextures.SLOT_DARK, GTGuiTextures.OVERLAY_COVER_SLOT)
                     .setEnabledIf($ -> selectedSide == direction));
         }
+
+        if (machine.getLevel().isClientSide()) {
+            createSchemaWidget();
+        }
+
+        coverChildren();
+        padding(2);
+        background(GuiTextures.DISPLAY);
 
         syncManager.registerSyncedAction("preview_modify_auto_output", Side.SERVER, packet -> {
             boolean fluids = packet.readBoolean();
@@ -113,53 +98,6 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                 else autoOutput.setAutoOutputItems(!autoOutput.isAutoOutputItems());
             }
         });
-    }
-
-    private boolean isValidCover(Direction side, ItemStack stack) {
-        if (!(stack.getItem() instanceof ComponentItem item)) return false;
-
-        MachineCoverContainer coverContainer = machine.getCoverContainer();
-        CoverPlaceBehavior coverPlaceBehavior = null;
-
-        for (var component : item.getComponents()) {
-            if (component instanceof CoverPlaceBehavior c) {
-                coverPlaceBehavior = c;
-                break;
-            }
-        }
-
-        if (coverPlaceBehavior == null) return false;
-        var cover = coverPlaceBehavior.coverDefinition();
-        if (!coverContainer.canPlaceCoverOnSide(cover, side)) return false;
-
-        CoverBehavior coverBehavior = cover.createCoverBehavior(coverContainer, side);
-        return coverBehavior.canAttach();
-    }
-
-    private void updateCover(Direction side, ItemStack newStack) {
-        CoverPlaceBehavior coverPlaceBehavior = null;
-        MachineCoverContainer coverContainer = machine.getCoverContainer();
-
-        if (newStack.getItem() instanceof ComponentItem item) {
-            for (var component : item.getComponents()) {
-                if (component instanceof CoverPlaceBehavior c) {
-                    coverPlaceBehavior = c;
-                    break;
-                }
-            }
-        }
-
-        if (data.getPlayer() instanceof ServerPlayer sPlayer) {
-            coverContainer.removeCover(false, side, sPlayer);
-            if (coverPlaceBehavior != null) {
-                coverContainer.placeCoverOnSide(side, newStack, coverPlaceBehavior.coverDefinition(), sPlayer);
-            }
-        } else {
-            CoverBehavior behaviour = coverPlaceBehavior == null ? null :
-                    coverPlaceBehavior.coverDefinition().createCoverBehavior(coverContainer, side);
-            coverContainer.setCoverAtSide(behaviour, side);
-            schemaRenderer.notifyRecompile();
-        }
     }
 
     private void sendUpdatePacket(boolean fluids, @Nullable Direction newSide, boolean toggleEnabled) {
@@ -215,6 +153,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
             if (autoOutput == null) return false;
 
             if (m == InputConstants.MOUSE_BUTTON_LEFT) {
+                if (!autoOutput.isValidItemOutputDirection(selectedSide)) return false;
                 leftClickCount += 1;
 
                 if (leftClickCount == 1) {
@@ -228,6 +167,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                 }
 
             } else if (m == InputConstants.MOUSE_BUTTON_RIGHT) {
+                if (!autoOutput.isValidFluidOutputDirection(selectedSide)) return false;
                 rightClickCount += 1;
 
                 if (rightClickCount == 1) {

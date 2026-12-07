@@ -115,12 +115,17 @@ public interface ICoverable extends ITickSubscription, ISyncManaged, ICopyable {
 
     default boolean placeCoverOnSide(Direction side, ItemStack itemStack, CoverDefinition coverDefinition,
                                      @Nullable ServerPlayer player) {
+        return placeCoverOnSide(side, itemStack, coverDefinition, true, true, player);
+    }
+
+    default boolean placeCoverOnSide(Direction side, ItemStack itemStack, CoverDefinition coverDefinition, boolean dropOldCover,
+                                     boolean dropOldCoverAdditionalDrops, @Nullable ServerPlayer player) {
         CoverBehavior coverBehavior = coverDefinition.createCoverBehavior(this, side);
         if (!canPlaceCoverOnSide(coverDefinition, side) || !coverBehavior.canAttach()) {
             return false;
         }
-        if (getCoverAtSide(side) != null) {
-            removeCover(side, player);
+        if (getCoverAtSide(side) != null && (dropOldCover || dropOldCoverAdditionalDrops) ) {
+            removeCover(dropOldCover, side, player);
         }
         coverBehavior.onAttached(itemStack, player);
         coverBehavior.onLoad();

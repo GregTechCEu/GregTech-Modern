@@ -19,8 +19,10 @@ import brachy.modularui.widgets.SlotGroupWidget;
 import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
@@ -110,6 +112,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         child(leftConfiguratorPanel);
         if (tabTogglePanel != null) child(tabTogglePanel);
         child(rightConfiguratorPanel);
+        child(createInfoButton());
         child(panelContents);
     }
 
@@ -170,5 +173,25 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .background(themeBackground.getSubArea(0.25f, 0f, 1.0f, 1.0f))
                 .setEnabledIf(f -> !f.getChildren().isEmpty() || f.getChildren().stream().noneMatch(IWidget::isEnabled))
                 .decoration();
+    }
+
+    private Flow createInfoButton() {
+        return Flow.col()
+                .coverChildren()
+                .leftRel(1.0f)
+                .reverseLayout(true)
+                .padding(2, 0, 0, 0)
+                .top(2)
+                .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                .childPadding(2)
+                .excludeAreaInRecipeViewer()
+                .setEnabledIf(f -> !f.getChildren().isEmpty())
+                .decoration()
+                .child(GTGuiTextures.INFO.asWidget().tooltip(t -> {
+                    List<Component> lines = new ArrayList<>();
+                    lines.add(machine.getDefinition().asStack().getHoverName());
+                    machine.getDefinition().getTooltipBuilder().accept(machine.getDefinition().asStack(), lines);
+                    lines.forEach(t::addLine);
+                }));
     }
 }
