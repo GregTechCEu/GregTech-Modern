@@ -124,7 +124,7 @@ public interface ICoverable extends ITickSubscription, ISyncManaged, ICopyable {
         if (!canPlaceCoverOnSide(coverDefinition, side) || !coverBehavior.canAttach()) {
             return false;
         }
-        if (getCoverAtSide(side) != null && (dropOldCover || dropOldCoverAdditionalDrops) ) {
+        if (getCoverAtSide(side) != null && (dropOldCover || dropOldCoverAdditionalDrops)) {
             removeCover(dropOldCover, side, player);
         }
         coverBehavior.onAttached(itemStack, player);

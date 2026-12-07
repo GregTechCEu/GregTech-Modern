@@ -2,16 +2,16 @@ package com.gregtechceu.gtceu.api.cover;
 
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
-import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.common.item.behavior.CoverPlaceBehavior;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import lombok.Getter;
+
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandlerModifiable;
-import org.jetbrains.annotations.NotNull;
+
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -93,7 +93,6 @@ public class CoverInventoryItemHandler implements IItemHandlerModifiable {
 
         if (simulate) return result;
         coverable.removeCover(false, direction, player);
-
 
         return result;
     }
