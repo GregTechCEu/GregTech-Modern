@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -95,7 +96,8 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable {
 
         Flow row = coverUIRow().child(toggleVoiding);
 
-        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, data.getSide());
+        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, s -> s.tooltip(r -> r
+                .add(Component.translatable("cover.gtceu.item_voiding.filter_slot").withStyle(ChatFormatting.GRAY))));
         column.child(row);
     }
 

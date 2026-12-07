@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTMath;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -96,7 +97,9 @@ public class FluidVoidingCover extends PumpCover {
 
         Flow row = coverUIRow().child(toggleVoiding);
 
-        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, data.getSide());
+        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, s -> s.tooltip(r -> r
+                .add(Component.translatable("cover.gtceu.fluid_voiding.filter_slot").withStyle(ChatFormatting.GRAY))));
+
         column.child(row);
     }
 

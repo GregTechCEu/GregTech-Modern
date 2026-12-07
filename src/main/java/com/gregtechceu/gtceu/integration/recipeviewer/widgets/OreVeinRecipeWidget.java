@@ -76,8 +76,7 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
                     .value(containedOresAsItemStacks.get(i))
                     .recipeSlotRole(RecipeSlotRole.OUTPUT);
             int finalI = i;
-            oreSlot.tooltipBuilder(
-                    r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(finalI))));
+            oreSlot.tooltip(r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.get(finalI))));
             slots.child(oreSlot);
         }
         drawUI(slots);
@@ -97,8 +96,7 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
                     .value(containedOresAsItemStacks.get(i))
                     .recipeSlotRole(RecipeSlotRole.OUTPUT);
             int finalI = i;
-            oreSlot.tooltipBuilder(
-                    r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.getInt(finalI))));
+            oreSlot.tooltip(r -> r.add(Text.lang("recipeviewer.gtceu.ore_vein_diagram.chance", chances.getInt(finalI))));
             slots.child(oreSlot);
         }
         drawUI(slots);

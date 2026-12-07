@@ -156,7 +156,7 @@ public class AdvancedItemDetectorCover extends ItemDetectorCover implements IMui
                             LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info").forEach(t::addLine);
                         }));
 
-        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings, data.getSide());
+        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings);
 
         column.child(coverUIRow().child(Text.lang("cover.gtceu.advanced_item_detector.min").asWidget().width(50))
                 .child(GTMuiWidgets.createIntInputWithButtons(minValueSync, () -> 0, this::getMaxValue).width(110)))

@@ -310,7 +310,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
         bottomRow.child(GTMuiWidgets.createPowerButton(this));
         bottomRow.child(GTMuiWidgets.createIOCycleButton(ioSync, false));
         if (getFilterHandler() != null)
-            GTMuiWidgets.createFilterRow(bottomRow, getFilterHandler(), data, syncManager, settings, data.getSide());
+            GTMuiWidgets.createFilterRow(bottomRow, getFilterHandler(), data, syncManager, settings);
         column.child(bottomRow);
     }
 

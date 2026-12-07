@@ -41,7 +41,7 @@ public class MachineLang {
         provider.addMultiLang("gui.gtceu.machine.battery_slot",
                 "Charger Slot",
                 "Draws power from %s batteries.",
-                "Charges %s tools and batteries.");
+                "Charges %s tools & batteries.");
 
         provider.addMultiLang("gui.gtceu.configurator_slot.tooltip",
                 "§fConfigurator Slot§r",
@@ -49,6 +49,7 @@ public class MachineLang {
                 "Hold §6Shift§r when clicking buttons to change by §65.",
                 "§aA Programmed Circuit in this slot is valid for recipe inputs.");
 
+        provider.add("gui.gtceu.machine.filter_edit_button", "Edit Filter Settings");
         provider.add("gui.gtceu.machine.item_filter_slot", "Item Filter Slot");
         provider.add("gui.gtceu.machine.fluid_filter_slot", "Fluid Filter Slot");
 

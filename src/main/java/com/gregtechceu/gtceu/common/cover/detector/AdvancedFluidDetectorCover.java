@@ -160,7 +160,7 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
                             LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info").forEach(t::addLine);
                         }));
 
-        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings, data.getSide());
+        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings);
 
         column.child(coverUIRow().child(Text.lang("cover.gtceu.advanced_fluid_detector.min").asWidget().width(50))
                 .child(GTMuiWidgets.createIntInputWithButtons(minValueSync, () -> 0, this::getMaxValue).width(110)))

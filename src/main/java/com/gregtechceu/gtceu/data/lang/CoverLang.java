@@ -5,10 +5,10 @@ import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 public class CoverLang {
 
     public static void init(GTLangProvider provider) {
-        generateCoverKeys(provider);
+        generateCoverLang(provider);
     }
 
-    private static void generateCoverKeys(GTLangProvider provider) {
+    private static void generateCoverLang(GTLangProvider provider) {
         provider.add("cover.gtceu.direction", "Direction: %s");
 
         // todo uses
@@ -73,15 +73,22 @@ public class CoverLang {
                 "When in a robot arm, will automatically pull batches containing the number of items required for a recipe.");
 
         // Voiding
+
+        provider.add("cover.gtceu.voiding.voiding_mode.title", "Voiding Mode");
         provider.add("cover.gtceu.voiding.voiding_mode.void_any", "Void Matching");
+        provider.add("cover.gtceu.voiding.voiding_mode.void_any.description", "Voids anything matching the filter.");
         provider.add("cover.gtceu.voiding.voiding_mode.void_overflow", "Void Overflow");
-        provider.addMultiLang("cover.gtceu.voiding.voiding_mode.description",
-                "§eVoid Matching§r will void anything matching the filter.",
-                "§eVoid Overflow§r will void anything matching the filter, up to the specified amount.");
+        provider.add("cover.gtceu.voiding.voiding_mode.void_overflow.description", "Voids anything matching the filter, keeping a specified amount of items.");
+
         provider.add("cover.gtceu.voiding.warning_tooltip",
                 "§cWARNING!§r Setting this to \"Enabled\" means that fluids or items WILL be voided.");
         provider.add("cover.gtceu.voiding.message.disabled", "Voiding Cover Disabled");
         provider.add("cover.gtceu.voiding.message.enabled", "Voiding Cover Enabled");
+
+        provider.add("cover.gtceu.item_voiding.amount_select", "The amount of items to keep.");
+        provider.add("cover.gtceu.item_voiding.filter_slot", "Filters the items which are voided by this cover.");
+        provider.add("cover.gtceu.fluid_voiding.amount_select", "The amount of fluid to keep (%s).");
+        provider.add("cover.gtceu.fluid_voiding.filter_slot", "Filters the fluids which are voided by this cover.");
 
         // Conveyors
 

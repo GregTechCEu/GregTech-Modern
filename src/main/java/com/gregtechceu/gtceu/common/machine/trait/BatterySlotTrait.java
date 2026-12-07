@@ -104,7 +104,6 @@ public class BatterySlotTrait extends MachineTrait implements IAttachConfigurato
                 .background(GTGuiTextures.SLOT, GTGuiTextures.CHARGER_OVERLAY)
                 .tooltipBuilder(r -> {
                     r.addLine(Component.translatable("gui.gtceu.machine.battery_slot.0"));
-                    r.emptyLine();
                     r.addLine(Component.translatable("gui.gtceu.machine.battery_slot.1", voltage).withStyle(ChatFormatting.GRAY));
                     r.addLine(Component.translatable("gui.gtceu.machine.battery_slot.2", voltage).withStyle(ChatFormatting.GRAY));
                 }));

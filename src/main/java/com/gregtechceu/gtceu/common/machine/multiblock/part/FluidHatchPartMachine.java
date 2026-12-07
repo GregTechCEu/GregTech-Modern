@@ -323,9 +323,8 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
 
         Supplier<IWidget> filterWidgetSupplier = null;
         if (tank instanceof FilteredFluidTank filteredFluidTank) {
-            filterWidgetSupplier = () -> GTMuiWidgets.createFilterRow(
-                    Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2),
-                    filteredFluidTank.getFilterHandler(), guiData, syncManager, settings, null);
+            Flow row = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
+            filterWidgetSupplier = () -> GTMuiWidgets.createFilterRow(row, filteredFluidTank.getFilterHandler(), guiData, syncManager, settings);
         }
 
         return Flow.col()

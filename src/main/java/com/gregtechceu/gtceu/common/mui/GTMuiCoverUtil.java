@@ -1,9 +1,6 @@
 package com.gregtechceu.gtceu.common.mui;
 
-import com.gregtechceu.gtceu.common.cover.data.DistributionMode;
-import com.gregtechceu.gtceu.common.cover.data.FilterMode;
-import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
-import com.gregtechceu.gtceu.common.cover.data.TransferMode;
+import com.gregtechceu.gtceu.common.cover.data.*;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.network.chat.Component;
@@ -22,10 +19,10 @@ public class GTMuiCoverUtil {
         };
         column.child(new GTMuiWidgets.EnumRowBuilder<>(ManualIOMode.class)
                 .value(value)
-                .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
+                .buttonTooltip((v, r) -> r.addLine(Component.translatable(v.getTooltip())))
                 .overlay(16, GTGuiTextures.MANUAL_IO_OVERLAY_IN)
-                .lang(Text.comp(Component.translatable(ManualIOMode.getTitle())))
-                .langTooltip(manualIODesc)
+                .title(Text.comp(Component.translatable(ManualIOMode.getTitle())))
+                .titleTooltip(manualIODesc)
                 .build());
     }
 
@@ -42,10 +39,10 @@ public class GTMuiCoverUtil {
         };
         column.child(new GTMuiWidgets.EnumRowBuilder<>(DistributionMode.class)
                 .value(value)
-                .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
+                .buttonTooltip((v, r) -> r.addLine(Component.translatable(v.getTooltip())))
                 .overlay(16, GTGuiTextures.DISTRIBUTION_MODE_OVERLAY)
-                .lang(Text.comp(Component.translatable(DistributionMode.getTitle())))
-                .langTooltip(distributionModeDesc)
+                .title(Text.comp(Component.translatable(DistributionMode.getTitle())))
+                .titleTooltip(distributionModeDesc)
                 .build());
     }
 
@@ -57,10 +54,10 @@ public class GTMuiCoverUtil {
         };
         column.child(new GTMuiWidgets.EnumRowBuilder<>(FilterMode.class)
                 .value(value)
-                .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
+                .buttonTooltip((v, r) -> r.addLine(Component.translatable(v.getTooltip())))
                 .overlay(16, GTGuiTextures.FILTER_MODE_OVERLAY)
-                .lang(Text.comp(Component.translatable(FilterMode.getTitle())))
-                .langTooltip(filterModeDesc)
+                .title(Text.comp(Component.translatable(FilterMode.getTitle())))
+                .titleTooltip(filterModeDesc)
                 .build());
     }
 
@@ -68,10 +65,19 @@ public class GTMuiCoverUtil {
         Component[] transferModeDesc = LangUtil.getMultiLang("cover.gtceu.robot_arm.transfer_mode.description");
         column.child(new GTMuiWidgets.EnumRowBuilder<>(TransferMode.class)
                 .value(value)
-                .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
+                .buttonTooltip((v, r) -> r.addLine(Component.translatable(v.getTooltip())))
                 .overlay(16, GTGuiTextures.TRANSFER_MODE_OVERLAY)
-                .lang(Text.comp(Component.translatable(TransferMode.getTitle())))
-                .langTooltip(transferModeDesc)
+                .title(Text.comp(Component.translatable(TransferMode.getTitle())))
+                .titleTooltip(transferModeDesc)
                 .build());
+    }
+
+    public static void addVoidingModeRow(Flow column, EnumSyncValue<VoidingMode> value) {
+
+        column.child(GTMuiWidgets.EnumRowBuilder.fromDescriptiveEnum(VoidingMode.class)
+                .value(value)
+                .overlay(16, GTGuiTextures.VOIDING_MODES)
+                .build()
+                .marginTop(2));
     }
 }
