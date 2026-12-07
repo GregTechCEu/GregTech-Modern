@@ -21,8 +21,6 @@ public class CoverLang {
         provider.add("cover.gtceu.filter_mode.filter_extract", "Filter Extract");
         provider.add("cover.gtceu.filter_mode.filter_both", "Filter Insert/Extract");
 
-        provider.add("cover.gtceu.ender_redstone_link.label", "Redstone power: %s");
-
         // Common cover key entries
 
         provider.add("cover.gtceu.manual_io_mode.title", "Manual I/O");
@@ -154,14 +152,24 @@ public class CoverLang {
         provider.add("cover.gtceu.machine_controller.mode.cover_west", "Control Cover (West)");
         provider.add("cover.gtceu.machine_controller.mode.null", "Control Nothing");
 
-        // Ender fluid
-        provider.add("cover.gtceu.ender_link.iomode.enabled", "I/O Enabled");
-        provider.add("cover.gtceu.ender_link.iomode.disabled", "I/O Disabled");
-        provider.add("cover.gtceu.ender_link.tooltip.channel_description", "Set channel description with input text");
-        provider.add("cover.gtceu.ender_link.tooltip.channel_name", "Set channel name with input text");
-        provider.add("cover.gtceu.ender_link.tooltip.list_button", "Show channel list");
-        provider.add("cover.gtceu.ender_link.tooltip.clear_button", "Clear channel description");
-        provider.add("cover.gtceu.ender_link.tooltip.description_empty", "Empty Description");
+        // Ender link covers
+        provider.add("gui.gtceu.cover.ender_link.channel_description", "Channel Description");
+        provider.add("gui.gtceu.cover.ender_link.channel_name", "Channel Name (Hexadecimal)");
+        provider.add("gui.gtceu.cover.ender_link.list_button", "Show channel list");
+        provider.add("gui.gtceu.cover.ender_link.clear_button", "Clear channel description");
+        provider.add("gui.gtceu.cover.ender_link.description_empty", "Empty Description");
+
+        provider.add("gui.gtceu.cover.ender_link.filter_slot", "Filters what this ender link will transfer.");
+
+        provider.add("cover.gtceu.ender_link.public.tooltip", "Public mode: Accessible to all players");
+        provider.add("cover.gtceu.ender_link.protected.tooltip", "Protected Mode: Accessible to players on the same team.");
+        provider.add("cover.gtceu.ender_link.private.tooltip",
+                "Private mode: Only accessible to the player who placed this cover");
+
+
+        provider.add("cover.gtceu.ender_redstone_link.label", "Redstone power: %s");
+
+
 
         provider.addMultiLang("cover.gtceu.ender_link.private.tooltip.disabled",
                 "Switch to private mode",
@@ -177,10 +185,18 @@ public class CoverLang {
         provider.add("cover.gtceu.detector_cover.message_normal_state", "Monitoring Status: Normal");
         provider.add("cover.gtceu.detector_cover.message_inverted_state", "Monitoring Status: Inverted");
 
+        provider.add("cover.gtceu.detector_cover.redstone_output.inverted", "Redstone Output: Inverted");
+        provider.add("cover.gtceu.detector_cover.redstone_output.normal", "Redstone Output: Normal");
+        provider.addMultiLang("cover.gtceu.detector_cover.redstone_output.info",
+                "Inverts redstone output",
+                "By default, redstone is emitted when less than the minimum, and stops emitting when greater than the maximum.");
+
+        provider.add("cover.gtceu.detector_cover.filter_slot", "Filters what this detector cover detects.");
+
         provider.addMultiLang("cover.gtceu.advanced_detector.latch_info",
-                "Change the redstone behavior of this Cover.",
-                "§eContinuous§r - Default; values less than the minimum output 0; values higher than the maximum output 15; values between min and max output between 0 and 15",
-                "§eLatched§r - output 15 until above max, then output 0 until below min");
+                "Change the redstone output behaviour.",
+                "§eContinuous§r: Values less than the minimum output 0; values higher than the maximum output 15; values between min and max output between 0 and 15.",
+                "§eLatched§r: Outputs 15 until above max, then output 0 until below min.");
 
         provider.add("cover.gtceu.advanced_detector.latch.enabled",
                 "Behavior: Latched");
@@ -189,38 +205,19 @@ public class CoverLang {
 
         // Advanced energy detector
 
-        provider.addMultiLang("cover.gtceu.advanced_energy_detector.invert_info",
-                "Toggle to invert the redstone logic",
-                "By default, redstone is emitted when less than the minimum EU, and stops emitting when greater than the maximum EU");
-
-        provider.add("cover.gtceu.advanced_energy_detector.invert.enabled", "Output: Inverted");
-        provider.add("cover.gtceu.advanced_energy_detector.invert.disabled", "Output: Normal");
-
         provider.add("cover.gtceu.advanced_energy_detector.use_percent_info",
-                "Change between using discrete EU values or percentages for comparing min/max against an attached energy storage.");
+                "Changes between measuring energy as a direct EU value, or as a percentage of the energy storage capacity.");
 
         provider.add("cover.gtceu.advanced_energy_detector.use_percent.enabled", "Mode: Percentage");
         provider.add("cover.gtceu.advanced_energy_detector.use_percent.disabled", "Mode: Discrete EU");
 
         // Advanced fluid detector
 
-        provider.addMultiLang("cover.gtceu.advanced_fluid_detector.invert_info",
-                "Toggle to invert the redstone logic",
-                "By default, redstone stops emitting when less than the minimum mB of fluid, and starts emitting when greater than the min mB of fluid up to the set maximum.");
-
-        provider.add("cover.gtceu.advanced_fluid_detector.invert.enabled", "Output: Inverted");
-        provider.add("cover.gtceu.advanced_fluid_detector.invert.disabled", "Output: Normal");
         provider.add("cover.gtceu.advanced_fluid_detector.max", "Max Fluid (mB)");
         provider.add("cover.gtceu.advanced_fluid_detector.min", "Min Fluid (mB)");
 
         // Advanced item detector
 
-        provider.addMultiLang("cover.gtceu.advanced_item_detector.invert_info",
-                "Toggle to invert the redstone logic",
-                "By default, redstone stops emitting when less than the minimum amount of items, and starts emitting when greater than the min amount of items up to the set maximum.");
-
-        provider.add("cover.gtceu.advanced_item_detector.invert.enabled", "Output: Inverted");
-        provider.add("cover.gtceu.advanced_item_detector.invert.disabled", "Output: Normal");
         provider.add("cover.gtceu.advanced_item_detector.max", "Max Items");
         provider.add("cover.gtceu.advanced_item_detector.min", "Min Items");
 

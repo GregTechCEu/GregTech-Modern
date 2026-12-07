@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -144,7 +145,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
 
     /**
      * All syncers registered through this method MUST use the {@link PanelSyncManager#getOrCreateSyncHandler} method
-     * for applying a syncer to a widget because it gets placed into a {@link DynamicSyncedWidget}.
+     * for applying a syncer to a widget because it gets placed into a {@link DynamicWidget}.
      *
      * @return A widget to represent the entry type for this cover
      */
@@ -239,9 +240,9 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
 
     protected enum Permissions {
 
-        PUBLIC("cover.ender_link.public.tooltip"),
-        PROTECTED("cover.ender_link.protected.tooltip"),
-        PRIVATE("cover.ender_link.private.tooltip");
+        PUBLIC("cover.gtceu.ender_link.public.tooltip"),
+        PROTECTED("cover.gtceu.ender_link.protected.tooltip"),
+        PRIVATE("cover.gtceu.ender_link.private.tooltip");
 
         @Getter
         private final String tooltip;
@@ -292,32 +293,34 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                         .value(new StringSyncValue(this::getColorStr, this::setColorStr).allowC2S())
                         .setMaxLength(8)
                         .setValidator(str -> COLOR_INPUT_PATTERN.matcher(str).replaceAll(""))
-                        .addTooltipLine(Text.lang("cover.gtceu.ender_link.tooltip.channel_name")))
+                        .addTooltipLine(Text.lang("gui.gtceu.cover.ender_link.channel_name")))
                 .child(new DynamicWidget<>().syncHandler(dynamicLinkedSyncHandler))
                 .child(new ButtonWidget<>().onMousePressed((GuiContext context, int button) -> {
                     channelManager.openPanel();
                     return true;
-                }).posRel(Alignment.CenterRight).tooltip(new RichTooltip()
-                        .addLine(Text.lang("cover.gtceu.ender_link.tooltip.list_button")))));
+                }).rightRel(0).tooltip(new RichTooltip()
+                        .addLine(Text.lang("gui.gtceu.cover.ender_link.list_button")))));
 
         column.child(coverUIRow().child(new TextFieldWidget()
                 .setMaxLength(32)
                 .widthRel(1f)
-                .addTooltipLine(Text.lang("cover.gtceu.ender_link.tooltip.channel_description"))
+                .addTooltipLine(Text.lang("gui.gtceu.cover.ender_link.channel_description"))
                 .value(new StringSyncValue(this::getDescription, this::setDescription).allowC2S())));
 
         Flow bottomRow = coverUIRow();
         bottomRow.child(GTMuiWidgets.createPowerButton(this));
         bottomRow.child(GTMuiWidgets.createIOCycleButton(ioSync, false));
-        if (getFilterHandler() != null)
-            GTMuiWidgets.createFilterRow(bottomRow, getFilterHandler(), data, syncManager, settings);
+        if (getFilterHandler() != null) {
+            GTMuiWidgets.createFilterRow(bottomRow, getFilterHandler(), data, syncManager, settings, s -> s.tooltip(r ->
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.filter_slot").withStyle(ChatFormatting.GRAY))));
+        }
         column.child(bottomRow);
     }
 
     protected ParentWidget<?> getChannelStatusRowShort(PanelSyncManager syncManager, VirtualEntry entry, int idx) {
         TextWidget<?> str;
         if (entry.getDescription().isBlank()) {
-            str = Text.lang("cover.gtceu.ender_link.tooltip.description_empty").asWidget().size(98, 12)
+            str = Text.lang("gui.gtceu.cover.ender_link.description_empty").asWidget().size(98, 12)
                     .color(Color.GREY.darker(1));
         } else {
             str = Text.str(entry.getDescription()).asWidget().size(98, 12);
@@ -332,11 +335,11 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                     MouseData mouseData = MouseData.create(button);
                     if (mouseData.mouseButton() == 1) {
                         syncManager.callSyncedAction("deleteEntry",
-                                buffer -> buffer.writeCharSequence(entry.getColorStr(), StandardCharsets.UTF_8));
+                                buffer -> buffer.writeUtf(entry.getColorStr()));
                         return true;
                     }
                     return false;
-                }).posRel(Alignment.CenterRight));
+                }).rightRel(0));
     }
 
     public IDrawable createColorBlock(IntSupplier colorSupplier, int size) {
@@ -354,8 +357,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
         var panel = new Dialog<>("channel_manager")
                 .disablePanelsBelow(false)
                 .draggable(true)
-                .closeOnOutOfBoundsClick(true)
-                .child(GTMuiWidgets.createTitleBar(this::getAttachItem, 176, GTGuiTextures.BACKGROUND));
+                .closeOnOutOfBoundsClick(true);
 
         MutableSingletonList<String> searchString = new MutableSingletonList<>("");
         var searchSync = SyncHandlers.string(searchString::get, searchString::set)
@@ -371,6 +373,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                 .child(GuiTextures.SEARCH.asWidget())
                 .child(new TextFieldWidget()
                         .widthRelOffset(1f, -20)
+                        .autoUpdateOnChange(true)
                         .value(searchSync)));
 
         var entries = new GenericListSyncHandler.Builder<VirtualEntry>()
@@ -393,7 +396,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                 });
 
         syncManager.registerServerSyncedAction("deleteEntry", (packet) -> {
-            var colorString = packet.readCharSequence(8, StandardCharsets.UTF_8).toString();
+            var colorString = packet.readUtf();
             VirtualEntry entry = VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel()).getEntry(getOwner(),
                     getEntryType(), colorString);
             if (entry != null) {

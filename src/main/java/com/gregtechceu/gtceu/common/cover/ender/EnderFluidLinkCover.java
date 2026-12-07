@@ -97,7 +97,6 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
 
         return new FluidSlot()
                 .syncHandler("ender_link_cover_fluid_slot", index)
-                .marginLeft(3)
                 .size(w, h);
     }
 

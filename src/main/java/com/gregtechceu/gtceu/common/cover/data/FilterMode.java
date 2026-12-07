@@ -23,7 +23,7 @@ public enum FilterMode {
     }
 
     public static String getTitle() {
-        return "cover.filter.mode.title";
+        return "cover.gtceu.filter_mode.title";
     }
 
     public String getTooltip() {

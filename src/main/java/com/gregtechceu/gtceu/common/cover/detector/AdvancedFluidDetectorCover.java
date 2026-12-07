@@ -11,10 +11,12 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -136,14 +138,14 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
                         .overlay(false, GTGuiTextures.OVERLAY_REDSTONE_OFF)
                         .overlay(true, GTGuiTextures.OVERLAY_REDSTONE_ON)
                         .tooltip(false, t -> {
-                            t.addLine(Text.lang("cover.gtceu.advanced_fluid_detector.invert.disabled"));
-                            t.addLine(CommonComponents.EMPTY);
-                            LangUtil.getListMultiLang("cover.gtceu.advanced_fluid_detector.invert_info").forEach(t::addLine);
+                            t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.normal"));
+                            LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
                         })
                         .tooltip(true, t -> {
-                            t.addLine(Text.lang("cover.gtceu.advanced_fluid_detector.invert.enabled"));
-                            t.addLine(CommonComponents.EMPTY);
-                            LangUtil.getListMultiLang("cover.gtceu.advanced_fluid_detector.invert_info").forEach(t::addLine);
+                            t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.inverted"));
+                            LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
                         }))
                 .child(new ToggleButton()
                         .value(new BooleanSyncValue(this::isLatched, this::setLatched).allowC2S())
@@ -151,16 +153,17 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
                         .overlay(true, GTGuiTextures.BUTTON_LOCK)
                         .tooltip(false, t -> {
                             t.addLine(Text.lang("cover.gtceu.advanced_detector.latch.disabled"));
-                            t.addLine(CommonComponents.EMPTY);
-                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info").forEach(t::addLine);
+                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
                         })
                         .tooltip(true, t -> {
                             t.addLine(Text.lang("cover.gtceu.advanced_detector.latch.enabled"));
-                            t.addLine(CommonComponents.EMPTY);
-                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info").forEach(t::addLine);
+                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
                         }));
 
-        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings);
+        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings, w -> w.tooltip(r ->
+                r.addLine(Component.translatable("cover.gtceu.detector_cover.filter_slot").withStyle(ChatFormatting.GRAY))));
 
         column.child(coverUIRow().child(Text.lang("cover.gtceu.advanced_fluid_detector.min").asWidget().width(50))
                 .child(GTMuiWidgets.createIntInputWithButtons(minValueSync, () -> 0, this::getMaxValue).width(110)))

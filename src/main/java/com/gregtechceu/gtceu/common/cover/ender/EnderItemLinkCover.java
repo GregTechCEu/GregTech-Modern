@@ -96,7 +96,6 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
                 () -> new ModularSlot(itemStorage.getHandler(), 0));
         return new ItemSlot()
                 .syncHandler("ender_item_link_cover_" + index)
-                .marginLeft(3)
                 .size(w, h);
     }
 
