@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.OreProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
@@ -24,6 +25,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
@@ -56,6 +58,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -81,6 +84,15 @@ public class TagPrefix {
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.TAG_PREFIXES.getRegistryName());
         }
+
+        for (TagPrefix tagPrefix : GTRegistries.TAG_PREFIXES) {
+            var event = new ContentModificationEvent.TagPrefix(tagPrefix);
+            ModLoader.get().postEvent(event);
+            if (GTCEu.Mods.isKubeJSLoaded()) {
+                GTKubeJSEventHooks.tagPrefixModification(event);
+            }
+        }
+
         GTRegistries.TAG_PREFIXES.freeze();
     }
 
@@ -1091,6 +1103,12 @@ public class TagPrefix {
                 .generationCondition(hasOreProperty);
         if (miningToolTag != null) prefix.miningToolTag(miningToolTag);
         return prefix;
+    }
+
+    @ApiStatus.Internal
+    public void setTags(List<TagType> tags) {
+        this.tags.clear();
+        this.tags.addAll(tags);
     }
 
     public void addSecondaryMaterial(MaterialStack secondaryMaterial) {

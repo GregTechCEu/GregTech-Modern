@@ -1,4 +1,4 @@
-package com.gregtechceu.gtceu.integration.kjs.events;
+package com.gregtechceu.gtceu.integration.kjs.events.modification;
 
 import dev.latvian.mods.kubejs.event.StartupEventJS;
 
