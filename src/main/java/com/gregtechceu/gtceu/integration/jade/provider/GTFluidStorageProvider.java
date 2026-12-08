@@ -58,11 +58,15 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<CompoundT
     public @Nullable List<ViewGroup<CompoundTag>> getGroups(Accessor<?> accessor) {
         if (accessor.getTarget() instanceof QuantumTankMachine qtm) {
             FluidStack stored = qtm.getStored();
-            if (stored.isEmpty() && qtm instanceof CreativeTankMachine) return Collections.emptyList();
-            if (stored.isEmpty() && qtm.isLocked()) stored = qtm.getLockedFluid();
-            CompoundTag tag = FluidView.writeDefault(JadeForgeUtils.fromFluidStack(stored.copyWithAmount(1000)),
-                    qtm.getMaxAmount());
-            tag.putBoolean("special", true);
+            boolean empty = stored.isEmpty();
+            boolean creative = qtm instanceof CreativeTankMachine;
+            if (empty) {
+                if (creative) return Collections.emptyList();
+                if (qtm.isLocked()) stored = qtm.getLockedFluid();
+            }
+            CompoundTag tag = FluidView.writeDefault(JadeForgeUtils.fromFluidStack(stored), qtm.getMaxAmount());
+            if (creative) tag.putBoolean("creative", true);
+            if (empty) tag.putBoolean("zero", true);
             return List.of(new ViewGroup<>(List.of(tag)));
         } else if (GTCEu.Mods.isAE2Loaded() && accessor.getTarget() instanceof MEPatternBufferPartMachine buffer) {
             var tank = buffer.getShareTank();
@@ -113,7 +117,7 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<CompoundT
                         CompoundTag tag = FluidView.writeDefault(
                                 JadeForgeUtils.fromFluidStack(stored.copyWithAmount(1000)),
                                 hatch.tank.getTankCapacity(0));
-                        tag.putBoolean("special", true);
+                        tag.putBoolean("zero", true);
                         return List.of(new ViewGroup<>(List.of(tag)));
                     }
                 }
@@ -123,7 +127,9 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<CompoundT
 
     // FluidView#readDefault can't handle amount = 0
     private static FluidView readFluid(CompoundTag tag) {
-        if (!tag.contains("special")) return FluidView.readDefault(tag);
+        boolean creative = tag.contains("creative");
+        boolean zero = tag.contains("zero");
+        if (!zero && !creative) return FluidView.readDefault(tag);
 
         long capacity = tag.getLong("capacity");
         if (capacity <= 0) return null;
@@ -131,8 +137,11 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<CompoundT
         FluidView fluidView = FluidView.readDefault(tag);
         if (fluidView == null) return null;
 
-        fluidView.current = FluidTextHelper.getUnicodeMillibuckets(0, true);
-        fluidView.ratio = (float) (0d / (double) capacity);
+        if (zero) {
+            fluidView.current = FluidTextHelper.getUnicodeMillibuckets(0, true);
+            fluidView.ratio = (float) (0d / (double) capacity);
+        }
+        if (creative) fluidView.max = "∞";
 
         return fluidView;
     }
