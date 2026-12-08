@@ -39,7 +39,7 @@ Properties can be applied to a material to decide how they behave. An example of
     - `.vacuumStats(int EU/t, int duration)` does the same as `.blastStats` for the Vacuum Freezer recipe of the hot ingot.
 
 ## `Fluid Pipe Property`
-- `.fluidPipeProperties(int maxTemp, int throughput, boolean gasProof, boolean acidProof, boolean cryoProof, boolean plasmaProof)` -> this will create an fluid pipe from this material
+- `.fluidPipeProperties(int maxTemp, int throughput, boolean gasProof, boolean acidProof, boolean cryoProof, boolean plasmaProof)` -> this will create a fluid pipe from this material
       1. `int maxtemp` -> The maximum temperature of fluid that this pipe can handle before breaking the pipe and voiding fluids.
       2. `int throughput` -> The rate at which fluid can flow through this pipe.
       3. `boolean gasProof` -> Whether this pipe can hold gases. If not, some gas will be lost as it travels through the pipe.
