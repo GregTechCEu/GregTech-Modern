@@ -15,7 +15,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.server.level.ServerPlayer;
 
 import brachy.modularui.api.drawable.Text;
@@ -166,11 +165,13 @@ public class AdvancedEnergyDetectorCover extends EnergyDetectorCover implements 
                                 .overlay(true, GTGuiTextures.BUTTON_PERCENT)
                                 .tooltip(false, t -> {
                                     t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent.disabled"));
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info").withStyle(ChatFormatting.GRAY));
+                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info")
+                                            .withStyle(ChatFormatting.GRAY));
                                 })
                                 .tooltip(true, t -> {
                                     t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent.enabled"));
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info").withStyle(ChatFormatting.GRAY));
+                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info")
+                                            .withStyle(ChatFormatting.GRAY));
                                 })));
     }
 

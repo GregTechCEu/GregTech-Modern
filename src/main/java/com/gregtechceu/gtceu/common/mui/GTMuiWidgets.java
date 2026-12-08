@@ -27,6 +27,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.fluids.FluidStack;
 
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.IDrawable;
@@ -56,7 +57,6 @@ import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.demonwav.mcdev.annotations.Translatable;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -147,7 +147,7 @@ public class GTMuiWidgets {
                 .background(background.getSubArea(0f, 0f, 1.0f, 0.75f))
                 .childIf(icon != null, () -> Objects.requireNonNull(icon).size(iconSize).asWidget().size(iconSize))
                 .child(Text.of(text).asWidget().size(Math.min(minPanelWidth, textTitleWidth), textHeight))
-                .childIf(end != null, () -> end);
+                .childIf(end != null, () -> Objects.requireNonNull(end).rightRel(0f));
     }
 
     public static ToggleButton createToggleButton(BooleanSupplier getter, BooleanConsumer setter, UITexture texture,
@@ -512,6 +512,14 @@ public class GTMuiWidgets {
         return createFilterRow(row, filterHandler, data, syncManager, settings);
     }
 
+    public static <T> ParentWidget<?> createFilterRow(FilterHandler<T> filterHandler,
+                                                      GuiData data,
+                                                      PanelSyncManager syncManager,
+                                                      UISettings settings, @Nullable Consumer<ItemSlot> slotConsumer) {
+        Flow row = Flow.row().coverChildrenHeight().childPadding(2);
+        return createFilterRow(row, filterHandler, data, syncManager, settings, slotConsumer);
+    }
+
     private static int getIncrementValue(MouseData data, int step) {
         int adjust = step;
         if (data.shift()) adjust *= 4;
@@ -654,7 +662,8 @@ public class GTMuiWidgets {
 
     public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,
                                                                EnumSyncValue<BucketMode> bucketModeSyncValue,
-                                                               IntSupplier maxMB, @Nullable BiConsumer<BucketMode, RichTooltip> tooltipFunction) {
+                                                               IntSupplier maxMB,
+                                                               @Nullable BiConsumer<BucketMode, RichTooltip> tooltipFunction) {
         StringSyncValue formattedValue = new StringSyncValue(
                 () -> formattedBucketValue(intSyncValue.getIntValue(), bucketModeSyncValue.getValue()),
                 (v) -> intSyncValue.setValue(bucketsFromFormattedValue(v, bucketModeSyncValue.getValue()), true,
@@ -692,7 +701,12 @@ public class GTMuiWidgets {
                             intSyncValue.setIntValue(val, true, true);
                             return true;
                         })
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(false))))
+                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(false)))
+                        .tooltipDynamic(r -> {
+                            if (tooltipFunction != null) {
+                                tooltipFunction.accept(bucketModeSyncValue.getValue(), r);
+                            }
+                        }))
                 .child(textField)
                 .child(new ButtonWidget<>()
                         .right(18)
@@ -704,7 +718,12 @@ public class GTMuiWidgets {
                             intSyncValue.setIntValue(val, true, true);
                             return true;
                         })
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true))))
+                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true)))
+                        .tooltipDynamic(r -> {
+                            if (tooltipFunction != null) {
+                                tooltipFunction.accept(bucketModeSyncValue.getValue(), r);
+                            }
+                        }))
                 .child(new CycleButtonWidget()
                         .right(0)
                         .width(18)
@@ -716,8 +735,7 @@ public class GTMuiWidgets {
                             if (tooltipFunction != null) {
                                 tooltipFunction.accept(bucketModeSyncValue.getValue(), r);
                             }
-                        })
-                );
+                        }));
     }
 
     public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,
@@ -780,13 +798,15 @@ public class GTMuiWidgets {
             rowBuilder.title(descriptiveEnum.getEnumConstants()[0].getTitle().copy().withStyle(ChatFormatting.UNDERLINE));
             rowBuilder.buttonTooltip((t, r) -> {
                 r.addLine(t.getName());
-                r.addLine(t.getDescription());
+                // r.addLine(t.getDescription());
             });
 
             rowBuilder.titleTooltip(r -> {
-                for (T enumVal: descriptiveEnum.getEnumConstants()) {
+                for (T enumVal : descriptiveEnum.getEnumConstants()) {
+                    MutableComponent nameComp = enumVal.getName().copy();
+                    if (nameComp.getStyle().getColor() == null) nameComp.withStyle(ChatFormatting.YELLOW);
                     r.addLine(Component.empty()
-                            .append(enumVal.getName().copy().withStyle(ChatFormatting.YELLOW))
+                            .append(nameComp)
                             .append(": ")
                             .append(enumVal.getDescription()));
                 }

@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.FluidSlotSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -97,6 +99,10 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
 
         return new FluidSlot()
                 .syncHandler("ender_link_cover_fluid_slot", index)
+                .tooltipDynamic(r -> {
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot"));
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot.fluid").withStyle(ChatFormatting.GRAY));
+                })
                 .size(w, h);
     }
 

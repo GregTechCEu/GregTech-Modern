@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
@@ -37,7 +38,6 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
@@ -190,11 +190,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
     }
 
     @Override
-    public ModularPanel<?> buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        var panelBuilder = getPanelBuilder(data, syncManager, settings);
-        panelBuilder.mainContents(parent -> buildMainUI(parent, data, syncManager, settings));
-        var machinePanel = panelBuilder.build(data, syncManager, settings);
-
+    public MachineUIPanelBuilder getPanelBuilder(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
         BooleanSyncValue silk = syncManager.getOrCreateSyncHandler("silkTouch", BooleanSyncValue.class,
                 () -> new BooleanSyncValue(() -> getRecipeLogic().isSilkTouchMode(),
                         (v) -> getRecipeLogic().setSilkTouchMode(v)).allowC2S());
@@ -202,7 +198,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                 () -> new BooleanSyncValue(() -> getRecipeLogic().isChunkMode(),
                         (v) -> getRecipeLogic().setChunkMode(v)).allowC2S());
 
-        machinePanel.getRightConfiguratorPanel()
+        return MachineUIPanelBuilder.panelBuilder(this).rightConfigurators(f -> f
                 .child(new ToggleButton()
                         .value(silk)
                         .overlay(new ItemDrawable(Items.FEATHER))
@@ -215,9 +211,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                         .overlay(true, GTGuiTextures.BUTTON_CHUNK_ALIGN[1])
                         .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.miner.chunk_mode")
                                 .append(LangUtil.enabledBooleanKey("common.gtceu", chunk.getBoolValue()))))
-                        .tooltipAutoUpdate(true));
-
-        return machinePanel;
+                        .tooltipAutoUpdate(true)));
     }
 
     @Override

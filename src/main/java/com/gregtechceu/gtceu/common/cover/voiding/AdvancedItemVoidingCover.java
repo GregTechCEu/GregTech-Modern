@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.cover.voiding;
 
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widget.Widget;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
@@ -9,7 +7,6 @@ import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.cover.data.VoidingMode;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
@@ -22,12 +19,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
@@ -133,7 +131,7 @@ public class AdvancedItemVoidingCover extends ItemVoidingCover {
                 .setEnabledIf($ -> shouldShowStackSize());
 
         intInput.visitChildren(w -> {
-            ((Widget<?>)w).tooltip(r -> r.addLine(Component.translatable("cover.gtceu.item_voiding.amount_select")
+            ((Widget<?>) w).tooltip(r -> r.addLine(Component.translatable("cover.gtceu.item_voiding.amount_select")
                     .withStyle(ChatFormatting.GRAY)));
             return true;
         });

@@ -16,7 +16,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -158,8 +157,8 @@ public class AdvancedItemDetectorCover extends ItemDetectorCover implements IMui
                                     .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
                         }));
 
-        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings, w -> w.tooltip(r ->
-                r.addLine(Component.translatable("cover.gtceu.detector_cover.filter_slot").withStyle(ChatFormatting.GRAY))));
+        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings, w -> w
+                .tooltip(r -> r.addLine(Component.translatable("cover.gtceu.detector_cover.filter_slot").withStyle(ChatFormatting.GRAY))));
 
         column.child(coverUIRow().child(Text.lang("cover.gtceu.advanced_item_detector.min").asWidget().width(50))
                 .child(GTMuiWidgets.createIntInputWithButtons(minValueSync, () -> 0, this::getMaxValue).width(110)))

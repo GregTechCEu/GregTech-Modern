@@ -33,10 +33,8 @@ import brachy.modularui.drawable.Rectangle;
 import brachy.modularui.factory.GuiData;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.screen.viewport.GuiContext;
-import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.utils.MouseData;
 import brachy.modularui.utils.MutableSingletonList;
@@ -52,7 +50,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
@@ -94,6 +91,13 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
         subscriptionHandler.initialize(coverHolder.getLevel());
     }
 
+    private VirtualEnderRegistry getRegistry() {
+        if (!(coverHolder.getLevel() instanceof ServerLevel sLvl)) {
+            throw new IllegalStateException("Cannot get ender registry from client side");
+        }
+        return VirtualEnderRegistry.get(sLvl);
+    }
+
     @Override
     public abstract boolean canAttach();
 
@@ -102,8 +106,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
         super.onUnload();
         subscriptionHandler.unsubscribe();
         if (!isRemote()) {
-            VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel())
-                    .tryDeleteEntry(getOwner(), getEntryType(), getColorStr());
+            getRegistry().tryDeleteEntry(getOwner(), getEntryType(), getColorStr());
         }
     }
 
@@ -160,8 +163,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     protected void setColorStr(String str) {
         if (isRemote()) return;
         if (str.length() != 8) str = str.concat("F".repeat(8 - str.length()));
-        VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel()).tryDeleteEntry(getOwner(), getEntryType(),
-                getColorStr());
+        getRegistry().tryDeleteEntry(getOwner(), getEntryType(), getColorStr());
         this.colorStr = str;
         syncDataHolder.markClientSyncFieldDirty("colorStr");
         setVirtualEntry();
@@ -169,16 +171,14 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
 
     protected void setPermission(Permissions permission) {
         if (isRemote()) return;
-        VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel()).tryDeleteEntry(getOwner(), getEntryType(),
-                getColorStr());
+        getRegistry().tryDeleteEntry(getOwner(), getEntryType(), getColorStr());
         this.permission = permission;
         syncDataHolder.markClientSyncFieldDirty("permission");
         setVirtualEntry();
     }
 
     protected void setVirtualEntry() {
-        setEntry(VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel()).getOrCreateEntry(getOwner(),
-                getEntryType(), getColorStr()));
+        setEntry(getRegistry().getOrCreateEntry(getOwner(), getEntryType(), getColorStr()));
         Objects.requireNonNull(getEntry()).setColor(this.colorStr);
         subscriptionHandler.updateSubscription();
     }
@@ -188,8 +188,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
         if (timer % 5 != 0) return;
 
         if (isWorkingEnabled() && !isRemote()) {
-            var entry = VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel()).getOrCreateEntry(getOwner(),
-                    getEntryType(), getColorStr());
+            var entry = getRegistry().getOrCreateEntry(getOwner(), getEntryType(), getColorStr());
             if (!entry.getColorStr().equals(this.colorStr)) {
                 entry.setColor(this.colorStr);
             }
@@ -295,11 +294,13 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                         .setValidator(str -> COLOR_INPUT_PATTERN.matcher(str).replaceAll(""))
                         .addTooltipLine(Text.lang("gui.gtceu.cover.ender_link.channel_name")))
                 .child(new DynamicWidget<>().syncHandler(dynamicLinkedSyncHandler))
-                .child(new ButtonWidget<>().onMousePressed((GuiContext context, int button) -> {
-                    channelManager.openPanel();
-                    return true;
-                }).rightRel(0).tooltip(new RichTooltip()
-                        .addLine(Text.lang("gui.gtceu.cover.ender_link.list_button")))));
+                .child(new ButtonWidget<>()
+                        .overlay(GuiTextures.MORE)
+                        .rightRel(0).tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.ender_link.list_button")))
+                        .onMousePressed((GuiContext context, int button) -> {
+                            channelManager.openPanel();
+                            return true;
+                        })));
 
         column.child(coverUIRow().child(new TextFieldWidget()
                 .setMaxLength(32)
@@ -307,12 +308,26 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                 .addTooltipLine(Text.lang("gui.gtceu.cover.ender_link.channel_description"))
                 .value(new StringSyncValue(this::getDescription, this::setDescription).allowC2S())));
 
+        IntSyncValue ioSyncInt = new IntSyncValue(ioSync::getIntValue, ioSync::setIntValue).allowC2S();
+
+        CycleButtonWidget modeCycle = new CycleButtonWidget()
+                .stateCount(2)
+                .stateOverlay(IO.IN, IO.IN.getUiTexture())
+                .stateOverlay(IO.OUT, IO.OUT.getUiTexture())
+                .value(ioSyncInt)
+                .tooltip(0, r -> r
+                        .addLine(Text.lang("gui.gtceu.cover.ender_link.download"))
+                        .addLine(Text.lang("gui.gtceu.cover.ender_link.download_info").withStyle(ChatFormatting.GRAY)))
+                .tooltip(1, r -> r
+                        .addLine(Text.lang("gui.gtceu.cover.ender_link.upload"))
+                        .addLine(Text.lang("gui.gtceu.cover.ender_link.upload_info").withStyle(ChatFormatting.GRAY)));
+
         Flow bottomRow = coverUIRow();
         bottomRow.child(GTMuiWidgets.createPowerButton(this));
-        bottomRow.child(GTMuiWidgets.createIOCycleButton(ioSync, false));
+        bottomRow.child(modeCycle);
         if (getFilterHandler() != null) {
-            GTMuiWidgets.createFilterRow(bottomRow, getFilterHandler(), data, syncManager, settings, s -> s.tooltip(r ->
-                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.filter_slot").withStyle(ChatFormatting.GRAY))));
+            GTMuiWidgets.createFilterRow(bottomRow, getFilterHandler(), data, syncManager, settings,
+                    s -> s.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.ender_link.filter_slot").withStyle(ChatFormatting.GRAY))));
         }
         column.child(bottomRow);
     }
@@ -331,15 +346,21 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                         .size(18, 18))
                 .child(str)
                 .child(createVirtualEntryWidget(syncManager, entry, 18, 18, idx))
-                .child(new ButtonWidget<>().overlay(GTGuiTextures.BUTTON_CROSS).onMousePressed((context, button) -> {
-                    MouseData mouseData = MouseData.create(button);
-                    if (mouseData.mouseButton() == 1) {
-                        syncManager.callSyncedAction("deleteEntry",
-                                buffer -> buffer.writeUtf(entry.getColorStr()));
-                        return true;
-                    }
-                    return false;
-                }).rightRel(0));
+                .child(new ButtonWidget<>()
+                        .overlay(GTGuiTextures.BUTTON_CROSS)
+                        .onMousePressed((context, button) -> {
+                            MouseData mouseData = MouseData.create(button);
+                            if (mouseData.mouseButton() == 1) {
+                                syncManager.callSyncedAction("deleteEntry",
+                                        buffer -> buffer.writeUtf(entry.getColorStr()));
+                                return true;
+                            }
+                            return false;
+                        })
+                        .tooltip(r -> r
+                                .addLine(Text.lang("gui.gtceu.cover.ender_link.clear_button"))
+                                .addLine(Text.lang("gui.gtceu.cover.ender_link.clear_button_info").withStyle(ChatFormatting.GRAY)))
+                        .rightRel(0));
     }
 
     public IDrawable createColorBlock(IntSupplier colorSupplier, int size) {
@@ -377,7 +398,8 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
                         .value(searchSync)));
 
         var entries = new GenericListSyncHandler.Builder<VirtualEntry>()
-                .getter(() -> this.getVirtualEntries(entry -> entry.getDescription().contains(searchString.get())))
+                .getter(() -> this.getVirtualEntries(
+                        entry -> entry.getDescription().contains(searchString.get()) || entry.getColorStr().contains(searchString.get())))
                 .adapter(new VirtualEntryAdapter())
                 .build();
         syncManager.syncValue("entries", entries);
@@ -397,12 +419,10 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
 
         syncManager.registerServerSyncedAction("deleteEntry", (packet) -> {
             var colorString = packet.readUtf();
-            VirtualEntry entry = VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel()).getEntry(getOwner(),
-                    getEntryType(), colorString);
+            VirtualEntry entry = getRegistry().getEntry(getOwner(), getEntryType(), colorString);
             if (entry != null) {
                 entry.setDescription("");
-                VirtualEnderRegistry.get((ServerLevel) coverHolder.getLevel()).tryDeleteEntry(getOwner(),
-                        getEntryType(), colorString);
+                getRegistry().tryDeleteEntry(getOwner(), getEntryType(), colorString);
             }
         });
 

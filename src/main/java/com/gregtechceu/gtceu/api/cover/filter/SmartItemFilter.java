@@ -92,12 +92,11 @@ public class SmartItemFilter extends Filter<ItemStack> {
                         .openRightDown()
                         .overlay(new DynamicDrawable(() -> SmartFilteringMode.getTextures()[mode.getIntValue()]))
                         .menu(new Menu<>()
-                                .width(20)
-                                .coverChildrenHeight()
+                                .coverChildren()
                                 .padding(2)
                                 .child(new ListWidget<>()
                                         .maxSize(SmartFilteringMode.VALUES.length * 20)
-                                        .widthRel(1.f)
+                                        .coverChildrenWidth()
                                         .children(SmartFilteringMode.VALUES.length, w -> {
                                             IBoolValue<?> bsv = new BoolValue.Dynamic(() -> mode.getIntValue() == w,
                                                     bool -> mode.setIntValue(w));

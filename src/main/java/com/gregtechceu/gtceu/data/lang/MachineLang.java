@@ -73,7 +73,6 @@ public class MachineLang {
         provider.addMultiLang("gui.gtceu.output_settings_tune.tooltips", "left-click to tune the item auto output",
                 "right-click to tune the fluid auto output.");
 
-
         provider.add("gui.gtceu.auto_output.item.enabled", "Item Auto Output: §aEnabled");
         provider.add("gui.gtceu.auto_output.item.disabled", "Item Auto Output: §cDisabled");
 

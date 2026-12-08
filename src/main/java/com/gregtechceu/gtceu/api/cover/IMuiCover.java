@@ -21,7 +21,6 @@ import brachy.modularui.widgets.SlotGroupWidget;
 import brachy.modularui.widgets.layout.Flow;
 
 import java.util.Objects;
-import java.util.function.UnaryOperator;
 
 public interface IMuiCover extends IUIHolder<SidedPosGuiData> {
 

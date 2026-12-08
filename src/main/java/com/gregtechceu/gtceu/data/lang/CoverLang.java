@@ -18,8 +18,11 @@ public class CoverLang {
         // Filter IO
         provider.add("cover.gtceu.filter_mode.title", "Filter Mode");
         provider.add("cover.gtceu.filter_mode.filter_insert", "Filter Insert");
+        provider.add("cover.gtceu.filter_mode.filter_insert.description", "Applies this filter to insertions only.");
         provider.add("cover.gtceu.filter_mode.filter_extract", "Filter Extract");
+        provider.add("cover.gtceu.filter_mode.filter_extract.description", "Applies this filter to extractions only.");
         provider.add("cover.gtceu.filter_mode.filter_both", "Filter Insert/Extract");
+        provider.add("cover.gtceu.filter_mode.filter_both.description", "Applies this filter to both insertions and extractions.");
 
         // Common cover key entries
 
@@ -28,18 +31,22 @@ public class CoverLang {
         provider.add("cover.gtceu.manual_io_mode.filtered", "§bFiltered§r");
         provider.add("cover.gtceu.manual_io_mode.unfiltered", "§bUnfiltered§r");
 
-        provider.addMultiLang("cover.gtceu.manual_io_mode.disabled.description",
-                "Manual I/O: §bDisabled", "Items / Fluids will only move as specified by the cover and its filter.");
-        provider.addMultiLang("cover.gtceu.manual_io_mode.filtered.description",
-                "Manual I/O: §bFiltered",
+        provider.add("cover.gtceu.manual_io_mode.disabled.description",
+                "Items / Fluids will only move as specified by the cover and its filter.");
+        provider.add("cover.gtceu.manual_io_mode.filtered.description",
                 "Items / Fluids can be extracted and inserted independently of the cover mode, as long as its filter matches (if any)");
-        provider.addMultiLang("cover.gtceu.manual_io_mode.unfiltered.description",
-                "Manual I/O: §bUnfiltered",
+        provider.add("cover.gtceu.manual_io_mode.unfiltered.description",
                 "Items / Fluids can be moved independently of the cover mode. The filter only applies to what is inserted or extracted by this cover itself.");
-        provider.addMultiLang("cover.gtceu.manual_io_mode.description",
-                "§eDisabled§r - Items/fluids will only move as specified by the cover and its filter.",
-                "§eAllow Filtered§r - Items/fluids can be extracted and inserted independently of the cover mode, as long as its filter matches (if any).",
-                "§eAllow Unfiltered§r - Items/fluids can be moved independently of the cover mode. Filter applies to the items inserted or extracted by this cover");
+
+        provider.add("gui.gtceu.cover.filter_slot", "Filters what this cover transfers.");
+
+        // Simple filter
+
+        provider.add("gui.gtceu.simple_item_filter.blacklist", "Set if this filter should whitelist or blacklist the given items.");
+        provider.add("gui.gtceu.simple_item_filter.ignore_nbt", "Set if this filter should ignore item NBT.");
+
+        provider.add("gui.gtceu.simple_fluid_filter.blacklist", "Set if this filter should whitelist or blacklist the given fluids.");
+        provider.add("gui.gtceu.simple_fluid_filter.ignore_nbt", "Set if this filter should ignore fluid NBT.");
 
         // Tag filter
         provider.addMultiLang("gui.gtceu.cover.tag_filter.info",
@@ -68,7 +75,7 @@ public class CoverLang {
         provider.add("cover.gtceu.smart_item_filter.recipe_type", "Recipe Type");
         provider.addMultiLang("cover.gtceu.smart_item_filter.filtering_mode.description",
                 "Select machine recipes to filter by.",
-                "When in a robot arm, will automatically pull batches containing the number of items required for a recipe.");
+                "When in a robot arm, will automatically transfer batches containing the number of items required for a recipe.");
 
         // Voiding
 
@@ -76,7 +83,8 @@ public class CoverLang {
         provider.add("cover.gtceu.voiding.voiding_mode.void_any", "Void Matching");
         provider.add("cover.gtceu.voiding.voiding_mode.void_any.description", "Voids anything matching the filter.");
         provider.add("cover.gtceu.voiding.voiding_mode.void_overflow", "Void Overflow");
-        provider.add("cover.gtceu.voiding.voiding_mode.void_overflow.description", "Voids anything matching the filter, keeping a specified amount of items.");
+        provider.add("cover.gtceu.voiding.voiding_mode.void_overflow.description",
+                "Voids anything matching the filter, keeping a specified amount.");
 
         provider.add("cover.gtceu.voiding.warning_tooltip",
                 "§cWARNING!§r Setting this to \"Enabled\" means that fluids or items WILL be voided.");
@@ -90,86 +98,112 @@ public class CoverLang {
 
         // Conveyors
 
+        provider.add("gui.gtceu.conveyor.transfer_rate", "Amount of items to transfer per second");
+        provider.add("gui.gtceu.conveyor.distribution_mode.title", "Distribution Mode");
+
         provider.add("cover.gtceu.conveyor.distribution_mode.title", "Distribution Mode");
 
-        provider.addMultiLang("cover.gtceu.conveyor.distribution_mode.round_robin_global",
-                "Distribution Mode: §bRound Robin",
+        provider.add("cover.gtceu.conveyor.distribution_mode.round_robin_global", "§bRound Robin");
+        provider.add("cover.gtceu.conveyor.distribution_mode.round_robin_global.description",
                 "Splits items equally across connected inventories");
 
-        provider.addMultiLang("cover.gtceu.conveyor.distribution_mode.round_robin_prio",
-                "Distribution Mode: §bRound Robin with Restriction",
-                "Tries to split items equally across connected inventories",
-                "Will not send items down Restrictive item pipes unless no other paths are available.");
+        provider.add("cover.gtceu.conveyor.distribution_mode.round_robin_prio", "§bRound Robin with Restriction");
+        provider.add("cover.gtceu.conveyor.distribution_mode.round_robin_prio.description",
+                "Tries to split items equally across connected inventories. Will not send items down Restrictive item pipes unless no other paths are available.");
 
-        provider.addMultiLang("cover.gtceu.conveyor.distribution_mode.insert_first",
-                "Distribution Mode: §bPriority",
-                "Will insert into the first inventory with the highest priority it can find.",
-                "Restrictive item pipes lower the priority of a path.");
+        provider.add("cover.gtceu.conveyor.distribution_mode.insert_first", "§bPriority");
+        provider.add("cover.gtceu.conveyor.distribution_mode.insert_first.description",
+                "Will insert into the first inventory with the highest priority it can find. Restrictive item pipes lower the priority of a path.");
 
         // Robot arm
-        provider.add("cover.gtceu.robot_arm.transfer_mode.title", "Transfer Mode");
-        provider.add("cover.gtceu.robot_arm.transfer_mode.transfer_any", "Transfer Any");
-        provider.add("cover.gtceu.robot_arm.transfer_mode.transfer_exact", "Supply Exact");
-        provider.add("cover.gtceu.robot_arm.transfer_mode.keep_exact", "Keep Exact");
-        provider.addMultiLang("cover.gtceu.robot_arm.transfer_mode.description",
-                "§eTransfer Any§r - in this mode, cover will transfer as many items matching its filter as possible.",
-                "§eSupply Exact§r - in this mode, cover will supply items in portions specified in item filter slots (or variable under this button for tag filter). If amount of items is less than portion size, items won't be moved.",
-                "§eKeep Exact§r - in this mode, cover will keep specified amount of items in the destination inventory, supplying additional amount of items if required.",
-                "Tip: left/right click on filter slots to change item amount,  use shift clicking to change amount faster.");
+        provider.add("cover.gtceu.transfer_mode.title", "Transfer Mode");
+        provider.add("cover.gtceu.transfer_mode.transfer_any", "Transfer Any");
+        provider.add("cover.gtceu.transfer_mode.transfer_any.description", "The cover will transfer as many items/fluids as possible.");
+        provider.add("cover.gtceu.transfer_mode.transfer_exact", "Supply Exact");
+        provider.add("cover.gtceu.transfer_mode.transfer_exact.description",
+                "The cover will supply items/fluids in exact portions as specified by the filter.");
+        provider.add("cover.gtceu.transfer_mode.keep_exact", "Keep Exact");
+        provider.add("cover.gtceu.transfer_mode.keep_exact.description",
+                "The cover will keep a specified amount of items/fluids in the destination inventory.");
+
+        provider.add("gui.gtceu.cover.robot_arm.transfer_exact_input", "The amount of items to transfer per operation.");
+        provider.add("gui.gtceu.cover.robot_arm.keep_exact_input", "The amount of items to stock in the destination inventory.");
+
+        // Pump cover
+
+        provider.add("gui.gtceu.pump.transfer_rate", "Amount of fluid to transfer per second (%s)");
 
         // Fluid regulator
-        provider.addMultiLang("cover.gtceu.fluid_regulator.transfer_mode.description",
-                "§eTransfer Any§r - in this mode, cover will transfer as many fluids matching its filter as possible.",
-                "§eSupply Exact§r - in this mode, cover will supply fluids in portions specified in the window underneath this button. If amount of fluids is less than portion size, fluids won't be moved.",
-                "§eKeep Exact§r - in this mode, cover will keep specified amount of fluids in the destination inventory, supplying additional amount of fluids if required.",
-                "Tip: shift click will multiply increase/decrease amounts by 10 and ctrl click will multiply by 100.");
 
-        provider.add("cover.gtceu.fluid_regulator.supply_exact", "Supply Exact: %s");
-        provider.add("cover.gtceu.fluid_regulator.keep_exact", "Keep Exact: %s");
+        provider.add("gui.gtceu.cover.fluid_regulator.transfer_exact_input", "The amount of fluid to transfer per operation (%s).");
+        provider.add("gui.gtceu.cover.fluid_regulator.keep_exact_input", "The amount of fluid to stock in the destination inventory (%s).");
 
         // Machine controller
-        provider.add("cover.gtceu.machine_controller.normal", "Normal");
-        provider.add("cover.gtceu.machine_controller.inverted", "Inverted");
-        provider.add("cover.gtceu.machine_controller.invert.enabled",
+        provider.add("gui.gtceu.cover.machine_controller.normal", "Normal");
+        provider.add("gui.gtceu.cover.machine_controller.inverted", "Inverted");
+        provider.add("gui.gtceu.cover.machine_controller.invert.enabled",
                 "§eInverted§r - in this mode, the cover will require a signal stronger than the set redstone level to run");
-        provider.add("cover.gtceu.machine_controller.invert.disabled",
+        provider.add("gui.gtceu.cover.machine_controller.invert.disabled",
                 "§eNormal§r - in this mode, the cover will require a signal weaker than the set redstone level to run");
 
-        provider.add("cover.gtceu.machine_controller.enable_with_redstone", "Enable with Redstone");
-        provider.add("cover.gtceu.machine_controller.disable_with_redstone", "Disable with Redstone");
-        provider.add("cover.gtceu.machine_controller.controller_target", "Controller Target");
-        provider.add("cover.gtceu.machine_controller.cannot_control_cover", "Cannot Control Cover");
-        provider.add("cover.gtceu.machine_controller.cannot_control_machine", "Cannot Control Machine");
+        provider.add("gui.gtceu.cover.machine_controller.control_mode.title", "Control Mode");
+        provider.add("gui.gtceu.cover.machine_controller.control_mode.enable", "Enable with Redstone");
+        provider.add("gui.gtceu.cover.machine_controller.control_mode.enable_description",
+                "Enables the machine when a redstone signal greater than the specified minimum is recieved.");
+        provider.add("gui.gtceu.cover.machine_controller.control_mode.disable", "Disable with Redstone");
+        provider.add("gui.gtceu.cover.machine_controller.control_mode.disable_description",
+                "Enables the machine when a redstone signal greater than the specified minimum is recieved.");
 
-        provider.add("cover.gtceu.machine_controller.redstone", "Min Redstone Strength: %s");
-        provider.add("cover.gtceu.machine_controller.suspend_powerfail", "Prevent Power Failing:");
-        provider.add("cover.gtceu.machine_controller.mode.machine", "Control Machine");
-        provider.add("cover.gtceu.machine_controller.mode.cover_up", "Control Cover (Top)");
-        provider.add("cover.gtceu.machine_controller.mode.cover_down", "Control Cover (Bottom)");
-        provider.add("cover.gtceu.machine_controller.mode.cover_south", "Control Cover (South)");
-        provider.add("cover.gtceu.machine_controller.mode.cover_north", "Control Cover (North)");
-        provider.add("cover.gtceu.machine_controller.mode.cover_east", "Control Cover (East)");
-        provider.add("cover.gtceu.machine_controller.mode.cover_west", "Control Cover (West)");
-        provider.add("cover.gtceu.machine_controller.mode.null", "Control Nothing");
+        provider.add("gui.gtceu.cover.machine_controller.suspend_powerfail", "Prevent Power Failing");
+        provider.addMultiLang("gui.gtceu.cover.machine_controller.suspend_powerfail_description",
+                "Stops the machine from pausing when out of power.",
+                "Use carefully, as this can cause a machine to drain large amounts of energy even when it doesn't have enough power.");
+
+        provider.add("gui.gtceu.cover.machine_controller.min_redstone_strength", "Min Redstone Strength: %s");
+        provider.add("gui.gtceu.cover.machine_controller.min_redstone_strength.description",
+                "Sets the redstone signal threshold used by the selected control mode.");
+
+        provider.add("gui.gtceu.cover.machine_controller.controller_target", "Controller Target");
+        provider.addMultiLang("gui.gtceu.cover.machine_controller.controller_target.description",
+                "Changes what this cover controls.",
+                "Controller covers can control the machine they are attached to, or other covers attached to the machine.");
+        provider.add("gui.gtceu.cover.machine_controller.cannot_control_cover", "Cannot control this cover");
+        provider.add("gui.gtceu.cover.machine_controller.cannot_control_machine", "Cannot control this machine");
+
+        provider.add("gui.gtceu.cover.machine_controller.mode.machine", "Control Machine");
+        provider.add("gui.gtceu.cover.machine_controller.mode.cover_up", "Control Cover (Top)");
+        provider.add("gui.gtceu.cover.machine_controller.mode.cover_down", "Control Cover (Bottom)");
+        provider.add("gui.gtceu.cover.machine_controller.mode.cover_south", "Control Cover (South)");
+        provider.add("gui.gtceu.cover.machine_controller.mode.cover_north", "Control Cover (North)");
+        provider.add("gui.gtceu.cover.machine_controller.mode.cover_east", "Control Cover (East)");
+        provider.add("gui.gtceu.cover.machine_controller.mode.cover_west", "Control Cover (West)");
+        provider.add("gui.gtceu.cover.machine_controller.mode.null", "Control Nothing");
 
         // Ender link covers
         provider.add("gui.gtceu.cover.ender_link.channel_description", "Channel Description");
         provider.add("gui.gtceu.cover.ender_link.channel_name", "Channel Name (Hexadecimal)");
         provider.add("gui.gtceu.cover.ender_link.list_button", "Show channel list");
-        provider.add("gui.gtceu.cover.ender_link.clear_button", "Clear channel description");
+        provider.add("gui.gtceu.cover.ender_link.clear_button", "Remove Channel");
+        provider.add("gui.gtceu.cover.ender_link.clear_button_info", "Removes the channel. Requires the ender storage to be empty.");
         provider.add("gui.gtceu.cover.ender_link.description_empty", "Empty Description");
+
+        provider.add("gui.gtceu.cover.ender_link.upload", "Upload");
+        provider.add("gui.gtceu.cover.ender_link.upload_info", "Uploads to the selected channel's ender storage.");
+
+        provider.add("gui.gtceu.cover.ender_link.download", "Download");
+        provider.add("gui.gtceu.cover.ender_link.download_info", "Downloads from the selected channel's ender storage.");
+
+        provider.add("gui.gtceu.cover.ender_link.storage_slot", "Ender Storage Slot");
+        provider.add("gui.gtceu.cover.ender_link.storage_slot.item", "The current item in this ender storage.");
+        provider.add("gui.gtceu.cover.ender_link.storage_slot.fluid", "The current fluid in this ender storage.");
 
         provider.add("gui.gtceu.cover.ender_link.filter_slot", "Filters what this ender link will transfer.");
 
         provider.add("cover.gtceu.ender_link.public.tooltip", "Public mode: Accessible to all players");
         provider.add("cover.gtceu.ender_link.protected.tooltip", "Protected Mode: Accessible to players on the same team.");
-        provider.add("cover.gtceu.ender_link.private.tooltip",
-                "Private mode: Only accessible to the player who placed this cover");
-
+        provider.add("cover.gtceu.ender_link.private.tooltip", "Private mode: Only accessible to the player who placed this cover");
 
         provider.add("cover.gtceu.ender_redstone_link.label", "Redstone power: %s");
-
-
 
         provider.addMultiLang("cover.gtceu.ender_link.private.tooltip.disabled",
                 "Switch to private mode",

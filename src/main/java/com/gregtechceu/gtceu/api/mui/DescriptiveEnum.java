@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.mui;
 
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
+
 import net.minecraft.network.chat.Component;
 
 /**
@@ -12,18 +13,21 @@ public interface DescriptiveEnum {
 
     /**
      * Returns a title for this enum as a whole.
+     * 
      * @return Title component.
      */
     Component getTitle();
 
     /**
      * Returns the name of this enum entry.
+     * 
      * @return Name component.
      */
     Component getName();
 
     /**
      * Returns a description for this enum entry.
+     * 
      * @return Description component.
      */
     Component getDescription();

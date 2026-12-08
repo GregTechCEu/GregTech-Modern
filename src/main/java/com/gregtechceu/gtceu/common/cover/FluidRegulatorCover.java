@@ -11,9 +11,11 @@ import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -24,6 +26,8 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
@@ -178,9 +182,26 @@ public class FluidRegulatorCover extends PumpCover {
 
         GTMuiCoverUtil.addTransferModeRow(column, transferMode);
 
-        column.child(
-                GTMuiWidgets.createIntInputWithBucketMode(transferSize, transferBucketMode, () -> Integer.MAX_VALUE)
-                        .setEnabledIf($ -> shouldShowTransferSize()));
+        ParentWidget<?> transferSizeInput = GTMuiWidgets
+                .createIntInputWithBucketMode(transferSize, transferBucketMode, () -> Integer.MAX_VALUE)
+                .setEnabledIf($ -> shouldShowTransferSize());
+
+        transferSizeInput.visitChildren(w -> {
+            ((Widget<?>) w).tooltipDynamic(r -> {
+                Component bucketMode = Component.translatable(transferBucketMode.getValue().tooltip);
+                if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.fluid_regulator.transfer_exact_input", bucketMode)
+                            .withStyle(ChatFormatting.GRAY));
+                }
+                if (transferMode.getValue() == TransferMode.KEEP_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.fluid_regulator.keep_exact_input", bucketMode)
+                            .withStyle(ChatFormatting.GRAY));
+                }
+            }).tooltipAutoUpdate(true);
+            return true;
+        });
+
+        column.child(transferSizeInput);
     }
 
     private boolean shouldShowTransferSize() {

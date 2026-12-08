@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.common.cover.voiding;
 
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widget.Widget;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
@@ -28,6 +26,7 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import lombok.Getter;
@@ -131,8 +130,8 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
         GTMuiCoverUtil.addVoidingModeRow(column, voidingMode);
 
         ParentWidget<?> intInput = GTMuiWidgets.createIntInputWithBucketMode(voidingLimit, bucketModeSync, () -> Integer.MAX_VALUE,
-                        (b, r) -> r.addLine(Component.translatable("cover.gtceu.fluid_voiding.amount_select",
-                                Component.translatable(b.tooltip)).withStyle(ChatFormatting.GRAY)))
+                (b, r) -> r.addLine(Component.translatable("cover.gtceu.fluid_voiding.amount_select",
+                        Component.translatable(b.tooltip)).withStyle(ChatFormatting.GRAY)))
                 .setEnabledIf($ -> shouldShowStackSize());
 
         column.child(intInput);

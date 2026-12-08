@@ -11,12 +11,14 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
@@ -96,6 +98,10 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
                 () -> new ModularSlot(itemStorage.getHandler(), 0));
         return new ItemSlot()
                 .syncHandler("ender_item_link_cover_" + index)
+                .tooltip(r -> {
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot"));
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot.item").withStyle(ChatFormatting.GRAY));
+                })
                 .size(w, h);
     }
 
