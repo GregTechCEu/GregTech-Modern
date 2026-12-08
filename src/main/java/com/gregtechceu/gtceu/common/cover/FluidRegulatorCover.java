@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover;
 
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
@@ -187,7 +188,8 @@ public class FluidRegulatorCover extends PumpCover {
                 .setEnabledIf($ -> shouldShowTransferSize());
 
         transferSizeInput.visitChildren(w -> {
-            ((Widget<?>) w).tooltipDynamic(r -> {
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltipDynamic(r -> {
                 Component bucketMode = Component.translatable(transferBucketMode.getValue().tooltip);
                 if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
                     r.addLine(Component.translatable("gui.gtceu.cover.fluid_regulator.transfer_exact_input", bucketMode)

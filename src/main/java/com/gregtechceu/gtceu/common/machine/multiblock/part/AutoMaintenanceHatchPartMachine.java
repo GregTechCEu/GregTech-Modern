@@ -60,10 +60,6 @@ public class AutoMaintenanceHatchPartMachine extends MaintenanceHatchPartMachine
     public void setTimeActive(int time) {}
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
-                            UISettings settings) {}
-
-    @Override
     public boolean shouldOpenUI(Player player, InteractionHand hand, BlockHitResult hit) {
         return false;
     }

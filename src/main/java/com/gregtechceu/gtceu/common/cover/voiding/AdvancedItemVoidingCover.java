@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover.voiding;
 
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
@@ -131,7 +132,8 @@ public class AdvancedItemVoidingCover extends ItemVoidingCover {
                 .setEnabledIf($ -> shouldShowStackSize());
 
         intInput.visitChildren(w -> {
-            ((Widget<?>) w).tooltip(r -> r.addLine(Component.translatable("cover.gtceu.item_voiding.amount_select")
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltip(r -> r.addLine(Component.translatable("cover.gtceu.item_voiding.amount_select")
                     .withStyle(ChatFormatting.GRAY)));
             return true;
         });

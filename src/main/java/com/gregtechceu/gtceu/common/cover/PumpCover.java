@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover;
 
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
@@ -275,7 +276,8 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
                 () -> maxFluidTransferRate);
 
         throughputInput.visitChildren(w -> {
-            ((Widget<?>) w).tooltipDynamic(r -> r.addLine(
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltipDynamic(r -> r.addLine(
                     Component.translatable("gui.gtceu.pump.transfer_rate", Component.translatable(bucketModeSync.getValue().tooltip))
                             .withStyle(ChatFormatting.GRAY)));
             return true;

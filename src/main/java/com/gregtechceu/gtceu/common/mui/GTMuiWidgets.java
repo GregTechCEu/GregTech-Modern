@@ -596,6 +596,8 @@ public class GTMuiWidgets {
                             syncValue.setIntValue(val, true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.decrement", createAdjustOverlay(false, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(false, step))))
                 .child(textField)
                 .child(new ButtonWidget<>()
@@ -606,6 +608,8 @@ public class GTMuiWidgets {
                             syncValue.setIntValue(val, true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(true, step))));
     }
 
@@ -647,6 +651,8 @@ public class GTMuiWidgets {
                                     true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.decrement", createAdjustOverlay(false, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(false, step))))
                 .child(textField)
                 .child(new ButtonWidget<>()
@@ -657,7 +663,10 @@ public class GTMuiWidgets {
                             long max = maxValue.getAsLong();
                             syncValue.setLongValue(value < min ? min : Math.min(value, max), true, true);
                             return true;
-                        }).onUpdateListener(w -> w.overlay(createAdjustOverlay(true, step))));
+                        })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
+                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true, step))));
     }
 
     public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,
@@ -701,12 +710,10 @@ public class GTMuiWidgets {
                             intSyncValue.setIntValue(val, true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.decrement", createAdjustOverlay(false, 1).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(false)))
-                        .tooltipDynamic(r -> {
-                            if (tooltipFunction != null) {
-                                tooltipFunction.accept(bucketModeSyncValue.getValue(), r);
-                            }
-                        }))
+                )
                 .child(textField)
                 .child(new ButtonWidget<>()
                         .right(18)
@@ -718,12 +725,10 @@ public class GTMuiWidgets {
                             intSyncValue.setIntValue(val, true, true);
                             return true;
                         })
+                                .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, 1).get())
+                                        .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(true)))
-                        .tooltipDynamic(r -> {
-                            if (tooltipFunction != null) {
-                                tooltipFunction.accept(bucketModeSyncValue.getValue(), r);
-                            }
-                        }))
+                        )
                 .child(new CycleButtonWidget()
                         .right(0)
                         .width(18)
@@ -731,11 +736,9 @@ public class GTMuiWidgets {
                         .background(GTGuiTextures.BUTTON)
                         .stateOverlay(0, BucketMode.BUCKET.icon.asIcon().size(16))
                         .stateOverlay(1, BucketMode.MILLI_BUCKET.icon.asIcon().size(16))
-                        .tooltipDynamic(r -> {
-                            if (tooltipFunction != null) {
-                                tooltipFunction.accept(bucketModeSyncValue.getValue(), r);
-                            }
-                        }));
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.unit_select", Text.lang(bucketModeSyncValue.getValue().tooltip))
+                                .withStyle(ChatFormatting.GRAY)))
+                        );
     }
 
     public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,

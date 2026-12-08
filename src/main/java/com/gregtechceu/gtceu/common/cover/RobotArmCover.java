@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover;
 
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
@@ -153,7 +154,8 @@ public class RobotArmCover extends ConveyorCover {
                 .createIntInputWithButtons(transferSize, () -> 1, () -> getTransferMode().maxStackSize)
                 .setEnabledIf($ -> shouldShowStackSize());
         transferAmountInput.visitChildren(w -> {
-            ((Widget<?>) w).tooltipAutoUpdate(true).tooltipDynamic(r -> {
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltipAutoUpdate(true).tooltipDynamic(r -> {
                 if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
                     r.addLine(Component.translatable("gui.gtceu.cover.robot_arm.transfer_exact_input").withStyle(ChatFormatting.GRAY));
                 }

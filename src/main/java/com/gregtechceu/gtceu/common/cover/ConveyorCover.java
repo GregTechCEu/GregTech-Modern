@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover;
 
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
@@ -361,8 +362,8 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
         if (createThroughputRow()) {
             ParentWidget<?> throughputInput = GTMuiWidgets.createIntInputWithButtons(transferRate, () -> 1, () -> maxItemTransferRate);
             throughputInput.visitChildren(w -> {
-                ((Widget<?>) w).tooltip(r -> r.addLine(Component.translatable("gui.gtceu.conveyor.transfer_rate")
-                        .withStyle(ChatFormatting.GRAY)));
+                if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+                textFieldWidget.tooltip(r -> r.addLine(Component.translatable("gui.gtceu.conveyor.transfer_rate").withStyle(ChatFormatting.GRAY)));
                 return true;
             });
 
