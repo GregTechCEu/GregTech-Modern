@@ -28,16 +28,15 @@ Properties can be applied to a material to decide how they behave. An example of
     1. `int temperature` -> dictates what coil tier it will require (check the coil tooltips for their max temperature, or visit [Standard Coils](../Other-Topics/Custom-Coils.md#standard-coils)).
         If the temperature is below 1000, it will also generate a PBF recipe.
         If temperature is above 1750, a hot ingot will be generated, this requiring a Vacuum Freezer.
-    2. (optional) `string gasTier` -> can be `null` for none, `'low'` for nitrogen, `'mid'` for helium, `'high'` for argon, `'higher'` for neon or `'highest'` for krypton.
-    3. (optional) `long EUPerTick` -> the recipe voltage
-    4. (optional) `int durationInTicks` -> how long the recipe should take
+    2. `string gasTier` -> can be `null` for none, `'low'` for nitrogen, `'mid'` for helium, `'high'` for argon, `'higher'` for neon or `'highest'` for krypton.
+    3. `int EUPerTick` -> the recipe voltage
+    4. `int durationInTicks` -> how long the recipe should take
 !!! tip "ABS Recipe Generation"
     For an ABS recipe to actually generate from your material, you must set `.components()`. To disable the alloy blast smelter recipes from generating while `.components` and `.blastTemp` are set, check out [DISABLE_ALLOY_BLAST](./Material-Flags.md#dust-flags)
  
-- `.blast(b => b.temp(...).blastStats(int EU/t, int duration))`
-    - `int EU/t` -> Overrides the EBF's default behaviour for EU/t.
-    - `int duration` -> Overrides the EBF's default behaviour for recipe durations.
-    - `.vacuumStats(int EU/t, int duration)` does the same for the Vacuum Freezer recipe of the hot ingot.
+- `.blast(b => b.temp(int temperature, GasTier gasTier).blastStats(int EU/t, int duration))`
+    - Same as above, but can leave one or some out. 
+    - `.vacuumStats(int EU/t, int duration)` does the same as `.blastStats` for the Vacuum Freezer recipe of the hot ingot.
 
 ## `Fluid Pipe Property`
 - `.fluidPipeProperties(int maxTemp, int throughput, boolean gasProof, boolean acidProof, boolean cryoProof, boolean plasmaProof)` -> this will create an fluid pipe from this material
