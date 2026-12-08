@@ -8,11 +8,11 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
-import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +20,10 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 
+import com.mojang.datafixers.util.Either;
 import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
@@ -57,6 +60,8 @@ public class HazardProperty implements IMaterialProperty {
         public static final HazardTrigger SKIN_CONTACT = new HazardTrigger("skin_contact", ProtectionType.HANDS,
                 TagPrefix.dust, TagPrefix.dustSmall, TagPrefix.dustTiny);
         public static final HazardTrigger NONE = new HazardTrigger("none", ProtectionType.NONE);
+        // special trigger that's activated when the player eats an item with a condition and this trigger
+        public static final HazardTrigger CONSUMPTION = new HazardTrigger("consumption", ProtectionType.NONE);
 
         public HazardTrigger {
             ALL_TRIGGERS.put(name, this);
@@ -72,8 +77,12 @@ public class HazardProperty implements IMaterialProperty {
             return affectedTagPrefixes.contains(prefix);
         }
 
+        public Component getTranslatableName() {
+            return Component.translatable("tooltip.gtceu.hazard_trigger." + this.name);
+        }
+
         @Override
-        public String getSerializedName() {
+        public @NotNull String getSerializedName() {
             return this.name;
         }
     }
@@ -109,8 +118,9 @@ public class HazardProperty implements IMaterialProperty {
             Set<ArmorItem.Type> correctArmorItems = new HashSet<>();
             for (ArmorItem.Type equipmentType : equipmentTypes) {
                 ItemStack armor = livingEntity.getItemBySlot(equipmentType.getSlot());
+
                 if (!armor.isEmpty() && ((armor.getItem() instanceof ArmorComponentItem armorItem &&
-                        armorItem.getArmorLogic().isPPE()) ||
+                        armorItem.isPPE(armor)) ||
                         armor.getTags().anyMatch(tag -> tag.equals(CustomTags.PPE_ARMOR)))) {
                     correctArmorItems.add(equipmentType);
                 }
@@ -129,7 +139,7 @@ public class HazardProperty implements IMaterialProperty {
             for (SlotResult result : results) {
                 ItemStack armor = result.stack();
                 if (!armor.isEmpty() && ((armor.getItem() instanceof ArmorComponentItem armorItem &&
-                        armorItem.getArmorLogic().isPPE()) ||
+                        armorItem.isPPE(armor)) ||
                         armor.getTags().anyMatch(tag -> tag.equals(CustomTags.PPE_ARMOR)))) {
                     correctCurios.add(result.slotContext().identifier());
                 }
@@ -143,7 +153,7 @@ public class HazardProperty implements IMaterialProperty {
                 for (ArmorItem.Type type : this.getEquipmentTypes()) {
                     ItemStack armor = player.getItemBySlot(type.getSlot());
                     if (!armor.isEmpty() && ((armor.getItem() instanceof ArmorComponentItem armorItem &&
-                            armorItem.getArmorLogic().isPPE()) ||
+                            armorItem.isPPE(armor)) ||
                             armor.getTags().anyMatch(tag -> tag.equals(CustomTags.PPE_ARMOR)))) {
                         armor.hurtAndBreak(amount, player, p -> p.broadcastBreakEvent(type.getSlot()));
                     }
@@ -159,7 +169,7 @@ public class HazardProperty implements IMaterialProperty {
                                 for (int i = 0; i < handler.getSlots(); ++i) {
                                     ItemStack armor = stackHandler.getStackInSlot(i);
                                     if (!armor.isEmpty() && ((armor.getItem() instanceof ArmorComponentItem armorItem &&
-                                            armorItem.getArmorLogic().isPPE()) ||
+                                            armorItem.isPPE(armor)) ||
                                             armor.getTags().anyMatch(tag -> tag.equals(CustomTags.PPE_ARMOR)))) {
                                         armor.hurtAndBreak(amount, player, p -> {});
                                     }
@@ -172,32 +182,29 @@ public class HazardProperty implements IMaterialProperty {
         }
     }
 
-    public static Material getValidHazardMaterial(ItemStack item) {
-        Material material = GTMaterials.NULL;
-        TagPrefix prefix = TagPrefix.NULL_PREFIX;
-        boolean isFluid = false;
+    public static @Nullable Either<Material, MaterialEntry> getValidHazardMaterial(ItemStack item) {
+        Material material = null;
+        TagPrefix prefix = null;
+
         if (item.getItem() instanceof TagPrefixItem prefixItem) {
             material = prefixItem.material;
             prefix = prefixItem.tagPrefix;
         } else if (item.getItem() instanceof BucketItem bucket) {
             if (ConfigHolder.INSTANCE.gameplay.universalHazards || bucket instanceof GTBucketItem) {
                 material = ChemicalHelper.getMaterial(bucket.getFluid());
-                isFluid = true;
             }
         } else if (ConfigHolder.INSTANCE.gameplay.universalHazards) {
-            MaterialEntry entry = ChemicalHelper.getMaterialEntry(item.getItem());
-            if (!entry.isEmpty()) {
-                material = entry.material();
-                prefix = entry.tagPrefix();
-            }
+            var entry = ChemicalHelper.getMaterialEntry(item.getItem());
+            if (entry == null) return null;
+            material = entry.material();
+            prefix = entry.tagPrefix();
         }
-        HazardProperty property = material.getProperty(PropertyKey.HAZARD);
-        if (property == null) {
-            return GTMaterials.NULL;
+
+        HazardProperty property = (material == null) ? null : material.getProperty(PropertyKey.HAZARD);
+        if (property == null || prefix != null && !property.hazardTrigger.isAffected(prefix)) {
+            return null;
         }
-        if (!isFluid && !property.hazardTrigger.isAffected(prefix)) {
-            return GTMaterials.NULL;
-        }
-        return material;
+
+        return prefix == null ? Either.left(material) : Either.right(new MaterialEntry(prefix, material));
     }
 }

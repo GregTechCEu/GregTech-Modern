@@ -3,14 +3,13 @@ package com.gregtechceu.gtceu.integration.kjs;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.cosmetics.CapeRegistry;
-import com.gregtechceu.gtceu.api.data.DimensionMarker;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.Element;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
-import com.gregtechceu.gtceu.api.data.chemical.material.MarkerMaterial;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
@@ -19,6 +18,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.ArmorProperty
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.ToolProperty;
+import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialStack;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
@@ -34,7 +34,6 @@ import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.attribute.FluidAttributes;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
@@ -43,9 +42,9 @@ import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
-import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
-import com.gregtechceu.gtceu.api.pattern.MultiblockShapeInfo;
-import com.gregtechceu.gtceu.api.pattern.Predicates;
+import com.gregtechceu.gtceu.api.multiblock.Predicates;
+import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
+import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.DummyCraftingContainer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeSerializer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -58,8 +57,7 @@ import com.gregtechceu.gtceu.api.recipe.lookup.MapIngredientPool;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeManagerHandler;
 import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
-import com.gregtechceu.gtceu.api.registry.registrate.MultiblockMachineBuilder;
+import com.gregtechceu.gtceu.api.registry.GTRegistry;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderHelper;
 import com.gregtechceu.gtceu.common.cosmetics.GTCapes;
 import com.gregtechceu.gtceu.common.data.*;
@@ -69,22 +67,24 @@ import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.common.item.armor.PowerlessJetpack;
-import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitiveFancyUIWorkableMachine;
-import com.gregtechceu.gtceu.common.unification.material.MaterialRegistryManager;
+import com.gregtechceu.gtceu.common.machine.multiblock.primitive.PrimitiveWorkableMachine;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.core.mixins.IngredientAccessor;
 import com.gregtechceu.gtceu.data.recipe.CraftingComponent;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.data.recipe.misc.RecyclingRecipes;
-import com.gregtechceu.gtceu.integration.kjs.builders.*;
 import com.gregtechceu.gtceu.integration.kjs.builders.block.ActiveBlockBuilder;
 import com.gregtechceu.gtceu.integration.kjs.builders.block.CoilBlockBuilder;
 import com.gregtechceu.gtceu.integration.kjs.builders.machine.*;
-import com.gregtechceu.gtceu.integration.kjs.builders.prefix.BasicTagPrefixBuilder;
-import com.gregtechceu.gtceu.integration.kjs.builders.prefix.OreTagPrefixBuilder;
+import com.gregtechceu.gtceu.integration.kjs.builders.material.*;
+import com.gregtechceu.gtceu.integration.kjs.builders.recipe.GTRecipeCategoryBuilderJS;
+import com.gregtechceu.gtceu.integration.kjs.builders.recipe.GTRecipeTypeBuilderJS;
+import com.gregtechceu.gtceu.integration.kjs.builders.worldgen.DimensionMarkerBuilderJS;
+import com.gregtechceu.gtceu.integration.kjs.builders.worldgen.WorldGenLayerBuilderJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTResourceLocation;
 import com.gregtechceu.gtceu.integration.kjs.helpers.MachineConstructors;
 import com.gregtechceu.gtceu.integration.kjs.helpers.MachineModifiers;
-import com.gregtechceu.gtceu.integration.kjs.helpers.MaterialStackWrapper;
 import com.gregtechceu.gtceu.integration.kjs.recipe.GTRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.GTShapedRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.KJSHelpers;
@@ -145,50 +145,46 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
     @Override
     public void init() {
         super.init();
-        GTRegistryInfo.ELEMENT.addType("basic", ElementBuilder.class, ElementBuilder::new, true);
+        GTRegistryInfo.ELEMENT.addType("basic", ElementBuilderJS.class, ElementBuilderJS::new, true);
 
-        GTRegistryInfo.MATERIAL_ICON_SET.addType("basic", MaterialIconSetBuilder.class, MaterialIconSetBuilder::new,
+        GTRegistryInfo.MATERIAL_ICON_SET.addType("basic", MaterialIconSetBuilderJS.class, MaterialIconSetBuilderJS::new,
                 true);
-        GTRegistryInfo.MATERIAL_ICON_TYPE.addType("basic", MaterialIconTypeBuilder.class, MaterialIconTypeBuilder::new,
-                true);
-
-        GTRegistryInfo.MATERIAL.addType("basic", Material.Builder.class, Material.Builder::new, true);
-
-        GTRegistryInfo.RECIPE_TYPE.addType("basic", GTRecipeTypeBuilder.class, GTRecipeTypeBuilder::new, true);
-        GTRegistryInfo.RECIPE_CATEGORY.addType("basic", GTRecipeCategoryBuilder.class, GTRecipeCategoryBuilder::new,
+        GTRegistryInfo.MATERIAL_ICON_TYPE.addType("basic", MaterialIconTypeBuilderJS.class,
+                MaterialIconTypeBuilderJS::new,
                 true);
 
-        GTRegistryInfo.MACHINE.addType("simple", KJSWrappingMachineBuilder.class,
-                (id) -> new KJSWrappingMachineBuilder(id,
-                        new KJSTieredMachineBuilder(id, SimpleTieredMachine::new,
-                                SimpleTieredMachine.EDITABLE_UI_CREATOR, false)),
+        GTRegistryInfo.MATERIAL.addType("basic", MaterialBuilderJS.class, MaterialBuilderJS::new, true);
+
+        GTRegistryInfo.RECIPE_TYPE.addType("basic", GTRecipeTypeBuilderJS.class, GTRecipeTypeBuilderJS::new, true);
+        GTRegistryInfo.RECIPE_CATEGORY.addType("basic", GTRecipeCategoryBuilderJS.class, GTRecipeCategoryBuilderJS::new,
                 true);
-        GTRegistryInfo.MACHINE.addType("custom", KJSWrappingMachineBuilder.class,
-                (id) -> new KJSWrappingMachineBuilder(id, new KJSTieredMachineBuilder(id)),
-                false);
+
+        GTRegistryInfo.MACHINE.addType("simple", KJSTieredMachineBuilder.class,
+                (id) -> new KJSTieredMachineBuilder(id, SimpleTieredMachine::new, false),
+                true);
+        GTRegistryInfo.MACHINE.addType("custom", KJSTieredMachineBuilder.class,
+                KJSTieredMachineBuilder::new, false);
         GTRegistryInfo.MACHINE.addType("steam", KJSSteamMachineBuilder.class,
                 KJSSteamMachineBuilder::new, false);
-        GTRegistryInfo.MACHINE.addType("generator", KJSWrappingMachineBuilder.class,
-                (id) -> new KJSWrappingMachineBuilder(id,
-                        new KJSTieredMachineBuilder(id, SimpleGeneratorMachine::new,
-                                SimpleGeneratorMachine.EDITABLE_UI_CREATOR, true)),
+        GTRegistryInfo.MACHINE.addType("generator", KJSTieredMachineBuilder.class,
+                (id) -> new KJSTieredMachineBuilder(id, SimpleGeneratorMachine::new, true),
                 false);
         GTRegistryInfo.MACHINE.addType("multiblock",
-                (Class<? extends BuilderBase<? extends MachineDefinition>>) (Class<?>) MultiblockMachineBuilder.class,
-                KJSWrappingMultiblockBuilder::createKJSMulti, false);
-        GTRegistryInfo.MACHINE.addType("tiered_multiblock", KJSWrappingMultiblockBuilder.class,
-                (id) -> new KJSWrappingMultiblockBuilder(id, new KJSTieredMultiblockBuilder(id)), false);
-        GTRegistryInfo.MACHINE.addType("primitive",
-                (Class<? extends BuilderBase<? extends MachineDefinition>>) (Class<?>) MultiblockMachineBuilder.class,
-                (id) -> KJSWrappingMultiblockBuilder.createKJSMulti(id, PrimitiveFancyUIWorkableMachine::new),
+                MultiblockMachineBuilderJS.class,
+                MultiblockMachineBuilderJS::createKJSMulti, false);
+        GTRegistryInfo.MACHINE.addType("tiered_multiblock", KJSTieredMultiblockBuilder.class,
+                KJSTieredMultiblockBuilder::new, false);
+        GTRegistryInfo.MACHINE.addType("primitive", MultiblockMachineBuilderJS.class,
+                (id) -> MultiblockMachineBuilderJS.createKJSMulti(id, PrimitiveWorkableMachine::new),
                 false);
 
-        GTRegistryInfo.WORLD_GEN_LAYER.addType("basic", WorldGenLayerBuilder.class, WorldGenLayerBuilder::new, true);
+        GTRegistryInfo.WORLD_GEN_LAYER.addType("basic", WorldGenLayerBuilderJS.class, WorldGenLayerBuilderJS::new,
+                true);
 
-        GTRegistryInfo.TAG_PREFIX.addType("basic", BasicTagPrefixBuilder.class, BasicTagPrefixBuilder::new, true);
-        GTRegistryInfo.TAG_PREFIX.addType("ore", OreTagPrefixBuilder.class, OreTagPrefixBuilder::new, false);
+        GTRegistryInfo.TAG_PREFIX.addType("basic", TagPrefixBuilderJS.class, TagPrefixBuilderJS::new, true);
+        GTRegistryInfo.TAG_PREFIX.addType("ore", OreTagPrefixBuilderJS.class, OreTagPrefixBuilderJS::new, false);
 
-        GTRegistryInfo.DIMENSION_MARKER.addType("basic", DimensionMarker.Builder.class, DimensionMarker.Builder::new,
+        GTRegistryInfo.DIMENSION_MARKER.addType("basic", DimensionMarkerBuilderJS.class, DimensionMarkerBuilderJS::new,
                 true);
 
         RegistryInfo.BLOCK.addType("gtceu:active", ActiveBlockBuilder.class, ActiveBlockBuilder::new);
@@ -209,9 +205,11 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
 
     public static void generateMachineBlockModels() {
         GTRegistryInfo.ALL_BUILDERS.forEach(builderBase -> {
-            try {
-                builderBase.generateAssetJsons(null);
-            } catch (IllegalStateException ignored) {}
+            if (builderBase instanceof IMachineBuilderKJS machineBuilder) {
+                try {
+                    machineBuilder.generateMachineModels();
+                } catch (IllegalStateException ignored) {}
+            }
         });
     }
 
@@ -284,7 +282,6 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
         // Material related
         event.add("GTElements", GTElements.class);
         event.add("GTMaterials", GTMaterials.class);
-        event.add("GTMaterialRegistry", MaterialRegistryManager.getInstance());
         event.add("TagPrefix", TagPrefix.class);
         event.add("ItemGenerationCondition", TagPrefix.Conditions.class);
         event.add("MaterialEntry", MaterialEntry.class);
@@ -313,10 +310,11 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
         event.add("GCYMMachines", GCYMMachines.class);
         // Multiblock related
         event.add("RotationState", RotationState.class);
-        event.add("FactoryBlockPattern", FactoryBlockPattern.class);
-        event.add("MultiblockShapeInfo", MultiblockShapeInfo.class);
+        event.add("FactoryBlockPattern", MultiblockPatternBuilder.class);
+        event.add("MultiblockPatternBuilder", MultiblockPatternBuilder.class);
         event.add("Predicates", Predicates.class);
         event.add("PartAbility", PartAbility.class);
+        event.add("RelativeDirection", RelativeDirection.class);
         // Recipe related
         event.add("GTRecipeTypes", GTRecipeTypes.class);
         event.add("GTRecipeCategories", GTRecipeCategories.class);
@@ -337,13 +335,13 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
         // Sound related
         event.add("GTSoundEntries", GTSoundEntries.class);
         event.add("SoundType", SoundType.class);
-        // GUI related
-        event.add("GuiTextures", GuiTextures.class);
         // Client/Server data related
         event.add("GTModels", GTModels.class);
         event.add("GTMachineModels", GTMachineModels.class);
         event.add("GTModelProperties", GTMachineModelProperties.class);
         event.add("GTDynamicRenders", DynamicRenderHelper.class);
+        event.add("GTGuiTextures", GTGuiTextures.class);
+        event.add("IO", IO.class);
 
         // Hazard Related
         event.add("HazardProperty", HazardProperty.class);
@@ -360,135 +358,95 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
         event.add("CapeRegistry", CapeRegistry.class);
     }
 
+    private <T> void registryObjectTypeWrapper(TypeWrappers typeWrappers, Class<T> clazz,
+                                               GTRegistry<ResourceLocation, T> registry) {
+        typeWrappers.registerSimple(clazz, o -> {
+            if (clazz.isInstance(o)) return clazz.cast(o);
+            GTResourceLocation wrapper = GTResourceLocation.wrap(o);
+            if (wrapper == null) return null;
+            return registry.get(wrapper.wrapped());
+        });
+    }
+
     @Override
-    public void registerTypeWrappers(ScriptType type, TypeWrappers typeWrappers) {
-        super.registerTypeWrappers(type, typeWrappers);
-        typeWrappers.registerSimple(GTRecipeType.class, o -> {
-            if (o instanceof Wrapper w) {
-                o = w.unwrap();
-            }
-            if (o instanceof GTRecipeType recipeType) return recipeType;
-            if (o instanceof CharSequence chars) return GTRecipeTypes.get(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(GTRecipeCategory.class, o -> {
-            if (o instanceof Wrapper w) {
-                o = w.unwrap();
-            }
-            if (o instanceof GTRecipeCategory recipeCategory) return recipeCategory;
-            if (o instanceof CharSequence chars) return GTRecipeCategories.get(chars.toString());
-            return null;
-        });
+    public void registerTypeWrappers(ScriptType type, TypeWrappers registry) {
+        super.registerTypeWrappers(type, registry);
+        registry.registerSimple(GTResourceLocation.class, GTResourceLocation::wrap);
 
-        typeWrappers.registerSimple(Element.class, o -> {
-            if (o instanceof Element element) return element;
-            if (o instanceof CharSequence chars) return GTElements.get(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(Material.class, o -> {
-            if (o instanceof Material material) return material;
-            if (o instanceof CharSequence chars) return GTMaterials.get(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(MachineDefinition.class, o -> {
-            if (o instanceof MachineDefinition definition) return definition;
-            if (o instanceof CharSequence chars) return GTMachines.get(chars.toString());
-            return null;
-        });
+        registryObjectTypeWrapper(registry, GTRecipeType.class, GTRegistries.RECIPE_TYPES);
+        registryObjectTypeWrapper(registry, GTRecipeCategory.class, GTRegistries.RECIPE_CATEGORIES);
+        registryObjectTypeWrapper(registry, ChanceLogic.class, GTRegistries.CHANCE_LOGICS);
+        registryObjectTypeWrapper(registry, Element.class, GTRegistries.ELEMENTS);
+        registryObjectTypeWrapper(registry, Material.class, GTRegistries.MATERIALS);
+        registryObjectTypeWrapper(registry, MaterialIconSet.class, GTRegistries.MATERIAL_ICON_SETS);
+        registryObjectTypeWrapper(registry, MachineDefinition.class, GTRegistries.MACHINES);
+        registryObjectTypeWrapper(registry, TagPrefix.class, GTRegistries.TAG_PREFIXES);
+        registryObjectTypeWrapper(registry, IWorldGenLayer.class, GTRegistries.WORLD_GEN_LAYERS);
+        registryObjectTypeWrapper(registry, MedicalCondition.class, GTRegistries.MEDICAL_CONDITIONS);
 
-        typeWrappers.registerSimple(TagPrefix.class, o -> {
-            if (o instanceof TagPrefix tagPrefix) return tagPrefix;
-            if (o instanceof CharSequence chars) return TagPrefix.get(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(MaterialEntry.class, MaterialEntry::of);
-        typeWrappers.registerSimple(RecipeCapability.class, o -> {
-            if (o instanceof RecipeCapability<?> capability) return capability;
-            if (o instanceof CharSequence chars) return GTRegistries.RECIPE_CAPABILITIES.get(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(ChanceLogic.class, o -> {
-            if (o instanceof ChanceLogic capability) return capability;
-            if (o instanceof CharSequence chars) return GTRegistries.CHANCE_LOGICS.get(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(ExtendedOutputItem.class, ExtendedOutputItem::of);
+        registry.registerSimple(MaterialEntry.class, MaterialEntry::of);
+        registry.registerSimple(ExtendedOutputItem.class, ExtendedOutputItem::of);
 
-        typeWrappers.registerSimple(MaterialIconSet.class, o -> {
-            if (o instanceof MaterialIconSet iconSet) return iconSet;
-            if (o instanceof CharSequence chars) return MaterialIconSet.getByName(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(MaterialStack.class, o -> {
+        registry.registerSimple(MaterialStack.class, o -> {
             if (o instanceof MaterialStack stack) return stack;
             if (o instanceof Material material) return new MaterialStack(material, 1);
             if (o instanceof CharSequence chars) return MaterialStack.fromString(chars);
             return null;
         });
-        typeWrappers.registerSimple(MaterialStackWrapper.class, o -> {
-            if (o instanceof MaterialStackWrapper wrapper) return wrapper;
-            if (o instanceof MaterialStack stack) return new MaterialStackWrapper(stack::material, stack.amount());
-            if (o instanceof Material material) return new MaterialStackWrapper(() -> material, 1);
-            if (o instanceof CharSequence chars) return MaterialStackWrapper.fromString(chars);
+        registry.registerSimple(DeferredMaterialStack.class, o -> {
+            o = Wrapper.unwrapped(o);
+            if (o instanceof DeferredMaterialStack wrapper) return wrapper;
+            if (o instanceof MaterialStack stack) return new DeferredMaterialStack(stack::material, stack.amount());
+            if (o instanceof Material material) return new DeferredMaterialStack(() -> material, 1);
+            if (o instanceof CharSequence chars) return DeferredMaterialStack.fromString(chars);
             return null;
         });
-
-        typeWrappers.registerSimple(IWorldGenLayer.class, o -> {
-            if (o instanceof IWorldGenLayer layer) return layer;
-            if (o instanceof CharSequence chars) return WorldGenLayers.getByName(chars.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(HeightRangePlacement.class, o -> {
+        registry.registerSimple(HeightRangePlacement.class, o -> {
             if (o instanceof HeightRangePlacement placement) return placement;
             return Optional.ofNullable(NBTUtils.toTagCompound(o))
                     .map(tag -> HeightRangePlacement.CODEC.parse(NbtOps.INSTANCE, tag))
                     .flatMap(DataResult::result)
                     .orElse(null);
         });
-        typeWrappers.registerSimple(BiomeWeightModifier.class, o -> {
+        registry.registerSimple(BiomeWeightModifier.class, o -> {
             if (o instanceof BiomeWeightModifier modifier) return modifier;
             return Optional.ofNullable(NBTUtils.toTagCompound(o))
                     .map(tag -> BiomeWeightModifier.CODEC.parse(NbtOps.INSTANCE, tag))
                     .flatMap(DataResult::result)
                     .orElse(null);
         });
-        typeWrappers.registerSimple(VeinGenerator.class, o -> {
+        registry.registerSimple(VeinGenerator.class, o -> {
             if (o instanceof VeinGenerator generator) return generator;
             return Optional.ofNullable(NBTUtils.toTagCompound(o))
                     .map(tag -> VeinGenerator.DIRECT_CODEC.parse(NbtOps.INSTANCE, tag))
                     .flatMap(DataResult::result)
                     .orElse(null);
         });
-        typeWrappers.registerSimple(IndicatorGenerator.class, o -> {
+        registry.registerSimple(IndicatorGenerator.class, o -> {
             if (o instanceof IndicatorGenerator generator) return generator;
             return Optional.ofNullable(NBTUtils.toTagCompound(o))
                     .map(tag -> IndicatorGenerator.DIRECT_CODEC.parse(NbtOps.INSTANCE, tag))
                     .flatMap(DataResult::result)
                     .orElse(null);
         });
-        typeWrappers.registerSimple(IndicatorPlacement.class, o -> {
+        registry.registerSimple(IndicatorPlacement.class, o -> {
             if (o instanceof IndicatorPlacement placement) return placement;
             if (o instanceof CharSequence str) return IndicatorPlacement.getByName(str.toString());
             return null;
         });
-        typeWrappers.registerSimple(MedicalCondition.class, o -> {
-            if (o instanceof MedicalCondition condition) return condition;
-            if (o instanceof CharSequence str) return MedicalCondition.CONDITIONS.get(str.toString());
-            return null;
-        });
-        typeWrappers.registerSimple(IWorldGenLayer.RuleTestSupplier.class, o -> {
+        registry.registerSimple(IWorldGenLayer.RuleTestSupplier.class, o -> {
             if (o instanceof IWorldGenLayer.RuleTestSupplier supplier) return supplier;
             return () -> BlockStatePredicate.ruleTestOf(o);
         });
-        typeWrappers.registerSimple(CraftingComponent.class, o -> {
+        registry.registerSimple(CraftingComponent.class, o -> {
             if (o instanceof CraftingComponent comp) return comp;
             if (o instanceof CharSequence str) return CraftingComponent.ALL_COMPONENTS.get(str.toString());
             return null;
         });
-        typeWrappers.registerSimple(GTRecipeComponents.FluidIngredientJS.class,
+        registry.registerSimple(GTRecipeComponents.FluidIngredientJS.class,
                 GTRecipeComponents.FluidIngredientJS::of);
-        typeWrappers.registerSimple(EnergyStack.class, KJSHelpers::parseEnergyStack);
-        typeWrappers.registerSimple(EnergyStack.WithIO.class, KJSHelpers::parseIOEnergyStack);
+        registry.registerSimple(EnergyStack.class, KJSHelpers::parseEnergyStack);
+        registry.registerSimple(EnergyStack.WithIO.class, KJSHelpers::parseIOEnergyStack);
     }
 
     @Override
@@ -672,7 +630,6 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
             var info = ItemMaterialData.getMaterialInfo(item);
             if (info != null) {
                 for (var ms : info.getMaterials()) {
-                    if (ms.material() instanceof MarkerMaterial) continue;
                     materials.addTo(ms.material(), (ms.amount() * inCount) / outCount);
                 }
                 continue;
@@ -682,12 +639,12 @@ public class GregTechKubeJSPlugin extends KubeJSPlugin {
             }
 
             var matStack = ChemicalHelper.getMaterialStack(item);
-            if (!matStack.isEmpty() && !(matStack.material() instanceof MarkerMaterial)) {
+            if (!matStack.isEmpty()) {
                 materials.addTo(matStack.material(), (matStack.amount() * inCount) / outCount);
             }
 
             var prefix = ChemicalHelper.getPrefix(item);
-            if (!prefix.isEmpty()) {
+            if (prefix != null) {
                 for (var ms : prefix.secondaryMaterials()) {
                     materials.addTo(ms.material(), (ms.amount() * inCount) / outCount);
                 }

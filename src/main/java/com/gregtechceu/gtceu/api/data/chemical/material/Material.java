@@ -1,12 +1,12 @@
 package com.gregtechceu.gtceu.api.data.chemical.material;
 
-import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.Element;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlag;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.*;
+import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialStack;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
@@ -16,10 +16,8 @@ import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.item.tool.MaterialToolTier;
-import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
-import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
-import com.gregtechceu.gtceu.integration.kjs.helpers.MaterialStackWrapper;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
 
@@ -35,12 +33,12 @@ import net.minecraftforge.fluids.FluidStack;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import dev.latvian.mods.rhino.util.HideFromJS;
-import dev.latvian.mods.rhino.util.RemapPrefixForJS;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -51,7 +49,7 @@ import java.util.function.UnaryOperator;
 import static com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey.HAZARD;
 import static com.gregtechceu.gtceu.utils.FormattingUtil.toEnglishName;
 
-public class Material implements Comparable<Material> {
+public final class Material implements Comparable<Material> {
 
     /**
      * Basic Info of this Material.
@@ -83,8 +81,7 @@ public class Material implements Comparable<Material> {
     /**
      * Chemical formula of this material
      */
-    @Getter
-    private String chemicalFormula;
+    private @Nullable String chemicalFormula = null;
 
     /**
      * Material specific tags
@@ -93,21 +90,26 @@ public class Material implements Comparable<Material> {
     @Getter
     private List<TagKey<Item>> itemTags = new ArrayList<>();
 
+    public String getChemicalFormula() {
+        if (chemicalFormula == null) chemicalFormula = calculateChemicalFormula();
+        return chemicalFormula;
+    }
+
     private String calculateChemicalFormula() {
         if (chemicalFormula != null) return this.chemicalFormula;
-        if (materialInfo.element != null) {
-            String[] split = materialInfo.element.symbol().split("-");
+        if (getElement() != null) {
+            String[] split = getElement().symbol().split("-");
             String result;
             if (split.length > 1) {
                 split[1] = FormattingUtil.toSmallUpNumbers(split[1]);
                 result = split[0] + split[1];
-            } else result = materialInfo.element.symbol();
+            } else result = getElement().symbol();
             return result;
         }
-        if (!materialInfo.componentList.isEmpty()) {
+        if (!materialInfo.getComponentList().isEmpty()) {
             StringBuilder components = new StringBuilder();
-            for (MaterialStack component : materialInfo.componentList)
-                components.append(component.toString());
+            for (MaterialStack component : materialInfo.getComponentList())
+                components.append(component);
             return components.toString();
         }
         return "";
@@ -123,13 +125,7 @@ public class Material implements Comparable<Material> {
     }
 
     public ImmutableList<MaterialStack> getMaterialComponents() {
-        return materialInfo.componentList;
-    }
-
-    public Material setComponents(MaterialStack... components) {
-        this.materialInfo.setComponents(components);
-        this.chemicalFormula = this.calculateChemicalFormula();
-        return this;
+        return materialInfo.getComponentList();
     }
 
     private Material(@NotNull MaterialInfo materialInfo, @NotNull MaterialProperties properties,
@@ -138,19 +134,18 @@ public class Material implements Comparable<Material> {
         this.properties = properties;
         this.flags = flags;
         this.properties.setMaterial(this);
-        verifyMaterial();
     }
 
-    // thou shall not call
-    protected Material(ResourceLocation resourceLocation) {
-        materialInfo = new MaterialInfo(resourceLocation);
-        materialInfo.iconSet = MaterialIconSet.DULL;
-        properties = new MaterialProperties();
-        flags = new MaterialFlags();
+    public MaterialStack asStack(long amount) {
+        return new MaterialStack(this, amount);
     }
 
-    protected void registerMaterial() {
-        GTCEuAPI.materialManager.getRegistry(getModid()).register(this);
+    private void registerMaterial() {
+        GTRegistries.MATERIALS.register(getResourceLocation(), this);
+    }
+
+    public ResourceLocation getID() {
+        return materialInfo.resourceLocation;
     }
 
     public String getName() {
@@ -176,7 +171,7 @@ public class Material implements Comparable<Material> {
     }
 
     public void addFlags(MaterialFlag... flags) {
-        if (!GTCEuAPI.materialManager.canModifyMaterials())
+        if (!GTRegistries.MATERIALS.canModifyMaterials())
             throw new IllegalStateException("Cannot add flag to material when registry is frozen!");
         this.flags.addFlags(flags).verify(this);
     }
@@ -202,13 +197,13 @@ public class Material implements Comparable<Material> {
         return Arrays.stream(flags).anyMatch(this::hasFlag);
     }
 
-    protected void calculateDecompositionType() {
-        if (!materialInfo.componentList.isEmpty() &&
+    private void calculateDecompositionType() {
+        if (!materialInfo.getComponentList().isEmpty() &&
                 !hasFlag(MaterialFlags.DECOMPOSITION_BY_CENTRIFUGING) &&
                 !hasFlag(MaterialFlags.DECOMPOSITION_BY_ELECTROLYZING) &&
                 !hasFlag(MaterialFlags.DISABLE_DECOMPOSITION)) {
             boolean onlyMetalMaterials = true;
-            for (MaterialStack materialStack : materialInfo.componentList) {
+            for (MaterialStack materialStack : materialInfo.getComponentList()) {
                 Material material = materialStack.material();
                 onlyMetalMaterials &= material.hasProperty(PropertyKey.INGOT);
             }
@@ -263,7 +258,9 @@ public class Material implements Comparable<Material> {
      * @see #getFluid(FluidStorageKey, int)
      */
     public FluidStack getFluid(int amount) {
-        return new FluidStack(getFluid(), amount);
+        Fluid fluid = getFluid();
+        if (fluid != null) return new FluidStack(fluid, amount);
+        else return FluidStack.EMPTY;
     }
 
     /**
@@ -272,7 +269,9 @@ public class Material implements Comparable<Material> {
      * @return a FluidStack with the fluid and amount
      */
     public FluidStack getFluid(@NotNull FluidStorageKey key, int amount) {
-        return new FluidStack(getFluid(key), amount);
+        Fluid fluid = getFluid(key);
+        if (fluid != null) return new FluidStack(fluid, amount);
+        else return FluidStack.EMPTY;
     }
 
     /**
@@ -333,14 +332,23 @@ public class Material implements Comparable<Material> {
         return prop.getTier(this);
     }
 
+    /**
+     * Retains explicitly registered addon molten fluids, falling back to liquid when absent.
+     *
+     * @deprecated Use {@link #getFluid(FluidStorageKey)} with {@link FluidStorageKeys#LIQUID}.
+     */
+    @Deprecated
     public Fluid getHotFluid() {
-        AlloyBlastProperty prop = properties.getProperty(PropertyKey.ALLOY_BLAST);
-        return prop == null ? null : prop.getFluid();
+        return hasProperty(PropertyKey.FLUID) ? getFluid(FluidStorageKeys.MOLTEN) : null;
     }
 
+    /**
+     * @deprecated Use {@link #getFluid(FluidStorageKey, int)} with {@link FluidStorageKeys#LIQUID}.
+     */
+    @Deprecated
     public FluidStack getHotFluid(int amount) {
-        AlloyBlastProperty prop = properties.getProperty(PropertyKey.ALLOY_BLAST);
-        return prop == null ? null : new FluidStack(prop.getFluid(), amount);
+        Fluid fluid = getHotFluid();
+        return fluid == null ? FluidStack.EMPTY : new FluidStack(fluid, amount);
     }
 
     public Item getBucket() {
@@ -433,7 +441,7 @@ public class Material implements Comparable<Material> {
     public boolean isRadioactive() {
         if (materialInfo.element != null)
             return materialInfo.element.halfLifeSeconds() >= 0;
-        for (MaterialStack material : materialInfo.componentList)
+        for (MaterialStack material : materialInfo.getComponentList())
             if (material.material().isRadioactive()) return true;
         return false;
     }
@@ -441,10 +449,10 @@ public class Material implements Comparable<Material> {
     public long getProtons() {
         if (materialInfo.element != null)
             return materialInfo.element.protons();
-        if (materialInfo.componentList.isEmpty())
+        if (materialInfo.getComponentList().isEmpty())
             return Math.max(1, 43);
         long totalProtons = 0, totalAmount = 0;
-        for (MaterialStack material : materialInfo.componentList) {
+        for (MaterialStack material : materialInfo.getComponentList()) {
             if (material.isEmpty()) continue;
             totalAmount += material.amount();
             totalProtons += material.amount() * material.material().getProtons();
@@ -456,10 +464,10 @@ public class Material implements Comparable<Material> {
     public long getNeutrons() {
         if (materialInfo.element != null)
             return materialInfo.element.neutrons();
-        if (materialInfo.componentList.isEmpty())
+        if (materialInfo.getComponentList().isEmpty())
             return 55;
         long totalNeutrons = 0, totalAmount = 0;
-        for (MaterialStack material : materialInfo.componentList) {
+        for (MaterialStack material : materialInfo.getComponentList()) {
             if (material.isEmpty()) continue;
             totalAmount += material.amount();
             totalNeutrons += material.amount() * material.material().getNeutrons();
@@ -471,16 +479,20 @@ public class Material implements Comparable<Material> {
     public long getMass() {
         if (materialInfo.element != null)
             return materialInfo.element.mass();
-        if (materialInfo.componentList.isEmpty())
+        if (materialInfo.getComponentList().isEmpty())
             return 98;
         long totalMass = 0, totalAmount = 0;
-        for (MaterialStack material : materialInfo.componentList) {
+        for (MaterialStack material : materialInfo.getComponentList()) {
             if (material.isEmpty()) continue;
             totalAmount += material.amount();
             totalMass += material.amount() * material.material().getMass();
         }
         if (totalAmount == 0) return 0;
         return totalMass / totalAmount;
+    }
+
+    public boolean requiresMetalFreezing() {
+        return hasProperty(PropertyKey.ALLOY_BLAST) && TagPrefix.ingotHot.doGenerateItem(this);
     }
 
     public int getBlastTemperature() {
@@ -515,25 +527,24 @@ public class Material implements Comparable<Material> {
         return materialInfo.resourceLocation.toString();
     }
 
-    // must be named multiply for GroovyScript to allow `material * quantity -> MaterialStack`
-    public MaterialStack multiply(long amount) {
-        return new MaterialStack(this, amount);
-    }
-
     public <T extends IMaterialProperty> boolean hasProperty(PropertyKey<T> key) {
         return properties.hasProperty(key);
     }
 
-    public <T extends IMaterialProperty> T getProperty(PropertyKey<T> key) {
+    public <T extends IMaterialProperty> @Nullable T getProperty(PropertyKey<T> key) {
         return properties.getProperty(key);
+    }
+
+    public <T extends IMaterialProperty> T getPropertyOrThrow(PropertyKey<T> key) {
+        return Objects.requireNonNull(getProperty(key), "Material missing %s property".formatted(key));
     }
 
     public <T extends IMaterialProperty> void removeProperty(PropertyKey<T> key) {
         properties.removeProperty(key);
     }
 
-    public <T extends IMaterialProperty> void setProperty(PropertyKey<T> key, IMaterialProperty property) {
-        if (!GTCEuAPI.materialManager.canModifyMaterials()) {
+    public <T extends IMaterialProperty> void setProperty(PropertyKey<T> key, T property) {
+        if (!GTRegistries.MATERIALS.canModifyMaterials()) {
             throw new IllegalStateException("Cannot add properties to a Material when registry is frozen!");
         }
         properties.setProperty(key, property);
@@ -548,21 +559,79 @@ public class Material implements Comparable<Material> {
         return hasProperty(PropertyKey.FLUID);
     }
 
-    public void verifyMaterial() {
+    private boolean inheritedPropertiesResolved = false;
+
+    private void resolveInheritedProperties() {
+        if (inheritedPropertiesResolved) return;
+
+        if (!properties.hasProperty(PropertyKey.HAZARD)) {
+            for (MaterialStack materialStack : materialInfo.getComponentList()) {
+                Material material = materialStack.material();
+
+                material.resolveInheritedProperties();
+
+                HazardProperty property = material.getProperty(PropertyKey.HAZARD);
+                if (property != null && property.applyToDerivatives) {
+                    properties.setProperty(PropertyKey.HAZARD, property);
+                    break;
+                }
+            }
+        }
+
+        if (materialInfo.colors.getInt(0) == -1) {
+            if (!materialInfo.useAverageRGB || getMaterialComponents().isEmpty())
+                materialInfo.colors.set(0, 0xFFFFFF);
+            else {
+                long colorTemp = 0;
+                long divisor = 0;
+                for (MaterialStack stack : getMaterialComponents()) {
+
+                    stack.material().resolveInheritedProperties();
+
+                    colorTemp += stack.material().getMaterialARGB() * stack.amount();
+                    divisor += stack.amount();
+                }
+                materialInfo.colors.set(0, GTMath.saturatedCast(colorTemp / divisor));
+            }
+        }
+
+        inheritedPropertiesResolved = true;
+    }
+
+    /**
+     * Initial verification occurs before material modification and
+     * makes sure that the properties and flags added during a material's initial builder are properly verified.
+     */
+    @ApiStatus.Internal
+    public void verifyMaterialInitial() {
         properties.verify();
         flags.verify(this);
-        this.chemicalFormula = calculateChemicalFormula();
+
         calculateDecompositionType();
     }
 
-    public boolean isNull() {
-        return this == GTMaterials.NULL;
+    /**
+     * Final verification is performed after material modification and
+     * makes sure that properties and flags are verified,
+     * and verifies material properties which are dependent on component materials.
+     */
+    @ApiStatus.Internal
+    public void verifyMaterialFinal() {
+        properties.verify();
+        flags.verify(this);
+
+        resolveInheritedProperties();
+
+        HazardProperty hazardProperty = properties.getProperty(PropertyKey.HAZARD);
+        if (hazardProperty != null && hazardProperty.hazardTrigger == HazardProperty.HazardTrigger.NONE) {
+            properties.removeProperty(PropertyKey.HAZARD);
+        }
     }
 
-    @RemapPrefixForJS("kjs$")
-    @SuppressWarnings("unused") // API, need to treat all of these as used
-    public static class Builder extends BuilderBase<Material> {
+    @SuppressWarnings({ "unused", "UnusedReturnValue" }) // API, need to treat all of these as used
+    public static class Builder {
 
+        public final ResourceLocation id;
         private final MaterialInfo materialInfo;
         private final MaterialProperties properties;
         private final MaterialFlags flags;
@@ -576,16 +645,7 @@ public class Material implements Comparable<Material> {
         private String formula = null;
         private boolean formatFormula = true;
 
-        /*
-         * The temporary list of components for this Material.
-         */
-        private List<MaterialStack> composition = new ArrayList<>();
-        private List<MaterialStackWrapper> compositionSupplier;
-
-        /*
-         * Temporary value to use to determine how to calculate default RGB.
-         */
-        private boolean averageRGB = false;
+        private List<DeferredMaterialStack> compositionSupplier = new ArrayList<>();
 
         /**
          * Constructs a {@link Material}. This Builder replaces the old constructors, and
@@ -596,7 +656,7 @@ public class Material implements Comparable<Material> {
          * @since GTCEu 2.0.0
          */
         public Builder(ResourceLocation resourceLocation) {
-            super(resourceLocation);
+            this.id = resourceLocation;
             String name = resourceLocation.getPath();
             if (name.charAt(name.length() - 1) == '_')
                 throw new IllegalArgumentException("Material name cannot end with a '_'!");
@@ -610,6 +670,22 @@ public class Material implements Comparable<Material> {
          */
         public Builder langValue(String name) {
             materialInfo.setOverriddenName(name);
+            return this;
+        }
+
+        /**
+         * Adds a property to this material.
+         */
+        public <T extends IMaterialProperty> Builder property(PropertyKey<T> key, T value) {
+            properties.setProperty(key, value);
+            return this;
+        }
+
+        /**
+         * Adds a property to this material
+         */
+        public <T extends IMaterialProperty> Builder property(PropertyKey<T> key) {
+            properties.ensureSet(key);
             return this;
         }
 
@@ -642,9 +718,7 @@ public class Material implements Comparable<Material> {
          * @see FluidBuilder
          */
         public Builder fluid(@NotNull FluidStorageKey key, @NotNull FluidBuilder builder) {
-            properties.ensureSet(PropertyKey.FLUID);
-            FluidProperty property = properties.getProperty(PropertyKey.FLUID);
-            property.enqueueRegistration(key, builder);
+            properties.ensureSet(PropertyKey.FLUID).enqueueRegistration(key, builder);
             return this;
         }
 
@@ -1076,12 +1150,7 @@ public class Material implements Comparable<Material> {
          *                 If this Material already had a Burn Time defined, it will be overridden.
          */
         public Builder burnTime(int burnTime) {
-            DustProperty prop = properties.getProperty(PropertyKey.DUST);
-            if (prop == null) {
-                dust();
-                prop = properties.getProperty(PropertyKey.DUST);
-            }
-            prop.setBurnTime(burnTime);
+            properties.ensureSet(PropertyKey.DUST).setBurnTime(burnTime);
             return this;
         }
 
@@ -1134,7 +1203,7 @@ public class Material implements Comparable<Material> {
          * Will default to <strong>0xFFFFFF</strong> if a components list is not specified.
          */
         public Builder colorAverage() {
-            this.averageRGB = true;
+            materialInfo.useAverageRGB = true;
             return this;
         }
 
@@ -1170,14 +1239,12 @@ public class Material implements Comparable<Material> {
                     components.length % 2 == 0,
                     "Material Components list malformed!");
 
+            Validate.noNullElements(components,
+                    "Material components array for %s had null element".formatted(id));
+
             for (int i = 0; i < components.length; i += 2) {
-                if (components[i] == null) {
-                    throw new IllegalArgumentException(
-                            "Material in Components List is null for Material " + this.materialInfo.resourceLocation);
-                }
-                composition.add(new MaterialStack(
-                        components[i] instanceof CharSequence chars ? GTMaterials.get(chars.toString()) :
-                                (Material) components[i],
+                Material material = (Material) components[i];
+                compositionSupplier.add(new DeferredMaterialStack(() -> material,
                         ((Number) components[i + 1]).longValue()));
             }
             return this;
@@ -1190,8 +1257,20 @@ public class Material implements Comparable<Material> {
          * @param components An array of {@link MaterialStack}, each representing the
          *                   Material and the amount of said Material in this Material's composition.
          */
+        public Builder componentStacks(DeferredMaterialStack... components) {
+            compositionSupplier = Arrays.asList(components);
+            return this;
+        }
+
+        /**
+         * Set the components that make up this Material.<br>
+         * This information is used for automatic decomposition, chemical formula generation, among other things.
+         *
+         * @param components An array of {@link MaterialStack}, each representing the
+         *                   Material and the amount of said Material in this Material's composition.
+         */
         public Builder componentStacks(MaterialStack... components) {
-            composition = Arrays.asList(components);
+            compositionSupplier = Arrays.stream(components).map(MaterialStack::toDeferred).toList();
             return this;
         }
 
@@ -1203,19 +1282,7 @@ public class Material implements Comparable<Material> {
          *                   Material and the amount of said Material in this Material's composition.
          */
         public Builder componentStacks(ImmutableList<MaterialStack> components) {
-            composition = components;
-            return this;
-        }
-
-        /** @see #componentStacks(MaterialStack...) */
-        public Builder kjs$components(MaterialStackWrapper... components) {
-            compositionSupplier = Arrays.asList(components);
-            return this;
-        }
-
-        /** @see #componentStacks(ImmutableList) componentStacks(ImmutableList&lt;MaterialStack&gt;) */
-        public Builder kjs$components(ImmutableList<MaterialStackWrapper> components) {
-            compositionSupplier = components;
+            compositionSupplier = components.stream().map(MaterialStack::toDeferred).toList();
             return this;
         }
 
@@ -1612,8 +1679,7 @@ public class Material implements Comparable<Material> {
          *          of type LIQUID and no Fluid block.
          */
         public Builder washedIn(Material m) {
-            properties.ensureSet(PropertyKey.ORE);
-            properties.getProperty(PropertyKey.ORE).setWashedIn(m);
+            properties.ensureSet(PropertyKey.ORE).setWashedIn(m);
             return this;
         }
 
@@ -1628,8 +1694,7 @@ public class Material implements Comparable<Material> {
          * @param washedAmount The amount of the above Fluid required to wash the Ore.
          */
         public Builder washedIn(Material m, int washedAmount) {
-            properties.ensureSet(PropertyKey.ORE);
-            properties.getProperty(PropertyKey.ORE).setWashedIn(m, washedAmount);
+            properties.ensureSet(PropertyKey.ORE).setWashedIn(m, washedAmount);
             return this;
         }
 
@@ -1643,8 +1708,7 @@ public class Material implements Comparable<Material> {
          *          of this Material.
          */
         public Builder separatedInto(Material... m) {
-            properties.ensureSet(PropertyKey.ORE);
-            properties.getProperty(PropertyKey.ORE).setSeparatedInto(m);
+            properties.ensureSet(PropertyKey.ORE).setSeparatedInto(m);
             return this;
         }
 
@@ -1656,8 +1720,7 @@ public class Material implements Comparable<Material> {
          * @param m The Material which should be output when smelting.
          */
         public Builder oreSmeltInto(Material m) {
-            properties.ensureSet(PropertyKey.ORE);
-            properties.getProperty(PropertyKey.ORE).setDirectSmeltResult(m);
+            properties.ensureSet(PropertyKey.ORE).setDirectSmeltResult(m);
             return this;
         }
 
@@ -1669,8 +1732,7 @@ public class Material implements Comparable<Material> {
          * @param m The Material that this Material will be polarized into.
          */
         public Builder polarizesInto(Material m) {
-            properties.ensureSet(PropertyKey.INGOT);
-            properties.getProperty(PropertyKey.INGOT).setMagneticMaterial(m);
+            properties.ensureSet(PropertyKey.INGOT).setMagneticMaterial(m);
             return this;
         }
 
@@ -1682,8 +1744,7 @@ public class Material implements Comparable<Material> {
          * @param m The Material that this Material will turn into in any Arc Furnace recipes.
          */
         public Builder arcSmeltInto(Material m) {
-            properties.ensureSet(PropertyKey.INGOT);
-            properties.getProperty(PropertyKey.INGOT).setArcSmeltingInto(m);
+            properties.ensureSet(PropertyKey.INGOT).setArcSmeltingInto(m);
             return this;
         }
 
@@ -1696,8 +1757,7 @@ public class Material implements Comparable<Material> {
          * @param m The Material that this Material's Ingot should macerate directly into.
          */
         public Builder macerateInto(Material m) {
-            properties.ensureSet(PropertyKey.INGOT);
-            properties.getProperty(PropertyKey.INGOT).setMacerateInto(m);
+            properties.ensureSet(PropertyKey.INGOT).setMacerateInto(m);
             return this;
         }
 
@@ -1710,8 +1770,7 @@ public class Material implements Comparable<Material> {
          * @param m The Material that this Material's Ingot should smelt directly into.
          */
         public Builder ingotSmeltInto(Material m) {
-            properties.ensureSet(PropertyKey.INGOT);
-            properties.getProperty(PropertyKey.INGOT).setSmeltingInto(m);
+            properties.ensureSet(PropertyKey.INGOT).setSmeltingInto(m);
             return this;
         }
 
@@ -1723,8 +1782,7 @@ public class Material implements Comparable<Material> {
          * @param byproducts The list of Materials which serve as byproducts during ore processing.
          */
         public Builder addOreByproducts(Material... byproducts) {
-            properties.ensureSet(PropertyKey.ORE);
-            properties.getProperty(PropertyKey.ORE).setOreByProducts(byproducts);
+            properties.ensureSet(PropertyKey.ORE).setOreByProducts(byproducts);
             return this;
         }
 
@@ -1829,7 +1887,7 @@ public class Material implements Comparable<Material> {
         public Builder addDefaultEnchant(Enchantment enchant, int level) {
             if (!properties.hasProperty(PropertyKey.TOOL)) // cannot assign default here
                 throw new IllegalArgumentException("Material cannot have an Enchant without Tools!");
-            properties.getProperty(PropertyKey.TOOL).addEnchantmentForTools(enchant, level);
+            properties.getPropertyOrThrow(PropertyKey.TOOL).addEnchantmentForTools(enchant, level);
             return this;
         }
 
@@ -1840,32 +1898,17 @@ public class Material implements Comparable<Material> {
          */
         @HideFromJS
         public Material buildAndRegister() {
-            materialInfo.componentList = composition.isEmpty() && this.compositionSupplier != null ?
-                    ImmutableList.copyOf(compositionSupplier.stream().map(MaterialStackWrapper::toMatStack)
-                            .toArray(MaterialStack[]::new)) :
-                    ImmutableList.copyOf(composition);
-            if (!properties.hasProperty(HAZARD)) {
-                for (MaterialStack materialStack : materialInfo.componentList) {
-                    Material material = materialStack.material();
-                    if (material.hasProperty(HAZARD) && material.getProperty(HAZARD).applyToDerivatives) {
-                        properties.setProperty(HAZARD, material.getProperty(HAZARD));
-                        break;
-                    }
-                }
-            }
-            if (properties.hasProperty(HAZARD) &&
-                    properties.getProperty(HAZARD).hazardTrigger == HazardProperty.HazardTrigger.NONE) {
-                properties.removeProperty(HAZARD);
-            }
+            materialInfo.setComponents(compositionSupplier);
 
             var mat = new Material(materialInfo, properties, flags);
+
             if (!itemTags.isEmpty()) {
                 mat.setItemTags(itemTags);
             }
             if (formula != null) {
                 mat.setFormula(formula, formatFormula);
             }
-            materialInfo.verifyInfo(properties, averageRGB);
+            materialInfo.verifyInfo(properties);
             mat.registerMaterial();
             if (ignoredTagPrefixes != null) {
                 ignoredTagPrefixes.forEach(p -> p.setIgnored(mat));
@@ -1873,15 +1916,13 @@ public class Material implements Comparable<Material> {
             return mat;
         }
 
-        @Override
-        @HideFromJS
-        public Material register() {
-            return value = buildAndRegister();
+        public @NotNull Material register() {
+            return buildAndRegister();
         }
     }
 
     /**
-     * Holds the basic info for a Material, like the name, color, id, etc..
+     * Holds the basic info for a Material, like the name, color, id, etc.
      */
     @Accessors(chain = true)
     private static class MaterialInfo {
@@ -1924,7 +1965,7 @@ public class Material implements Comparable<Material> {
          */
         @Getter
         @Setter
-        private MaterialIconSet iconSet;
+        private MaterialIconSet iconSet = MaterialIconSet.DULL;
 
         /**
          * The components of this Material.
@@ -1933,7 +1974,8 @@ public class Material implements Comparable<Material> {
          */
         @Getter
         @Setter
-        private ImmutableList<MaterialStack> componentList;
+        private @Nullable ImmutableList<MaterialStack> resolvedComponentList;
+        private ImmutableList<DeferredMaterialStack> unresolvedComponentList = ImmutableList.of();
 
         /**
          * The Element of this Material, if it is a direct Element.
@@ -1944,13 +1986,18 @@ public class Material implements Comparable<Material> {
         @Setter
         private Element element;
 
+        /*
+         * Temporary value to use to determine how to calculate default RGB.
+         */
+        private boolean useAverageRGB = false;
+
         private MaterialInfo(ResourceLocation resourceLocation) {
             this.resourceLocation = resourceLocation;
         }
 
-        private void verifyInfo(MaterialProperties p, boolean averageRGB) {
+        public void verifyInfo(MaterialProperties p) {
             // Verify IconSet
-            if (iconSet == null) {
+            if (iconSet == MaterialIconSet.DULL) {
                 if (p.hasProperty(PropertyKey.GEM)) {
                     iconSet = MaterialIconSet.GEM_VERTICAL;
                 } else if (p.hasProperty(PropertyKey.DUST) || p.hasProperty(PropertyKey.INGOT) ||
@@ -1961,25 +2008,17 @@ public class Material implements Comparable<Material> {
                         iconSet = MaterialIconSet.FLUID;
                     } else iconSet = MaterialIconSet.DULL;
             }
-
-            // Verify MaterialRGB
-            if (colors.getInt(0) == -1) {
-                if (!averageRGB || componentList.isEmpty())
-                    colors.set(0, 0xFFFFFF);
-                else {
-                    long colorTemp = 0;
-                    long divisor = 0;
-                    for (MaterialStack stack : componentList) {
-                        colorTemp += stack.material().getMaterialARGB() * stack.amount();
-                        divisor += stack.amount();
-                    }
-                    colors.set(0, GTMath.saturatedCast(colorTemp / divisor));
-                }
-            }
         }
 
-        public MaterialInfo setComponents(MaterialStack... components) {
-            this.componentList = ImmutableList.copyOf(Arrays.stream(components).toList());
+        public ImmutableList<MaterialStack> getComponentList() {
+            if (resolvedComponentList == null) resolvedComponentList = ImmutableList
+                    .copyOf(unresolvedComponentList.stream().map(DeferredMaterialStack::toMatStack).toList());
+            return resolvedComponentList;
+        }
+
+        public MaterialInfo setComponents(List<DeferredMaterialStack> components) {
+            this.unresolvedComponentList = ImmutableList.copyOf(components);
+            this.resolvedComponentList = null;
             return this;
         }
     }

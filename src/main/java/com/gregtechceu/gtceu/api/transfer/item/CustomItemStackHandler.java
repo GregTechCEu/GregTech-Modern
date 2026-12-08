@@ -41,6 +41,14 @@ public class CustomItemStackHandler extends ItemStackHandler
         super(stacks);
     }
 
+    /**
+     * Sets the stack in the given slot, without executing the contents changed callback. Use carefully.
+     */
+    public void setStackInSlotNoCallback(int slot, ItemStack stack) {
+        validateSlotIndex(slot);
+        this.stacks.set(slot, stack);
+    }
+
     @Override
     public boolean isItemValid(int slot, @NotNull ItemStack stack) {
         return filter.test(stack);
@@ -56,10 +64,22 @@ public class CustomItemStackHandler extends ItemStackHandler
         onContentsChanged.run();
     }
 
+    public NonNullList<ItemStack> toList() {
+        NonNullList<ItemStack> list = NonNullList.create();
+        for (int slot = 0; slot < getSlots(); slot++) list.add(getStackInSlot(slot));
+        return list;
+    }
+
     public void dropInventoryInWorld(Level world, BlockPos pos) {
         for (ItemStack stack : stacks) {
             Block.popResource(world, pos, stack);
         }
         clear();
+    }
+
+    @Override
+    public void deserializeNBT(CompoundTag nbt) {
+        if (nbt.getInt("Size") != stacks.size()) nbt.putInt("Size", stacks.size());
+        super.deserializeNBT(nbt);
     }
 }

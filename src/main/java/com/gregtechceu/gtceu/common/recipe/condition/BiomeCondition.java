@@ -1,6 +1,6 @@
 package com.gregtechceu.gtceu.common.recipe.condition;
 
-import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
@@ -30,7 +30,8 @@ public class BiomeCondition extends RecipeCondition<BiomeCondition> {
     // spotless:on
 
     @Getter
-    private ResourceKey<Biome> biome = ResourceKey.create(Registries.BIOME, new ResourceLocation("dummy"));
+    private ResourceKey<Biome> biome = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.withDefaultNamespace("dummy"));
 
     public BiomeCondition(boolean isReverse, ResourceKey<Biome> biome) {
         super(isReverse);
@@ -60,9 +61,8 @@ public class BiomeCondition extends RecipeCondition<BiomeCondition> {
 
     @Override
     public boolean testCondition(@NotNull GTRecipe recipe, @NotNull RecipeLogic recipeLogic) {
-        Level level = recipeLogic.machine.self().getLevel();
-        if (level == null) return false;
-        Holder<Biome> biome = level.getBiome(recipeLogic.machine.self().getBlockPos());
+        Level level = recipeLogic.getLevel();
+        Holder<Biome> biome = level.getBiome(recipeLogic.getBlockPos());
         return biome.is(this.biome);
     }
 

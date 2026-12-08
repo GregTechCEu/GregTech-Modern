@@ -5,11 +5,10 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IDropSaveMachine;
-import com.gregtechceu.gtceu.api.machine.trait.AutoOutputTrait;
-import com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
+import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
@@ -29,7 +28,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class DrumMachine extends MetaMachine implements IDropSaveMachine {
+public class DrumMachine extends MetaMachine {
 
     @Getter
     private final int maxStoredFluids;
@@ -52,8 +51,9 @@ public class DrumMachine extends MetaMachine implements IDropSaveMachine {
         super(info);
         this.material = material;
         this.maxStoredFluids = maxStoredFluids;
-        this.cache = createCacheFluidHandler();
-        this.autoOutput = new AutoOutputTrait(this, List.of(), List.of(cache), false);
+        this.cache = attachTrait(new NotifiableFluidTank(1, maxStoredFluids, IO.BOTH)
+                .setFilter(material.getProperty(PropertyKey.FLUID_PIPE)));
+        this.autoOutput = attachTrait(new AutoOutputTrait(List.of(), List.of(cache), false));
         autoOutput.setFluidOutputDirection(Direction.DOWN);
         autoOutput.setFluidOutputDirectionValidator(d -> d == Direction.DOWN);
     }
@@ -61,11 +61,6 @@ public class DrumMachine extends MetaMachine implements IDropSaveMachine {
     //////////////////////////////////////
     // ***** Initialization *****//
     //////////////////////////////////////
-
-    protected NotifiableFluidTank createCacheFluidHandler() {
-        return new NotifiableFluidTank(this, 1, maxStoredFluids, IO.BOTH)
-                .setFilter(material.getProperty(PropertyKey.FLUID_PIPE));
-    }
 
     @Override
     public void onLoad() {
@@ -100,13 +95,16 @@ public class DrumMachine extends MetaMachine implements IDropSaveMachine {
     //////////////////////////////////////
 
     @Override
-    public void saveToItem(CompoundTag tag) {
+    public void saveToItem(CompoundTag tag, boolean clone) {
+        if (clone || stored.isEmpty()) return;
         tag.put("Fluid", stored.writeToNBT(new CompoundTag()));
     }
 
     @Override
     public void loadFromItem(CompoundTag tag) {
-        if (!tag.contains("Fluid")) {
+        if (tag.contains("Fluid")) {
+            stored = FluidStack.loadFluidStackFromNBT(tag.getCompound("Fluid"));
+        } else {
             stored = FluidStack.EMPTY;
         }
         // "stored" may not be same as cache (due to item's fluid cap). we should update it.
@@ -114,28 +112,22 @@ public class DrumMachine extends MetaMachine implements IDropSaveMachine {
     }
 
     @Override
-    public boolean savePickClone() {
-        return false;
-    }
-
-    @Override
     public InteractionResult onUseWithItem(ExtendedUseOnContext context) {
-        if (!isRemote()) {
-            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), cache)) {
+        if (FluidUtil.getFluidHandler(context.getItemInHand()).isPresent()) {
+            if (isRemote()) {
                 return InteractionResult.SUCCESS;
             }
+            if (FluidUtil.interactWithFluidHandler(context.getPlayer(), context.getHand(), cache)) {
+                return InteractionResult.CONSUME;
+            }
+            return InteractionResult.PASS;
         }
         return super.onUseWithItem(context);
     }
 
     @Override
     protected InteractionResult onScrewdriverClick(ExtendedUseOnContext context) {
-        autoOutput.setAllowAutoOutputItems(!autoOutput.isAutoOutputItems());
+        autoOutput.setAllowAutoOutputFluids(!autoOutput.isAutoOutputFluids());
         return InteractionResult.SUCCESS;
-    }
-
-    @Override
-    public boolean saveBreak() {
-        return !stored.isEmpty();
     }
 }

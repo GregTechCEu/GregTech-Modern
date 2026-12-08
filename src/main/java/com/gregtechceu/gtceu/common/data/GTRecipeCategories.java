@@ -2,11 +2,13 @@ package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
+import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 
 import net.minecraftforge.fml.ModLoader;
 
@@ -22,15 +24,15 @@ public class GTRecipeCategories {
 
     public static final GTRecipeCategory ARC_FURNACE_RECYCLING = register("arc_furnace_recycling",
             GTRecipeTypes.ARC_FURNACE_RECIPES)
-            .setIcon(GuiTextures.ARC_FURNACE_RECYCLING_CATEGORY);
+            .setIcon(new CategoryIcon(GTCEu.id("textures/gui/icon/category/arc_furnace_recycling.png")));
 
     public static final GTRecipeCategory MACERATOR_RECYCLING = register("macerator_recycling",
             GTRecipeTypes.MACERATOR_RECIPES)
-            .setIcon(GuiTextures.MACERATOR_RECYCLING_CATEGORY);
+            .setIcon(new CategoryIcon(GTCEu.id("textures/gui/icon/category/macerator_recycling.png")));
 
     public static final GTRecipeCategory EXTRACTOR_RECYCLING = register("extractor_recycling",
             GTRecipeTypes.EXTRACTOR_RECIPES)
-            .setIcon(GuiTextures.EXTRACTOR_RECYCLING_CATEGORY);
+            .setIcon(new CategoryIcon(GTCEu.id("textures/gui/icon/category/extractor_recycling.png")));
 
     public static GTRecipeCategory register(String categoryName, @NotNull GTRecipeType recipeType) {
         GTRecipeCategory category = new GTRecipeCategory(categoryName, recipeType);
@@ -42,7 +44,18 @@ public class GTRecipeCategories {
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.RECIPE_CATEGORIES.getRegistryName());
         }
-        ModLoader.get().postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_CATEGORIES, GTRecipeCategory.class));
+
+        ModLoader.get()
+                .postEvent(new GTCEuAPI.RegisterEvent<>(GTRegistries.RECIPE_CATEGORIES, GTRecipeCategory.class));
+
+        for (GTRecipeCategory category : GTRegistries.RECIPE_CATEGORIES) {
+            var event = new ContentModificationEvent.RecipeCategory(category);
+            ModLoader.get().postEvent(event);
+            if (GTCEu.Mods.isKubeJSLoaded()) {
+                GTKubeJSEventHooks.recipeCategoryModification(event);
+            }
+        }
+
         GTRegistries.RECIPE_CATEGORIES.freeze();
     }
 

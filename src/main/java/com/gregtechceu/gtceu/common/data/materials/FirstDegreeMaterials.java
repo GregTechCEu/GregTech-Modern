@@ -732,7 +732,6 @@ public class FirstDegreeMaterials {
                 .rotorStats(145, 105, 3.5f, 384)
                 .buildAndRegister();
         Iron.getProperty(PropertyKey.INGOT).setSmeltingInto(WroughtIron);
-        Iron.getProperty(PropertyKey.INGOT).setArcSmeltingInto(WroughtIron);
 
         Wulfenite = new Material.Builder(GTCEu.id("wulfenite"))
                 .dust(3).ore()
@@ -887,7 +886,6 @@ public class FirstDegreeMaterials {
                 .color(0xf2f2f2).secondaryColor(0xb2c4c7).iconSet(QUARTZ)
                 .flags(NO_SMASHING, NO_SMELTING)
                 .components(Silicon, 1, Oxygen, 2)
-                .hazard(HazardProperty.HazardTrigger.INHALATION, GTMedicalConditions.SILICOSIS, false)
                 .buildAndRegister();
 
         MagnesiumChloride = new Material.Builder(GTCEu.id("magnesium_chloride"))

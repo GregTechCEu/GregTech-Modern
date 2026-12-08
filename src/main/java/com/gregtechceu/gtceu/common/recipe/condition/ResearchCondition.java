@@ -1,10 +1,11 @@
 package com.gregtechceu.gtceu.common.recipe.condition;
 
-import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 import com.gregtechceu.gtceu.api.recipe.ResearchData;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
+import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
 
 import net.minecraft.network.chat.Component;
@@ -54,5 +55,10 @@ public class ResearchCondition extends RecipeCondition<ResearchCondition> {
     @Override
     public ResearchCondition createTemplate() {
         return new ResearchCondition();
+    }
+
+    @Override
+    public RecipeUIModifier modifyUI() {
+        return (a, b) -> {};
     }
 }

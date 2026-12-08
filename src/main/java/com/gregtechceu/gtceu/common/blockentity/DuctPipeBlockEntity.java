@@ -6,8 +6,8 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IHazardParticleContainer;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.trait.hazard.EnvironmentalHazardCleanerTrait;
-import com.gregtechceu.gtceu.api.machine.trait.hazard.EnvironmentalHazardEmitterTrait;
+import com.gregtechceu.gtceu.common.machine.trait.hazard.EnvironmentalHazardCleanerTrait;
+import com.gregtechceu.gtceu.common.machine.trait.hazard.EnvironmentalHazardEmitterTrait;
 import com.gregtechceu.gtceu.common.pipelike.duct.*;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -52,6 +52,11 @@ public class DuctPipeBlockEntity extends PipeBlockEntity<DuctPipeType, DuctPipeP
                 initHandlers();
             }
             checkNetwork();
+
+            if (defaultHandler == null) {
+                // if the default handler is null, return LazyOptional.empty because that means the pipenet is invalid
+                return LazyOptional.empty();
+            }
             return GTCapability.CAPABILITY_HAZARD_CONTAINER.orEmpty(cap,
                     LazyOptional.of(() -> handlers.getOrDefault(side, defaultHandler)));
         } else if (cap == GTCapability.CAPABILITY_COVERABLE) {
@@ -112,8 +117,8 @@ public class DuctPipeBlockEntity extends PipeBlockEntity<DuctPipeType, DuctPipeP
             MetaMachine adjacent = MetaMachine.getMachine(level, relative);
             return GTCapabilityHelper.getHazardContainer(level, relative, side.getOpposite()) != null ||
                     (adjacent != null &&
-                            (adjacent.getTraitHolder().getTrait(EnvironmentalHazardEmitterTrait.TYPE) != null ||
-                                    adjacent.getTraitHolder().getTrait(EnvironmentalHazardCleanerTrait.TYPE) != null));
+                            (adjacent.getTrait(EnvironmentalHazardEmitterTrait.class) != null ||
+                                    adjacent.getTrait(EnvironmentalHazardCleanerTrait.class) != null));
         }
         return false;
     }

@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.BlastProperty;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.IngotProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
@@ -69,12 +70,13 @@ public class RecyclingRecipes {
 
         // Calculate the voltage multiplier based on if a Material has a Blast Property
         int voltageMultiplier = calculateVoltageMultiplier(components);
+        TagPrefix tagPrefix = prefix == null ? ChemicalHelper.getPrefix(input.getItem()) : prefix;
 
-        if (prefix != TagPrefix.dust && ConfigHolder.INSTANCE.recipes.enableMaceratorRecycling) {
+        if (!isRecyclingDust(tagPrefix) && ConfigHolder.INSTANCE.recipes.enableMaceratorRecycling) {
             registerMaceratorRecycling(provider, input, components, voltageMultiplier);
         }
         if (prefix != null && ConfigHolder.INSTANCE.recipes.enableExtractorRecycling) {
-            registerExtractorRecycling(provider, input, components, voltageMultiplier, prefix);
+            registerExtractorRecycling(provider, input, components, voltageMultiplier, tagPrefix);
         }
         if (ignoreArcSmelting) return;
 
@@ -87,19 +89,20 @@ public class RecyclingRecipes {
             }
 
             // Skip Ingot -> Ingot Arc Recipes
-            if (ChemicalHelper.getPrefix(input.getItem()) == TagPrefix.ingot &&
-                    m.getProperty(PropertyKey.INGOT).getArcSmeltingInto() == m) {
+            Material arcSmelting = m.getPropertyOrThrow(PropertyKey.INGOT).getArcSmeltingInto();
+            if (tagPrefix == TagPrefix.ingot &&
+                    (arcSmelting == null || arcSmelting == m)) {
                 return;
             }
 
             // Prevent Magnetic dust -> Regular Ingot Arc Furnacing, avoiding the EBF recipe
             // "I will rework magnetic materials soon" - DStrand1
-            if (prefix == TagPrefix.dust && m.hasFlag(IS_MAGNETIC)) {
+            if (isRecyclingDust(tagPrefix) && m.hasFlag(IS_MAGNETIC)) {
                 return;
             }
         }
         if (ConfigHolder.INSTANCE.recipes.enableArcRecycling) {
-            registerArcRecycling(provider, input, components, prefix);
+            registerArcRecycling(provider, input, components, tagPrefix);
         }
     }
 
@@ -113,11 +116,6 @@ public class RecyclingRecipes {
                 ChemicalHelper::getDust, maceratorYield);
 
         MaterialEntry entry = ChemicalHelper.getMaterialEntry(input.getItem());
-        TagKey<Item> inputTag = null;
-        if (!entry.isEmpty() && entry.material().isNull() &&
-                entry.tagPrefix().unificationEnabled()) {
-            inputTag = ChemicalHelper.getTag(entry.tagPrefix(), entry.material());
-        }
 
         // Exit if no valid Materials exist for this recycling Recipe.
         if (outputs.isEmpty()) return;
@@ -129,14 +127,10 @@ public class RecyclingRecipes {
                 .duration(calculateDuration(outputs))
                 .EUt(2L * multiplier);
 
-        if (inputTag == null) {
-            builder.inputItems(input.copy());
-        } else {
-            builder.inputItems(inputTag);
-        }
+        builder.inputItems(input.copy());
 
         boolean recycle = true;
-        if (!entry.isEmpty() && entry.tagPrefix() == TagPrefix.ingot) {
+        if (entry != null && entry.tagPrefix() == TagPrefix.ingot) {
             recycle = false;
         }
 
@@ -152,14 +146,14 @@ public class RecyclingRecipes {
                                                    @Nullable TagPrefix prefix) {
         MaterialEntry entry = ChemicalHelper.getMaterialEntry(input.getItem());
         TagKey<Item> inputTag = null;
-        if (!entry.isEmpty() && !entry.material().isNull()) {
+        if (entry != null) {
             inputTag = ChemicalHelper.getTag(entry.tagPrefix(), entry.material());
         }
 
         // Handle simple materials separately
         if (prefix != null && prefix.secondaryMaterials().isEmpty()) {
             MaterialStack ms = ChemicalHelper.getMaterialStack(input);
-            if (ms.isEmpty() || ms.material().isNull()) {
+            if (ms.isEmpty()) {
                 return;
             }
             Material m = ms.material();
@@ -169,7 +163,8 @@ public class RecyclingRecipes {
             if (!m.hasProperty(PropertyKey.FLUID) || m.getFluid() == null) {
                 return;
             }
-            if (prefix == TagPrefix.dust && m.hasProperty(PropertyKey.BLAST)) {
+            if (isRecyclingDust(prefix) &&
+                    (ms.material().hasProperty(PropertyKey.BLAST) || m.hasProperty(PropertyKey.BLAST))) {
                 return;
             }
             final float yield = ConfigHolder.INSTANCE.recipes.extractorRecyclingYield;
@@ -238,18 +233,22 @@ public class RecyclingRecipes {
                                              List<MaterialStack> materials, @Nullable TagPrefix prefix) {
         MaterialEntry entry = ChemicalHelper.getMaterialEntry(input.getItem());
         TagKey<Item> inputTag = null;
-        if (!entry.isEmpty() && !entry.material().isNull()) {
+        if (entry != null) {
             inputTag = ChemicalHelper.getTag(entry.tagPrefix(), entry.material());
         }
 
         // Block dusts from being arc'd instead of EBF'd
         MaterialStack ms = ChemicalHelper.getMaterialStack(input);
-        if (prefix == TagPrefix.dust && !ms.isEmpty() && ms.material().hasProperty(PropertyKey.BLAST)) {
+        if (isRecyclingDust(prefix) && !ms.isEmpty() && ms.material().hasProperty(PropertyKey.BLAST)) {
             return;
         } else if (prefix == TagPrefix.block) {
-            if (!ms.isEmpty() && !ms.material().hasProperty(PropertyKey.GEM)) {
+            if (!ms.isEmpty() && ms.material().hasProperty(PropertyKey.INGOT) &&
+                    !ms.material().hasProperty(PropertyKey.GEM)) {
+                Material arcResult = ms.material().getProperty(PropertyKey.INGOT).getArcSmeltingInto();
+                if (arcResult == null) arcResult = ms.material();
+
                 ItemStack output = ChemicalHelper.get(TagPrefix.ingot,
-                        ms.material().getProperty(PropertyKey.INGOT).getArcSmeltingInto(),
+                        arcResult,
                         (int) (TagPrefix.block.getMaterialAmount(ms.material()) / GTValues.M));
                 ResourceLocation itemPath = BuiltInRegistries.ITEM.getKey(input.getItem());
                 GTRecipeBuilder builder = GTRecipeTypes.ARC_FURNACE_RECIPES.recipeBuilder("arc_" + itemPath.getPath())
@@ -313,10 +312,12 @@ public class RecyclingRecipes {
         if (prefix == TagPrefix.nugget || prefix == TagPrefix.ingot || prefix == TagPrefix.block) {
             if (outputs.size() == 1) {
                 MaterialEntry entry = ChemicalHelper.getMaterialEntry(outputs.get(0).getItem());
-                if (!entry.isEmpty()) {
+                if (entry != null) {
                     Material mat = inputStack.material();
-                    if (!mat.hasFlag(IS_MAGNETIC) && mat.hasProperty(PropertyKey.INGOT)) {
-                        return mat.getProperty(PropertyKey.INGOT).getArcSmeltingInto() != entry.material();
+                    IngotProperty ingotProperty = mat.getProperty(PropertyKey.INGOT);
+                    if (!mat.hasFlag(IS_MAGNETIC) && ingotProperty != null) {
+                        Material arcSmeltingInto = ingotProperty.getArcSmeltingInto();
+                        return arcSmeltingInto != null && entry.material() != arcSmeltingInto;
                     }
                 }
             }
@@ -351,7 +352,7 @@ public class RecyclingRecipes {
         // result if it exists, otherwise return the Material itself.
         if (material.hasProperty(PropertyKey.INGOT)) {
             Material arcSmelt = material.getProperty(PropertyKey.INGOT).getArcSmeltingInto();
-            if (!arcSmelt.isNull()) {
+            if (arcSmelt != null) {
                 return new MaterialStack(arcSmelt, amount);
             }
         }
@@ -453,10 +454,11 @@ public class RecyclingRecipes {
             ms = new MaterialStack(ms.material().hasFlag(IS_MAGNETIC) ?
                     ms.material().getProperty(PropertyKey.INGOT).getMacerateInto() : ms.material(), ms.amount());
             ItemStack stack = toItemStackMapper.apply(ms.multiply(yield));
-            if (stack == ItemStack.EMPTY) continue;
-            if (stack.getCount() > 64) {
+            if (stack.isEmpty()) continue;
+
+            if (stack.getCount() > stack.getMaxStackSize()) {
                 MaterialEntry entry = ChemicalHelper.getMaterialEntry(stack.getItem());
-                if (!entry.isEmpty()) { // should always be true
+                if (entry != null) { // should always be true
                     TagPrefix prefix = entry.tagPrefix();
 
                     // These are the highest forms that a Material can have (for Ingot and Dust, respectively),
@@ -527,11 +529,14 @@ public class RecyclingRecipes {
 
     private static void splitStacks(List<Pair<ItemStack, MaterialStack>> list, ItemStack originalStack,
                                     MaterialEntry entry) {
+        int maxStackSize = originalStack.getMaxStackSize();
         int amount = originalStack.getCount();
-        while (amount > 64) {
-            list.add(new Pair<>(originalStack.copyWithCount(64),
-                    new MaterialStack(entry.material(), entry.tagPrefix().getMaterialAmount(entry.material()) * 64)));
-            amount -= 64;
+
+        while (amount > maxStackSize) {
+            list.add(new Pair<>(originalStack.copyWithCount(maxStackSize),
+                    new MaterialStack(entry.material(),
+                            entry.tagPrefix().getMaterialAmount(entry.material()) * maxStackSize)));
+            amount -= maxStackSize;
         }
         list.add(new Pair<>(originalStack.copyWithCount(amount),
                 new MaterialStack(entry.material(), entry.tagPrefix().getMaterialAmount(entry.material()) * amount)));
@@ -541,6 +546,10 @@ public class RecyclingRecipes {
             TagPrefix.dustTiny);
     private static final List<TagPrefix> INGOT_ORDER = List.of(TagPrefix.block, TagPrefix.ingot,
             TagPrefix.nugget);
+
+    private static boolean isRecyclingDust(@Nullable TagPrefix prefix) {
+        return DUST_ORDER.stream().anyMatch(entry -> entry == prefix);
+    }
 
     private static void shrinkStacks(List<Pair<ItemStack, MaterialStack>> list, ItemStack originalStack,
                                      MaterialEntry entry) {
@@ -581,10 +590,10 @@ public class RecyclingRecipes {
         // Try to compact the two "lower form" prefixes into one stack, if it doesn't exceed stack size
         if (mediumMS != null && smallestMS != null) {
             long singleStackAmount = mediumMS.amount() + smallestMS.amount();
-            if (singleStackAmount / smallestPrefix.getMaterialAmount(material) <= 64) {
+            long itemAmount = singleStackAmount / smallestPrefix.getMaterialAmount(material);
+            if (itemAmount <= smallestPrefix.maxStackSize()) {
                 list.add(new Pair<>(
-                        ChemicalHelper.get(smallestPrefix, material,
-                                (int) (singleStackAmount / smallestPrefix.getMaterialAmount(material))),
+                        ChemicalHelper.get(smallestPrefix, material, (int) itemAmount),
                         new MaterialStack(material, singleStackAmount)));
                 return;
             }

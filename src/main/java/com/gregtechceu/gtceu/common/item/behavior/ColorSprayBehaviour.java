@@ -44,6 +44,9 @@ import appeng.api.implementations.blockentities.IColorableBlockEntity;
 import appeng.api.util.AEColor;
 import appeng.blockentity.networking.CableBusBlockEntity;
 import com.google.common.collect.ImmutableMap;
+import com.simibubi.create.AllBlocks;
+import com.simibubi.create.AllTags;
+import com.simibubi.create.foundation.utility.BlockHelper;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +70,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
 
     @SuppressWarnings("deprecation")
     private static Block getBlock(DyeColor color, String postfix) {
-        ResourceLocation id = new ResourceLocation("minecraft", color.getSerializedName() + "_" + postfix);
+        ResourceLocation id = ResourceLocation.withDefaultNamespace(color.getSerializedName() + "_" + postfix);
         return BuiltInRegistries.BLOCK.get(id);
     }
 
@@ -224,7 +227,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
             }
         } else if (first instanceof IPipeNode pipe) {
             var collected = BreadthFirstBlockSearch.conditionalSearch(IPipeNode.class, pipe,
-                    first.getLevel(), IPipeNode::getBlockPos,
+                    first.getLevel(), (p) -> p.self().getBlockPos(),
                     gtPipePredicate, limit, limit * 6);
             paintPaintables(collected, context);
         } else if (first instanceof IPaintable paintable) {
@@ -302,7 +305,6 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
         return false;
     }
 
-    @SuppressWarnings("RedundantIfStatement")
     private boolean tryPaintSpecialBlock(Level world, BlockPos pos, Block block) {
         if (block.defaultBlockState().is(Tags.Blocks.GLASS)) {
             if (recolorBlockNoState(GLASS_MAP, this.color, world, pos, Blocks.GLASS)) {
@@ -343,6 +345,9 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
             if (recolorBlockNoState(CANDLE_MAP, this.color, world, pos)) {
                 return true;
             }
+        }
+        if (GTCEu.Mods.isCreateLoaded() && block.defaultBlockState().is(AllTags.AllBlockTags.WINDMILL_SAILS.tag)) {
+            return recolorCreateSail(world, pos, color);
         }
         return false;
     }
@@ -404,6 +409,9 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
         if (block.defaultBlockState().is(BlockTags.CANDLES) && block != Blocks.WHITE_CANDLE) {
             recolorBlockNoState(CANDLE_MAP, DyeColor.WHITE, world, pos);
             return true;
+        }
+        if (GTCEu.Mods.isCreateLoaded() && block.defaultBlockState().is(AllTags.AllBlockTags.WINDMILL_SAILS.tag)) {
+            return recolorCreateSail(world, pos, DyeColor.WHITE);
         }
 
         // General case
@@ -496,5 +504,18 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
                     child.getPart(childDirection) == null && child.getCableConnectionType(childDirection).isValid() &&
                     parent.getColor() == child.getColor();
         }
+    }
+
+    private static boolean recolorCreateSail(Level world, BlockPos pos, @Nullable DyeColor color) {
+        // logic copied from Create (SailBlock#applyDye).
+        // skip null color, because we're not shears.
+        if (color == null) return false;
+        BlockState oldState = world.getBlockState(pos);
+        BlockState newState = BlockHelper.copyProperties(oldState, AllBlocks.DYED_SAILS.get(color).getDefaultState());
+        if (oldState != newState) {
+            world.setBlockAndUpdate(pos, newState);
+            return true;
+        }
+        return false;
     }
 }

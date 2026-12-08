@@ -24,6 +24,8 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.recipe.condition.*;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.core.mixins.IngredientAccessor;
+import com.gregtechceu.gtceu.core.mixins.TagValueAccessor;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.integration.kjs.recipe.components.CapabilityMap;
 import com.gregtechceu.gtceu.integration.kjs.recipe.components.ExtendedOutputItem;
@@ -89,8 +91,6 @@ public interface GTRecipeSchema {
         public int chance = ChanceLogic.getMaxChancedValue();
         @Setter
         public int maxChance = ChanceLogic.getMaxChancedValue();
-        @Setter
-        public int tierChanceBoost = 0;
         @Getter
         private ResourceLocation idWithoutType;
         @Setter
@@ -111,7 +111,7 @@ public interface GTRecipeSchema {
         @HideFromJS
         @Override
         public GTRecipeJS id(ResourceLocation _id) {
-            this.idWithoutType = new ResourceLocation(
+            this.idWithoutType = ResourceLocation.fromNamespaceAndPath(
                     _id.getNamespace().equals("minecraft") ? this.type.id.getNamespace() : _id.getNamespace(),
                     _id.getPath());
             this.id = idWithoutType.withPrefix(this.type.id.getPath() + "/");
@@ -134,10 +134,10 @@ public interface GTRecipeSchema {
                         map.get(capability).length + obj.length > recipeType.getMaxInputs(capability)) {
                     ConsoleJS.SERVER.warn(String.format(
                             "Trying to add more inputs than RecipeType can support, id: %s, Max %s%sInputs: %s",
-                            id, (perTick ? "Tick " : ""), capability.name, recipeType.getMaxInputs(capability)));
+                            id, (perTick ? "Tick " : ""), capability.id, recipeType.getMaxInputs(capability)));
                 }
                 for (Object object : obj) {
-                    map.add(capability, new Content(object, chance, maxChance, tierChanceBoost));
+                    map.add(capability, new Content(object, chance, maxChance));
                 }
             }
             save();
@@ -159,10 +159,10 @@ public interface GTRecipeSchema {
                         map.get(capability).length + obj.length > recipeType.getMaxOutputs(capability)) {
                     ConsoleJS.SERVER.warn(String.format(
                             "Trying to add more outputs than RecipeType can support, id: %s, Max %s%sOutputs: %s",
-                            id, (perTick ? "Tick " : ""), capability.name, recipeType.getMaxOutputs(capability)));
+                            id, (perTick ? "Tick " : ""), capability.id, recipeType.getMaxOutputs(capability)));
                 }
                 for (Object object : obj) {
-                    map.add(capability, new Content(object, chance, maxChance, tierChanceBoost));
+                    map.add(capability, new Content(object, chance, maxChance));
                 }
             }
             save();
@@ -339,7 +339,7 @@ public interface GTRecipeSchema {
 
         public GTRecipeJS inputItems(TagPrefix orePrefix, Material material, int count) {
             itemMaterialStacks.add(new MaterialStack(material, orePrefix.getMaterialAmount(material) * count));
-            return inputItems(ChemicalHelper.getTag(orePrefix, material), count);
+            return inputItems(ChemicalHelper.getTagOrThrow(orePrefix, material), count);
         }
 
         public GTRecipeJS inputItems(MachineDefinition machine) {
@@ -453,7 +453,6 @@ public interface GTRecipeSchema {
 
         public GTRecipeJS notConsumable(TagPrefix orePrefix, Material material) {
             validateItems("not consumable", orePrefix);
-
             int lastChance = this.chance;
             this.chance = 0;
             inputItems(orePrefix, material);
@@ -478,7 +477,7 @@ public interface GTRecipeSchema {
             return notConsumable(InputItem.of(IntCircuitIngredient.of(configuration), 1));
         }
 
-        public GTRecipeJS chancedInput(InputItem stack, int chance, int tierChanceBoost) {
+        public GTRecipeJS chancedInput(InputItem stack, int chance) {
             validateItems("chanced input", stack);
 
             if (0 >= chance || chance > ChanceLogic.getMaxChancedValue()) {
@@ -487,17 +486,13 @@ public interface GTRecipeSchema {
                                 ChanceLogic.getMaxChancedValue(), chance, id));
             }
             int lastChance = this.chance;
-            int lastTierChanceBoost = this.tierChanceBoost;
             this.chance = chance;
-            this.tierChanceBoost = tierChanceBoost;
             inputItems(stack);
             this.chance = lastChance;
-            this.tierChanceBoost = lastTierChanceBoost;
             return this;
         }
 
-        public GTRecipeJS chancedFluidInput(GTRecipeComponents.FluidIngredientJS stack, int chance,
-                                            int tierChanceBoost) {
+        public GTRecipeJS chancedFluidInput(GTRecipeComponents.FluidIngredientJS stack, int chance) {
             validateFluids("chanced input", stack);
 
             if (0 >= chance || chance > ChanceLogic.getMaxChancedValue()) {
@@ -506,16 +501,13 @@ public interface GTRecipeSchema {
                                 ChanceLogic.getMaxChancedValue(), chance, id));
             }
             int lastChance = this.chance;
-            int lastTierChanceBoost = this.tierChanceBoost;
             this.chance = chance;
-            this.tierChanceBoost = tierChanceBoost;
             inputFluids(stack);
             this.chance = lastChance;
-            this.tierChanceBoost = lastTierChanceBoost;
             return this;
         }
 
-        public GTRecipeJS chancedOutput(ExtendedOutputItem stack, int chance, int tierChanceBoost) {
+        public GTRecipeJS chancedOutput(ExtendedOutputItem stack, int chance) {
             validateItems("chanced output", stack);
 
             if (0 >= chance || chance > ChanceLogic.getMaxChancedValue()) {
@@ -524,25 +516,21 @@ public interface GTRecipeSchema {
                                 ChanceLogic.getMaxChancedValue(), chance, id));
             }
             int lastChance = this.chance;
-            int lastTierChanceBoost = this.tierChanceBoost;
             this.chance = chance;
-            this.tierChanceBoost = tierChanceBoost;
             outputItems(stack);
             this.chance = lastChance;
-            this.tierChanceBoost = lastTierChanceBoost;
             return this;
         }
 
-        public GTRecipeJS chancedOutput(TagPrefix tag, Material mat, int chance, int tierChanceBoost) {
-            return chancedOutput(new ExtendedOutputItem(ChemicalHelper.get(tag, mat), null), chance, tierChanceBoost);
+        public GTRecipeJS chancedOutput(TagPrefix tag, Material mat, int chance) {
+            return chancedOutput(new ExtendedOutputItem(ChemicalHelper.get(tag, mat), null), chance);
         }
 
-        public GTRecipeJS chancedOutput(TagPrefix tag, Material mat, int count, int chance, int tierChanceBoost) {
-            return chancedOutput(new ExtendedOutputItem(ChemicalHelper.get(tag, mat, count), null), chance,
-                    tierChanceBoost);
+        public GTRecipeJS chancedOutput(TagPrefix tag, Material mat, int count, int chance) {
+            return chancedOutput(new ExtendedOutputItem(ChemicalHelper.get(tag, mat, count), null), chance);
         }
 
-        public GTRecipeJS chancedOutput(ExtendedOutputItem stack, String fraction, int tierChanceBoost) {
+        public GTRecipeJS chancedOutput(ExtendedOutputItem stack, String fraction) {
             validateItems("chanced output", stack);
 
             String[] split = fraction.split("/");
@@ -563,7 +551,7 @@ public interface GTRecipeSchema {
                             "Fraction or number was not parsed correctly! Expected format is \"1/3\" or \"1000\". Actual: \"%s\".",
                             fraction));
                 }
-                return chancedOutput(stack, chance, tierChanceBoost);
+                return chancedOutput(stack, chance);
             }
             try {
                 chance = Integer.parseInt(split[0]);
@@ -591,29 +579,25 @@ public interface GTRecipeSchema {
 
             int lastChance = this.chance;
             int lastMaxChance = this.maxChance;
-            int lastTierChanceBoost = this.tierChanceBoost;
             this.chance = chance;
             this.maxChance = maxChance;
-            this.tierChanceBoost = tierChanceBoost;
             outputItems(stack);
             this.chance = lastChance;
             this.maxChance = lastMaxChance;
-            this.tierChanceBoost = lastTierChanceBoost;
 
             return this;
         }
 
-        public GTRecipeJS chancedOutput(TagPrefix prefix, Material material, int count, String fraction,
-                                        int tierChanceBoost) {
+        public GTRecipeJS chancedOutput(TagPrefix prefix, Material material, int count, String fraction) {
             return chancedOutput(new ExtendedOutputItem(ChemicalHelper.get(prefix, material, count), null),
-                    fraction, tierChanceBoost);
+                    fraction);
         }
 
-        public GTRecipeJS chancedOutput(TagPrefix prefix, Material material, String fraction, int tierChanceBoost) {
-            return chancedOutput(prefix, material, 1, fraction, tierChanceBoost);
+        public GTRecipeJS chancedOutput(TagPrefix prefix, Material material, String fraction) {
+            return chancedOutput(prefix, material, 1, fraction);
         }
 
-        public GTRecipeJS chancedFluidOutput(FluidStackJS stack, int chance, int tierChanceBoost) {
+        public GTRecipeJS chancedFluidOutput(FluidStackJS stack, int chance) {
             validateFluids("chanced output", stack);
 
             if (0 >= chance || chance > ChanceLogic.getMaxChancedValue()) {
@@ -622,16 +606,13 @@ public interface GTRecipeSchema {
                                 ChanceLogic.getMaxChancedValue(), chance, id));
             }
             int lastChance = this.chance;
-            int lastTierChanceBoost = this.tierChanceBoost;
             this.chance = chance;
-            this.tierChanceBoost = tierChanceBoost;
             outputFluids(stack);
             this.chance = lastChance;
-            this.tierChanceBoost = lastTierChanceBoost;
             return this;
         }
 
-        public GTRecipeJS chancedFluidOutput(FluidStackJS stack, String fraction, int tierChanceBoost) {
+        public GTRecipeJS chancedFluidOutput(FluidStackJS stack, String fraction) {
             validateFluids("chanced output", stack);
 
             if (stack.getAmount() == 0) {
@@ -656,7 +637,7 @@ public interface GTRecipeSchema {
                             "Fraction or number was not parsed correctly! Expected format is \"1/3\" or \"1000\". Actual: \"%s\".",
                             fraction));
                 }
-                return chancedFluidOutput(stack, chance, tierChanceBoost);
+                return chancedFluidOutput(stack, chance);
             }
 
             try {
@@ -685,14 +666,11 @@ public interface GTRecipeSchema {
 
             int lastChance = this.chance;
             int lastMaxChance = this.maxChance;
-            int lastTierChanceBoost = this.tierChanceBoost;
             this.chance = chance;
             this.maxChance = maxChance;
-            this.tierChanceBoost = tierChanceBoost;
             outputFluids(stack);
             this.chance = lastChance;
             this.maxChance = lastMaxChance;
-            this.tierChanceBoost = lastTierChanceBoost;
 
             return this;
         }
@@ -747,7 +725,7 @@ public interface GTRecipeSchema {
             for (var fluidIng : inputs) {
                 for (var stack : fluidIng.ingredient().getStacks()) {
                     var mat = ChemicalHelper.getMaterial(stack.getFluid());
-                    if (!mat.isNull()) {
+                    if (mat != null) {
                         fluidMaterialStacks.add(new MaterialStack(mat,
                                 ((long) stack.getAmount() * GTValues.M) / GTValues.L));
                     }
@@ -792,6 +770,15 @@ public interface GTRecipeSchema {
                 if (stack == null || stack.isEmpty()) {
                     throw new RecipeExceptionJS(String.format("Invalid or empty %s item (recipe ID: %s)", type, id));
                 }
+                if (stack.ingredient.getItems().length == 0) {
+                    String tagInfo = "";
+                    var values = ((IngredientAccessor) stack.ingredient).getValues();
+                    if (values.length == 1 && values[0] instanceof Ingredient.TagValue tagValue) {
+                        tagInfo = " (empty or unknown tag: #" + ((TagValueAccessor) tagValue).getTag().location() + ")";
+                    }
+                    throw new RecipeExceptionJS(
+                            String.format("Invalid or empty %s item (recipe ID: %s)%s", type, id, tagInfo));
+                }
             }
         }
 
@@ -821,7 +808,7 @@ public interface GTRecipeSchema {
 
         private void validateItems(@NotNull String type, TagPrefix... items) {
             for (var item : items) {
-                if (item == null || item.isEmpty()) {
+                if (item == null) {
                     throw new RecipeExceptionJS(String.format("Invalid or empty %s item (recipe ID: %s)", type, id));
                 }
             }
@@ -838,6 +825,15 @@ public interface GTRecipeSchema {
                         throw new RecipeExceptionJS(
                                 String.format("Invalid or empty %s fluid (recipe ID: %s)", type, id));
                     }
+                }
+                if (fluid.ingredient().getStacks().length == 0) {
+                    String tagInfo = "";
+                    var values = fluid.ingredient().values;
+                    if (values.length == 1 && values[0] instanceof FluidIngredient.TagValue tagValue) {
+                        tagInfo = " (empty or unknown tag: #" + tagValue.tag().location() + ")";
+                    }
+                    throw new RecipeExceptionJS(String.format(
+                            "Invalid or empty %s fluid (recipe ID: %s)%s", type, id, tagInfo));
                 }
             }
         }
@@ -1383,7 +1379,7 @@ public interface GTRecipeSchema {
     private static @Nullable String parseItemOutputId(RecipeJS recipe, CapabilityMap map) {
         var outputs = map.get(ItemRecipeCapability.CAP);
         if (outputs != null && outputs.length > 0) {
-            var output = GTRecipeComponents.ITEM_OUT.baseComponent().read(recipe, outputs[0].content);
+            var output = GTRecipeComponents.ITEM_OUT.baseComponent().read(recipe, outputs[0].content());
             var id = output.item.getItemHolder().unwrapKey();
             if (id.isPresent()) {
                 return id.get().location().getPath();
@@ -1396,7 +1392,7 @@ public interface GTRecipeSchema {
     private static @Nullable String parseFluidOutputId(RecipeJS recipe, CapabilityMap map) {
         var outputs = map.get(FluidRecipeCapability.CAP);
         if (outputs != null && outputs.length > 0) {
-            var output = GTRecipeComponents.FLUID_OUT.baseComponent().read(recipe, outputs[0].content);
+            var output = GTRecipeComponents.FLUID_OUT.baseComponent().read(recipe, outputs[0].content());
             var fluids = output.ingredient().getStacks();
             if (fluids.length == 0) return null;
 

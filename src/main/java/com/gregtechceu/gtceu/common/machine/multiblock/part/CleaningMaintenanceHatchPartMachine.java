@@ -3,22 +3,16 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.trait.CleanroomProviderTrait;
-import com.gregtechceu.gtceu.api.machine.trait.CleanroomReceiverTrait;
-
-import net.minecraft.MethodsReturnNonnullByDefault;
+import com.gregtechceu.gtceu.common.machine.trait.CleanroomProviderTrait;
+import com.gregtechceu.gtceu.common.machine.trait.CleanroomReceiverTrait;
 
 import lombok.Getter;
 
 import java.util.Set;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import static com.gregtechceu.gtceu.api.GTValues.UHV;
 import static com.gregtechceu.gtceu.api.GTValues.UV;
 
-@ParametersAreNonnullByDefault
-@MethodsReturnNonnullByDefault
 public class CleaningMaintenanceHatchPartMachine extends AutoMaintenanceHatchPartMachine {
 
     private final CleanroomProviderTrait cleanroomProvider;
@@ -29,21 +23,21 @@ public class CleaningMaintenanceHatchPartMachine extends AutoMaintenanceHatchPar
     public CleaningMaintenanceHatchPartMachine(BlockEntityCreationInfo info, CleanroomType cleanroomType) {
         super(info);
         this.cleanroomType = cleanroomType;
-        this.cleanroomProvider = new CleanroomProviderTrait(this, Set.of(cleanroomType));
+        this.cleanroomProvider = attachTrait(new CleanroomProviderTrait(Set.of(cleanroomType)));
         cleanroomProvider.setActive(true);
     }
 
     @Override
-    public void addedToController(MultiblockControllerMachine controller) {
-        super.addedToController(controller);
-        controller.self().getTraitHolder().getTraitOptional(CleanroomReceiverTrait.TYPE)
+    public void addedToController(MultiblockControllerMachine controller, String name) {
+        super.addedToController(controller, name);
+        controller.getTraitOptional(CleanroomReceiverTrait.class)
                 .ifPresent(t -> t.setCleanroomProvider(cleanroomProvider));
     }
 
     @Override
     public void removedFromController(MultiblockControllerMachine controller) {
         super.removedFromController(controller);
-        controller.self().getTraitHolder().getTraitOptional(CleanroomReceiverTrait.TYPE)
+        controller.getTraitOptional(CleanroomReceiverTrait.class)
                 .ifPresent(CleanroomReceiverTrait::removeCleanroom);
     }
 
