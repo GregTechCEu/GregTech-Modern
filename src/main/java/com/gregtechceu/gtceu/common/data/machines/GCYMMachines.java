@@ -277,7 +277,7 @@ public class GCYMMachines {
             .tooltip(t -> {
                 t.tooltips(
                         GTCommonComponents.CAN_PARALLEL,
-                        Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip"),
+                        GTCommonComponents.SINGLE_ENERGY_HATCH_ONLY,
                         GTMachineUtils.availableRecipeTypesTooltip(ASSEMBLER_RECIPES));
                 t.tooltip(DEFAULT_ENV_REQUIREMENT);
             })
@@ -310,7 +310,7 @@ public class GCYMMachines {
             .tooltip(t -> {
                 t.tooltips(
                         GTCommonComponents.CAN_PARALLEL,
-                        Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip"),
+                        GTCommonComponents.SINGLE_ENERGY_HATCH_ONLY,
                         GTMachineUtils.availableRecipeTypesTooltip(CIRCUIT_ASSEMBLER_RECIPES));
                 t.tooltip(DEFAULT_ENV_REQUIREMENT);
             })
@@ -375,7 +375,7 @@ public class GCYMMachines {
             .tooltip(t -> {
                 t.tooltips(
                         GTCommonComponents.CAN_PARALLEL,
-                        Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip"),
+                        GTCommonComponents.SINGLE_ENERGY_HATCH_ONLY,
                         GTMachineUtils.availableRecipeTypesTooltip(LASER_ENGRAVER_RECIPES));
                 t.tooltip(DEFAULT_ENV_REQUIREMENT);
             })

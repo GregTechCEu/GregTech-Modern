@@ -702,7 +702,7 @@ public class GTMultiMachines {
                         t.tooltip(Component.translatable("gui.gtceu.machine.miner.multi.description"));
                         t.tooltip(Component.translatable("gui.gtceu.machine.miner.multi.modes"));
                         t.tooltip(Component.translatable("gui.gtceu.machine.miner.multi.production"));
-                        t.tooltip(Component.translatable("gui.gtceu.machine.miner.fluid_usage", 8 - (tier - 5),
+                        t.tooltip(Component.translatable("gui.gtceu.machine.miner.fluid_usage", 13 - tier,
                                 DrillingFluid.getLocalizedName()));
                         t.tooltip(Component.translatable("machine.gtceu.miner.working_area_chunks",
                                 workingAreaChunks, workingAreaChunks));

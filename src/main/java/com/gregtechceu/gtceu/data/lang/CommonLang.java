@@ -64,7 +64,7 @@ public class CommonLang {
         provider.add("common.gtceu.bucket", "B");
         provider.add("common.gtceu.mb_per_tick", "mB/t");
         provider.add("common.gtceu.mb_per_second", "mB/s");
-        provider.add("common.gtceu.mb_per_hour", "mB/h");
+        provider.add("common.gtceu.mb_per_hour", "mB/hr");
 
         provider.add("common.gtceu.amperage", "A");
         provider.add("common.gtceu.eu", "EU");

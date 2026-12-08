@@ -93,7 +93,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                     MutableComponent text;
 
                     if (isSteam) {
-                        text = GTCommonComponents.euPerTick(EUt).withStyle(ChatFormatting.GREEN);
+                        text = GTCommonComponents.mbPerTick(EUt).withStyle(ChatFormatting.GREEN);
                     } else {
                         var voltage = recipeInfo.getLong("voltage");
                         float minAmperage = (float) EUt / voltage;

@@ -42,6 +42,8 @@ public final class GTCommonComponents {
                     .withStyle(TooltipHelper.RAINBOW_HSL_SLOW))
             .append(Component.translatable("gui.gtceu.machine.creative_tooltip.3"));
 
+    public static final Component SINGLE_ENERGY_HATCH_ONLY = Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip");
+
     // Common units and amount components
 
     public static MutableComponent formattedNumber(int value) {
@@ -73,7 +75,7 @@ public final class GTCommonComponents {
     }
 
     public static MutableComponent buckets(long amount) {
-        return FormattingUtil.prepend("common.gtceu.millibucket", FormattingUtil.formatNumbers(amount));
+        return FormattingUtil.prepend("common.gtceu.bucket", FormattingUtil.formatNumbers(amount));
     }
 
     public static MutableComponent mbPerTick(long amount) {
