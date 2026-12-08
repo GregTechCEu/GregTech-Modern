@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover;
 
+import brachy.modularui.widget.sizer.Unit;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
@@ -34,12 +35,16 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import brachy.modularui.ModularUI;
 import brachy.modularui.api.IPanelHandler;
+import brachy.modularui.drawable.ColorType;
+import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.SyncHandlers;
+import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
@@ -222,8 +227,20 @@ public class ComputerMonitorCover extends CoverBehavior
         return PlaceholderHandler.createPlaceholderEditorPanel(
                 coverDefinition.getId().getPath() + "." + data.getSide().getName(), createPlaceholderContext(),
                 codeSync, null, intervalSync, null, helpPanel, null)
-                .child(GTMuiWidgets.verticalPlayerInventory((index, slot) -> slot)
+                .child(Flow.row()
+                        .background(UITexture.builder()
+                                .location(ModularUI.id("gui/tab/tabs_left"))
+                                .imageSize(64, 84)
+                                .subAreaXYWH(32, 28, 29, 28)
+                                .adaptable(4, 4, 0, 4)
+                                .colorType(ColorType.DEFAULT)
+                                .build())
+                        .padding(4)
+                        .paddingRight(1)
+                        .coverChildren()
                         .verticalCenter()
-                        .left(-80));
+                        .rightRel(1f, 0, 0f)
+//                        .left(-80)
+                        .child(GTMuiWidgets.verticalPlayerInventory((index, slot) -> slot)));
     }
 }

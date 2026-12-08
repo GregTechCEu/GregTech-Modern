@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.placeholder.exceptions.UnexpectedBracketExcepti
 import com.gregtechceu.gtceu.api.placeholder.exceptions.UnknownPlaceholderException;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.client.renderer.monitor.IMonitorRenderer;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.widgets.textfield.CodeEditorWidget;
 import com.gregtechceu.gtceu.data.lang.LangHandler;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -29,7 +30,6 @@ import brachy.modularui.api.value.IStringValue;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.screen.viewport.GuiContext;
 import brachy.modularui.value.StringValue;
 import brachy.modularui.value.sync.*;
@@ -333,27 +333,34 @@ public class PlaceholderHandler {
                                         .langContext(ctx)
                                         .fullWidth()
                                         .heightRelOffset(1, -25)))
-                        .child(new ListWidget<>()
-                                .widthRel(.25f)
-                                .right(0)
-                                .paddingBottom(5)
-                                .excludeAreaInRecipeViewer()
+                        .child(Flow.col()
+                                .background(GTGuiTextures.DISPLAY_STEEL)
                                 .fullHeight()
-                                .children(GTRegistries.PLACEHOLDERS.values()
-                                        .stream()
-                                        .map(Placeholder::getName)
-                                        .sorted()
-                                        .map(s -> (IWidget) Flow.row()
-                                                .coverChildren()
-                                                .child(new TextWidget<>(s).center())
-                                                .tooltip(new RichTooltip()
-                                                        .addDrawableLines(LangHandler
+                                .width(96)
+//                                .widthRel(.25f)
+                                .right(4)
+                                .margin(4)
+                                .padding(1)
+                                // .paddingBottom(5)
+                                .child(new ListWidget<>()
+                                        .sizeRel(1f)
+                                        .showScrollShadows(false)
+                                        .name("placeholder.list")
+                                        .excludeAreaInRecipeViewer()
+                                        .children(GTRegistries.PLACEHOLDERS.values()
+                                                .stream()
+                                                .map(Placeholder::getName)
+                                                .sorted()
+                                                .<IWidget>map(s -> Flow.row()
+                                                        .coverChildren()
+                                                        .child(Text.str(s)
+                                                                .style(Text.WHITE)
+                                                                .asWidget().center())
+                                                        .tooltip(t -> t.addDrawableLines(LangHandler
                                                                 .getSingleOrMultiLang("gtceu.placeholder_info." + s)
-                                                                .stream()
-                                                                .map(Text::of)
-                                                                .map(key -> (IDrawable) key)
+                                                                .stream().<IDrawable>map(Text::of)
                                                                 .toList())))
-                                        .toList())));
+                                                .toList()))));
     }
 
     public static ModularPanel<?> createHelpPanel() {
@@ -365,7 +372,7 @@ public class PlaceholderHandler {
                 .size(500, 250)
                 .child(Flow.column()
                         .padding(5)
-                        .child(new TextWidget<>(Text.lang("gtceu.gui.central_monitor.text_module_help")))
+                        .child(Text.lang("gtceu.gui.central_monitor.text_module_help").asWidget())
                         .child(new CodeEditorWidget<>(LANG_DEFINITION)
                                 .padding(5)
                                 .widthRel(.95f)
