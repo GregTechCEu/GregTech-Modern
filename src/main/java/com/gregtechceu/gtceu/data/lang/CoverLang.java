@@ -70,8 +70,8 @@ public class CoverLang {
         provider.add("cover.gtceu.smart_item_filter.filtering_mode.sifter", "Sifter");
         provider.add("cover.gtceu.smart_item_filter.recipe_type", "Recipe Type");
         provider.addMultiLang("cover.gtceu.smart_item_filter.filtering_mode.description",
-                "Select Machine this Smart Filter will use for filtering.",
-                "It will automatically pick right portions of items for robotic arm.");
+                "Select machine recipes to filter by.",
+                "When in a robot arm, will automatically pull batches containing the number of items required for a recipe.");
 
         // Voiding
         provider.add("cover.gtceu.voiding.voiding_mode.void_any", "Void Matching");
@@ -181,7 +181,7 @@ public class CoverLang {
 
         provider.addMultiLang("cover.gtceu.advanced_energy_detector.invert_info",
                 "Toggle to invert the redstone logic",
-                "By default, redstone is emitted when less than the minimum EU, and stops emitting when greater than the max EU");
+                "By default, redstone is emitted when less than the minimum EU, and stops emitting when greater than the maximum EU");
 
         provider.add("cover.gtceu.advanced_energy_detector.invert.enabled", "Output: Inverted");
         provider.add("cover.gtceu.advanced_energy_detector.invert.disabled", "Output: Normal");

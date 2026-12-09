@@ -546,7 +546,7 @@ public class GTMachineUtils {
     public static MachineDefinition[] registerQuantumChests(GTRegistrate registrate, String name, int... tiers) {
         return registerTieredMachines(registrate, name,
                 (holder, tier) -> new QuantumChestMachine(holder, tier,
-                        tier == MAX ? Long.MAX_VALUE : 4_000_000 * (long) Math.pow(2, tier - 1)),
+                        QuantumChestMachine.getItemCapacity(tier)),
                 (tier, builder) -> builder.langValue(toEnglishName(name) + " " + LVT[tier])
                         .blockProp(BlockBehaviour.Properties::dynamicShape)
                         .rotationState(RotationState.ALL)
@@ -558,8 +558,7 @@ public class GTMachineUtils {
                         .tooltip(t -> {
                             t.tooltip(CHEST_TOOLTIP);
                             t.tooltip(Component.translatable("machine.gtceu.quantum_chest.tooltip"));
-                            t.tooltip(GTCommonComponents.Tooltips.itemCapacity(tier == MAX ? Long.MAX_VALUE :
-                                    4_000_000 * (long) Math.pow(2, tier - 1)));
+                            t.tooltip(GTCommonComponents.Tooltips.itemCapacity(QuantumChestMachine.getItemCapacity(tier)));
                         })
                         .register(),
                 tiers);

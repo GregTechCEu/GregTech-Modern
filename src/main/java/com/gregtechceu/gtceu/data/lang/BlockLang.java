@@ -21,7 +21,7 @@ public class BlockLang {
         provider.add("block.gtceu.wire_coil.tooltip.heat", "§cBase Heat Capacity: %s");
         provider.add("block.gtceu.wire_coil.tooltip.smelter", "Multi Smelter:");
         provider.add("block.gtceu.wire_coil.tooltip.parallel_smelter", "  §5Max Parallel: %s");
-        provider.add("block.gtceu.wire_coil.tooltip.energy_smelter", "  §aEnergy Usage: %s §8per recipe");
+        provider.add("block.gtceu.wire_coil.tooltip.energy_smelter", "  §aEnergy Usage: %s §rper recipe");
         provider.add("block.gtceu.wire_coil.tooltip.pyro", "Pyrolyse Oven:");
         provider.add("block.gtceu.wire_coil.tooltip.speed_pyro", "  §bProcessing Speed: %s§f%%");
         provider.add("block.gtceu.wire_coil.tooltip.cracking", "Cracking Unit:");
