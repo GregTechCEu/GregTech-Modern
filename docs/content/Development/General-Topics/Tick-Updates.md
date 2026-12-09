@@ -50,16 +50,16 @@ Lets look at how we implement it in `AutoOutputTrait` (used by e.g. the `Quantum
         if (getMachine().getOffsetTimer() % 5 == 0 && getItemOutputDirection() != null) {
             itemHandlers.forEach(this::exportItemToNearby);
         }
-        updateItemOutputSubscription(); // dont foget to check if it's still available
+        updateItemOutputSubscription(); // don't forget to check if it's still available
     }
     
     @Override
     public void onMachineLoad() {
         super.onMachineLoad();
         
-        // you cant check for adjacent inventories while chunk is loading, so lets defer it next tick.
+        // you can't check for adjacent inventories while chunk is loading, so let's defer it next tick.
         getMachine().scheduleForNextServerTick(this::updateItemOutputSubscription);
-        // add a listener to listen the changes of inner inventory. (for ex, if inventory not empty anymore, we may need to unpdate logic)
+        // add a listener to listen the changes of inner inventory. (for ex, if inventory not empty anymore, we may need to update logic)
         for (var handler : itemHandlers) {
             if (handler instanceof NotifiableItemStackHandler notifiable)
                 itemSubs.add(notifiable.addChangedListener(this::updateItemOutputSubscription));
@@ -72,7 +72,7 @@ Lets look at how we implement it in `AutoOutputTrait` (used by e.g. the `Quantum
             itemOutputSub.unsubscribe();
             itemOutputSub = null;
         }
-        itemSubs.forEach(ISubscription::unsubscribe); // we should mannually release it.
+        itemSubs.forEach(ISubscription::unsubscribe); // we should manually release it.
         itemSubs.clear();
         super.onMachineUnload();
     }

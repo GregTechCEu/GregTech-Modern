@@ -17,9 +17,9 @@ machine's `RecipeModifier`s, which are set on the machine definition with `.reci
  * change chance, etc
  *
  * @param machine the machine that is running the recipe
- * @param recipe  recipe from detected from GTRecipeType
+ * @param recipe  recipe to run found from search
  * @return a ModifierFunction that will be applied to the recipe.
- *         ModifierFunction.cancel(reason) -- this recipe is unavailable, with the reason shown to the player
+ *         ModifierFunction.cancel(reason) -- the recipe can not run due to this reason
  */
 ModifierFunction getModifier(MetaMachine machine, GTRecipe recipe);
 ```

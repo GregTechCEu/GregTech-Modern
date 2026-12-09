@@ -52,7 +52,7 @@ GTCEuStartupEvents.registry('gtceu:machine', event => {
 })
 ```
 
-Because of the way javascript indexing works, `.foo` and `["foo"]` are the same thing, so if the method is a builder method you can just keep chaining your functions afterward, since it's just a "normal" method, just called in a more specific way.
+Because of the way JavaScript indexing works, `.foo` and `["foo"]` are the same thing, so if the method is a builder method you can just keep chaining your functions afterward, since it's just a "normal" method, just called in a more specific way.
 
 ## Ambiguous Constructors
 This same problem can occur when trying to call a constructor.  
