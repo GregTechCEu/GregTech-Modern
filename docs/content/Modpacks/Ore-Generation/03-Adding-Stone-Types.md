@@ -70,7 +70,7 @@ const $Boolean = Java.loadClass('java.lang.Boolean')
 GTCEuStartupEvents.registry('gtceu:tag_prefix', event => {
     event.create('blockium', 'ore')
         .stateSupplier(() => Block.getBlock('my_mod:blockium').defaultBlockState().setValue(BlockProperties.LIT, $Boolean.TRUE)) // (1)
-        // ...
+        // other builder methods
 })
 ```
 

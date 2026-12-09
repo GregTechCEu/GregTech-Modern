@@ -36,7 +36,7 @@ Properties can be applied to a material to decide how they behave. An example of
 - `.blast(b => b.temp(...).blastStats(int EU/t, int duration))`
     - `int EU/t` -> Overrides the EBF's default behaviour for EU/t.
     - `int duration` -> Overrides the EBF's default behaviour for recipe durations.
-    - `.vacuumStats(int EU/t, int duration)` does the same for the Vacuum Freezer recipe of the hot ingot.
+    - `.vacuumStats(int EU/t, int duration)` -> Overrides the Vacuum Freezer's default behaviour for the hot ingot recipe.
 
 ## `Fluid Pipe Property`
 - `.fluidPipeProperties(int maxTemp, int throughput, boolean gasProof, boolean acidProof, boolean cryoProof, boolean plasmaProof)` -> this will create an fluid pipe from this material
