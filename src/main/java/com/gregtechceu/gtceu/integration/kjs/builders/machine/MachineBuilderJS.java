@@ -333,12 +333,12 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return tooltips(components.toArray(Component[]::new));
     }
 
-    public S tooltip(GTCustomTooltip tooltip) {
+    public S tooltip(GTCustomTooltip<ItemStack> tooltip) {
         internal.tooltip(tooltip);
         return getThis();
     }
 
-    public S tooltip(Consumer<GTCustomTooltip> tooltipOperator) {
+    public S tooltip(Consumer<GTCustomTooltip<ItemStack>> tooltipOperator) {
         internal.tooltip(tooltipOperator);
         return getThis();
     }

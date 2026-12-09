@@ -304,7 +304,7 @@ public class MachineLang {
         provider.add("machine.gtceu.large_boiler.info_tooltip",
                 "Max Temperature: %s, Steam Production: %s");
         provider.add("gui.gtceu.machine.large_boiler.efficiency", "Efficiency: %s");
-        provider.add("gui.gtceu.machine.large_boiler.temperature", "Temperature: %sK / %sK");
+        provider.add("gui.gtceu.machine.large_boiler.temperature", "Temperature: %s / %s");
         provider.add("gui.gtceu.machine.large_boiler.steam_output", "Steam Output: %s mB/t");
         provider.add("gui.gtceu.machine.large_boiler.throttle", "Throttle: %s");
         provider.add("gui.gtceu.machine.large_boiler.throttle.tooltip",

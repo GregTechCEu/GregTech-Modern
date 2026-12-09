@@ -104,7 +104,7 @@ public class MachineDefinition implements Supplier<MetaMachineBlock>, ItemLike {
     private final Map<Direction, VoxelShape> cache = new EnumMap<>(Direction.class);
     @Getter
     @Setter
-    private GTCustomTooltip tooltip;
+    private GTCustomTooltip<ItemStack> tooltip;
     @Getter
     @Setter
     private Supplier<BlockState> appearance;

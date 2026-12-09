@@ -15,14 +15,14 @@ import java.util.function.Consumer;
 
 public class TooltipBehavior implements IAddInformation {
 
-    private final GTCustomTooltip tooltip;
+    private final GTCustomTooltip<ItemStack> tooltip;
 
-    public TooltipBehavior(GTCustomTooltip tooltip) {
+    public TooltipBehavior(GTCustomTooltip<ItemStack> tooltip) {
         this.tooltip = tooltip;
     }
 
-    public TooltipBehavior(Consumer<GTCustomTooltip> tooltipConsumer) {
-        this.tooltip = new GTCustomTooltip();
+    public TooltipBehavior(Consumer<GTCustomTooltip<ItemStack>> tooltipConsumer) {
+        this.tooltip = new GTCustomTooltip<>();
         tooltipConsumer.accept(this.tooltip);
     }
 

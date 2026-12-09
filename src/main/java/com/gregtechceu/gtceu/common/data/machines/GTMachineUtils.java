@@ -833,7 +833,7 @@ public class GTMachineUtils {
                 .addTooltips(Component.translatable("multiblock.gtceu.predicate.tier_must_match", VNC[tier]));
     }
 
-    public static final GTCustomTooltip.TooltipEntry DEFAULT_ENV_REQUIREMENT = new GTCustomTooltip.TooltipEntry(
+    public static final GTCustomTooltip.TooltipEntry<ItemStack> DEFAULT_ENV_REQUIREMENT = new GTCustomTooltip.TooltipEntry<>(
             defaultEnvironmentRequirement(),
             s -> ConfigHolder.INSTANCE.gameplay.environmentalHazards);
 
@@ -853,7 +853,7 @@ public class GTMachineUtils {
         return environmentRequirement(GTMedicalConditions.CARBON_MONOXIDE_POISONING);
     }
 
-    public static final GTCustomTooltip.TooltipEntry TANK_TOOLTIP = new GTCustomTooltip.TooltipEntry(stack -> {
+    public static final GTCustomTooltip.TooltipEntry<ItemStack> TANK_TOOLTIP = new GTCustomTooltip.TooltipEntry<>(stack -> {
         String key = stack.getOrCreateTag().contains("stored") ? "stored" : "Fluid";
         FluidStack stored = FluidStack.loadFluidStackFromNBT(stack.getOrCreateTagElement(key));
         long storedAmount = stack.getOrCreateTag().getLong("storedAmount");
@@ -861,7 +861,7 @@ public class GTMachineUtils {
         return GTCommonComponents.Tooltips.fluidStored(stored.getFluid(), storedAmount);
     }, ItemStack::hasTag);
 
-    public static final GTCustomTooltip.TooltipEntry CHEST_TOOLTIP = new GTCustomTooltip.TooltipEntry(stack -> {
+    public static final GTCustomTooltip.TooltipEntry<ItemStack> CHEST_TOOLTIP = new GTCustomTooltip.TooltipEntry<>(stack -> {
         ItemStack itemStack = ItemStack.of(stack.getOrCreateTagElement("stored"));
         long storedAmount = stack.getOrCreateTag().getLong("storedAmount");
         return GTCommonComponents.Tooltips.itemStored(itemStack.getItem(), storedAmount);

@@ -172,7 +172,8 @@ public final class GTCommonComponents {
          */
         public static MutableComponent amperageUpTo(IO io, long amperage) {
             return Component.empty()
-                    .append(Component.translatable("common.gtceu.tooltip.amperage_up_to_" + io.lowercaseName).withStyle(ChatFormatting.YELLOW))
+                    .append(Component.translatable("common.gtceu.tooltip.amperage_up_to_" + io.lowercaseName)
+                            .withStyle(ChatFormatting.YELLOW))
                     .append(amps(amperage).withStyle(ChatFormatting.WHITE));
         }
 

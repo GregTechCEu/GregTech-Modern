@@ -128,7 +128,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     private final List<String> langTooltips = new ArrayList<>();
     @Getter
-    private GTCustomTooltip tooltip = new GTCustomTooltip();
+    private GTCustomTooltip<ItemStack> tooltip = new GTCustomTooltip<>();
 
     private RecipeModifier recipeModifier = new RecipeModifierList(GTRecipeModifiers.OC_NON_PERFECT);
     private boolean alwaysTryModifyRecipe;
@@ -532,12 +532,12 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return tooltips(components.toArray(Component[]::new));
     }
 
-    public SELF tooltip(GTCustomTooltip tooltip) {
+    public SELF tooltip(GTCustomTooltip<ItemStack> tooltip) {
         this.tooltip = tooltip;
         return getThis();
     }
 
-    public SELF tooltip(Consumer<GTCustomTooltip> tooltipOperator) {
+    public SELF tooltip(Consumer<GTCustomTooltip<ItemStack>> tooltipOperator) {
         tooltipOperator.accept(tooltip);
         return getThis();
     }
