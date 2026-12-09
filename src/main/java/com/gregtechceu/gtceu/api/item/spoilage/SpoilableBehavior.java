@@ -37,7 +37,7 @@ public class SpoilableBehavior {
     private final Function<ItemStack, Component> spoilsIntoTooltip;
     private final List<ItemLike> attachedTo = new ArrayList<>();
 
-    public static void init(IEventBus eventBus) {
+    public static void init() {
         if (!SpoilUtils.spoilageEnabled()) return;
 
         RegisterSpoilablesEvent event = new RegisterSpoilablesEvent(SpoilableBehavior::builder);
