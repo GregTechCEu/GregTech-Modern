@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
 import com.gregtechceu.gtceu.api.data.worldgen.ores.GeneratedVeinMetadata;
 import com.gregtechceu.gtceu.api.item.component.prospector.ProspectorMode;
+import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.GenericMapRenderer;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
@@ -37,9 +38,13 @@ import lombok.Getter;
 
 import java.awt.geom.Point2D;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.annotation.ParametersAreNonnullByDefault;
+
+import static com.gregtechceu.gtceu.integration.map.ftbchunks.veins.ore.OreVeinIcon.DEPLETED_BLEND;
+import static com.gregtechceu.gtceu.integration.map.ftbchunks.veins.ore.OreVeinIcon.DEPLETED_COLOR;
 
 /**
  * A map renderer for Journeymap, uses Journeymap's own tooltip rendering to fit existing theming better
@@ -48,6 +53,7 @@ public class JourneymapRenderer extends GenericMapRenderer {
 
     protected static final ResourceLocation STONE = ResourceLocation.withDefaultNamespace("block/stone");
     protected static final Map<Material, NativeImage> MATERIAL_ICONS = new HashMap<>();
+    protected static final Map<Material, NativeImage> MATERIAL_ICONS_DEPLETED = new HashMap<>();
 
     @Getter
     private static final Map<String, Overlay> markers = new Object2ObjectOpenHashMap<>();
@@ -95,6 +101,18 @@ public class JourneymapRenderer extends GenericMapRenderer {
         return true;
     }
 
+    private void updateMarker(MarkerOverlay marker) {
+        IClientAPI api = JourneyMapPlugin.getJmApi();
+        if (api.playerAccepts(GTCEu.MOD_ID, DisplayType.Image) && this.doShowLayer("ore_veins")) {
+            try {
+                api.show(marker);
+            } catch (Exception e) {
+                // It never actually throws anything...
+                GTCEu.LOGGER.error("Failed to enable marker with name {}", marker.getId(), e);
+            }
+        }
+    }
+
     @Override
     public boolean removeMarker(ResourceKey<Level> dim, String id) {
         Overlay marker = markers.remove(id);
@@ -137,19 +155,7 @@ public class JourneymapRenderer extends GenericMapRenderer {
 
         overlay.setDimension(dim);
         overlay.setLabel("")
-                .setTitle(OreRenderLayer.getTooltip(name, oreVein)
-                        .stream()
-                        .map(Component::getString)
-                        .reduce("",
-                                (s1, s2) -> {
-                                    if (s1.isEmpty()) {
-                                        return s2;
-                                    }
-                                    if (s2.isEmpty()) {
-                                        return s1;
-                                    }
-                                    return String.join("\n", s1, s2);
-                                }))
+                .setTitle(makeOverlayTitle(OreRenderLayer.getTooltip(name, oreVein)))
                 .setOverlayListener(new MarkerListener(() -> {
                     Material firstMaterial = oreVein.definition().veinGenerator().getAllMaterials().get(0);
                     int color = firstMaterial.getMaterialARGB();
@@ -158,6 +164,13 @@ public class JourneymapRenderer extends GenericMapRenderer {
                             null, center);
                 }, () -> {
                     oreVein.depleted(!oreVein.depleted());
+                    MapImage depletedImage = new MapImage(createOreImage(oreVein));
+                    depletedImage.centerAnchors()
+                            .setDisplayWidth(ConfigHolder.INSTANCE.compat.minimap.oreIconSize)
+                            .setDisplayHeight(ConfigHolder.INSTANCE.compat.minimap.oreIconSize);
+                    overlay.setTitle(makeOverlayTitle(OreRenderLayer.getTooltip(name, oreVein)));
+                    overlay.setIcon(depletedImage);
+                    updateMarker(overlay);
                 }, () -> {
                     Material firstMaterial = oreVein.definition().veinGenerator().getAllMaterials().get(0);
                     int color = firstMaterial.getMaterialARGB();
@@ -175,11 +188,14 @@ public class JourneymapRenderer extends GenericMapRenderer {
             // TODO figure out how to draw a block here instead in this case.
             return null;
         }
-        if (MATERIAL_ICONS.containsKey(material)) {
-            return MATERIAL_ICONS.get(material);
+        var icons = vein.depleted() ? MATERIAL_ICONS_DEPLETED : MATERIAL_ICONS;
+        if (icons.containsKey(material)) {
+            return icons.get(material);
         }
 
-        int materialABGR = GradientUtil.argbToAbgr(material.getMaterialARGB());
+        int materialARGB = material.getMaterialARGB();
+        if (vein.depleted()) materialARGB = RenderUtil.interpolateColor(materialARGB, DEPLETED_COLOR, DEPLETED_BLEND);
+        int materialABGR = GradientUtil.argbToAbgr(materialARGB);
 
         ResourceLocation layer1 = MaterialIconType.rawOre.getItemTexturePath(material.getMaterialIconSet(), true);
         TextureAtlasSprite baseTexture = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
@@ -201,7 +217,9 @@ public class JourneymapRenderer extends GenericMapRenderer {
             }
         }
         if (material.getMaterialSecondaryARGB() != -1) {
-            int materialSecondaryABGR = GradientUtil.argbToAbgr(material.getMaterialSecondaryARGB());
+            int materialSecondaryARGB = material.getMaterialSecondaryARGB();
+            if (vein.depleted()) materialSecondaryARGB = RenderUtil.interpolateColor(materialSecondaryARGB, DEPLETED_COLOR, DEPLETED_BLEND);
+            int materialSecondaryABGR = GradientUtil.argbToAbgr(materialSecondaryARGB);
             ResourceLocation layer2 = MaterialIconType.rawOre
                     .getItemTexturePath(material.getMaterialIconSet(), "secondary", true);
             if (layer2 == null) {
@@ -226,7 +244,7 @@ public class JourneymapRenderer extends GenericMapRenderer {
             return color;
         });
 
-        MATERIAL_ICONS.put(material, result);
+        icons.put(material, result);
         return result;
     }
 
@@ -255,18 +273,7 @@ public class JourneymapRenderer extends GenericMapRenderer {
 
         overlay.setDimension(dim);
         overlay.setLabel("")
-                .setTitle(FluidRenderLayer.getTooltip(name, vein)
-                        .stream()
-                        .map(Component::getString)
-                        .reduce("", (s1, s2) -> {
-                            if (s1.isEmpty()) {
-                                return s2;
-                            }
-                            if (s2.isEmpty()) {
-                                return s1;
-                            }
-                            return String.join("\n", s1, s2);
-                        }))
+                .setTitle(makeOverlayTitle(FluidRenderLayer.getTooltip(name, vein)))
                 .setOverlayListener(new MarkerListener(() -> {
                     WaypointManager.toggleWaypoint(FluidRenderLayer.getId(vein, pos), id, color, null, center);
                 }, () -> {
@@ -276,6 +283,20 @@ public class JourneymapRenderer extends GenericMapRenderer {
                 }));
 
         return overlay;
+    }
+
+    private static String makeOverlayTitle(List<Component> veinTooltip) {
+        return veinTooltip.stream()
+                .map(Component::getString)
+                .reduce("", (s1, s2) -> {
+                    if (s1.isEmpty()) {
+                        return s2;
+                    }
+                    if (s2.isEmpty()) {
+                        return s1;
+                    }
+                    return String.join("\n", s1, s2);
+                });
     }
 
     /**
