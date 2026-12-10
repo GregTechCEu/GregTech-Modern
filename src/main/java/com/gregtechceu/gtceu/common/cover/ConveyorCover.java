@@ -26,7 +26,6 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -364,7 +363,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
                     .coverChildrenHeight()
                     .widthRel(1.0f)
                     .child(GTMuiWidgets.createIOCycleButton(ioSync, false).left(0))
-                    .child(Text.comp(Component.translatable(IO.getTitle())).asWidget().verticalCenter().rightRel(0.f)));
+                    .child(Text.lang(IO.getTitle()).asWidget().verticalCenter().rightRel(0.f)));
             column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings));
         }
 

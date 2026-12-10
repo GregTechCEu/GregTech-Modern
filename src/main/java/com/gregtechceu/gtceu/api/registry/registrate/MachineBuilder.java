@@ -30,6 +30,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.lang.LangGenerationHandler;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.RenderType;
@@ -126,9 +127,8 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     private PartAbility[] abilities = new PartAbility[0];
 
     private final List<String> langTooltips = new ArrayList<>();
-    private final List<Component> tooltips = new ArrayList<>();
-    @Nullable
-    private BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+    @Getter
+    private GTCustomTooltip<ItemStack> tooltip = new GTCustomTooltip<>();
 
     private RecipeModifier recipeModifier = new RecipeModifierList(GTRecipeModifiers.OC_NON_PERFECT);
     private boolean alwaysTryModifyRecipe;
@@ -262,11 +262,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     public SELF itemColor(BiFunction<ItemStack, Integer, Integer> itemColor) {
         this.itemColor = itemColor;
-        return getThis();
-    }
-
-    public SELF tooltipBuilder(BiConsumer<ItemStack, List<Component>> tooltipBuilder) {
-        this.tooltipBuilder = tooltipBuilder;
         return getThis();
     }
 
@@ -537,33 +532,23 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return tooltips(components.toArray(Component[]::new));
     }
 
-    /**
-     * Adds extra tooltips to this machine item
-     *
-     * @param components The tooltip components to add.
-     */
-
-    public SELF tooltips(@Nullable Component... components) {
-        return tooltips(Arrays.asList(components));
-    }
-
-    /**
-     * Adds extra tooltips to this machine item
-     *
-     * @param components The tooltip components to add.
-     */
-    public SELF tooltips(List<? extends @Nullable Component> components) {
-        tooltips.addAll(components.stream().filter(Objects::nonNull).toList());
+    public SELF tooltip(GTCustomTooltip<ItemStack> tooltip) {
+        this.tooltip = tooltip;
         return getThis();
     }
 
-    public SELF conditionalTooltip(Component component, BooleanSupplier condition) {
-        return conditionalTooltip(component, condition.getAsBoolean());
+    public SELF tooltip(Consumer<GTCustomTooltip<ItemStack>> tooltipOperator) {
+        tooltipOperator.accept(tooltip);
+        return getThis();
     }
 
-    public SELF conditionalTooltip(Component component, boolean condition) {
-        if (condition)
-            tooltips.add(component);
+    /**
+     * Adds extra tooltips to this machine item
+     *
+     * @param components The tooltip components to add.
+     */
+    public SELF tooltips(@Nullable Component... components) {
+        this.tooltip.tooltips(components);
         return getThis();
     }
 
@@ -749,10 +734,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         definition.setTier(tier);
         definition.setRecipeOutputLimits(recipeOutputLimits);
         definition.setBlockEntityTypeSupplier(blockEntity::get);
-        definition.setTooltipBuilder((itemStack, components) -> {
-            components.addAll(tooltips);
-            if (tooltipBuilder != null) tooltipBuilder.accept(itemStack, components);
-        });
+        definition.setTooltip(tooltip);
         definition.setRecipeModifier(recipeModifier);
         definition.setAlwaysTryModifyRecipe(alwaysTryModifyRecipe);
         definition.setBeforeWorking(this.beforeWorking);

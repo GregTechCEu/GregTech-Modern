@@ -53,6 +53,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
+import static com.gregtechceu.gtceu.api.GTValues.MAX;
+
 public class QuantumChestMachine extends TieredMachine implements IControllable,
                                  IMuiMachine {
 
@@ -95,6 +97,10 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
         this.lockedItem = new CustomItemStackHandler();
         this.autoOutput = attachTrait(AutoOutputTrait.ofItems(cache));
         lockedItem.setOnContentsChanged(() -> syncDataHolder.markClientSyncFieldDirty("lockedItem"));
+    }
+
+    public static long getItemCapacity(int tier) {
+        return tier == MAX ? Long.MAX_VALUE : 4_000_000 * (long) Math.pow(2, tier - 1);
     }
 
     //////////////////////////////////////

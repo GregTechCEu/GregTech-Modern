@@ -115,7 +115,7 @@ public interface IElectricItem {
         if (canProvideChargeExternally() && player.isShiftKeyDown()) {
             if (!level.isClientSide) {
                 boolean isInDischargeMode = isInDischargeMode(itemStack);
-                String locale = "metaitem.electric.discharge_mode." + (isInDischargeMode ? "disabled" : "enabled");
+                String locale = "item.gtceu.electric.discharge_mode." + (isInDischargeMode ? "disabled" : "enabled");
                 player.displayClientMessage(Component.translatable(locale), true);
                 setInDischargeMode(itemStack, !isInDischargeMode);
             }
@@ -178,7 +178,7 @@ public interface IElectricItem {
         IElectricItem.addCurrentChargeTooltip(tooltipComponents, getCharge(), getMaxCharge(),
                 getTier(), canProvideChargeExternally());
         if (canProvideChargeExternally()) {
-            tooltipComponents.add(Component.translatable("item.electric.discharge_mode.tooltip"));
+            tooltipComponents.add(Component.translatable("item.gtceu.electric.discharge_mode.tooltip").withStyle(ChatFormatting.GRAY));
         }
     }
 
@@ -253,7 +253,7 @@ public interface IElectricItem {
                 maxChargeTimeComponent = Component.translatable("gui.hours",
                         FormattingUtil.formatNumbers(durationMax.toHours()));
             }
-            tooltip.add(Component.translatable("item.gtceu.battery.charge_detailed",
+            tooltip.add(Component.translatable("item.gtceu.electric.charge_detailed",
                     FormattingUtil.formatNumbers(currentCharge), FormattingUtil.formatNumbers(maxCharge),
                     GTValues.VNC[tier],
                     FormattingUtil.formatNumbers(currentChargeTime), maxChargeTimeComponent)

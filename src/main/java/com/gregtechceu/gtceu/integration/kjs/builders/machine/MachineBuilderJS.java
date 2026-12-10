@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
 import com.gregtechceu.gtceu.api.registry.registrate.MachineBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTResourceLocation;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -99,11 +100,6 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
 
     public S paintingColor(int paintingColor) {
         internal.paintingColor(paintingColor);
-        return getThis();
-    }
-
-    public S tooltipBuilder(BiConsumer<ItemStack, List<Component>> tooltipBuilder) {
-        internal.tooltipBuilder(tooltipBuilder);
         return getThis();
     }
 
@@ -337,33 +333,23 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return tooltips(components.toArray(Component[]::new));
     }
 
+    public S tooltip(GTCustomTooltip<ItemStack> tooltip) {
+        internal.tooltip(tooltip);
+        return getThis();
+    }
+
+    public S tooltip(Consumer<GTCustomTooltip<ItemStack>> tooltipOperator) {
+        internal.tooltip(tooltipOperator);
+        return getThis();
+    }
+
     /**
      * Adds extra tooltips to this machine item
      *
      * @param components The tooltip components to add.
      */
-
     public S tooltips(@Nullable Component... components) {
-        return tooltips(Arrays.asList(components));
-    }
-
-    /**
-     * Adds extra tooltips to this machine item
-     *
-     * @param components The tooltip components to add.
-     */
-    public S tooltips(List<? extends @Nullable Component> components) {
         internal.tooltips(components);
-        return getThis();
-    }
-
-    public S conditionalTooltip(Component component, BooleanSupplier condition) {
-        internal.conditionalTooltip(component, condition);
-        return getThis();
-    }
-
-    public S conditionalTooltip(Component component, boolean condition) {
-        internal.conditionalTooltip(component, condition);
         return getThis();
     }
 

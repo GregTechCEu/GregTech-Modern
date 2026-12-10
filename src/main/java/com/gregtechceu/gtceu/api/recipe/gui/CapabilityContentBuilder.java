@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.*;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
@@ -193,15 +194,13 @@ public interface CapabilityContentBuilder {
             else flow.child(maxEu.asWidget().name("max_eu"));
 
             var euText = Text
-                    .lang(io == IO.IN ? "gui.gtceu.recipe.eu" : "gui.gtceu.recipe.eu_inverted")
+                    .lang(io == IO.IN ? "gui.gtceu.recipe.eu_usage" : "gui.gtceu.recipe.eu_inverted")
                     .append(CommonComponents.SPACE)
                     .append(FormattingUtil.formattedEUt(minAmperage, eu.voltage(), false))
                     .withStyle(ChatFormatting.UNDERLINE);
 
             RichTooltip tooltip = new RichTooltip();
-            tooltip.addLine(
-                    FormattingUtil.prepend("common.gtceu.eu_per_tick", FormattingUtil.formatNumbers(eu.getTotalEU()))
-                            .withStyle(ChatFormatting.UNDERLINE));
+            tooltip.addLine(GTCommonComponents.euPerTick(eu.getTotalEU()).withStyle(ChatFormatting.UNDERLINE));
 
             if (euWidget != null) ((TextWidget<?>) euWidget).value(euText).tooltip(tooltip);
             else flow.child(euText.asWidget().tooltip(tooltip).marginBottom(1).name("eu"));

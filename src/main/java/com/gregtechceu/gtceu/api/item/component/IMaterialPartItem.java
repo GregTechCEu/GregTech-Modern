@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -86,7 +87,7 @@ public interface IMaterialPartItem extends IItemComponent, IDurabilityBar, IAddI
                         maxDurability));
         tooltipComponents
                 .add(Component.translatable("item.gtceu.turbine_rotor.tooltip.primary_material",
-                        material.getLocalizedName()));
+                        material.getLocalizedName().withStyle(ChatFormatting.YELLOW)));
     }
 
     @OnlyIn(Dist.CLIENT)

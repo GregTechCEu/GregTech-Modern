@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.misc.forge.SimpleThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.misc.forge.ThermalFluidHandlerItemStack;
 import com.gregtechceu.gtceu.client.TooltipsHandler;
 import com.gregtechceu.gtceu.utils.GTUtil;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
@@ -78,15 +77,15 @@ public class ThermalFluidStats implements IItemComponent, IComponentCapability, 
         if (stack.hasTag()) {
             FluidUtil.getFluidContained(stack).ifPresent(tank -> {
                 tooltipComponents
-                        .add(GTCommonComponents.fluidStored(tank));
+                        .add(GTCommonComponents.Tooltips.fluidStored(tank));
                 TooltipsHandler.appendFluidTooltips(tank, tooltipComponents::add, null);
             });
         } else {
-            tooltipComponents.add(GTCommonComponents.fluidStorageCapacity(capacity));
+            tooltipComponents.add(GTCommonComponents.Tooltips.fluidStorageCapacity(capacity));
         }
         if (GTUtil.isShiftDown()) {
             tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
-                    FormattingUtil.formatTemperature(maxFluidTemperature)));
+                    GTCommonComponents.temperature(maxFluidTemperature).withStyle(ChatFormatting.WHITE)));
             if (gasProof) tooltipComponents
                     .add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
             else tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof")

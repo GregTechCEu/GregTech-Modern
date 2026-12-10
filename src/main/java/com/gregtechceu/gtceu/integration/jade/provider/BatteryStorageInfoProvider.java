@@ -53,7 +53,7 @@ public class BatteryStorageInfoProvider extends MachineInfoProvider<BatteryBuffe
         CompoundTag container = data.getCompound("energy");
         long changed = container.getLong("changed"), stored = container.getLong("stored"),
                 capacity = container.getLong("capacity");
-        tooltip.add(FormattingUtil.prepend("common.gtceu.eu_per_sec",
+        tooltip.add(FormattingUtil.prepend("common.gtceu.eu_per_second",
                 FormattingUtil.formatNumbers(((double) changed) / 20.0)));
         if (changed > 0L) {
             tooltip.add(Component

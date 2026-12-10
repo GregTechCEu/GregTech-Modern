@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.utils;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IItemComponent;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
@@ -582,17 +583,21 @@ public class GTUtil {
     public static void appendHazardTooltips(Material material, List<Component> tooltipComponents) {
         if (!ConfigHolder.INSTANCE.gameplay.hazardsEnabled || !material.hasProperty(HAZARD)) return;
 
+        HazardProperty hazardProperty = material.getPropertyOrThrow(HAZARD);
+
         if (GTUtil.isShiftDown()) {
             tooltipComponents.add(Component.translatable("medical_condition.gtceu.tooltip.description").append(":")
                     .withStyle(ChatFormatting.BOLD, ChatFormatting.RED));
-            tooltipComponents.add(material.getProperty(HAZARD).condition.getTranslatableName());
+            tooltipComponents.add(hazardProperty.condition.getTranslatableName());
             tooltipComponents.add(Component.translatable("tooltip.gtceu.hazard_trigger.caused_by"));
-            tooltipComponents.add(material.getProperty(HAZARD).hazardTrigger.getTranslatableName());
+            tooltipComponents.add(hazardProperty.hazardTrigger.getTranslatableName());
             return;
         }
         tooltipComponents.add(
-                Component.translatable("medical_condition.gtceu.tooltip.description").append(CommonComponents.SPACE)
-                        .withStyle(ChatFormatting.BOLD, ChatFormatting.RED)
+                Component.empty()
+                        .append(Component.translatable("medical_condition.gtceu.tooltip.description")
+                                .withStyle(ChatFormatting.BOLD, ChatFormatting.RED))
+                        .append(CommonComponents.SPACE)
                         .append(GTCommonComponents.HOLD_SHIFT_FOR_INFO));
     }
 
@@ -658,9 +663,9 @@ public class GTUtil {
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
                     Component.translatable("enchantment.level." + (effect.getAmplifier() + 1))
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
-                    Component.literal(String.valueOf(effect.getDuration()))
+                    GTCommonComponents.formattedNumber(effect.getDuration())
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)),
-                    Component.literal(String.valueOf(100 * probability))
+                    GTCommonComponents.formattedNumber(100 * probability)
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN))));
         });
     }

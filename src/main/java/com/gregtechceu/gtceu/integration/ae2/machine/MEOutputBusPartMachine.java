@@ -130,10 +130,9 @@ public class MEOutputBusPartMachine extends MEBusPartMachine {
                                         .child(widget);
                                 var entry = list.get(index);
                                 return row
-                                        .child(Text.comp(Component
-                                                .literal(FormattingUtil.formatNumbers(entry.amount()) + "x")
+                                        .child(Text.str(FormattingUtil.formatNumbers(entry.amount()) + "x")
                                                 .append(CommonComponents.SPACE)
-                                                .append(entry.what().getDisplayName()))
+                                                .append(entry.what().getDisplayName())
                                                 .asWidget()
                                                 .width(140)
                                                 .marginLeft(3));

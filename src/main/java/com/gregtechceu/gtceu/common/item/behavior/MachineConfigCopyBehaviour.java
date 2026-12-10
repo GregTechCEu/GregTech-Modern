@@ -220,8 +220,8 @@ public class MachineConfigCopyBehaviour implements IInteractionItem, IAddInforma
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("item.gtceu.behavior.memory_card.tooltip.copy"));
-        tooltipComponents.add(Component.translatable("item.gtceu.behavior.memory_card.tooltip.paste"));
+        tooltipComponents.add(Component.translatable("item.gtceu.behavior.memory_card.tooltip.copy").withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(Component.translatable("item.gtceu.behavior.memory_card.tooltip.paste").withStyle(ChatFormatting.GRAY));
         CompoundTag data = stack.getTagElement(CONFIG_DATA);
         if (data == null) return;
         if (Screen.hasShiftDown()) {

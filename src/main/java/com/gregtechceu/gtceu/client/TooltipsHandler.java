@@ -49,6 +49,22 @@ public class TooltipsHandler {
                 tooltips.add(1, Component.literal(formula).withStyle(ChatFormatting.YELLOW));
             }
         }
+
+        // Make the advanced tooltips (durability, item registry name, nbt info) be displayed after the tooltips GT adds
+        Component advancedNBT = null;
+        Component advancedItemRegistryKey = null;
+        Component advancedDurability = null;
+
+        if (flag.isAdvanced()) {
+            if (stack.hasTag()) {
+                advancedNBT = tooltips.remove(tooltips.size() - 1);
+            }
+            advancedItemRegistryKey = tooltips.remove(tooltips.size() - 1);
+            if (stack.isDamaged()) {
+                advancedDurability = tooltips.remove(tooltips.size() - 1);
+            }
+        }
+
         if (stack.getItem() instanceof BucketItem bucket) {
             var fluid = bucket.getFluid();
             if (!(fluid instanceof EmptyFluid)) {
@@ -59,10 +75,13 @@ public class TooltipsHandler {
         }
 
         Either<Material, MaterialEntry> material = HazardProperty.getValidHazardMaterial(stack);
-        if (material == null) {
-            return;
+        if (material != null) {
+            GTUtil.appendHazardTooltips(material.map(UnaryOperator.identity(), MaterialEntry::material), tooltips);
         }
-        GTUtil.appendHazardTooltips(material.map(UnaryOperator.identity(), MaterialEntry::material), tooltips);
+
+        if (advancedDurability != null) tooltips.add(advancedDurability);
+        if (advancedItemRegistryKey != null) tooltips.add(advancedItemRegistryKey);
+        if (advancedNBT != null) tooltips.add(advancedNBT);
     }
 
     public static void appendFluidTooltips(FluidStack fluidStack, Consumer<Component> tooltips, TooltipFlag flag) {

@@ -24,6 +24,7 @@ import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.prospecting.SPacketProspectBedrockFluid;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -400,10 +401,10 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                         list.add(Component.translatable("item.gtceu.behavior.portable_scanner.bedrock_fluid.amount",
                                 Component.translatable(stack.getTranslationKey())
                                         .withStyle(ChatFormatting.GOLD),
-                                Component.translatable(String.valueOf(
-                                        veinData.getFluidYield(chunkX, chunkZ)))
+                                GTCommonComponents.formattedNumber(
+                                        veinData.getFluidYield(chunkX, chunkZ))
                                         .withStyle(ChatFormatting.GOLD),
-                                Component.translatable(String.valueOf(fluidPercent))
+                                GTCommonComponents.formattedNumber(fluidPercent)
                                         .withStyle(ChatFormatting.YELLOW)));
                     } else {
                         list.add(Component.translatable(
