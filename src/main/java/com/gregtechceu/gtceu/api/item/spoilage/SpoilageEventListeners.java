@@ -3,8 +3,8 @@ package com.gregtechceu.gtceu.api.item.spoilage;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
-
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -59,7 +59,6 @@ public class SpoilageEventListeners {
             SpoilUtils.updateEntity(entity);
         }
     }
-
 
     @SubscribeEvent
     public void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
