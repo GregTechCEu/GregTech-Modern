@@ -45,6 +45,9 @@ public class OreVeinIcon implements MapIcon {
     protected final Component name;
     protected final GeneratedVeinMetadata veinMetadata;
 
+    public static final int DEPLETED_COLOR = 0xFF222222;
+    public static final float DEPLETED_BLEND = 0.875f;
+
     public OreVeinIcon(Component name, GeneratedVeinMetadata veinMetadata) {
         this.name = name;
         this.veinMetadata = veinMetadata;
@@ -162,8 +165,9 @@ public class OreVeinIcon implements MapIcon {
 
         var iconSize = ConfigHolder.INSTANCE.compat.minimap.oreIconSize;
         var material = getMaterial();
-        var color = material == null ? 0xFFFFFFFF : material.getMaterialARGB();
-        var colors = RenderUtil.floats(color);
+        int color = material == null ? 0xFFFFFFFF : material.getMaterialARGB();
+        if (veinMetadata.depleted()) color = RenderUtil.interpolateColor(color, DEPLETED_COLOR, DEPLETED_BLEND);
+        float[] colors = RenderUtil.floats(color);
         RenderSystem.setShaderColor(1, 1, 1, 1);
 
         MaterialIconSet iconSet = material == null ? MaterialIconSet.METALLIC : material.getMaterialIconSet();
@@ -176,7 +180,8 @@ public class OreVeinIcon implements MapIcon {
 
         oreTexture = MaterialIconType.rawOre.getItemTexturePath(iconSet, "secondary", true);
         if (oreTexture != null) {
-            var materialSecondaryARGB = material == null ? 0xFFFFFFFF : material.getMaterialSecondaryARGB();
+            int materialSecondaryARGB = material == null ? 0xFFFFFFFF : material.getMaterialSecondaryARGB();
+            if (veinMetadata.depleted()) color = RenderUtil.interpolateColor(materialSecondaryARGB, DEPLETED_COLOR, DEPLETED_BLEND);
             colors = RenderUtil.floats(materialSecondaryARGB);
             var oreSprite = Minecraft.getInstance()
                     .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
