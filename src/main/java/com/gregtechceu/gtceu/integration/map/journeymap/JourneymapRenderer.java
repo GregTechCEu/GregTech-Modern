@@ -101,18 +101,6 @@ public class JourneymapRenderer extends GenericMapRenderer {
         return true;
     }
 
-    private void updateMarker(MarkerOverlay marker) {
-        IClientAPI api = JourneyMapPlugin.getJmApi();
-        if (api.playerAccepts(GTCEu.MOD_ID, DisplayType.Image) && this.doShowLayer("ore_veins")) {
-            try {
-                api.show(marker);
-            } catch (Exception e) {
-                // It never actually throws anything...
-                GTCEu.LOGGER.error("Failed to enable marker with name {}", marker.getId(), e);
-            }
-        }
-    }
-
     @Override
     public boolean removeMarker(ResourceKey<Level> dim, String id) {
         Overlay marker = markers.remove(id);
@@ -164,13 +152,9 @@ public class JourneymapRenderer extends GenericMapRenderer {
                             null, center);
                 }, () -> {
                     oreVein.depleted(!oreVein.depleted());
-                    MapImage depletedImage = new MapImage(createOreImage(oreVein));
-                    depletedImage.centerAnchors()
-                            .setDisplayWidth(ConfigHolder.INSTANCE.compat.minimap.oreIconSize)
-                            .setDisplayHeight(ConfigHolder.INSTANCE.compat.minimap.oreIconSize);
-                    overlay.setTitle(makeOverlayTitle(OreRenderLayer.getTooltip(name, oreVein)));
-                    overlay.setIcon(depletedImage);
-                    updateMarker(overlay);
+                    removeMarker(dim, id);
+                    addMarker(name, dim, oreVein, id);
+                    overlay.setOverlayListener(null);
                 }, () -> {
                     Material firstMaterial = oreVein.definition().veinGenerator().getAllMaterials().get(0);
                     int color = firstMaterial.getMaterialARGB();
