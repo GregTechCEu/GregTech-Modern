@@ -1,8 +1,9 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
+import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -11,19 +12,25 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = GTCEu.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 @ApiStatus.Internal
 public class SpoilageEventListeners {
+
+    public static void init(IEventBus eventBus) {
+        if (!SpoilUtils.spoilageEnabled()) return;
+        eventBus.register(SpoilageEventListeners.class);
+        MinecraftForge.EVENT_BUS.register(SpoilageEventListeners.class);
+    }
 
     @SubscribeEvent
     public static void addSpoilageTooltips(ItemTooltipEvent event) {
@@ -51,6 +58,11 @@ public class SpoilageEventListeners {
             // process spoilage updates for all loaded entities
             SpoilUtils.updateEntity(entity);
         }
+    }
+
+    @SubscribeEvent
+    public void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
+        event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 
     @SubscribeEvent

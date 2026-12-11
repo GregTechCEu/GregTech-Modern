@@ -16,9 +16,9 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.IndicatorGenerators;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerators;
-import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilableBehavior;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilageEventListeners;
 import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
 import com.gregtechceu.gtceu.api.mui.factory.MachineUIFactory;
 import com.gregtechceu.gtceu.api.mui.modular_item.ModularArmorUIFactory;
@@ -117,6 +117,7 @@ public class CommonProxy {
         GTCommandArguments.init(eventBus);
         GTMobEffects.init(eventBus);
         GTParticleTypes.init(eventBus);
+        SpoilageEventListeners.init(eventBus);
 
         eventBus.addListener(AlloyBlastPropertyAddition::addAlloyBlastProperties);
     }
@@ -175,7 +176,7 @@ public class CommonProxy {
         CustomBlockRotations.init();
         SyncedKeyMappings.init();
         MachineOwner.init();
-        SpoilableBehavior.init(FMLJavaModLoadingContext.get().getModEventBus());
+        SpoilableBehavior.init();
 
         FusionReactorMachine.registerFusionTier(GTValues.LuV, " (MKI)");
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, " (MKII)");
@@ -236,11 +237,6 @@ public class CommonProxy {
         // Freeze Material Registry before processing Items, Blocks, and Fluids
         GTRegistries.MATERIALS.freeze();
         /* End Material Registration */
-    }
-
-    @SubscribeEvent
-    public void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
-        event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 
     @SubscribeEvent
