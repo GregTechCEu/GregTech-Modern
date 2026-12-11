@@ -122,12 +122,13 @@ public class ModularArmorLang {
         provider.add("module.gtceu.advanced_jetpack.description",
                 "Provides thrust for %1$s EU/t, or %2$s EU/t while sprinting. Sprint during Creative Flight for 2.4x speed (requires a battery module).");
         provider.add("module.gtceu.sensor", "Explosion Reporting Module (%s)");
-        provider.add("module.gtceu.sensor.message", "%s exploded at (%d, %d, %d)");
+        provider.add("module.gtceu.sensor.message", "%s exploded at (%s)");
         provider.add("module.gtceu.sensor.description",
                 "Reports machine explosions (for machines placed by the player)");
         provider.add("module.gtceu.wireless_charger", "Quantum Charger (%s)");
         provider.add("module.gtceu.wireless_charger.description",
                 "Links armor to a Battery Buffer or Power Substation across any distance and dimension (up to %s, configurable 1-16A). Right-click to link to storage.");
+        provider.add("module.gtceu.wireless_charger.linked", "Charger Linked");
         provider.add("module.gtceu.creative_flight", "Creative Flight Module");
         provider.add("module.gtceu.creative_flight.description",
                 "Uses %s EU/t to fly, can be used with thrusters for extra movement speed.");

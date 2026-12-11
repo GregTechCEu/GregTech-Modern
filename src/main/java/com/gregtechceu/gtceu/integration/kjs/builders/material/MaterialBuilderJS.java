@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -22,9 +22,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import dev.latvian.mods.kubejs.client.LangEventJS;
 import dev.latvian.mods.kubejs.typings.Info;
 import dev.latvian.mods.kubejs.typings.Param;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 
 @SuppressWarnings("unused")
@@ -32,6 +34,7 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
 
     private final Material.Builder internal;
     private @Nullable String langValue = null;
+    private final Map<TagPrefix, String> langOverrides = new Object2ObjectOpenHashMap<>();
 
     public MaterialBuilderJS(ResourceLocation id) {
         super(id);
@@ -742,10 +745,20 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
         return this;
     }
 
+    public MaterialBuilderJS langOverride(TagPrefix prefix, String englishLang) {
+        langOverrides.put(prefix, englishLang);
+        return this;
+    }
+
     @Override
     public void generateLang(LangEventJS lang) {
-        lang.add(id.toLanguageKey("material"),
-                langValue != null ? langValue : FormattingUtil.toEnglishName(id.getPath()));
+        lang.add(value.getUnlocalizedName(), langValue != null ? langValue : FormattingUtil.toEnglishName(id.getPath()));
+
+        for (var entry : langOverrides.entrySet()) {
+            var key = String.format("item.%s.%s", value.getResourceLocation().getNamespace(),
+                    entry.getKey().idPattern().formatted(value.getResourceLocation().getPath()));
+            lang.add(key, entry.getValue());
+        }
     }
 
     @Override

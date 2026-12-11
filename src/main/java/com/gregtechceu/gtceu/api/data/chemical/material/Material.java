@@ -18,8 +18,9 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.item.tool.MaterialToolTier;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.data.lang.LangGenerationHandler;
 import com.gregtechceu.gtceu.utils.GTMath;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -35,6 +36,7 @@ import com.google.common.collect.ImmutableList;
 import dev.latvian.mods.rhino.util.HideFromJS;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -47,7 +49,6 @@ import java.util.*;
 import java.util.function.UnaryOperator;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey.HAZARD;
-import static com.gregtechceu.gtceu.utils.FormattingUtil.toEnglishName;
 
 public final class Material implements Comparable<Material> {
 
@@ -155,11 +156,6 @@ public final class Material implements Comparable<Material> {
 
     public String getName() {
         return materialInfo.resourceLocation.getPath();
-    }
-
-    @ApiStatus.Internal
-    public String getDefaultTranslation() {
-        return materialInfo.overriddenName != null ? materialInfo.overriddenName : toEnglishName(getName());
     }
 
     public String getModid() {
@@ -505,10 +501,6 @@ public final class Material implements Comparable<Material> {
         return prop == null ? 0 : prop.getBlastTemperature();
     }
 
-    public String toCamelCaseString() {
-        return FormattingUtil.lowerUnderscoreToUpperCamel(getName());
-    }
-
     @NotNull
     public ResourceLocation getResourceLocation() {
         return materialInfo.resourceLocation;
@@ -642,6 +634,7 @@ public final class Material implements Comparable<Material> {
         private final MaterialFlags flags;
 
         private Set<TagPrefix> ignoredTagPrefixes = null;
+        private String langValue;
         private final List<TagKey<Item>> itemTags = new ArrayList<>();
 
         /*
@@ -651,6 +644,7 @@ public final class Material implements Comparable<Material> {
         private boolean formatFormula = true;
 
         private List<DeferredMaterialStack> compositionSupplier = new ArrayList<>();
+        private final Map<TagPrefix, String> langOverrides = new Object2ObjectOpenHashMap<>();
 
         /**
          * Constructs a {@link Material}. This Builder replaces the old constructors, and
@@ -662,6 +656,7 @@ public final class Material implements Comparable<Material> {
          */
         public Builder(ResourceLocation resourceLocation) {
             this.id = resourceLocation;
+            this.langValue = FormattingUtil.toEnglishName(id.getPath());
             String name = resourceLocation.getPath();
             if (name.charAt(name.length() - 1) == '_')
                 throw new IllegalArgumentException("Material name cannot end with a '_'!");
@@ -674,7 +669,7 @@ public final class Material implements Comparable<Material> {
          * @param name Set the material's (US english) localized name to this value
          */
         public Builder langValue(String name) {
-            materialInfo.setOverriddenName(name);
+            langValue = name;
             return this;
         }
 
@@ -1897,6 +1892,15 @@ public final class Material implements Comparable<Material> {
         }
 
         /**
+         * A custom English lang value which overrides the default tag prefix lang for this material.
+         * Generated during your addon's datagen with key {@code item.<mod_id>.<item_id>}
+         */
+        public Builder langOverride(TagPrefix prefix, String englishLang) {
+            langOverrides.put(prefix, englishLang);
+            return this;
+        }
+
+        /**
          * Verify the passed information and finalize the Material.
          *
          * @return The finalized Material.
@@ -1918,6 +1922,17 @@ public final class Material implements Comparable<Material> {
             if (ignoredTagPrefixes != null) {
                 ignoredTagPrefixes.forEach(p -> p.setIgnored(mat));
             }
+
+            LangGenerationHandler.forNamespace(id.getNamespace()).add(provider -> {
+                provider.add(mat.getUnlocalizedName(), langValue);
+
+                for (var entry : langOverrides.entrySet()) {
+                    var key = String.format("item.%s.%s", mat.getResourceLocation().getNamespace(),
+                            entry.getKey().idPattern().formatted(mat.getResourceLocation().getPath()));
+                    provider.add(key, entry.getValue());
+                }
+            });
+
             return mat;
         }
 
@@ -1938,10 +1953,6 @@ public final class Material implements Comparable<Material> {
          * Required.
          */
         private final ResourceLocation resourceLocation;
-
-        @Setter
-        @Getter
-        private String overriddenName;
 
         /**
          * The colors of this Material.

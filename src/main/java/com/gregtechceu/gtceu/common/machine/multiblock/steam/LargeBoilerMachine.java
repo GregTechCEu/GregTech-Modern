@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -235,19 +236,20 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IMu
 
         widgets.add(Text.dynamic(() -> {
             if (!isFormed.getBoolValue()) return Component.empty();
-            return Component.translatable("gtceu.multiblock.large_boiler.temperature",
-                    currentTemperature.getIntValue() + 274, maxTemperature.getIntValue() + 274);
+            return Component.translatable("gui.gtceu.machine.large_boiler.temperature",
+                    GTCommonComponents.temperature(currentTemperature.getIntValue() + 274),
+                    GTCommonComponents.temperature(maxTemperature.getIntValue() + 274));
         })
                 .asWidget()
                 .setEnabledIf((w) -> isFormed.getBoolValue()));
         widgets.add(Text.dynamic(() -> {
             if (!isFormed.getBoolValue()) return Component.empty();
-            return Component.translatable("gtceu.multiblock.large_boiler.steam_output",
+            return Component.translatable("gui.gtceu.machine.large_boiler.steam_output",
                     steamGenerated.getIntValue() / TICKS_PER_STEAM_GENERATION);
         })
                 .asWidget()
                 .setEnabledIf((w) -> isFormed.getBoolValue()));
-        widgets.add(Text.of(Component.translatable("gtceu.multiblock.large_boiler.throttle_modify"))
+        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.large_boiler.throttle_modify"))
                 .asWidget().setEnabledIf((w) -> isFormed.getBoolValue()));
         widgets.add(createIntInputWithButtons(throttle)
                 .setEnabledIf((w) -> isFormed.getBoolValue()));
