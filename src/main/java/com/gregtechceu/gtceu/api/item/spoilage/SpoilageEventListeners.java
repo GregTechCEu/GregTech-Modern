@@ -28,7 +28,7 @@ public class SpoilageEventListeners {
 
     public static void init(IEventBus eventBus) {
         if (!SpoilUtils.spoilageEnabled()) return;
-        eventBus.register(SpoilageEventListeners.class);
+        eventBus.addListener(SpoilageEventListeners::addSpoilTransferModifier);
         NeoForge.EVENT_BUS.register(SpoilageEventListeners.class);
     }
 
@@ -57,8 +57,7 @@ public class SpoilageEventListeners {
         }
     }
 
-    @SubscribeEvent
-    public void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
+    private static void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
         event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 
