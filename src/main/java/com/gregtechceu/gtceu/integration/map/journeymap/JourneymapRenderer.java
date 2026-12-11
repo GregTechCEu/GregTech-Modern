@@ -158,7 +158,7 @@ public class JourneymapRenderer extends GenericMapRenderer {
                 }, () -> {
                     Material firstMaterial = oreVein.definition().veinGenerator().getAllMaterials().get(0);
                     int color = firstMaterial.getMaterialARGB();
-                    WaypointManager.toggleWaypoint(OreRenderLayer.getId(oreVein), id, color,
+                    WaypointManager.toggleWaypoint(OreRenderLayer.getId(oreVein), name.getString(), color,
                             null, center);
                 }));
 
