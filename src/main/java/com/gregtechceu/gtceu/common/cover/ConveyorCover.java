@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common.cover;
 
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
@@ -42,8 +41,8 @@ import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.*;
 import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -363,7 +362,8 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
             ParentWidget<?> throughputInput = GTMuiWidgets.createIntInputWithButtons(transferRate, () -> 1, () -> maxItemTransferRate);
             throughputInput.visitChildren(w -> {
                 if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
-                textFieldWidget.tooltip(r -> r.addLine(Component.translatable("gui.gtceu.conveyor.transfer_rate").withStyle(ChatFormatting.GRAY)));
+                textFieldWidget
+                        .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.conveyor.transfer_rate").withStyle(ChatFormatting.GRAY)));
                 return true;
             });
 

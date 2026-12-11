@@ -9,11 +9,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-
 public class AutoMaintenanceHatchPartMachine extends MaintenanceHatchPartMachine {
 
     public AutoMaintenanceHatchPartMachine(BlockEntityCreationInfo info) {
