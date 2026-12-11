@@ -34,7 +34,12 @@ jobs:
         if: steps.filter.outputs.code == 'true'
         id: gametest
         continue-on-error: true
-        run: ./gradlew runGameTestServer
+        shell: bash
+        run: |
+          ./gradlew runGameTestServer | tee gametest.log
+          if ! grep -qE 'All [0-9]+ required tests passed' gametest.log; then
+            exit 1
+          fi
       - name: Update “Tests Passed” / “Tests Failed” labels
         if: steps.filter.outputs.code == 'true' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@v7
