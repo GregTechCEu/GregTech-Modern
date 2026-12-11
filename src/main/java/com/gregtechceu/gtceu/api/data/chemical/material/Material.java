@@ -129,6 +129,11 @@ public final class Material implements Comparable<Material> {
         return materialInfo.getComponentList();
     }
 
+    public Material setComponents(MaterialStack... components) {
+        this.materialInfo.setResolvedComponentList(ImmutableList.copyOf(components));
+        return this;
+    }
+
     private Material(@NotNull MaterialInfo materialInfo, @NotNull MaterialProperties properties,
                      @NotNull MaterialFlags flags) {
         this.materialInfo = materialInfo;

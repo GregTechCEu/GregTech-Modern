@@ -39,6 +39,12 @@ public class MultiblockMachineBuilderJS extends MachineBuilderJS<MultiblockMachi
         return getThis();
     }
 
+    public MultiblockMachineBuilderJS pattern(String structureName,
+                                              Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+        getInternal().pattern(structureName, pattern);
+        return getThis();
+    }
+
     public MultiblockMachineBuilderJS allowFlip(boolean allowFlip) {
         getInternal().allowFlip(allowFlip);
         return getThis();

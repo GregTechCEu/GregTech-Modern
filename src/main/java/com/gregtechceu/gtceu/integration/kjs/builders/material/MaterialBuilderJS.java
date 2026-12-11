@@ -405,6 +405,29 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
         return this;
     }
 
+    @Info(value = """
+            Add a `PolymerProperty` to this Material.
+            Will automatically add a `DustProperty` to this Material if it does not already have one.
+            """,
+          params = {
+                  @Param(name = "harvestLevel",
+                         value = """
+                                 The Harvest Level of this block for Mining.
+                                 If this Material also has a `ToolProperty`, this value will
+                                 also be used to determine the tool's Mining level.
+                                 If this Material already had a Harvest Level defined, it will be overridden.
+                                 """),
+                  @Param(name = "burnTime",
+                         value = """
+                                 The Burn Time (in ticks) of this Material as a Furnace Fuel.
+                                 If this Material already had a Burn Time defined, it will be overridden.
+                                 """)
+          })
+    public MaterialBuilderJS polymer(int harvestLevel, int burnTime) {
+        internal.polymer(harvestLevel, burnTime);
+        return this;
+    }
+
     public MaterialBuilderJS burnTime(int burnTime) {
         internal.burnTime(burnTime);
         return this;
@@ -519,6 +542,11 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
         return this;
     }
 
+    public MaterialBuilderJS formula(String formula, boolean withFormatting) {
+        internal.formula(formula, withFormatting);
+        return this;
+    }
+
     @Info("""
             Replaced the old toolStats methods which took many parameters.
             Use `ToolProperty.Builder` instead to create a Tool Property.
@@ -535,6 +563,22 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
 
     public MaterialBuilderJS blastTemp(int temp) {
         internal.blast(temp);
+        return this;
+    }
+
+    public MaterialBuilderJS blastTemp(int temp, BlastProperty.GasTier gasTier) {
+        internal.blastTemp(temp, gasTier);
+        return this;
+    }
+
+    public MaterialBuilderJS blastTemp(int temp, BlastProperty.GasTier gasTier, int eutOverride) {
+        internal.blastTemp(temp, gasTier, eutOverride);
+        return this;
+    }
+
+    public MaterialBuilderJS blastTemp(int temp, BlastProperty.GasTier gasTier, int eutOverride,
+                                       int durationOverride) {
+        internal.blastTemp(temp, gasTier, eutOverride, durationOverride);
         return this;
     }
 

@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -32,6 +33,7 @@ import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateLangProvider;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import dev.latvian.mods.kubejs.client.LangEventJS;
 import dev.latvian.mods.kubejs.generator.AssetJsonGenerator;
@@ -363,6 +365,11 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
+    public S modelProperty(Property<?> property) {
+        internal.modelProperty(property);
+        return getThis();
+    }
+
     public <T extends Comparable<T>> S modelProperty(Property<T> property,
                                                      @Nullable T defaultValue) {
         internal.modelProperty(property, defaultValue);
@@ -411,6 +418,11 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
         return getThis();
     }
 
+    public S recipeModifier(RecipeModifier recipeModifier, boolean alwaysTryModifyRecipe) {
+        internal.recipeModifier(recipeModifier, alwaysTryModifyRecipe);
+        return getThis();
+    }
+
     public S alwaysTryModifyRecipe(boolean alwaysTryModifyRecipe) {
         internal.alwaysTryModifyRecipe(alwaysTryModifyRecipe);
         return getThis();
@@ -418,6 +430,17 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
 
     public S recipeModifiers(RecipeModifier... recipeModifiers) {
         internal.recipeModifiers(recipeModifiers);
+        return getThis();
+    }
+
+    public S recipeModifiers(boolean alwaysTryModifyRecipe, RecipeModifier... recipeModifiers) {
+        internal.recipeModifiers(alwaysTryModifyRecipe, recipeModifiers);
+        return getThis();
+    }
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public S onBlockEntityRegister(NonNullConsumer<BlockEntityType<?>> onBlockEntityRegister) {
+        ((MachineBuilder) internal).onBlockEntityRegister((NonNullConsumer) onBlockEntityRegister);
         return getThis();
     }
 
