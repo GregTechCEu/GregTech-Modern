@@ -181,7 +181,8 @@ public class OreVeinIcon implements MapIcon {
         oreTexture = MaterialIconType.rawOre.getItemTexturePath(iconSet, "secondary", true);
         if (oreTexture != null) {
             int materialSecondaryARGB = material == null ? 0xFFFFFFFF : material.getMaterialSecondaryARGB();
-            if (veinMetadata.depleted()) color = RenderUtil.interpolateColor(materialSecondaryARGB, DEPLETED_COLOR, DEPLETED_BLEND);
+            if (veinMetadata.depleted())
+                materialSecondaryARGB = RenderUtil.interpolateColor(materialSecondaryARGB, DEPLETED_COLOR, DEPLETED_BLEND);
             colors = RenderUtil.floats(materialSecondaryARGB);
             var oreSprite = Minecraft.getInstance()
                     .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
