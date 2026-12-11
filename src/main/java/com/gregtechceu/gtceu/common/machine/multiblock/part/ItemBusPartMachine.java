@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.utils.Alignment;
@@ -269,21 +271,23 @@ public class ItemBusPartMachine extends TieredIOPartMachine
                                 })
                                 .accessibility(inventory.handlerIO.support(IO.IN), true)));
 
+        Flow filterRow = Flow.row().width(Math.max(rowSize, 9) * 18).coverChildrenHeight().childPadding(2);
+        GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings,
+                s -> s.tooltip(r -> r.addLine(Text.lang("gui.gtceu.item_bus.output_filter_slot")
+                        .withStyle(ChatFormatting.GRAY))));
+
         if (io == IO.OUT) {
             if (getInventorySize(tier) == 1) {
                 mainWidget.child(grid.center());
-                Flow filterRow = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
-                GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings);
                 mainWidget.child(filterRow.bottomRel(0).horizontalCenter());
                 return;
             }
-            Flow filterRow = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
             mainWidget.child(Flow.col()
                     .coverChildren()
                     .center()
                     .crossAxisAlignment(Alignment.CrossAxis.CENTER)
                     .child(grid)
-                    .child(GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings)));
+                    .child(filterRow));
         } else {
             mainWidget.child(grid.center());
         }

@@ -223,9 +223,15 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
                                 .coverChildren()
                                 .child(GTMuiWidgets.createAutoOutputFluidButton(autoOutput))
                                 .child(GTMuiWidgets.createToggleButton(this::isLocked, this::setLocked,
-                                        GTGuiTextures.BUTTON_LOCK, "gui.gtceu.fluid_locking"))
+                                        GTGuiTextures.BUTTON_LOCK, "gui.gtceu.fluid_locking")
+                                        .tooltipDynamic(r -> {
+                                            r.addLine(Text.lang("gui.gtceu.fluid_locking.info").withStyle(ChatFormatting.GRAY));
+                                        }))
                                 .child(GTMuiWidgets.createToggleButton(this::isVoiding, this::setVoiding,
-                                        GTGuiTextures.BUTTON_VOID, "gui.gtceu.fluid_voiding")))
+                                        GTGuiTextures.BUTTON_VOID, "gui.gtceu.fluid_voiding")
+                                        .tooltipDynamic(r -> {
+                                            r.addLine(Text.lang("gui.gtceu.fluid_voiding.info").withStyle(ChatFormatting.GRAY));
+                                        })))
                         .child(Flow.column()
                                 .margin(68, 0, 23, 0)
                                 .coverChildren()
@@ -242,7 +248,13 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     protected IWidget createPhantomLockedFluidSlot(PanelSyncManager syncManager) {
         syncManager.syncValue("locked_fluid_slot",
                 new FluidSlotSyncHandler(lockedFluid).controlsAmount(false).phantom(true));
-        return new FluidSlot().syncHandler("locked_fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
+        return new FluidSlot()
+                .syncHandler("locked_fluid_slot", 0)
+                .background(GTGuiTextures.FLUID_SLOT)
+                .tooltipDynamic(t -> {
+                    t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid"));
+                    t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid_info").withStyle(ChatFormatting.GRAY));
+                });
     }
 
     protected class FluidCache extends MachineTrait implements IFluidHandler {

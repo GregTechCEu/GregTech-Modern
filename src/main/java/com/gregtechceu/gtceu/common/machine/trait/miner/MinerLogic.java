@@ -521,7 +521,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
      *
      * @return {@code true} if the coordinates are invalid, else false
      */
-    private boolean checkCoordinatesInvalid() {
+    public boolean checkCoordinatesInvalid() {
         return x == Integer.MAX_VALUE && y == Integer.MAX_VALUE && z == Integer.MAX_VALUE;
     }
 
@@ -678,16 +678,16 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
+    public BlockPos getStartPos() {
+        return new BlockPos(startX, startY, startZ);
+    }
+
+    public BlockPos getCurrentPos() {
+        return new BlockPos(x, y, z);
+    }
+
     @Override
     public boolean hasCustomProgressLine() {
         return true;
-    }
-
-    @Nullable
-    @Override
-    public Component getCustomProgressLine() {
-        return Component.translatable("gui.gtceu.machine.miner.progress",
-                blocksToMineOriginalCount - blocksToMine.size(),
-                blocksToMineOriginalCount);
     }
 }
