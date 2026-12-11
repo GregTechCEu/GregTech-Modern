@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanel;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 
@@ -10,6 +11,15 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
+
+import brachy.modularui.factory.PosGuiData;
+import brachy.modularui.screen.UISettings;
+import brachy.modularui.utils.Alignment;
+import brachy.modularui.value.sync.FluidSlotSyncHandler;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.slot.FluidSlot;
 
 import java.util.Collections;
 
@@ -50,6 +60,22 @@ public class ReservoirHatchPartMachine extends FluidHatchPartMachine {
             waterTank.refillWater();
             updateTankSubscription();
         }
+    }
+
+    @Override
+    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager, UISettings settings) {
+        mainWidget.child(Flow.col()
+                .width(MachineUIPanel.DEFAULT_CONTENT_WIDTH)
+                .height(MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
+                .mainAxisAlignment(Alignment.MainAxis.CENTER)
+                .childPadding(4)
+                .child(Flow.row()
+                        .childPadding(2)
+                        .coverChildren()
+                        .child(new FluidSlot()
+                                .name("regularFluid")
+                                .syncHandler(new FluidSlotSyncHandler(tank.getStorages()[0])
+                                        .canFillSlot(io.support(IO.IN))))));
     }
 
     // By returning false here, we don't allow shift-clicking

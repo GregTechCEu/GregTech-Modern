@@ -3,8 +3,7 @@ package com.gregtechceu.gtceu.common.machine.electric;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.IWorkable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
-import com.gregtechceu.gtceu.api.cover.filter.Filter;
-import com.gregtechceu.gtceu.api.cover.filter.Filters;
+import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
@@ -13,15 +12,13 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHan
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -39,7 +36,6 @@ import brachy.modularui.value.sync.SyncHandlers;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -63,7 +59,7 @@ public class ItemCollectorMachine extends TieredEnergyMachine
     protected final NotifiableItemStackHandler output;
 
     @SaveField
-    protected final CustomItemStackHandler filterInventory;
+    protected final FilterHandler<ItemStack> filterHandler;
 
     @Nullable
     protected TickableSubscription collectionSubs;
@@ -104,20 +100,13 @@ public class ItemCollectorMachine extends TieredEnergyMachine
         this.inventorySize = INVENTORY_SIZES[Mth.clamp(getTier(), 0, INVENTORY_SIZES.length - 1)];
         this.energyPerTick = (long) BASE_EU_CONSUMPTION * (1L << (tier - 1));
         this.output = attachTrait(new NotifiableItemStackHandler(inventorySize, IO.BOTH, IO.OUT));
-        this.filterInventory = createFilterItemHandler();
+        this.filterHandler = new FilterHandler<>(this, ItemStack.class);
         environmentalExplosionTrait.setEnableEnvironmentalExplosions(false);
         this.autoOutput = attachTrait(AutoOutputTrait.ofItems(output));
         maxRange = (int) Math.pow(2, tier + 2);
         range = maxRange;
 
         attachPersistentTrait("batterySlot", new BatterySlotTrait(energyContainer));
-    }
-
-    protected CustomItemStackHandler createFilterItemHandler() {
-        var handler = new CustomItemStackHandler();
-        handler.setFilter(
-                item -> item.is(GTItems.ITEM_FILTER.asItem()) || item.is(GTItems.TAG_FILTER.asItem()));
-        return handler;
     }
 
     @Override
@@ -174,15 +163,12 @@ public class ItemCollectorMachine extends TieredEnergyMachine
     }
 
     public void moveItemsInRange() {
-        Filter<ItemStack> filter = null;
-        if (!filterInventory.getStackInSlot(0).isEmpty())
-            filter = Filters.loadItemFilter(filterInventory.getStackInSlot(0));
         BlockPos centerPos = getBlockPos().above();
 
         List<ItemEntity> itemEntities = getLevel().getEntitiesOfClass(ItemEntity.class, Objects.requireNonNull(aabb));
         for (ItemEntity itemEntity : itemEntities) {
             if (!itemEntity.isAlive()) continue;
-            if (filter != null && !filter.test(itemEntity.getItem())) continue;
+            if (filterHandler.isFilterPresent() && !filterHandler.test(itemEntity.getItem())) continue;
             double distX = (centerPos.getX() + 0.5) - itemEntity.position().x;
             double distZ = (centerPos.getZ() + 0.5) - itemEntity.position().z;
             double dist = Math.sqrt(Math.pow(distX, 2) + Math.pow(distZ, 2));
@@ -266,6 +252,31 @@ public class ItemCollectorMachine extends TieredEnergyMachine
                             UISettings settings) {
         var outputItemGrid = GTMuiWidgets.createGrid(output.getSize(), (int) Math.sqrt(output.getSize()), true, 'i');
 
+        Flow rangeRow = Flow.row()
+                .coverChildren()
+                .childPadding(2)
+                .horizontalCenter()
+                .child(new TextWidget<>(Text.lang("gui.gtceu.machine.item_collector.range")))
+                .child(new TextFieldWidget()
+                        .setNumbers(1, maxRange)
+                        .value(SyncHandlers.intNumber(this::getRange, this::setRange)));
+
+        Flow mainRow = Flow.row()
+                .horizontalCenter()
+                .coverChildren()
+                .margin(2, 3)
+                .childPadding(3)
+                .child(GTMuiMachineUtil.createSlotGroupFromInventory(output.storage,
+                        "output_item_inv", output.getSize(), 'i', slot -> {
+                            slot.getSlot().accessibility(false, true);
+                            return slot;
+                        },
+                        syncManager, outputItemGrid))
+                .padding(4, 0);
+
+        GTMuiWidgets.createFilterRow(mainRow, filterHandler, guiData, syncManager, settings, s -> s
+                .tooltip(r -> r.addLine(Text.lang("gui.gtceu.machine.item_collector.filter_slot").withStyle(ChatFormatting.GRAY))));
+
         mainWidget
                 .name("content")
                 .coverChildren()
@@ -273,29 +284,7 @@ public class ItemCollectorMachine extends TieredEnergyMachine
                         .coverChildren()
                         .margin(0, 3)
                         .childPadding(2)
-                        .child(Flow.row()
-                                .coverChildren()
-                                .childPadding(2)
-                                .horizontalCenter()
-                                .child(new TextWidget<>(Text.lang("gui.gtceu.machine.item_collector.range")))
-                                .child(new TextFieldWidget()
-                                        .setNumbers(1, maxRange)
-                                        .value(SyncHandlers.intNumber(this::getRange, this::setRange))))
-                        .child(Flow.row()
-                                .name("mainRow")
-                                .horizontalCenter()
-                                .coverChildren()
-                                .margin(2, 3)
-                                .childPadding(3)
-                                .child(new ItemSlot()
-                                        .slot(filterInventory, 0)
-                                        .background(GTGuiTextures.SLOT, GTGuiTextures.FILTER_SLOT_OVERLAY))
-                                .child(GTMuiMachineUtil.createSlotGroupFromInventory(output.storage,
-                                        "output_item_inv", output.getSize(), 'i', slot -> {
-                                            slot.getSlot().accessibility(false, true);
-                                            return slot;
-                                        },
-                                        syncManager, outputItemGrid))
-                                .padding(4, 0)));
+                        .child(rangeRow)
+                        .child(mainRow));
     }
 }

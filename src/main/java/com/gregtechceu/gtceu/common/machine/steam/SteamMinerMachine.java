@@ -12,7 +12,9 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHan
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.ExhaustVentMachineTrait;
+import com.gregtechceu.gtceu.common.machine.trait.miner.MinerLogic;
 import com.gregtechceu.gtceu.common.machine.trait.miner.SteamMinerLogic;
+import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
@@ -22,7 +24,6 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
@@ -32,6 +33,9 @@ import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.utils.Alignment;
+import brachy.modularui.utils.serialization.network.ByteBufAdapters;
+import brachy.modularui.value.sync.BooleanSyncValue;
+import brachy.modularui.value.sync.GenericSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
@@ -43,7 +47,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -152,14 +155,35 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
     @Override
     public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
                             UISettings settings) {
-        IntSyncValue startX = new IntSyncValue(() -> getRecipeLogic().getStartX()).allowC2S();
-        IntSyncValue startY = new IntSyncValue(() -> getRecipeLogic().getStartY()).allowC2S();
-        IntSyncValue startZ = new IntSyncValue(() -> getRecipeLogic().getStartZ()).allowC2S();
-        IntSyncValue mineX = new IntSyncValue(() -> getRecipeLogic().getMineX()).allowC2S();
-        IntSyncValue mineY = new IntSyncValue(() -> getRecipeLogic().getMineY()).allowC2S();
-        IntSyncValue mineZ = new IntSyncValue(() -> getRecipeLogic().getMineZ()).allowC2S();
-        IntSyncValue workingArea = new IntSyncValue(() -> IMiner.getWorkingArea(getRecipeLogic().getCurrentRadius()))
-                .allowC2S();
+        MinerLogic logic = getRecipeLogic();
+
+        GenericSyncValue<BlockPos> startPos = GenericSyncValue.builder(BlockPos.class)
+                .getter(() -> logic.checkCoordinatesInvalid() ? BlockPos.ZERO : logic.getStartPos())
+                .adapter(ByteBufAdapters.BLOCKPOS)
+                .build();
+
+        GenericSyncValue<BlockPos> currentPos = GenericSyncValue.builder(BlockPos.class)
+                .getter(() -> logic.checkCoordinatesInvalid() ? BlockPos.ZERO : logic.getCurrentPos())
+                .adapter(ByteBufAdapters.BLOCKPOS)
+                .build();
+
+        BooleanSyncValue isWorking = new BooleanSyncValue(logic::isWorking);
+        BooleanSyncValue isDone = new BooleanSyncValue(logic::isDone);
+        BooleanSyncValue needsPower = new BooleanSyncValue(() -> !drainInput(true));
+        BooleanSyncValue inventoryFull = new BooleanSyncValue(logic::isInventoryFull);
+        IntSyncValue workingArea = new IntSyncValue(() -> IMiner.getWorkingArea(getRecipeLogic().getCurrentRadius()));
+        IntSyncValue mineProgress = new IntSyncValue(() -> getRecipeLogic().getProgress());
+        IntSyncValue totalMine = new IntSyncValue(() -> getRecipeLogic().getMaxProgress());
+
+        syncManager.syncValue("startPos", startPos);
+        syncManager.syncValue("currentPos", currentPos);
+        syncManager.syncValue("isWorking", isWorking);
+        syncManager.syncValue("isDone", isDone);
+        syncManager.syncValue("needsPower", needsPower);
+        syncManager.syncValue("inventoryFull", inventoryFull);
+        syncManager.syncValue("workingArea", workingArea);
+        syncManager.syncValue("mineProgress", mineProgress);
+        syncManager.syncValue("totalMine", totalMine);
 
         ListWidget<?, ?> textList = new ListWidget<>()
                 .heightRel(1.0f)
@@ -167,43 +191,28 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
                 .coverChildrenWidth()
                 .crossAxisAlignment(Alignment.CrossAxis.START)
                 .childSeparator(IIcon.EMPTY_2PX)
-                .child(Text
-                        .dynamic(() -> Objects.requireNonNull(
-                                getRecipeLogic().getCustomProgressLine().copy().withStyle(ChatFormatting.WHITE)))
+                .themeOverride(GTGuiTheme.MULTIBLOCK_DISPLAY.getId())
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.progress",
+                        mineProgress.getIntValue(), totalMine.getIntValue())).asWidget())
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.start_position",
+                        startPos.getValue().toShortString())).asWidget())
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.current_position",
+                        currentPos.getValue().toShortString())).asWidget())
+                .child(Text.dynamic(() -> Component.translatable("machine.gtceu.miner.working_area",
+                        workingArea.getIntValue(), workingArea.getIntValue()))
                         .asWidget())
-                .child(Text.dynamic(
-                        () -> Component
-                                .translatable("gui.gtceu.machine.miner.x", startX.getIntValue(), mineX.getIntValue())
-                                .withStyle(ChatFormatting.WHITE))
-                        .asWidget())
-                .child(Text.dynamic(
-                        () -> Component
-                                .translatable("gui.gtceu.machine.miner.y", startY.getIntValue(), mineY.getIntValue())
-                                .withStyle(ChatFormatting.WHITE))
-                        .asWidget())
-                .child(Text.dynamic(
-                        () -> Component
-                                .translatable("gui.gtceu.machine.miner.z", startZ.getIntValue(), mineZ.getIntValue())
-                                .withStyle(ChatFormatting.WHITE))
-                        .asWidget())
-                .child(Text
-                        .dynamic(() -> Component.translatable("machine.gtceu.miner.working_area",
-                                workingArea.getIntValue(), workingArea.getIntValue()).withStyle(ChatFormatting.WHITE))
-                        .asWidget())
-                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.done")
-                        .setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN))).asWidget()
-                        .setEnabledIf(w -> getRecipeLogic().isDone()))
-                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.working")
-                        .setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD))).asWidget()
-                        .setEnabledIf(w -> getRecipeLogic().isWorking()))
-                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.work_paused")).asWidget()
+                .child(Text.lang("gui.gtceu.machine.miner.done").withStyle(ChatFormatting.GREEN).asWidget()
+                        .setEnabledIf(w -> isDone.getValue()))
+                .child(Text.lang("gui.gtceu.machine.miner.working").withStyle(ChatFormatting.GOLD).asWidget()
+                        .setEnabledIf(w -> isWorking.getValue()))
+                .child(Text.lang("gui.gtceu.machine.work_paused").asWidget()
                         .setEnabledIf(w -> !isWorkingEnabled()))
-                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.invfull")
-                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))).asWidget()
-                        .setEnabledIf(w -> getRecipeLogic().isInventoryFull()))
-                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.needspower")
-                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))).asWidget()
-                        .setEnabledIf(w -> !drainInput(true)));
+                .child(Text.lang("gui.gtceu.machine.miner.invfull")
+                        .withStyle(ChatFormatting.RED).asWidget()
+                        .setEnabledIf(w -> inventoryFull.getValue()))
+                .child(Text.lang("gui.gtceu.machine.steam_miner.needs_steam")
+                        .withStyle(ChatFormatting.RED).asWidget()
+                        .setEnabledIf(w -> needsPower.getValue()));
 
         mainWidget
                 .name("content")

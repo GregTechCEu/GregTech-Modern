@@ -574,17 +574,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         return false;
     }
 
-    /**
-     * Show the customized progress line instead of the regular duration progress time in the machine display.
-     * <p>
-     * Must override and return {@code true} in {@link #hasCustomProgressLine()}.
-     *
-     * @return the customized progress line
-     */
-    public @Nullable Component getCustomProgressLine() {
-        return null;
-    }
-
     public void onRecipeFinish() {
         getRLMachine().afterWorking();
         if (lastRecipe != null) {

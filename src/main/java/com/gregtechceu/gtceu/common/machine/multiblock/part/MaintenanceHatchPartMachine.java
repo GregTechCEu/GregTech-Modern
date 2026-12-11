@@ -447,7 +447,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                     Component.translatable("gui.gtceu.machine.maintenance.fixed"))))
                     .child(Flow.row()
                             .coverChildren()
-                            .children(Stream.iterate(Byte.valueOf("0"), i -> i < 6, i -> ++i)
+                            .children(Stream.iterate((byte) 0, i -> i < 6, i -> ++i)
                                     .filter(i -> ((getMaintenanceProblems() >> i) & 1) == 0)
                                     .map(GTUtil::getMaintenanceText)
                                     .map(i -> new IDrawable.DrawableWidget(new ItemDrawable(i.getFirst())))
@@ -483,14 +483,18 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                                                 () -> MAX_DURATION_MULTIPLIER)
                                         .setDefaultNumber(1)
                                         .value(durationSyncValue)
-                                        .addTooltipElement(Text.dynamic(() -> getDurationMultiplier() == 1.0 ?
-                                                Component.translatable(
-                                                        "gui.gtceu.machine.maintenance.configurable_duration.unchanged_description") :
-                                                Component.translatable(
-                                                        "gui.gtceu.machine.maintenance.configurable_duration.changed_description")))))
+                                        .tooltipDynamic(r -> {
+                                            if (getDurationMultiplier() == 1.0) {
+                                                r.addLine(Text
+                                                        .lang("gui.gtceu.machine.maintenance.configurable_duration.unchanged_description"));
+                                            } else {
+                                                r.addLine(
+                                                        Text.lang("gui.gtceu.machine.maintenance.configurable_duration.changed_description",
+                                                                getDurationMultiplier()));
+                                            }
+                                        })))
                         .child(new TextWidget<>(Text.dynamic(() -> Component.translatable(
-                                "gui.gtceu.machine.maintenance.configurable_time",
-                                timeMultiplierSyncValue.getValue())))
+                                "gui.gtceu.machine.maintenance.configurable_time", timeMultiplierSyncValue.getValue())))
                                 .leftRel(0)))
                 .child(Flow.row()
                         .leftRel(0.5f)

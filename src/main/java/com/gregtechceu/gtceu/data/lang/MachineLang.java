@@ -55,15 +55,23 @@ public class MachineLang {
 
         provider.add("gui.gtceu.fluid_locking.enabled", "Fluid Locking Enabled");
         provider.add("gui.gtceu.fluid_locking.disabled", "Fluid Locking Disabled");
+        provider.add("gui.gtceu.fluid_locking.info", "Locks this tank to a specific fluid.");
+        provider.add("gui.gtceu.fluid_locking.selected_fluid", "Locked Fluid");
+        provider.add("gui.gtceu.fluid_locking.selected_fluid_info", "The fluid this tank is locked to.");
 
         provider.add("gui.gtceu.fluid_voiding.enabled", "Fluid Voiding Enabled");
         provider.add("gui.gtceu.fluid_voiding.disabled", "Fluid Voiding Disabled");
+        provider.add("gui.gtceu.fluid_voiding.info", "Voids excess fluid when this tank is at capacity.");
 
         provider.add("gui.gtceu.item_locking.enabled", "Item Locking Enabled");
         provider.add("gui.gtceu.item_locking.disabled", "Item Locking Disabled");
+        provider.add("gui.gtceu.item_locking.info", "Locks this tank to a specific item.");
+        provider.add("gui.gtceu.item_locking.selected_item", "Locked Item");
+        provider.add("gui.gtceu.item_locking.selected_item_info", "The item this tank is locked to.");
 
         provider.add("gui.gtceu.item_voiding.enabled", "Item Voiding Enabled");
         provider.add("gui.gtceu.item_voiding.disabled", "Item Voiding Disabled");
+        provider.add("gui.gtceu.item_voiding.info", "Voids excess items when this storage is at capacity.");
 
         // EIO style gui
 
@@ -159,6 +167,7 @@ public class MachineLang {
         provider.add("machine.gtceu.item_collector.gui.collect_range",
                 "Collect within an area of %sx%s blocks");
         provider.add("gui.gtceu.machine.item_collector.range", "Range:");
+        provider.add("gui.gtceu.machine.item_collector.filter_slot", "Filters the items which are picked up.");
 
         // Fisher
         provider.add("machine.gtceu.fisher.tooltip", "Costs string to fish. Consumes one string each time.");
@@ -188,21 +197,13 @@ public class MachineLang {
 
         /// Miners (& Large Miners)
 
-        provider.addMultiLang("gui.gtceu.machine.large_miner.silk_touch.enabled",
-                "Silk Touch Enabled: Click to Disable.",
-                "Switching requires an idle machine.");
-        provider.addMultiLang("gui.gtceu.machine.large_miner.silk_touch.disabled",
-                "Silk Touch Disabled: Click to Enable.",
-                "Switching requires an idle machine.");
-        provider.addMultiLang("gui.gtceu.machine.large_miner.chunk_mode.enabled",
-                "Chunk Mode Enabled: Click to Disable.",
-                "Switching requires an idle machine.");
-        provider.addMultiLang("gui.gtceu.machine.large_miner.chunk_mode.disabled",
-                "Chunk Mode Disabled: Click to Enable.",
-                "Switching requires an idle machine.");
+        provider.add("gui.gtceu.machine.large_miner.silk_touch.enabled", "Silk Touch Enabled");
+        provider.add("gui.gtceu.machine.large_miner.silk_touch.disabled", "Silk Touch Disabled");
+        provider.add("gui.gtceu.machine.large_miner.chunk_mode.enabled", "Chunk-Aligned Mode Enabled");
+        provider.add("gui.gtceu.machine.large_miner.chunk_mode.disabled", "Chunk-Aligned Mode Disabled");
 
-        provider.add("machine.gtceu.large_miner.chunk_mode", "Chunk Mode");
-        provider.add("machine.gtceu.large_miner.silk_touch", "Silk Touch Mode");
+        provider.add("gui.gtceu.machine.large_miner.requires_idle", "Switching requires an idle machine.");
+
         provider.add("machine.gtceu.miner.working_area", "§bWorking Area: §f%sx%s");
         provider.add("machine.gtceu.miner.working_area_chunks", "§bWorking Area: §f%sx%s Chunks");
         provider.add("machine.gtceu.miner.working_area_max", "§bMax Working Area: §f%sx%s");
@@ -217,16 +218,18 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.miner.fluid_usage", "Uses §f%s mB/t §rof §f%s§r, doubled per overclock.");
         provider.add("gui.gtceu.machine.miner.multi.description",
                 "A multiblock mining machine that covers a large area and produces huge quantity of ore.");
-        provider.add("gui.gtceu.machine.miner.x", "sX: %s, mX: %s");
-        provider.add("gui.gtceu.machine.miner.y", "sY: %s, mY: %s");
-        provider.add("gui.gtceu.machine.miner.z", "sZ: %s, mZ: %s");
+
+        provider.add("gui.gtceu.machine.miner.start_position", "Start Position: %s");
+        provider.add("gui.gtceu.machine.miner.current_position", "Current Position: %s");
+        provider.add("gui.gtceu.machine.miner.end_position", "End Position: %s");
+
         provider.add("gui.gtceu.machine.miner.progress", "Progress: %s/%s");
-        provider.add("gui.gtceu.machine.large_miner.done", "Done!");
-        provider.add("gui.gtceu.machine.large_miner.working", "Working...");
-        provider.add("gui.gtceu.machine.large_miner.invfull", "Inventory Full!");
-        provider.add("gui.gtceu.machine.large_miner.needspower", "Needs Power!");
+        provider.add("gui.gtceu.machine.miner.done", "Done!");
+        provider.add("gui.gtceu.machine.miner.working", "Working...");
+        provider.add("gui.gtceu.machine.miner.invfull", "Inventory Full!");
+        provider.add("gui.gtceu.machine.miner.needs_power", "Needs Power!");
         provider.add("gui.gtceu.machine.large_miner.vent", "Venting Blocked!");
-        provider.add("gui.gtceu.machine.large_miner.steam", "Needs Steam!");
+        provider.add("gui.gtceu.machine.steam_miner.needs_steam", "Needs Steam!");
         provider.add("gui.gtceu.machine.large_miner.error_radius", "Cannot change radius while working!");
         provider.add("gui.gtceu.machine.large_miner.needsfluid", "Needs Drilling Fluid");
 
@@ -257,14 +260,15 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.creative_energy.sink", "Sink");
         provider.add("gui.gtceu.machine.creative_energy.source", "Source");
         provider.add("gui.gtceu.machine.creative_computation.average", "Average Requested CWUt: %s");
-        provider.add("gui.gtceu.machine.creative_computation.max_usage", "Max CWU/tick: %s");
+        provider.add("gui.gtceu.machine.creative_computation.max_usage", "Max CWU/tick");
         provider.add("gui.gtceu.machine.creative.activity.on", "Active");
         provider.add("gui.gtceu.machine.creative.activity.off", "Not active");
 
         /// Fisher
-        provider.addMultiLang("gui.gtceu.machine.fisher.fisher_mode",
-                "Toggle junk items",
-                "Having this disabled costs 2 string per operation");
+        provider.addMultiLang("gui.gtceu.machine.fisher.toggle_junk",
+                "Toggle Junk Items",
+                "§7By default, the Fisher will sometimes collect junk items.",
+                "§7Disabling junk costs 2 string per operation.");
 
         /// Drums
         provider.add("machine.gtceu.drum.enable_output", "Will drain Fluid to downward adjacent Tanks");
@@ -510,11 +514,11 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.maintenance.configurable_duration.changed_description",
                 "Recipes will run with %fx duration, applied before overclocking.");
         provider.add("gui.gtceu.machine.maintenance.configurable_duration.modify", "Modify Duration:");
-        provider.add("gui.gtceu.machine.maintenance.configurable_time", "Time: %fx");
+        provider.add("gui.gtceu.machine.maintenance.configurable_time", "Time between maintenance: %sx");
         provider.add("gui.gtceu.machine.maintenance.configurable_time.unchanged_description",
                 "Maintenance problems will occur at normal rate. Change configuration to update.");
         provider.add("gui.gtceu.machine.maintenance.configurable_time.changed_description",
-                "Maintenance problems will occur at %fx the normal rate.");
+                "Maintenance problems will occur at %sx the normal rate.");
 
         // Muffler Hatch
         provider.addMultiLang("machine.gtceu.muffler_hatch.tooltip", "Recovers waste from machines",
@@ -530,8 +534,11 @@ public class MachineLang {
         // Item/Fluid Hatches
         provider.add("machine.gtceu.item_bus.import.tooltip", "Item Input for Multiblocks");
         provider.add("machine.gtceu.item_bus.export.tooltip", "Item Output for Multiblocks");
+        provider.add("gui.gtceu.item_bus.output_filter_slot", "Filters the items which may be output into this bus.");
+
         provider.add("machine.gtceu.fluid_hatch.import.tooltip", "Fluid Input for Multiblocks");
         provider.add("machine.gtceu.fluid_hatch.export.tooltip", "Fluid Output for Multiblocks");
+        provider.add("gui.gtceu.fluid_hatch.output_filter_slot", "Filters the fluids which may be output into this hatch.");
 
         /// ME linked machines
 
@@ -555,10 +562,10 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.0",
                 "Shares inserted items with all patterns within buffer!");
         provider.add("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.1",
-                "Allows powerful automation by storing catalysts");
+                "Allows powerful automation by storing catalysts.");
         provider.add("gui.gtceu.machine.pattern_buffer.shared_tank.title", "Shared Tank Inventory");
         provider.add("gui.gtceu.machine.pattern_buffer.shared_tank.desc.0",
-                "Shares inserted fluids/gasses/etc. with all patterns within buffer!");
+                "Shares inserted fluids with all patterns within buffer!");
         provider.add("gui.gtceu.machine.pattern_buffer.rename", "Rename Pattern Buffer");
         provider.add("gui.gtceu.machine.pattern_buffer.refund", "Return Stored Contents to AE2");
 
@@ -571,6 +578,9 @@ public class MachineLang {
         provider.add("machine.gtceu.me.export.tooltip",
                 "Has infinite capacity before connecting to ME network.");
 
+        provider.add("gui.gtceu.machine.me_hatch.request_slot", "Request Slot");
+        provider.add("gui.gtceu.machine.me_hatch.slot_controls", "Left-click to modify amount, right-click to clear.");
+
         // ME Stocking
         provider.addMultiLang("machine.gtceu.me.stocking_item.tooltip", "Retrieves items directly from the ME network",
                 "Keeps 16 item types in stock",
@@ -580,16 +590,20 @@ public class MachineLang {
                 "Auto-Pull from ME mode will automatically stock the first 16 fluids in the ME system, updated every 5 seconds.");
 
         provider.add("gui.gtceu.machine.me_stocking.auto_pull.toggle", "Toggle Auto-Pull");
+        provider.add("gui.gtceu.me_stocking.auto_pull.info",
+                "Auto-Pull will automatically stock the first 16 items/fluids in the ME system.");
         provider.add("gui.gtceu.machine.me_stocking.auto_pull.enabled",
                 "Auto-Pull Enabled");
         provider.add("gui.gtceu.machine.me_stocking.auto_pull.disabled",
                 "Auto-Pull Disabled");
 
         provider.add("gui.gtceu.machine.me.stocking.min_stack_size", "Min Stack Size");
+        provider.add("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip",
+                "The minimum amount of an item/fluid required for it to be stocked.");
         provider.add("gui.gtceu.machine.me.stocking.ticks_per_cycle",
                 "Ticks Per Cycle");
         provider.add("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip",
-                "Tick Delay between input content update");
+                "How often the stocking hatch will attempt to pull more content.");
 
         provider.add("gui.gtceu.machine.me.stocking.stocking_settings", "Stocking Settings");
 
@@ -635,6 +649,9 @@ public class MachineLang {
         // Rotor Holder
         provider.addMultiLang("machine.gtceu.rotor_holder.tooltip", "Rotor Holder for Multiblocks",
                 "Holds Rotor in place so it will not fly away");
+
+        // Object Holder
+        provider.addMultiLang("gui.gtceu.machine.object_holder.holder_slot", "Data Item Slot", "Accepts §6Data Items§r.");
 
         // Data Hatches
         provider.addMultiLang("machine.gtceu.data_access_hatch.tooltip", "Data Access for Multiblocks",

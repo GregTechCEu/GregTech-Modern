@@ -268,9 +268,15 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
                                 .coverChildren()
                                 .child(GTMuiWidgets.createAutoOutputItemButton(autoOutput))
                                 .child(GTMuiWidgets.createToggleButton(this::isLocked, this::setLocked,
-                                        GTGuiTextures.BUTTON_LOCK, "gui.gtceu.item_locking"))
+                                        GTGuiTextures.BUTTON_LOCK, "gui.gtceu.item_locking")
+                                        .tooltipDynamic(r -> {
+                                            r.addLine(Text.lang("gui.gtceu.item_locking.info").withStyle(ChatFormatting.GRAY));
+                                        }))
                                 .child(GTMuiWidgets.createToggleButton(this::isVoiding, this::setVoiding,
-                                        GTGuiTextures.BUTTON_VOID, "gui.gtceu.item_voiding")))
+                                        GTGuiTextures.BUTTON_VOID, "gui.gtceu.item_voiding")
+                                        .tooltipDynamic(r -> {
+                                            r.addLine(Text.lang("gui.gtceu.item_voiding.info").withStyle(ChatFormatting.GRAY));
+                                        })))
                         .child(Flow.column()
                                 .margin(68, 0, 15, 0)
                                 .coverChildren()
@@ -295,7 +301,12 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
                 stack -> stored.isEmpty() || ItemStack.isSameItemSameTags(stack, stored)));
 
         syncManager.syncValue("lock", lockSlot);
-        return new PhantomItemSlot().syncHandler("lock");
+        return new PhantomItemSlot()
+                .syncHandler("lock")
+                .tooltipDynamic(t -> {
+                    t.addLine(Text.lang("gui.gtceu.item_locking.selected_item"));
+                    t.addLine(Text.lang("gui.gtceu.item_locking.selected_item_info").withStyle(ChatFormatting.GRAY));
+                });
     }
 
     //////////////////////////////////////

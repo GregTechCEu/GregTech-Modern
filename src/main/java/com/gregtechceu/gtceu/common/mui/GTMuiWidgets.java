@@ -204,7 +204,10 @@ public class GTMuiWidgets {
                 .overlay(new DynamicDrawable(() -> GTGuiTextures.BUTTON_VOID_MULTIBLOCK[value.getIntValue()]))
                 .value(value)
                 .tooltipBuilder(
-                        r -> r.addLine(Text.dynamic(() -> Component.translatable(value.getValue().getTooltip()))));
+                        r -> {
+                            r.addLine(Text.dynamic(() -> Component.translatable(value.getValue().getTooltip())));
+                            r.addLine(Text.lang("common.gtceu.voiding_mode.info").withStyle(ChatFormatting.GRAY));
+                        });
     }
 
     public static ToggleButton createDistinctnessButton(IDistinctPart distinct) {
@@ -712,8 +715,7 @@ public class GTMuiWidgets {
                         })
                         .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.decrement", createAdjustOverlay(false, 1).get())
                                 .withStyle(ChatFormatting.GRAY)))
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(false)))
-                )
+                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(false))))
                 .child(textField)
                 .child(new ButtonWidget<>()
                         .right(18)
@@ -725,10 +727,9 @@ public class GTMuiWidgets {
                             intSyncValue.setIntValue(val, true, true);
                             return true;
                         })
-                                .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, 1).get())
-                                        .withStyle(ChatFormatting.GRAY)))
-                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true)))
-                        )
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, 1).get())
+                                .withStyle(ChatFormatting.GRAY)))
+                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true))))
                 .child(new CycleButtonWidget()
                         .right(0)
                         .width(18)
@@ -736,9 +737,9 @@ public class GTMuiWidgets {
                         .background(GTGuiTextures.BUTTON)
                         .stateOverlay(0, BucketMode.BUCKET.icon.asIcon().size(16))
                         .stateOverlay(1, BucketMode.MILLI_BUCKET.icon.asIcon().size(16))
-                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.unit_select", Text.lang(bucketModeSyncValue.getValue().tooltip))
-                                .withStyle(ChatFormatting.GRAY)))
-                        );
+                        .tooltipDynamic(
+                                r -> r.addLine(Text.lang("common.gtceu.unit_select", Text.lang(bucketModeSyncValue.getValue().tooltip))
+                                        .withStyle(ChatFormatting.GRAY))));
     }
 
     public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,

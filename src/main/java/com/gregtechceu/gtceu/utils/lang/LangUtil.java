@@ -166,6 +166,6 @@ public class LangUtil {
     }
 
     public static MutableComponent enabledBooleanKey(String baseKey, boolean bool) {
-        return Component.translatable(bool ? baseKey + "enabled" : baseKey + "disabled");
+        return Component.translatable(bool ? baseKey + ".enabled" : baseKey + ".disabled");
     }
 }

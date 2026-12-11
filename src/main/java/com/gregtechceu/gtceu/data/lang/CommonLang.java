@@ -31,6 +31,8 @@ public class CommonLang {
         provider.add("common.gtceu.voiding_mode.fluid", "Voiding §9Fluids");
         provider.add("common.gtceu.voiding_mode.all", "Voiding §cAll");
         provider.add("common.gtceu.voiding_mode.none", "Voiding Nothing");
+        provider.add("common.gtceu.voiding_mode.info",
+                "Allows for some recipe outputs to be voided if there isn't enough space in output hatches.");
     }
 
     public static void generateCommonLang(GTLangProvider provider) {

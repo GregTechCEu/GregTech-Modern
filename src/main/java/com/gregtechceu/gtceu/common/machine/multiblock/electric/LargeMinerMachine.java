@@ -22,10 +22,10 @@ import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.machine.trait.miner.LargeMinerLogic;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.*;
-import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -39,10 +39,8 @@ import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.LongSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.utils.serialization.network.ByteBufAdapters;
+import brachy.modularui.value.sync.*;
 import brachy.modularui.widgets.ToggleButton;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -201,16 +199,22 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
         return MachineUIPanelBuilder.panelBuilder(this).rightConfigurators(f -> f
                 .child(new ToggleButton()
                         .value(silk)
-                        .overlay(new ItemDrawable(Items.FEATHER))
-                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.miner.silk_touch")
-                                .append(LangUtil.enabledBooleanKey("common.gtceu", chunk.getBoolValue()))))
+                        .overlay(new ItemDrawable(Items.FEATHER).asIcon().size(16))
+                        .tooltip(false, r -> r.addLine(Text.lang("gui.gtceu.machine.large_miner.silk_touch.disabled")))
+                        .tooltip(true, r -> r.addLine(Text.lang("gui.gtceu.machine.large_miner.silk_touch.enabled")))
+                        .tooltip(r -> {
+                            r.addLine(Text.lang("gui.gtceu.machine.large_miner.requires_idle").withStyle(ChatFormatting.GRAY));
+                        })
                         .tooltipAutoUpdate(true))
                 .child(new ToggleButton()
                         .value(chunk)
                         .overlay(false, GTGuiTextures.BUTTON_CHUNK_ALIGN[0])
                         .overlay(true, GTGuiTextures.BUTTON_CHUNK_ALIGN[1])
-                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.miner.chunk_mode")
-                                .append(LangUtil.enabledBooleanKey("common.gtceu", chunk.getBoolValue()))))
+                        .tooltip(false, r -> r.addLine(Text.lang("gui.gtceu.machine.large_miner.chunk_mode.disabled")))
+                        .tooltip(true, r -> r.addLine(Text.lang("gui.gtceu.machine.large_miner.chunk_mode.enabled")))
+                        .tooltip(r -> {
+                            r.addLine(Text.lang("gui.gtceu.machine.large_miner.requires_idle").withStyle(ChatFormatting.GRAY));
+                        })
                         .tooltipAutoUpdate(true)));
     }
 
@@ -218,37 +222,26 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         List<IWidget> widgets = new ArrayList<>();
 
+        LargeMinerLogic logic = getRecipeLogic();
+
         BooleanSyncValue done = syncManager.getOrCreateSyncHandler("done", BooleanSyncValue.class,
                 () -> new BooleanSyncValue(() -> getRecipeLogic().isDone()));
         IntSyncValue workingArea = syncManager.getOrCreateSyncHandler("workingArea", IntSyncValue.class,
                 () -> new IntSyncValue(() -> getRecipeLogic().getCurrentRadius()));
-        LongSyncValue x = syncManager.getOrCreateSyncHandler("x", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getX() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getX();
-        }));
-        LongSyncValue y = syncManager.getOrCreateSyncHandler("y", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getY() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getY();
-        }));
-        LongSyncValue z = syncManager.getOrCreateSyncHandler("z", LongSyncValue.class, () -> new LongSyncValue(() -> {
-            if (getRecipeLogic().getZ() == Integer.MAX_VALUE) return 0;
-            return getRecipeLogic().getZ();
-        }));
-        LongSyncValue startX = syncManager.getOrCreateSyncHandler("startx", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartX() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartX();
-                }));
-        LongSyncValue startY = syncManager.getOrCreateSyncHandler("starty", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartY() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartY();
-                }));
-        LongSyncValue startZ = syncManager.getOrCreateSyncHandler("startz", LongSyncValue.class,
-                () -> new LongSyncValue(() -> {
-                    if (getRecipeLogic().getStartZ() == Integer.MAX_VALUE) return 0;
-                    return getRecipeLogic().getStartZ();
-                }));
+
+        GenericSyncValue<BlockPos> startPos = GenericSyncValue.builder(BlockPos.class)
+                .getter(() -> logic.checkCoordinatesInvalid() ? BlockPos.ZERO : logic.getStartPos())
+                .adapter(ByteBufAdapters.BLOCKPOS)
+                .build();
+
+        GenericSyncValue<BlockPos> currentPos = GenericSyncValue.builder(BlockPos.class)
+                .getter(() -> logic.checkCoordinatesInvalid() ? BlockPos.ZERO : logic.getCurrentPos())
+                .adapter(ByteBufAdapters.BLOCKPOS)
+                .build();
+
+        syncManager.syncValue("startPos", startPos);
+        syncManager.syncValue("currentPos", currentPos);
+
         BooleanSyncValue chunk = syncManager.getOrCreateSyncHandler("chunk", BooleanSyncValue.class,
                 () -> new BooleanSyncValue(() -> getRecipeLogic().isChunkMode(),
                         (v) -> getRecipeLogic().setChunkMode(v)).allowC2S());
@@ -260,18 +253,13 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
         BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
                 () -> new BooleanSyncValue(this::isFormed));
 
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.x", x.getLongValue(),
-                startX.getLongValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.y", y.getLongValue(),
-                startY.getLongValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
-        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.z", z.getLongValue(),
-                startZ.getLongValue()))
-                .asWidget()
-                .setEnabledIf(w -> isFormed.getBoolValue()));
+        widgets.add(
+                Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.start_position", startPos.getValue().toShortString()))
+                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
+        widgets.add(Text
+                .dynamic(() -> Component.translatable("gui.gtceu.machine.miner.current_position", currentPos.getValue().toShortString()))
+                .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
+
         widgets.add(Text.dynamic(() -> {
             if (chunk.getBoolValue()) {
                 return Component.translatable("machine.gtceu.miner.working_area_chunks",
@@ -281,9 +269,7 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                     workingArea.getIntValue());
         }).asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
 
-        widgets.add(Text.lang("gui.gtceu.machine.large_miner.done")
-                .withStyle(ChatFormatting.GREEN)
-                .asWidget()
+        widgets.add(Text.lang("gui.gtceu.machine.miner.done").withStyle(ChatFormatting.GREEN).asWidget()
                 .setEnabledIf((w) -> isFormed.getBoolValue() && done.getBoolValue()));
 
         widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.miner.progress",
