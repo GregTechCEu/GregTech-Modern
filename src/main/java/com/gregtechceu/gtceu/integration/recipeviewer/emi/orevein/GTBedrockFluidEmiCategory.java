@@ -51,6 +51,7 @@ public class GTBedrockFluidEmiCategory extends EmiRecipeCategory {
             super(ClientProxy.CLIENT_FLUID_VEINS.inverse().get(fluid).withPrefix("/bedrock_fluid_diagram/"),
                     () -> new OreVeinRecipeWidget(fluid));
             this.fluid = fluid;
+            calculateSize();
         }
 
         @Override

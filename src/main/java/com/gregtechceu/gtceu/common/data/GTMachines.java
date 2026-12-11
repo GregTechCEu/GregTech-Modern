@@ -198,45 +198,18 @@ public class GTMachines {
     public static final MachineDefinition[] ALLOY_SMELTER = new SimpleMachineBuilder(REGISTRATE, "alloy_smelter",
             GTRecipeTypes.ALLOY_SMELTER_RECIPES).register();
 
-    public static final MachineDefinition[] ARC_FURNACE = registerTieredMachines(REGISTRATE, "arc_furnace",
-            SimpleTieredMachine::new, (tier, builder) -> builder
-                    .langValue("%s Arc Furnace %s".formatted(VLVH[tier], VLVT[tier]))
-                    .rotationState(RotationState.NON_Y_AXIS)
-                    .recipeType(GTRecipeTypes.ARC_FURNACE_RECIPES)
-                    .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
-                    .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
-                    .workableTieredHullModel(GTCEu.id("block/machines/arc_furnace"))
-                    .tooltips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64,
-                            GTRecipeTypes.ARC_FURNACE_RECIPES, defaultTankSizeFunction.applyAsInt(tier), true))
-                    .register(),
-            ELECTRIC_TIERS);
+    public static final MachineDefinition[] ARC_FURNACE = new SimpleMachineBuilder(REGISTRATE, "arc_furnace",
+            GTRecipeTypes.ARC_FURNACE_RECIPES)
+            .register();
     public static final MachineDefinition[] ASSEMBLER = new SimpleMachineBuilder(REGISTRATE, "assembler",
             GTRecipeTypes.ASSEMBLER_RECIPES)
             .tankScalingFunction(hvCappedTankSizeFunction)
             .hasPollutionDebuff(true)
             .register();
-    public static final MachineDefinition[] WELDER = registerTieredMachines(REGISTRATE,
-            "welder",
-            SimpleTieredMachine::new, (tier, builder) -> builder
-                    .langValue("%s Welder %s".formatted(VLVH[tier], VLVT[tier]))
-                    .rotationState(RotationState.NON_Y_AXIS)
-                    .recipeType(GTRecipeTypes.WELDER_RECIPES)
-                    .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
-                    .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
-                    .workableTieredHullModel(GTCEu.id("block/machines/welder"))
-                    .register(),
-            ELECTRIC_TIERS);
-    public static final MachineDefinition[] SPOOLING = registerTieredMachines(REGISTRATE,
-            "spooler",
-            SimpleTieredMachine::new, (tier, builder) -> builder
-                    .langValue("%s Spooler %s".formatted(VLVH[tier], VLVT[tier]))
-                    .rotationState(RotationState.NON_Y_AXIS)
-                    .recipeType(GTRecipeTypes.SPOOLING_RECIPES)
-                    .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
-                    .recipeModifier(GTRecipeModifiers.OC_NON_PERFECT)
-                    .workableTieredHullModel(GTCEu.id("block/machines/spooling"))
-                    .register(),
-            ELECTRIC_TIERS);
+    public static final MachineDefinition[] WELDER = new SimpleMachineBuilder(REGISTRATE, "welder", GTRecipeTypes.WELDER_RECIPES)
+            .register();
+    public static final MachineDefinition[] SPOOLER = new SimpleMachineBuilder(REGISTRATE, "spooler", GTRecipeTypes.SPOOLING_RECIPES)
+            .register();
     public static final MachineDefinition[] AUTOCLAVE = new SimpleMachineBuilder(REGISTRATE, "autoclave",
             GTRecipeTypes.AUTOCLAVE_RECIPES)
             .tankScalingFunction(hvCappedTankSizeFunction)
@@ -252,9 +225,11 @@ public class GTMachines {
             GTRecipeTypes.CANNER_RECIPES)
             .register();
     public static final MachineDefinition[] CENTRIFUGE = new SimpleMachineBuilder(REGISTRATE, "centrifuge",
-            GTRecipeTypes.CENTRIFUGE_RECIPES).tankScalingFunction(largeTankSizeFunction).register();
+            GTRecipeTypes.CENTRIFUGE_RECIPES).tankScalingFunction(largeTankSizeFunction)
+            .register();
     public static final MachineDefinition[] CHEMICAL_BATH = new SimpleMachineBuilder(REGISTRATE, "chemical_bath",
-            GTRecipeTypes.CHEMICAL_BATH_RECIPES).tankScalingFunction(hvCappedTankSizeFunction).register();
+            GTRecipeTypes.CHEMICAL_BATH_RECIPES).tankScalingFunction(hvCappedTankSizeFunction)
+            .register();
     public static final MachineDefinition[] CHEMICAL_REACTOR = new SimpleMachineBuilder(REGISTRATE, "chemical_reactor",
             GTRecipeTypes.CHEMICAL_RECIPES)
             .tankScalingFunction(tier -> 16 * FluidType.BUCKET_VOLUME)
@@ -445,6 +420,24 @@ public class GTMachines {
     public static final MachineDefinition[] BATTERY_BUFFER_16 = registerBatteryBuffer(REGISTRATE, 16);
 
     public static final MachineDefinition[] CHARGER_4 = registerCharger(REGISTRATE, 4);
+
+    public static final MachineDefinition[] WIRELESS_CHARGER = registerTieredMachines(REGISTRATE,
+            "wireless_charger", WirelessChargerMachine::new,
+            (tier, builder) -> builder
+                    .langValue("%s Wireless Charger".formatted(VN[tier]))
+                    .tooltips(Component.translatable("gtceu.machine.wireless_charger.tooltip"),
+                            Component.translatable("gtceu.machine.wireless_charger.range.standard",
+                                    FormattingUtil.formatNumbers(WirelessChargerMachine.getRange(tier, false))),
+                            Component.translatable("gtceu.machine.wireless_charger.range.turbo",
+                                    FormattingUtil.formatNumbers(WirelessChargerMachine.getRange(tier, true))),
+                            Component.translatable("gtceu.machine.wireless_charger.toggle"),
+                            Component.translatable("gtceu.universal.tooltip.voltage_in",
+                                    FormattingUtil.formatNumbers(V[tier]), VNF[tier]),
+                            Component.translatable("gtceu.universal.tooltip.energy_storage_capacity",
+                                    FormattingUtil.formatNumbers(V[tier] * 64L)))
+                    .overlayTieredHullModel(GTCEu.id("block/machine/wireless_charger"))
+                    .register(),
+            GTMachineUtils.ELECTRIC_TIERS);
 
     public static final MachineDefinition[] PUMP = registerTieredMachines(REGISTRATE, "pump", PumpMachine::new,
             (tier, builder) -> builder

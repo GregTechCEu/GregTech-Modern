@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.api.addon.IGTAddon;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.event.MaterialEvent;
 import com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
@@ -15,9 +16,9 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.IndicatorGenerators;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerators;
-import com.gregtechceu.gtceu.api.events.ModifyMachineEvent;
 import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilableBehavior;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilageEventListeners;
 import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
 import com.gregtechceu.gtceu.api.mui.factory.MachineUIFactory;
 import com.gregtechceu.gtceu.api.mui.modular_item.ModularArmorUIFactory;
@@ -51,9 +52,8 @@ import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.integration.ae2.AECompat;
 import com.gregtechceu.gtceu.integration.cctweaked.CCTweakedPlugin;
 import com.gregtechceu.gtceu.integration.create.GTCreateIntegration;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
-import com.gregtechceu.gtceu.integration.kjs.events.MaterialModificationEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
@@ -117,6 +117,7 @@ public class CommonProxy {
         GTCommandArguments.init(eventBus);
         GTMobEffects.init(eventBus);
         GTParticleTypes.init(eventBus);
+        SpoilageEventListeners.init(eventBus);
 
         eventBus.addListener(AlloyBlastPropertyAddition::addAlloyBlastProperties);
     }
@@ -175,7 +176,7 @@ public class CommonProxy {
         CustomBlockRotations.init();
         SyncedKeyMappings.init();
         MachineOwner.init();
-        SpoilableBehavior.init(FMLJavaModLoadingContext.get().getModEventBus());
+        SpoilableBehavior.init();
 
         FusionReactorMachine.registerFusionTier(GTValues.LuV, " (MKI)");
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, " (MKII)");
@@ -199,13 +200,20 @@ public class CommonProxy {
             KJSEventWrapper.materialRegistry();
         }
 
+        GTRegistries.MATERIALS.closeRegistry();
+
+        // Because material properties can't be verified while holders may be unresolved, verify all materials after
+        // the registry is closed and all elements have been registered.
+        GTRegistries.MATERIALS.forEach(Material::verifyMaterialInitial);
+
         // Fire Post-Material event, intended for when Materials need to be iterated over in-full before freezing
         // Block entirely new Materials from being added in the Post event
-        GTRegistries.MATERIALS.closeRegistry();
         ModLoader.get().postEvent(new PostMaterialEvent());
         if (GTCEu.Mods.isKubeJSLoaded()) {
-            KJSEventWrapper.materialModification();
+            GTKubeJSEventHooks.materialModification();
         }
+
+        GTRegistries.MATERIALS.forEach(Material::verifyMaterialFinal);
 
         // Register all material manager registries, for materials with mod ids.
         GTRegistries.MATERIALS.getUsedNamespaces().forEach(namespace -> {
@@ -229,11 +237,6 @@ public class CommonProxy {
         // Freeze Material Registry before processing Items, Blocks, and Fluids
         GTRegistries.MATERIALS.freeze();
         /* End Material Registration */
-    }
-
-    @SubscribeEvent
-    public void addSpoilTransferModifier(ModifyMachineEvent event) {
-        event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 
     @SubscribeEvent
@@ -365,10 +368,6 @@ public class CommonProxy {
 
         public static void materialRegistry() {
             GTRegistryInfo.registerFor(GTRegistries.MATERIALS.getRegistryName());
-        }
-
-        public static void materialModification() {
-            GTCEuStartupEvents.MATERIAL_MODIFICATION.post(new MaterialModificationEventJS());
         }
     }
 }
