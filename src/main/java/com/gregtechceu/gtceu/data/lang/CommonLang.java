@@ -143,5 +143,6 @@ public class CommonLang {
         provider.add("keybind.gtceu.armor_charging", "Armor Charging to Inventory Toggle");
         provider.add("keybind.gtceu.tool_aoe_change", "Tool AoE Mode Switch");
         provider.add("keybind.gtceu.enable_step_assist", "Enable StepAssist");
+        provider.add("keybind.gtceu.enable_night_vision", "Enable Night Vision");
     }
 }

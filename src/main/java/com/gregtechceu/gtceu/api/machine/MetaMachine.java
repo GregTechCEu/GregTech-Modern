@@ -538,7 +538,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         if (!isRemote()) {
             controllable.setWorkingEnabled(!controllable.isWorkingEnabled());
             context.getPlayer().sendSystemMessage(Component.translatable(controllable.isWorkingEnabled() ?
-                    "behaviour.soft_hammer.enabled" : "behaviour.soft_hammer.disabled_cycle"));
+                    "common.gtceu.workable.enabled" : "common.gtceu.workable.disabled_next_cycle"));
         }
         return InteractionResult.sidedSuccess(getLevel().isClientSide);
     }

@@ -141,8 +141,8 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             setChanged();
             if (context.getPlayer() != null) {
                 context.getPlayer().displayClientMessage(Component.translatable(
-                        turbo ? "gtceu.machine.wireless_charger.mode.turbo" :
-                                "gtceu.machine.wireless_charger.mode.standard",
+                        turbo ? "machine.gtceu.wireless_charger.tooltip.mode.turbo" :
+                                "machine.gtceu.wireless_charger.tooltip.mode.standard",
                         FormattingUtil.formatNumbers(getRange(getTier(), turbo))), false);
             }
         }

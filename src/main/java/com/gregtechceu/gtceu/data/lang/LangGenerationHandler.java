@@ -3,10 +3,11 @@ package com.gregtechceu.gtceu.data.lang;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 
+import net.minecraftforge.data.loading.DatagenModLoader;
+
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateLangProvider;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraftforge.data.loading.DatagenModLoader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +33,6 @@ public class LangGenerationHandler {
         if (!DatagenModLoader.isRunningDataGen()) return;
         forNamespace(namespace).add(provider);
     }
-
 
     private final List<Consumer<GTLangProvider>> providers = new ArrayList<>();
 

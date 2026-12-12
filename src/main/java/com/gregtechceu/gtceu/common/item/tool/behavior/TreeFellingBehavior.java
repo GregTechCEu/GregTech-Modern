@@ -63,7 +63,7 @@ public class TreeFellingBehavior implements IToolBehavior {
         var disable = tag.getBoolean(ToolHelper.DISABLE_TREE_FELLING_KEY);
         tag.putBoolean(ToolHelper.DISABLE_TREE_FELLING_KEY, !disable);
         player.sendSystemMessage(Component.translatable("tool_behavior.gtceu.tree_felling").append(" - ")
-                .append(Component.translatable("cover.voiding.label." + (disable ? "enabled" : "disabled"))));
+                .append(Component.translatable("common.gtceu." + (disable ? "enabled" : "disabled"))));
         return InteractionResultHolder.success(held);
     }
 }

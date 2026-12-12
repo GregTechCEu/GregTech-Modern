@@ -186,13 +186,13 @@ public class GTMultiblockTextUtil {
         Supplier<Component> productionLine = () -> {
             if (isWaiting.getBoolValue() || isSuspend.getBoolValue()) {
                 return Component.translatable((isGenerator ?
-                        "gtceu.multiblock.general.energy_production_waiting" :
-                        "gtceu.multiblock.general.energy_consumption_waiting"),
+                        "gui.gtceu.machine.energy_producing_waiting" :
+                        "gui.gtceu.machine.energy_using_waiting"),
                         buildAmpVoltComponent(energyUsage, displayVoltage));
             } else {
                 return Component.translatable((isGenerator ?
-                        "gtceu.multiblock.general.energy_production" :
-                        "gtceu.multiblock.general.energy_consumption"),
+                        "gui.gtceu.machine.energy_producing" :
+                        "gui.gtceu.machine.energy_using"),
                         buildAmpVoltComponent(energyUsage, displayVoltage));
             }
         };

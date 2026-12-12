@@ -241,18 +241,20 @@ public class MachineLang {
                 "Mines block on front face and collects its drops");
         provider.add("machine.gtceu.block_breaker.speed_bonus", "§eSpeed Bonus: §f%s%%");
 
-        ///  Wireless charger
+        /// Wireless charger
 
-        provider.add("machine.gtceu.wireless_charger.tooltip", "Wirelessly charges EU and FE items carried by you and your team, including equipment.");
-        provider.add("machine.gtceu.wireless_charger.tooltip.range.standard", "Standard: %s block range, §f1A§r input, charges each item once per second");
-        provider.add("machine.gtceu.wireless_charger.tooltip.range.turbo", "Turbo: %s block range, §f4A§r input, charges each item every 4 ticks");
+        provider.add("machine.gtceu.wireless_charger.tooltip",
+                "Wirelessly charges EU and FE items carried by you and your team, including equipment.");
+        provider.add("machine.gtceu.wireless_charger.tooltip.range.standard",
+                "Standard: %s block range, §f1A§r input, charges each item once per second");
+        provider.add("machine.gtceu.wireless_charger.tooltip.range.turbo",
+                "Turbo: %s block range, §f4A§r input, charges each item every 4 ticks");
         provider.add("machine.gtceu.wireless_charger.tooltip.toggle", "Use a screwdriver to switch between standard and turbo mode");
         provider.add("machine.gtceu.wireless_charger.tooltip.mode.standard", "Standard charging mode: %s block range");
         provider.add("machine.gtceu.wireless_charger.tooltip.mode.turbo", "Turbo charging mode: %s block range");
 
         provider.add("gui.gtceu.machine.wireless_charger.enter_range", "§aYou have entered wireless charging range");
         provider.add("gui.gtceu.machine.wireless_charger.left_range", "§cYou have left wireless charging range");
-
 
         /// Creative Machines
 
@@ -363,6 +365,10 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.large_combustion_engine.oxygen_boosted", "Oxygen boosted.");
         provider.add("gui.gtceu.machine.large_combustion_engine.liquid_oxygen_boosted",
                 "Liquid Oxygen boosted.");
+        provider.add("gui.gtceu.machine.large_combustion_engine.supply_oxygen_to_boost",
+                "Supply §bOxygen§7 to boost.");
+        provider.add("gui.gtceu.machine.large_combustion_engine.supply_liquid_oxygen_to_boost",
+                "Supply §9Liquid Oxygen§7 to boost.");
         provider.add("gui.gtceu.machine.large_combustion_engine.obstructed", "Engine Intakes Obstructed");
         provider.add("gui.gtceu.machine.large_combustion_engine.no_lubricant", "Lubricant Needed");
         provider.add("gui.gtceu.machine.large_combustion_engine.boost_disallowed",
@@ -443,6 +449,11 @@ public class MachineLang {
                 "The average extracted EU out of the Power Substation's internal energy bank");
         provider.add("gui.gtceu.machine.power_substation.time_to_fill", "Time to fill: %s");
         provider.add("gui.gtceu.machine.power_substation.time_to_drain", "Time to drain: %s");
+        provider.add("gui.gtceu.machine.power_substation.time_seconds", "%s Seconds");
+        provider.add("gui.gtceu.machine.power_substation.time_minutes", "%s Minutes");
+        provider.add("gui.gtceu.machine.power_substation.time_hours", "%s Hours");
+        provider.add("gui.gtceu.machine.power_substation.time_days", "%s Days");
+        provider.add("gui.gtceu.machine.power_substation.time_years", "%s Years");
         provider.add("gui.gtceu.machine.power_substation.time_forever", "Forever");
 
         // Active Transformer
@@ -1151,6 +1162,10 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.max_eut_amps", "Max EU/t: %s (%sA %s)");
         provider.add("gui.gtceu.machine.energy_consumption", "Energy Usage: %s EU/t (%s)");
         provider.add("gui.gtceu.machine.energy_generation", "Outputting: §a%s EU/t");
+        provider.add("gui.gtceu.machine.energy_using", "Using %s");
+        provider.add("gui.gtceu.machine.energy_producing", "Producing %s");
+        provider.add("gui.gtceu.machine.energy_using_waiting", "Trying to Use %s");
+        provider.add("gui.gtceu.machine.energy_producing_waiting", "Trying to Produce %s");
 
         // Maintenence
 
