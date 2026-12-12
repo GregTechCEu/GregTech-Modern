@@ -136,6 +136,7 @@ public class CommonLang {
     }
 
     private static void generateKeybindKeys(GTLangProvider provider) {
+        provider.add("keybind.gtceu.modular_item_gui", "Armor Configuration");
         provider.add("keybind.gtceu.armor_mode_switch", "Armor Mode Switch");
         provider.add("keybind.gtceu.armor_hover", "Armor Hover Toggle");
         provider.add("keybind.gtceu.enable_jetpack", "Enable Jetpack");
