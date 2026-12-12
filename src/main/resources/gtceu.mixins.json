@@ -38,7 +38,7 @@
         "client.bloom.ModelBlockRendererMixin",
         "client.bloom.QuadLighterMixin",
         "client.bloom.SectionCompilerMixin",
-        "dev.client.KeyboardHandlerMixin",
+        "dev.client.KeyboardHandlerMixin"
     ],
     "mixins": [
         "BlockBehaviourAccessor",
