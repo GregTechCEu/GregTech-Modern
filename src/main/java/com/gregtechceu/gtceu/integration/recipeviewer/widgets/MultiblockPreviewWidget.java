@@ -702,12 +702,12 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
         IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
-        for (var entry: multiblockSchemaInfo.getMapSchema()) {
-            MultiPredicate predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateFromPos(pattern, entry.getKey(), frontFacing, upFacing, isFlipped);
+        multiblockSchemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
+            MultiPredicate predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
             if (predicate == hoveredMultiPredicate) {
-                multiPredicateHighlight.renderHighlight(stack, entry.getKey(), Direction.UP, renderer.camera().pos());
+                multiPredicateHighlight.renderHighlight(stack, pos, Direction.UP, renderer.camera().pos());
             }
-        }
+        });
     }
 
     protected record SelectionInfo(BlockPos pos, BlockInfo info) {

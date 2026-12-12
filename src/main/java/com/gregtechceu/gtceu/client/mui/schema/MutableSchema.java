@@ -27,7 +27,7 @@ import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerM
 public class MutableSchema implements ISchema {
 
     @Getter
-    protected final Level level = new SchemaLevel();
+    protected final SchemaLevel level = new SchemaLevel();
     @Getter
     protected @NotNull BlockPos origin = BlockPos.ZERO;
     @Getter
