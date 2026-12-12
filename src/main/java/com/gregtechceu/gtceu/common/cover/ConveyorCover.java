@@ -401,8 +401,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
     }
 
     protected boolean createDistributionModeRow() {
-        return io == IO.OUT &&
-                coverHolder.getLevel().getBlockEntity(coverHolder.getBlockPos().relative(attachedSide)) instanceof ItemPipeBlockEntity;
+        return shouldRespectDistributionMode();
     }
 
     protected boolean createManualIOModeRow() {
