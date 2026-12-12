@@ -10,8 +10,9 @@ import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.cover.data.ControllerMode;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
+import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,7 @@ import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.drawable.Rectangle;
 import brachy.modularui.factory.SidedPosGuiData;
-import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.DoubleSyncValue;
@@ -43,13 +44,15 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class MachineControllerCover extends CoverBehavior implements IMuiCover {// IUICover {
+public class MachineControllerCover extends CoverBehavior implements IMuiCover {
 
     @SaveField
     @Getter
@@ -193,83 +196,112 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
     //////////////////////////////////////
 
     @Override
-    public ModularPanel<?> buildUI(SidedPosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+    public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager, UISettings settings) {
         EnumSyncValue<ControllerMode> controllerModeValue = new EnumSyncValue<>(ControllerMode.class,
                 this::getControllerMode, this::setControllerMode).allowC2S();
 
         syncManager.syncValue("controllerMode", controllerModeValue);
 
-        return ModularPanel.defaultPanel(coverDefinition.getId().getPath() + "." + data.getSide().getName(), 176, 245)
-                .child(GTMuiWidgets.createTitleBar(() -> this.self().getAttachItem(), 176, GTGuiTextures.BACKGROUND))
-                .child(Flow.col().top(7).margin(7, 0)
-                        .childPadding(2)
-                        .widthRel(1.0f)
-                        .coverChildrenHeight()
+        Flow invertRow = coverUIRow()
+                .child(new ToggleButton().size(18).marginRight(2)
+                        .value(new BooleanSyncValue(this::isInverted,
+                                this::setInverted).allowC2S())
+                        .overlay(GTGuiTextures.OVERLAY_REDSTONE_ON)
+                        .tooltip(r -> {
+                            r.addLine(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable"));
+                        }))
+                .child(new ToggleButton()
+                        .size(18).marginRight(2)
+                        .value(new BooleanSyncValue(() -> !this.isInverted(),
+                                ($) -> this.setInverted(!$)).allowC2S())
+                        .overlay(GTGuiTextures.OVERLAY_REDSTONE_OFF)
+                        .tooltip(r -> {
+                            r.addLine(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable"));
+                        }))
+                .child(Text.lang("gui.gtceu.cover.machine_controller.control_mode.title").withStyle(ChatFormatting.UNDERLINE)
+                        .asWidget()
+                        .tooltip(r -> {
+                            r.addLine(Component.empty()
+                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable")
+                                            .withStyle(ChatFormatting.YELLOW))
+                                    .append(": ")
+                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable_description")
+                                            .withStyle(ChatFormatting.GRAY)));
 
-                        .child(coverUIRow()
-                                .child(new ToggleButton()
-                                        .size(16).left(0)
-                                        .value(new BooleanSyncValue(this::isInverted,
-                                                this::setInverted).allowC2S())
-                                        .overlay(GTGuiTextures.OVERLAY_REDSTONE_ON))
-                                .child(Text
-                                        .comp(Component
-                                                .translatable("cover.gtceu.machine_controller.enable_with_redstone"))
-                                        .asWidget()
-                                        .heightRel(1.0f).left(20)))
-                        .child(coverUIRow()
-                                .child(new ToggleButton()
-                                        .size(16).left(0)
-                                        .value(new BooleanSyncValue(() -> !this.isInverted(),
-                                                ($) -> this.setInverted(!$)).allowC2S())
-                                        .overlay(GTGuiTextures.OVERLAY_REDSTONE_OFF))
-                                .child(Text.lang("cover.gtceu.machine_controller.disable_with_redstone").asWidget()
-                                        .heightRel(1.0f).left(20)))
-                        .child(coverUIRow()
-                                .child(new ToggleButton()
-                                        .size(16).left(0)
-                                        .value(new BooleanSyncValue(() -> preventPowerFail,
-                                                bool -> preventPowerFail = bool).allowC2S())
-                                        .background(false,
-                                                GTGuiTextures.BUTTON_POWER[0])
-                                        .background(true,
-                                                GTGuiTextures.BUTTON_POWER[1]))
-                                .child(Text.lang("cover.gtceu.machine_controller.suspend_powerfail").asWidget()
-                                        .heightRel(1.0f).left(20)))
-                        .child(coverUIRow()
-                                .child(Text
-                                        .dynamic(() -> Component.translatable("cover.gtceu.machine_controller.redstone",
-                                                redstoneSignalOutput))
-                                        .asWidget()
-                                        .height(16).leftRel(0f)))
-                        .child(coverUIRow()
-                                .child(new SliderWidget()
-                                        .background(GTGuiTextures.FLUID_SLOT)
-                                        .widthRel(0.9f)
-                                        .height(16)
-                                        .leftRel(0.5f)
-                                        .bounds(0, 15)
-                                        .stopper(1.0)
-                                        .value(new DoubleSyncValue(() -> (double) redstoneSignalOutput,
-                                                v -> redstoneSignalOutput = (int) v).allowC2S())))
-                        // Separating line
-                        .child(coverUIRow().child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                                .height(1).widthRel(0.9f).leftRel(0.5f)).margin(0, 2))
+                            r.addLine(Component.empty()
+                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable")
+                                            .withStyle(ChatFormatting.YELLOW))
+                                    .append(": ")
+                                    .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable_description")
+                                            .withStyle(ChatFormatting.GRAY)));
+                        })
+                        .height(18).rightRel(0.f));
 
-                        .child(coverUIRow()
-                                .child(Text.lang("cover.gtceu.machine_controller.controller_target").asWidget()
-                                        .height(16)))
+        Consumer<RichTooltip> powerfailTooltip = r -> {
+            LangUtil.getListMultiLang("gui.gtceu.cover.machine_controller.suspend_powerfail_description")
+                    .stream().map(v -> v.withStyle(ChatFormatting.GRAY))
+                    .forEach(r::addLine);
+        };
 
-                        // Controlling selector
-                        .child(coverUIRow()
-                                .child(modeButton(controllerModeValue, ControllerMode.MACHINE).bottom(0))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_UP, Text.str("U")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_DOWN, Text.str("D")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_NORTH, Text.str("N")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_SOUTH, Text.str("S")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_EAST, Text.str("E")))
-                                .child(modeColumn(controllerModeValue, ControllerMode.COVER_WEST, Text.str("W")))))
-                .bindPlayerInventory();
+        Flow suspendPowerfailRow = coverUIRow()
+                .child(new ToggleButton()
+                        .size(16).left(0)
+                        .value(new BooleanSyncValue(() -> preventPowerFail,
+                                bool -> preventPowerFail = bool).allowC2S())
+                        .background(false, GTGuiTextures.BUTTON_POWER[0])
+                        .background(true, GTGuiTextures.BUTTON_POWER[1]))
+                .child(Text.lang("gui.gtceu.cover.machine_controller.suspend_powerfail")
+                        .withStyle(ChatFormatting.UNDERLINE)
+                        .asWidget()
+                        .tooltip(powerfailTooltip)
+                        .heightRel(1.0f).rightRel(0f));
+
+        column
+                .child(invertRow)
+                .child(suspendPowerfailRow)
+                .child(coverUIRow()
+                        .child(Text
+                                .dynamic(() -> Component.translatable("gui.gtceu.cover.machine_controller.min_redstone_strength",
+                                        redstoneSignalOutput))
+                                .asWidget()
+                                .tooltip(t -> t.addLine(Text.lang("gui.gtceu.cover.machine_controller.min_redstone_strength.description")
+                                        .withStyle(ChatFormatting.GRAY)))
+                                .height(16).leftRel(0f)))
+                .child(coverUIRow()
+                        .child(new SliderWidget()
+                                .background(GTGuiTextures.FLUID_SLOT)
+                                .widthRel(0.9f)
+                                .height(16)
+                                .leftRel(0.5f)
+                                .bounds(0, 15)
+                                .stopper(1.0)
+                                .tooltip(t -> t.addLine(Text.lang("gui.gtceu.cover.machine_controller.min_redstone_strength.description")
+                                        .withStyle(ChatFormatting.GRAY)))
+                                .value(new DoubleSyncValue(() -> (double) redstoneSignalOutput,
+                                        v -> redstoneSignalOutput = (int) v).allowC2S())))
+                // Separating line
+                .child(coverUIRow().child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                        .height(1).widthRel(0.9f).leftRel(0.5f)).margin(0, 2))
+
+                .child(coverUIRow()
+                        .child(Text.lang("gui.gtceu.cover.machine_controller.controller_target")
+                                .asWidget()
+                                .tooltip(r -> {
+                                    LangUtil.getListMultiLang("gui.gtceu.cover.machine_controller.controller_target.description")
+                                            .stream().map(v -> v.withStyle(ChatFormatting.GRAY))
+                                            .forEach(r::addLine);
+                                })
+                                .height(16)))
+
+                // Controlling selector
+                .child(coverUIRow()
+                        .child(modeButton(controllerModeValue, ControllerMode.MACHINE).bottom(0))
+                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_UP, Text.str("U")))
+                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_DOWN, Text.str("D")))
+                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_NORTH, Text.str("N")))
+                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_SOUTH, Text.str("S")))
+                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_EAST, Text.str("E")))
+                        .child(modeColumn(controllerModeValue, ControllerMode.COVER_WEST, Text.str("W"))));
     }
 
     private Flow modeColumn(EnumSyncValue<ControllerMode> syncValue, ControllerMode mode, Text title) {
@@ -286,13 +318,13 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
             Text detail;
             if (mode.side == attachedSide) {
                 // our own side, we can't control ourselves
-                detail = Text.lang("cover.gtceu.machine_controller.cannot_control_cover");
+                detail = Text.lang("gui.gtceu.cover.machine_controller.cannot_control_cover").withStyle(ChatFormatting.GRAY);
             } else if (mode.side != null) {
                 // some potential cover that either doesn't exist or isn't controllable
-                detail = Text.lang("cover.gtceu.machine_controller.cannot_control_cover");
+                detail = Text.lang("gui.gtceu.cover.machine_controller.cannot_control_cover").withStyle(ChatFormatting.GRAY);
             } else {
                 // cover holder is not controllable
-                detail = Text.lang("cover.gtceu.machine_controller.cannot_control_machine");
+                detail = Text.lang("gui.gtceu.cover.machine_controller.cannot_control_machine").withStyle(ChatFormatting.GRAY);
             }
 
             return GuiTextures.MC_BUTTON.asWidget().size(18)
@@ -308,14 +340,13 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
                 stack = coverContainer.getMachine().getDefinition().asStack();
             } else {
                 // this can't be null because we already checked IControllable, and it was not null
-                // noinspection ConstantConditions
-                stack = coverHolder.getCoverAtSide(mode.side).getAttachItem().copy();
+                stack = Objects.requireNonNull(coverHolder.getCoverAtSide(mode.side)).getAttachItem().copy();
             }
         }
 
         return new ToggleButton().size(18)
                 .value(boolValueOf(syncValue, mode))
-                .overlay(new ItemDrawable(stack).asIcon().size(16))
+                .overlay(new ItemDrawable(stack).asIcon().size(16).center())
                 .tooltip(t -> t.addLine(Text.lang(mode.getTooltip()))
                         .addLine(stack.getHoverName()));
     }

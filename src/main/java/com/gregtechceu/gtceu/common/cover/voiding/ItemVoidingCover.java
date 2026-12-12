@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +25,7 @@ import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import org.jetbrains.annotations.Nullable;
 
@@ -85,11 +87,18 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable {
     @Override
     public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
                                   UISettings settings) {
-        column.child(GTMuiWidgets.createFilterRow(
-                coverUIRow().child(
-                        GTMuiWidgets.createPowerButton(this)),
-                filterHandler, data, syncManager,
-                settings, data.getSide()));
+        ToggleButton toggleVoiding = GTMuiWidgets.createToggleButton(
+                this::isWorkingEnabled,
+                this::setWorkingEnabled,
+                GTGuiTextures.BUTTON_POWER[0],
+                GTGuiTextures.BUTTON_POWER[1],
+                "gui.gtceu.item_voiding");
+
+        Flow row = coverUIRow().child(toggleVoiding);
+
+        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, s -> s.tooltip(r -> r
+                .add(Component.translatable("cover.gtceu.item_voiding.filter_slot").withStyle(ChatFormatting.GRAY))));
+        column.child(row);
     }
 
     @Override

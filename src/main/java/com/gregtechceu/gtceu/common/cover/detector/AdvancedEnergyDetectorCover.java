@@ -11,10 +11,10 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.server.level.ServerPlayer;
 
 import brachy.modularui.api.drawable.Text;
@@ -148,14 +148,14 @@ public class AdvancedEnergyDetectorCover extends EnergyDetectorCover implements 
                                 .overlay(false, GTGuiTextures.OVERLAY_REDSTONE_OFF)
                                 .overlay(true, GTGuiTextures.OVERLAY_REDSTONE_ON)
                                 .tooltip(false, t -> {
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.invert.disabled"));
-                                    t.addLine(CommonComponents.EMPTY);
-                                    LangUtil.getListMultiLang("cover.gtceu.advanced_energy_detector.invert_info").forEach(t::addLine);
+                                    t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.normal"));
+                                    LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
+                                            .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
                                 })
                                 .tooltip(true, t -> {
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.invert.enabled"));
-                                    t.addLine(CommonComponents.EMPTY);
-                                    LangUtil.getListMultiLang("cover.gtceu.advanced_energy_detector.invert_info").forEach(t::addLine);
+                                    t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.inverted"));
+                                    LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
+                                            .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
                                 }))
                         .child(new ToggleButton()
                                 .value(new BooleanSyncValue(this::isUsePercent, this::setUsePercent).allowC2S())
@@ -165,13 +165,13 @@ public class AdvancedEnergyDetectorCover extends EnergyDetectorCover implements 
                                 .overlay(true, GTGuiTextures.BUTTON_PERCENT)
                                 .tooltip(false, t -> {
                                     t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent.disabled"));
-                                    t.addLine(CommonComponents.EMPTY);
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info"));
+                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info")
+                                            .withStyle(ChatFormatting.GRAY));
                                 })
                                 .tooltip(true, t -> {
                                     t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent.enabled"));
-                                    t.addLine(CommonComponents.EMPTY);
-                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info"));
+                                    t.addLine(Text.lang("cover.gtceu.advanced_energy_detector.use_percent_info")
+                                            .withStyle(ChatFormatting.GRAY));
                                 })));
     }
 

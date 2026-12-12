@@ -105,8 +105,7 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
                             .value(new BooleanSyncValue(this::isAutoPull, this::setAutoPull).allowC2S())
                             .stateOverlay(GTGuiTextures.BUTTON_AUTO_PULL)
                             .tooltipAutoUpdate(true)
-                            .tooltipBuilder(r -> r
-                                    .addLine(Text.lang("gui.gtceu.machine.me_stocking.auto_pull.toggle"))))
+                            .tooltip(r -> r.addLine(Text.lang("gui.gtceu.machine.me_stocking.auto_pull.toggle"))))
                             .child(new ButtonWidget<>()
                                     .size(18)
                                     .onMousePressed((context, b) -> {

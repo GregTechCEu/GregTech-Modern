@@ -345,7 +345,7 @@ public abstract class SteamBoilerMachine extends SteamWorkableMachine
                         .size(14, 54)
                         .value(tempPercentage)
                         .tooltipAutoUpdate(true)
-                        .tooltipBuilder((r) -> r.addLine(Text
+                        .tooltipDynamic((r) -> r.addLine(Text
                                 .lang("material.gtceu.fluid_property.temperature", getCurrentTemperature())))));
     }
 

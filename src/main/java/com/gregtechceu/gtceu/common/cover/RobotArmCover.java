@@ -9,9 +9,11 @@ import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
@@ -21,7 +23,9 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -145,8 +149,23 @@ public class RobotArmCover extends ConveyorCover {
 
         GTMuiCoverUtil.addTransferModeRow(column, transferMode);
 
-        column.child(GTMuiWidgets.createIntInputWithButtons(transferSize, () -> 1, () -> getTransferMode().maxStackSize)
-                .setEnabledIf($ -> shouldShowStackSize()));
+        ParentWidget<?> transferAmountInput = GTMuiWidgets
+                .createIntInputWithButtons(transferSize, () -> 1, () -> getTransferMode().maxStackSize)
+                .setEnabledIf($ -> shouldShowStackSize());
+        transferAmountInput.visitChildren(w -> {
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltipAutoUpdate(true).tooltipDynamic(r -> {
+                if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.robot_arm.transfer_exact_input").withStyle(ChatFormatting.GRAY));
+                }
+                if (transferMode.getValue() == TransferMode.KEEP_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.robot_arm.keep_exact_input").withStyle(ChatFormatting.GRAY));
+                }
+            });
+            return true;
+        });
+
+        column.child(transferAmountInput);
     }
 
     private boolean shouldShowStackSize() {
