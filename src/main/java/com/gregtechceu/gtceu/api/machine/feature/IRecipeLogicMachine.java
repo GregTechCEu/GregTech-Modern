@@ -52,7 +52,7 @@ public interface IRecipeLogicMachine extends IRecipeCapabilityHolder, IMachineFe
     /**
      * Override it to modify recipe on the fly e.g. applying overclock, change chance, etc
      *
-     * @param recipe recipe from detected from GTRecipeType
+     * @param recipe recipe to run found from search
      * @return modified recipe.
      *         null -- this recipe is unavailable
      */

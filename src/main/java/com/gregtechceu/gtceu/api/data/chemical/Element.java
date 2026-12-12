@@ -23,13 +23,13 @@ public class Element {
     @Setter
     private long neutrons;
     /**
-     * Amount of Half Life this Material has in Seconds. -1 for stable Materials
+     * Amount of Half Life this Material has in Seconds. -1 for stable Materials. Not used in base GregTech
      */
     @Getter
     @Setter
     private double halfLifeSeconds;
     /**
-     * String representing the Elements this element decays to. Separated by an '&' Character
+     * String representing the Elements this element decays to. Separated by an '&' Character. Not used in base GregTech
      */
     @Getter
     @Setter
