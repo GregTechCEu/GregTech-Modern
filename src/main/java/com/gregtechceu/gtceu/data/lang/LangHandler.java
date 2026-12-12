@@ -322,7 +322,7 @@ public class LangHandler {
                 "§9Duranium", "§cNeutronium");
         provider.add("item.gtceu.tool.tooltip.repair_info", "§8Hold SHIFT to show Repair Info");
         provider.add("item.gtceu.tool.tooltip.repair_material", "§8Repair with: §f§a%s");
-        provider.add("item.gtceu.tool.tooltip.default_enchantments", "§5Default Enchantments:");
+        provider.add("item.gtceu.tool.tooltip.innate_enchantments", "§5Innate Enchantments:");
         provider.add("item.gtceu.tool.aoe.rows", "Rows");
         provider.add("item.gtceu.tool.aoe.columns", "Columns");
         provider.add("item.gtceu.tool.aoe.layers", "Layers");
@@ -1060,6 +1060,19 @@ public class LangHandler {
         provider.add("gtceu.gui.item_auto_input.tooltip.disabled", "Item Auto-Input Disabled");
         multilineLang(provider, "gtceu.gui.charger_slot.tooltip",
                 "§fCharger Slot§r\n§7Draws power from %s batteries§r\n§7Charges %s tools and batteries");
+        provider.add("gtceu.machine.wireless_charger.tooltip",
+                "Wirelessly charges EU and FE items carried by you and your team, including equipment.");
+        provider.add("gtceu.machine.wireless_charger.range.standard",
+                "§7Standard: §7%s §7block range, 1A input, charges each item once per second");
+        provider.add("gtceu.machine.wireless_charger.range.turbo",
+                "§7Turbo: §7%s §7block range, 4A input, charges each item every 4 ticks");
+        provider.add("gtceu.machine.wireless_charger.toggle",
+                "§7Use a screwdriver to switch between standard and turbo mode");
+        provider.add("gtceu.machine.wireless_charger.mode.standard", "Standard charging mode: %s block range");
+        provider.add("gtceu.machine.wireless_charger.mode.turbo", "Turbo charging mode: %s block range");
+        provider.add("gtceu.machine.wireless_charger.enter_range",
+                "§aYou have entered wireless charging range");
+        provider.add("gtceu.machine.wireless_charger.left_range", "§cYou have left wireless charging range");
         multilineLang(provider, "gtceu.gui.configurator_slot.tooltip",
                 "§fConfigurator Slot§r\n§7Place a §6Programmed Circuit§7 in this slot to\n§7change its configured value.\n§7Hold §6Shift§7 when clicking buttons to change by §65.\n§aA Programmed Circuit in this slot is also valid for recipe inputs.§r");
         provider.add("gtceu.gui.fluid_lock.tooltip.enabled", "Fluid Locking Enabled");
@@ -1207,10 +1220,12 @@ public class LangHandler {
         multilineLang(provider, "gtceu.multiblock.pattern.error", "Expected components at:\n  %s, %s, %s.");
         provider.add("gtceu.multiblock.pattern.error.limited.exact", "§cExactly: %d§r");
         provider.add("gtceu.multiblock.pattern.error.limited.range", "§cBetween %d and %d§r");
-        provider.add("gtceu.multiblock.pattern.error.limited.max_count", "§cMaximum:§r %d has %d");
-        provider.add("gtceu.multiblock.pattern.error.limited.min_count", "§cMinimum:§r %d has %d");
-        provider.add("gtceu.multiblock.pattern.error.limited.max_layer_count", "§cMaximum:§r %d per layer, has %d");
-        provider.add("gtceu.multiblock.pattern.error.limited.min_layer_count", "§cMinimum:§r %d per layer, has %d");
+        provider.add("gtceu.multiblock.pattern.error.limited.max_count", "§cMaximum:§r %d, §cHas:§r %d");
+        provider.add("gtceu.multiblock.pattern.error.limited.min_count", "§cMinimum:§r %d, §cHas:§r %d");
+        provider.add("gtceu.multiblock.pattern.error.limited.max_layer_count",
+                "§cMaximum:§r %d per layer, §cHas:§r %d");
+        provider.add("gtceu.multiblock.pattern.error.limited.min_layer_count",
+                "§cMinimum:§r %d per layer, §cHas:§r %d");
         provider.add("gtceu.multiblock.pattern.error.coils", "§cAll heating coils must be the same§r");
         provider.add("gtceu.multiblock.pattern.error.filters", "§cAll filters must be the same§r");
         provider.add("gtceu.multiblock.pattern.error.batteries", "§cAll batteries must be the same§r");
@@ -1868,17 +1883,14 @@ public class LangHandler {
                 "You may wish to select a target that is not in the multiblock, you have to use the wireless transmitter cover for that.",
                 "Place the cover on the target block, right-click it with a data stick and put that data stick into a data access hatch in the multiblock.",
                 "Then select the data access hatch as the target, and set the slot index of your data stick in the number field that appeared.");
+
         provider.add("gtceu.tooltip.player_bind", "Bound to player: %s");
         provider.add("gtceu.gui.item_collector.range", "Range: ");
         provider.add("gtceu.tooltip.spoil_time_remaining", "Time until spoils: %s");
         provider.add("gtceu.tooltip.spoil_time_total", "Total spoil time: %s");
         provider.add("gtceu.tooltip.spoils_into", "Spoils into: %s");
         provider.add("gtceu.tooltip.creation_tick", "Created on overworld tick %d");
-        provider.add("gtceu.tooltip.location", "Location: %s (%d, %d, %d)");
-        provider.add("gtceu.tooltip.location_entity", "Entity: %s");
-        provider.add("gtceu.tooltip.item_handler_source", "Handler source: %s");
-        provider.add("gtceu.tooltip.item_handler_data", "Handler data: %s");
-        provider.add("gtceu.tooltip.location_slot", "Slot: %s");
+        provider.add("gtceu.tooltip.spoil_imminent", "Imminent");
     }
 
     /**
