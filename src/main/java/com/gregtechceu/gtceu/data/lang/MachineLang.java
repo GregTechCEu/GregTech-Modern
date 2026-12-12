@@ -366,9 +366,9 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.large_combustion_engine.liquid_oxygen_boosted",
                 "Liquid Oxygen boosted.");
         provider.add("gui.gtceu.machine.large_combustion_engine.supply_oxygen_to_boost",
-                "Supply §bOxygen§7 to boost.");
+                "Supply §bOxygen§r to boost.");
         provider.add("gui.gtceu.machine.large_combustion_engine.supply_liquid_oxygen_to_boost",
-                "Supply §9Liquid Oxygen§7 to boost.");
+                "Supply §9Liquid Oxygen§r to boost.");
         provider.add("gui.gtceu.machine.large_combustion_engine.obstructed", "Engine Intakes Obstructed");
         provider.add("gui.gtceu.machine.large_combustion_engine.no_lubricant", "Lubricant Needed");
         provider.add("gui.gtceu.machine.large_combustion_engine.boost_disallowed",
@@ -449,11 +449,6 @@ public class MachineLang {
                 "The average extracted EU out of the Power Substation's internal energy bank");
         provider.add("gui.gtceu.machine.power_substation.time_to_fill", "Time to fill: %s");
         provider.add("gui.gtceu.machine.power_substation.time_to_drain", "Time to drain: %s");
-        provider.add("gui.gtceu.machine.power_substation.time_seconds", "%s Seconds");
-        provider.add("gui.gtceu.machine.power_substation.time_minutes", "%s Minutes");
-        provider.add("gui.gtceu.machine.power_substation.time_hours", "%s Hours");
-        provider.add("gui.gtceu.machine.power_substation.time_days", "%s Days");
-        provider.add("gui.gtceu.machine.power_substation.time_years", "%s Years");
         provider.add("gui.gtceu.machine.power_substation.time_forever", "Forever");
 
         // Active Transformer

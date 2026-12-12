@@ -223,19 +223,19 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
         long fillTime;
         if (duration.getSeconds() <= 180) {
             fillTime = duration.getSeconds();
-            key = "gui.gtceu.machine.power_substation.time_seconds";
+            key = "common.gtceu.seconds";
         } else if (duration.toMinutes() <= 180) {
             fillTime = duration.toMinutes();
-            key = "gui.gtceu.machine.power_substation.time_minutes";
+            key = "gui.minutes";
         } else if (duration.toHours() <= 72) {
             fillTime = duration.toHours();
-            key = "gui.gtceu.machine.power_substation.time_hours";
+            key = "gui.hours";
         } else if (duration.toDays() <= 730) { // 2 years
             fillTime = duration.toDays();
-            key = "gui.gtceu.machine.power_substation.time_days";
+            key = "gui.days";
         } else if (duration.toDays() / 365 < 1_000_000) {
             fillTime = duration.toDays() / 365;
-            key = "gui.gtceu.machine.power_substation.time_years";
+            key = "common.gtceu.years";
         } else {
             return Component.translatable("gui.gtceu.machine.power_substation.time_forever");
         }
