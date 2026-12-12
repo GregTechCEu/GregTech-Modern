@@ -47,6 +47,11 @@ public class MutableSchema implements ISchema {
         setBlocks(blocks);
     }
 
+    @Override
+    public boolean containsPos(BlockPos blockPos) {
+        return blocks.containsKey(blockPos.asLong());
+    }
+
     public MutableSchema setBlocks(Long2ReferenceMap<BlockState> blocks) {
         // clear world
         for (Map.Entry<BlockPos, BlockState> entry : this) {
@@ -101,11 +106,6 @@ public class MutableSchema implements ISchema {
     @Override
     public Vector3fc getFocus() {
         return center;
-    }
-
-    @Override
-    public boolean containsPos(BlockPos pos) {
-        return blocks.containsKey(pos.asLong());
     }
 
     @Override

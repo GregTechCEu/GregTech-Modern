@@ -1461,6 +1461,11 @@ public class LangHandler {
 
         provider.add("gtceu.direction.tooltip.up", "Up");
         provider.add("gtceu.direction.tooltip.down", "Down");
+        provider.add("gtceu.direction.tooltip.north", "North");
+        provider.add("gtceu.direction.tooltip.south", "South");
+        provider.add("gtceu.direction.tooltip.east", "East");
+        provider.add("gtceu.direction.tooltip.west", "West");
+
         provider.add("gtceu.direction.tooltip.left", "Left");
         provider.add("gtceu.direction.tooltip.right", "Right");
         provider.add("gtceu.direction.tooltip.back", "Back");

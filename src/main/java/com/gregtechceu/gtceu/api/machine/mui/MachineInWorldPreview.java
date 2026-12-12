@@ -1,0 +1,181 @@
+package com.gregtechceu.gtceu.api.machine.mui;
+
+import com.gregtechceu.gtceu.api.cover.CoverInventoryItemHandler;
+import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.utils.GTUtil;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.fml.relauncher.Side;
+
+import brachy.modularui.api.widget.IGuiAction;
+import brachy.modularui.drawable.GuiTextures;
+import brachy.modularui.drawable.SchemaRenderer;
+import brachy.modularui.drawable.schema.*;
+import brachy.modularui.factory.PosGuiData;
+import brachy.modularui.screen.UISettings;
+import brachy.modularui.utils.Color;
+import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.SchemaWidget;
+import brachy.modularui.widgets.slot.ItemSlot;
+import brachy.modularui.widgets.slot.ModularSlot;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.jetbrains.annotations.Nullable;
+
+public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
+
+    private SchemaRenderer schemaRenderer;
+    private final MetaMachine machine;
+    private final PanelSyncManager psm;
+
+    private @Nullable Direction selectedSide = null;
+    private int leftClickCount = 0;
+    private int rightClickCount = 0;
+
+    public MachineInWorldPreview(MachineUIPanel panel, MetaMachine machine, PosGuiData data, PanelSyncManager syncManager,
+                                 UISettings settings) {
+        super();
+        this.machine = machine;
+        this.psm = syncManager;
+
+        MachineCoverContainer coverContainer = machine.getCoverContainer();
+        CoverInventoryItemHandler coverHandler = new CoverInventoryItemHandler(coverContainer, data.getPlayer());
+        for (var direction : GTUtil.DIRECTIONS) {
+            int i = direction.ordinal();
+
+            ModularSlot slot = new ModularSlot(coverHandler, i)
+                    .singletonSlotGroup()
+                    .changeListener((oldStack, newStack, client, init) -> {
+                        if (client) schemaRenderer.notifyRecompile();
+                    });
+
+            child(new ItemSlot()
+                    .slot(slot)
+                    .right(6)
+                    .bottom(6)
+                    .background(GTGuiTextures.SLOT_DARK, GTGuiTextures.OVERLAY_COVER_SLOT)
+                    .setEnabledIf($ -> selectedSide == direction));
+        }
+
+        if (machine.getLevel().isClientSide()) {
+            createSchemaWidget();
+        }
+
+        coverChildren();
+        padding(2);
+        background(GuiTextures.DISPLAY);
+
+        syncManager.registerSyncedAction("preview_modify_auto_output", Side.SERVER, packet -> {
+            boolean fluids = packet.readBoolean();
+            boolean changeDirection = packet.readBoolean();
+            Direction newDirection = changeDirection ? packet.readEnum(Direction.class) : null;
+            boolean toggleEnabled = packet.readBoolean();
+
+            var autoOutput = machine.getTrait(AutoOutputTrait.class);
+            if (autoOutput == null) return;
+
+            if (changeDirection) {
+                if (fluids) autoOutput.setFluidOutputDirection(newDirection);
+                else autoOutput.setItemOutputDirection(newDirection);
+            }
+
+            if (toggleEnabled) {
+                if (fluids) autoOutput.setAutoOutputFluids(!autoOutput.isAutoOutputFluids());
+                else autoOutput.setAutoOutputItems(!autoOutput.isAutoOutputItems());
+            }
+        });
+    }
+
+    private void sendUpdatePacket(boolean fluids, @Nullable Direction newSide, boolean toggleEnabled) {
+        psm.callSyncedAction("preview_modify_auto_output", buf -> {
+            buf.writeBoolean(fluids);
+            buf.writeBoolean(newSide != null);
+            if (newSide != null) buf.writeEnum(newSide);
+            buf.writeBoolean(toggleEnabled);
+        });
+    }
+
+    private final BlockHighlight selectedHighlight = new BlockHighlight(Color.LIGHT_GREEN.main, false, 0.1f);
+    private final BlockHighlight hoverHighlight = new BlockHighlight(Color.WHITE.main, false, 0.1f);
+
+    private void createSchemaWidget() {
+        this.schemaRenderer = new SchemaRenderer(BoxSchema.of(machine.getLevel(), machine.getBlockPos(), 1)) {
+
+            @Override
+            protected boolean validateRayIntersection(BlockPos pos, BlockState blockState, @Nullable FluidState fluidState) {
+                return super.validateRayIntersection(pos, blockState, fluidState) && pos.equals(machine.getBlockPos());
+            }
+        };
+
+        schemaRenderer.highlightRenderer(hoverHighlight);
+        schemaRenderer.renderAdditional(pose -> {
+            if (selectedSide != null)
+                selectedHighlight.renderHighlight(pose, machine.getBlockPos(), selectedSide, schemaRenderer.camera().pos());
+        });
+
+        IGuiAction.MouseReleased selectSide = getAutoOutputHandler();
+
+        var schemaWidget = new SchemaWidget(schemaRenderer)
+                .listenGuiAction(selectSide)
+                .size(MachineUIPanel.DEFAULT_CONTENT_WIDTH - 2, MachineUIPanel.DEFAULT_CONTENT_HEIGHT - 2);
+
+        child(schemaWidget.size(MachineUIPanel.DEFAULT_CONTENT_WIDTH - 4, MachineUIPanel.DEFAULT_CONTENT_HEIGHT - 4));
+    }
+
+    private IGuiAction.MouseReleased getAutoOutputHandler() {
+        return (ctx, m) -> {
+
+            BlockHitResult lastTraceHit = schemaRenderer.lastRayTrace();
+            if (lastTraceHit != null && lastTraceHit.getType() == HitResult.Type.BLOCK && lastTraceHit.getDirection() != selectedSide) {
+                selectedSide = lastTraceHit.getDirection();
+                leftClickCount = 0;
+                rightClickCount = 0;
+                return false;
+            }
+
+            if (lastTraceHit == null || lastTraceHit.getType() != HitResult.Type.BLOCK) return false;
+
+            var autoOutput = machine.getTrait(AutoOutputTrait.class);
+            if (autoOutput == null) return false;
+
+            if (m == InputConstants.MOUSE_BUTTON_LEFT) {
+                if (!autoOutput.isValidItemOutputDirection(selectedSide)) return false;
+                leftClickCount += 1;
+
+                if (leftClickCount == 1) {
+                    sendUpdatePacket(false, selectedSide, false);
+                    autoOutput.setItemOutputDirection(selectedSide);
+                    schemaRenderer.notifyRecompile();
+                } else if (leftClickCount >= 2) {
+                    sendUpdatePacket(false, null, true);
+                    autoOutput.setAutoOutputItems(!autoOutput.isAutoOutputItems());
+                    schemaRenderer.notifyRecompile();
+                }
+
+            } else if (m == InputConstants.MOUSE_BUTTON_RIGHT) {
+                if (!autoOutput.isValidFluidOutputDirection(selectedSide)) return false;
+                rightClickCount += 1;
+
+                if (rightClickCount == 1) {
+                    sendUpdatePacket(true, selectedSide, false);
+                    autoOutput.setFluidOutputDirection(selectedSide);
+                    schemaRenderer.notifyRecompile();
+                } else if (rightClickCount >= 2) {
+                    sendUpdatePacket(true, null, true);
+                    autoOutput.setAutoOutputFluids(!autoOutput.isAutoOutputFluids());
+                    schemaRenderer.notifyRecompile();
+                }
+            }
+
+            return false;
+        };
+    }
+}

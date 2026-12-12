@@ -11,26 +11,24 @@ import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
-import com.gregtechceu.gtceu.common.mui.widgets.SteamDialWidget;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.Direction;
 
+import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
-import brachy.modularui.utils.Color;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.IntSyncValue;
-import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.value.sync.*;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Consumer;
 
 @Accessors(fluent = true)
@@ -62,7 +60,18 @@ public class MachineUIPanelBuilder {
      * the machine supports them.
      */
     private boolean addDefaultConfigurators = true;
+    /**
+     * If buttons to access the cover UIs should be shown on the side of the machine panel.
+     */
+    private boolean showCovers = true;
+    /**
+     * If the machine in-world preview tab should be added.
+     */
+    private boolean hasPreviewWidget = true;
+
     private final MetaMachine machine;
+
+    private final List<MachineUIPage> pages = new ArrayList<>();
 
     @Getter
     private Consumer<Flow> leftConfigurators = (f) -> {};
@@ -74,9 +83,21 @@ public class MachineUIPanelBuilder {
         this.machine = machine;
     }
 
+    /**
+     * Adds a page to the machine UI
+     */
+    public MachineUIPanelBuilder uiPage(MachineUIPage page) {
+        pages.add(page);
+        return this;
+    }
+
     public MachineUIPanel build(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
-        var panel = new MachineUIPanel(machine, data, settings, attachInventory, addTitleBar, drawGTLogo,
-                gtLogoTexture);
+        if (hasPreviewWidget) {
+            pages.add(0, new MachineUIPage(GuiTextures.GEAR, MachineInWorldPreview::new));
+        }
+
+        var panel = new MachineUIPanel(machine, data, syncManager, settings, attachInventory, addTitleBar, drawGTLogo,
+                gtLogoTexture, pages);
 
         var attachLeft = panel.getLeftConfiguratorPanel();
         var attachRight = panel.getRightConfiguratorPanel();
@@ -115,54 +136,20 @@ public class MachineUIPanelBuilder {
         mainContents.accept(attachMain);
 
         if (addTraitConfigurators) {
-            for (var attachConfiguratorsTrait : machine.getTraitHolder()
-                    .getTraitsByInterface(IAttachConfiguratorsTrait.class)) {
+            for (var attachConfiguratorsTrait : machine.getTraitHolder().getTraitsByInterface(IAttachConfiguratorsTrait.class)) {
                 attachConfiguratorsTrait.attachLeftConfigurators(attachLeft, panel, syncManager);
                 attachConfiguratorsTrait.attachRightConfigurators(attachRight, panel, syncManager);
             }
         }
 
         if (machine instanceof SimpleSteamMachine steamMachine) {
-            IntSyncValue steamAmount = syncManager.getOrCreateSyncHandler("steamTank", IntSyncValue.class,
-                    () -> new IntSyncValue(() -> steamMachine.steamTank.getFluidInTank(0).getAmount()));
-            IntSyncValue steamCapacity = syncManager.getOrCreateSyncHandler("steamCapacity", IntSyncValue.class,
-                    () -> new IntSyncValue(() -> steamMachine.steamTank.getTankCapacity(0)));
-
-            DoubleSyncValue steamProgress = syncManager.getOrCreateSyncHandler("steamTankRatio", DoubleSyncValue.class,
-                    () -> new DoubleSyncValue(() -> steamMachine.steamTank.getFluidInTank(0).getAmount() /
-                            (float) steamMachine.steamTank.getTankCapacity(0)));
-            final int dialWidth = 4;
-            final int dialHeight = 12;
-            UITexture background = steamMachine.isHighPressure() ? GTGuiTextures.STEAM_DIAL_STEEL :
-                    GTGuiTextures.STEAM_DIAL_BRONZE;
-            attachMain.child(new ParentWidget<>()
-                    .child(background.asWidget()
-                            .size(32, 32)
-                            .tooltipAutoUpdate(true)
-                            .tooltipDynamic(r -> r.addLine(Component.translatable("gtceu.multiblock.steam.steam_stored",
-                                    FormattingUtil.formatNumbers(steamAmount.getIntValue()),
-                                    FormattingUtil.formatNumbers(steamCapacity.getIntValue())))))
-                    .child(new SteamDialWidget(steamProgress)
-                            .setMinAngle((float) Math.PI)
-                            .setMaxAngle((float) 0.0f)
-                            .setColor(Color.BLACK.brighterSafe(4))
-                            .asWidget().decoration()
-
-                            .size(dialHeight, dialWidth)
-                            .left(16)
-                            .top(16)
-                            .tooltipAutoUpdate(true)
-                            .tooltipDynamic(r -> r.addLine(Component.translatable("gtceu.multiblock.steam.steam_stored",
-                                    FormattingUtil.formatNumbers(steamAmount.getIntValue()),
-                                    FormattingUtil.formatNumbers(steamCapacity.getIntValue())))))
-                    .leftRel(0.0f).left(-36).top(4)
-                    .excludeAreaInRecipeViewer());
+            attachMain.child(GTMuiWidgets.createSteamGaugeWidget(steamMachine, syncManager));
         }
 
-        for (var cover : machine.getCoverContainer().getCovers()) {
-            GTMuiWidgets.createCoverWidget(attachLeft, cover,
-                    new SidedPosGuiData(data.getPlayer(), data.getBlockPos(), cover.attachedSide), syncManager,
-                    settings);
+        if (showCovers) {
+            for (Direction direction : GTUtil.DIRECTIONS) {
+                panel.getLeftConfiguratorPanel().child(GTMuiWidgets.createCoverSideButton(panel, direction, data, syncManager, settings));
+            }
         }
 
         return panel;
