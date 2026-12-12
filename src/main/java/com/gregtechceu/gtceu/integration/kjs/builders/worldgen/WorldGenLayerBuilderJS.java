@@ -1,4 +1,4 @@
-package com.gregtechceu.gtceu.integration.kjs.builders;
+package com.gregtechceu.gtceu.integration.kjs.builders.worldgen;
 
 import com.gregtechceu.gtceu.api.data.worldgen.IWorldGenLayer;
 import com.gregtechceu.gtceu.api.data.worldgen.SimpleWorldGenLayer;
@@ -17,12 +17,12 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Accessors(fluent = true, chain = true)
-public class WorldGenLayerBuilder extends BuilderBase<SimpleWorldGenLayer> {
+public class WorldGenLayerBuilderJS extends BuilderBase<SimpleWorldGenLayer> {
 
     public transient List<IWorldGenLayer.RuleTestSupplier> targets = new ObjectArrayList<>();
     public transient Set<ResourceLocation> dimensions = new LinkedHashSet<>();
 
-    public WorldGenLayerBuilder(ResourceLocation id) {
+    public WorldGenLayerBuilderJS(ResourceLocation id) {
         super(id);
     }
 
@@ -38,12 +38,12 @@ public class WorldGenLayerBuilder extends BuilderBase<SimpleWorldGenLayer> {
         return value;
     }
 
-    public WorldGenLayerBuilder targets(IWorldGenLayer.RuleTestSupplier... targets) {
+    public WorldGenLayerBuilderJS targets(IWorldGenLayer.RuleTestSupplier... targets) {
         Collections.addAll(this.targets, targets);
         return this;
     }
 
-    public WorldGenLayerBuilder dimensions(ResourceLocation... dimensions) {
+    public WorldGenLayerBuilderJS dimensions(ResourceLocation... dimensions) {
         Collections.addAll(this.dimensions, dimensions);
         return this;
     }

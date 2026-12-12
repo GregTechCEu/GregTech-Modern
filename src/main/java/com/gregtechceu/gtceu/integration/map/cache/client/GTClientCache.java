@@ -54,12 +54,12 @@ public class GTClientCache extends WorldCache implements IClientCache {
 
     @Override
     public boolean addVein(ResourceKey<Level> dim, int gridX, int gridZ, GeneratedVeinMetadata vein) {
-        GenericMapRenderer renderer = GroupingMapRenderer.getInstance();
-        if (renderer != null) {
-            renderer.addMarker(OreRenderLayer.getName(vein), dim, vein, OreRenderLayer.getId(vein));
-        }
         boolean added = super.addVein(dim, gridX, gridZ, vein);
         if (added) {
+            GenericMapRenderer renderer = GroupingMapRenderer.getInstance();
+            if (renderer != null) {
+                renderer.addMarker(OreRenderLayer.getName(vein), dim, vein, OreRenderLayer.getId(vein));
+            }
             notifyNewVeins(vein);
         }
         return added;

@@ -798,7 +798,7 @@ public class GCYMMachines {
                     .where(' ', air())
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_sturdy_hsse"),
-                    GTCEu.id("block/machines/spooling"))
+                    GTCEu.id("block/multiblock/gcym/large_spooler"))
             .register();
 
     // spotless:off
