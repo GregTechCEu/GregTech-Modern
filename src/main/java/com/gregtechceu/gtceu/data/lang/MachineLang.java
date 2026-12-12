@@ -107,6 +107,9 @@ public class MachineLang {
 
     private static void generateCustomMachineLang(GTLangProvider provider) {
         // Steam Boilers
+
+        provider.add("gui.gtceu.machine.steam.venting_blocked", "Venting Blocked!");
+
         provider.add("gui.gtceu.machine.boiler.heating_up", "Heating up");
         provider.add("gui.gtceu.machine.boiler.cooling_down", "Cooling down");
         provider.add("gui.gtceu.machine.boiler.production", "Producing %s mB/t");
@@ -225,7 +228,6 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.large_miner.working", "Working...");
         provider.add("gui.gtceu.machine.large_miner.invfull", "Inventory Full!");
         provider.add("gui.gtceu.machine.large_miner.needspower", "Needs Power!");
-        provider.add("gui.gtceu.machine.large_miner.vent", "Venting Blocked!");
         provider.add("gui.gtceu.machine.large_miner.steam", "Needs Steam!");
         provider.add("gui.gtceu.machine.large_miner.error_radius", "Cannot change radius while working!");
         provider.add("gui.gtceu.machine.large_miner.needsfluid", "Needs Drilling Fluid");
@@ -238,6 +240,19 @@ public class MachineLang {
         provider.add("machine.gtceu.block_breaker.tooltip",
                 "Mines block on front face and collects its drops");
         provider.add("machine.gtceu.block_breaker.speed_bonus", "§eSpeed Bonus: §f%s%%");
+
+        ///  Wireless charger
+
+        provider.add("machine.gtceu.wireless_charger.tooltip", "Wirelessly charges EU and FE items carried by you and your team, including equipment.");
+        provider.add("machine.gtceu.wireless_charger.tooltip.range.standard", "Standard: %s block range, §f1A§r input, charges each item once per second");
+        provider.add("machine.gtceu.wireless_charger.tooltip.range.turbo", "Turbo: %s block range, §f4A§r input, charges each item every 4 ticks");
+        provider.add("machine.gtceu.wireless_charger.tooltip.toggle", "Use a screwdriver to switch between standard and turbo mode");
+        provider.add("machine.gtceu.wireless_charger.tooltip.mode.standard", "Standard charging mode: %s block range");
+        provider.add("machine.gtceu.wireless_charger.tooltip.mode.turbo", "Turbo charging mode: %s block range");
+
+        provider.add("gui.gtceu.machine.wireless_charger.enter_range", "§aYou have entered wireless charging range");
+        provider.add("gui.gtceu.machine.wireless_charger.left_range", "§cYou have left wireless charging range");
+
 
         /// Creative Machines
 
@@ -360,7 +375,6 @@ public class MachineLang {
         provider.add("machine.gtceu.plasma_large_turbine.tooltip", "Plasma Energy Siphon");
 
         provider.add("gui.gtceu.machine.large_turbine.missing_rotor", "Missing Rotor");
-        provider.add("gui.gtceu.machine.large_turbine.fuel_amount", "Fuel Amount: %sL (%s)");
         provider.add("gui.gtceu.machine.large_turbine.rotor_speed", "Rotor Speed: %s/%s RPM");
         provider.add("gui.gtceu.machine.large_turbine.rotor_durability", "Rotor Durability: %s%%");
         provider.add("gui.gtceu.machine.large_turbine.efficiency", "Turbine Efficiency: %s%%");
@@ -639,6 +653,7 @@ public class MachineLang {
         // Data Hatches
         provider.addMultiLang("machine.gtceu.data_access_hatch.tooltip", "Data Access for Multiblocks",
                 "Adds §a%s§r slots for Data Items");
+        provider.add("gui.gtceu.machine.data_access_hatch.missing_research", "Missing Required Research");
         provider.add("machine.gtceu.data_receiver_hatch.tooltip", "Research Data Input for Multiblocks");
         provider.add("machine.gtceu.data_transmitter_hatch.tooltip", "Research Data Output for Multiblocks");
 

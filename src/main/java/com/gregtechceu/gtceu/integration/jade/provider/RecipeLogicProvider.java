@@ -109,7 +109,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
                                 .append(CommonComponents.SPACE)
                                 .append(text));
                     } else {
-                        tooltip.add(Component.translatable("integration.gtceu.jade.energy_consumption")
+                        tooltip.add(Component.translatable("integration.gtceu.jade.energy_production")
                                 .append(CommonComponents.SPACE)
                                 .append(text));
                         long generatorPower = recipeInfo.getLong("generatorPower");

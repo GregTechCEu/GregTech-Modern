@@ -186,6 +186,6 @@ public class DataAccessHatchMachine extends TieredPartMachine
 
     @Override
     public Component getFailReason() {
-        return Component.translatable("gtceu.machine.data_access_hatch.missing_research");
+        return Component.translatable("gui.gtceu.machine.data_access_hatch.missing_research");
     }
 }

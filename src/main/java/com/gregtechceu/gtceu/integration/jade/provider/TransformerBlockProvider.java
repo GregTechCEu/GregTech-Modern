@@ -67,6 +67,6 @@ public class TransformerBlockProvider extends MachineInfoProvider<TransformerMac
         return Component.empty()
                 .append(base)
                 .append(CommonComponents.SPACE)
-                .append(Component.literal("(" + FormattingUtil.formatBuckets(amperage) + "A)"));
+                .append(Component.literal("(" + FormattingUtil.formatNumbers(amperage) + "A)"));
     }
 }

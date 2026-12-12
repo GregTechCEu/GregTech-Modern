@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.data;
 
+import brachy.modularui.api.drawable.Text;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -546,7 +547,10 @@ public class GTMachines {
             .modelProperty(IS_FORMED, false)
             .overlayTieredHullModel("long_distance_item_pipeline_endpoint")
             .tooltip(t -> {
-                t.tooltips(LangUtil.getMultiLang("machine.gtceu.long_distance_pipe.tooltip"));
+                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.0"));
+                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.1"));
+                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.2"));
+
                 t.conditionalTooltip(s -> ConfigHolder.INSTANCE.machines.ldItemPipeMinDistance > 0,
                         s -> Component.translatable("machine.gtceu.long_distance_pipe.tooltip.min_length",
                                 ConfigHolder.INSTANCE.machines.ldItemPipeMinDistance));
@@ -561,7 +565,9 @@ public class GTMachines {
             .modelProperty(IS_FORMED, false)
             .overlayTieredHullModel("long_distance_fluid_pipeline_endpoint")
             .tooltip(t -> {
-                t.tooltips(LangUtil.getMultiLang("machine.gtceu.long_distance_pipe.tooltip"));
+                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.0"));
+                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.1"));
+                t.tooltips(Text.lang("machine.gtceu.long_distance_pipe.tooltip.2"));
                 t.conditionalTooltip(s -> ConfigHolder.INSTANCE.machines.ldFluidPipeMinDistance > 0,
                         s -> Component.translatable("machine.gtceu.long_distance_pipe.tooltip.min_length",
                                 ConfigHolder.INSTANCE.machines.ldFluidPipeMinDistance));
@@ -580,16 +586,16 @@ public class GTMachines {
             "wireless_charger", WirelessChargerMachine::new,
             (tier, builder) -> builder
                     .langValue("%s Wireless Charger".formatted(VN[tier]))
-                    .tooltips(Component.translatable("gtceu.machine.wireless_charger.tooltip"),
-                            Component.translatable("gtceu.machine.wireless_charger.range.standard",
-                                    FormattingUtil.formatNumbers(WirelessChargerMachine.getRange(tier, false))),
-                            Component.translatable("gtceu.machine.wireless_charger.range.turbo",
-                                    FormattingUtil.formatNumbers(WirelessChargerMachine.getRange(tier, true))),
-                            Component.translatable("gtceu.machine.wireless_charger.toggle"),
-                            Component.translatable("gtceu.universal.tooltip.voltage_in",
-                                    FormattingUtil.formatNumbers(V[tier]), VNF[tier]),
-                            Component.translatable("gtceu.universal.tooltip.energy_storage_capacity",
-                                    FormattingUtil.formatNumbers(V[tier] * 64L)))
+                    .tooltip(t -> {
+                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip"));
+                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip.range.standard",
+                                GTCommonComponents.formattedNumber(WirelessChargerMachine.getRange(tier, false))));
+                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip.range.turbo",
+                                GTCommonComponents.formattedNumber(WirelessChargerMachine.getRange(tier, false))));
+                        t.tooltip(Text.lang("machine.gtceu.wireless_charger.tooltip.toggle"));
+                        t.tooltip(GTCommonComponents.Tooltips.voltage(IO.IN, tier));
+                        t.tooltip(GTCommonComponents.Tooltips.energyCapacity(V[tier] * 64L));
+                    })
                     .overlayTieredHullModel(GTCEu.id("block/machine/wireless_charger"))
                     .register(),
             GTMachineUtils.ELECTRIC_TIERS);

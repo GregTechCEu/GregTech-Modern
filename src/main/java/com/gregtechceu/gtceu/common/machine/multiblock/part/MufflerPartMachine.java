@@ -185,6 +185,6 @@ public class MufflerPartMachine extends TieredPartMachine implements IMuiMachine
 
     @Override
     public Component getFailReason() {
-        return Component.translatable("gtceu.multiblock.universal.muffler_obstructed");
+        return Component.translatable("gui.gtceu.machine.muffler_obstructed");
     }
 }

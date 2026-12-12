@@ -104,7 +104,7 @@ public class ToolLang {
         // Repair Info
         provider.add("tool.gtceu.tooltip.show_repair_info", "Hold SHIFT to show Repair Info");
         provider.add("tool.gtceu.tooltip.repair_material", "Repair with: %s");
-        provider.add("tool.gtceu.tooltip.default_enchantments", "Default Enchantments:");
+        provider.add("tool.gtceu.tooltip.innate_enchantments", "Innate Enchantments:");
         provider.add("tool.gtceu.tooltip.replace_tool_head", "Craft with a new Tool Head to replace it");
         provider.add("tool.gtceu.tooltip.usable_as", "Usable as: %s");
 

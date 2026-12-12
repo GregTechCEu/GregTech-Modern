@@ -83,7 +83,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             if (player == null || !bounds.intersects(player.getBoundingBox())) continue;
             players.add(member);
             if (!previousPlayers.contains(member)) {
-                player.displayClientMessage(Component.translatable("gtceu.machine.wireless_charger.enter_range"), true);
+                player.displayClientMessage(Component.translatable("gui.gtceu.machine.wireless_charger.enter_range"), true);
             }
             chargeInventory(player, chargeAmount);
         }
@@ -91,7 +91,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             if (players.contains(id)) continue;
             var player = level.getServer().getPlayerList().getPlayer(id);
             if (player != null) {
-                player.displayClientMessage(Component.translatable("gtceu.machine.wireless_charger.left_range"), true);
+                player.displayClientMessage(Component.translatable("gui.gtceu.machine.wireless_charger.left_range"), true);
             }
         }
         previousPlayers = players;

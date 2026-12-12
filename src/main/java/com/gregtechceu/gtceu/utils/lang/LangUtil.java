@@ -27,6 +27,9 @@ public class LangUtil {
     }
 
     protected static Stream<String> getMultiLangKeys(String key) {
+        if (!Language.getInstance().has("common.gtceu.disabled")) {
+            throw new IllegalStateException("Attempted to load language keys before language load.");
+        }
         var output = new ArrayList<String>();
         var i = 0;
         var next = getSubKey(key, i);
@@ -166,6 +169,6 @@ public class LangUtil {
     }
 
     public static MutableComponent enabledBooleanKey(String baseKey, boolean bool) {
-        return Component.translatable(bool ? baseKey + "enabled" : baseKey + "disabled");
+        return Component.translatable(bool ? baseKey + ".enabled" : baseKey + ".disabled");
     }
 }

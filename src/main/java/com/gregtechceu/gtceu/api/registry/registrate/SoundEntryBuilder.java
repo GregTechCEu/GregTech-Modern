@@ -72,6 +72,7 @@ public class SoundEntryBuilder {
     public SoundEntryBuilder(ResourceLocation id) {
         wrappedEvents = new ArrayList<>();
         variants = new ArrayList<>();
+        this.subtitleKey = id.toLanguageKey("subtitle");
         this.id = id;
     }
 
@@ -97,7 +98,6 @@ public class SoundEntryBuilder {
 
     public SoundEntryBuilder subtitleLang(String lang) {
         this.subtitleLang = lang;
-        this.subtitleKey = id.toLanguageKey("subtitles");
         return this;
     }
 

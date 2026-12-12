@@ -433,8 +433,13 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition BLAST_ALLOY_SMELTER = REGISTRATE
             .multiblock("alloy_blast_smelter", CoilWorkableElectricMultiblockMachine::new)
             .langValue("Alloy Blast Smelter")
-            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ALLOY_BLAST_RECIPES))
-            .tooltips(LangUtil.getMultiLang("machine.gtceu.electric_blast_furnace.tooltip"))
+            .tooltip(t -> {
+                t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(ALLOY_BLAST_RECIPES));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+            })
             .rotationState(RotationState.ALL)
             .recipeType(ALLOY_BLAST_RECIPES)
             .recipeModifiers(GTRecipeModifiers::ebfOverclock)
@@ -787,9 +792,14 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition MEGA_BLAST_FURNACE = REGISTRATE
             .multiblock("mega_blast_furnace", CoilWorkableElectricMultiblockMachine::new)
             .langValue("Rotary Hearth Furnace")
-            .tooltips(GTCommonComponents.CAN_PARALLEL)
-            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(BLAST_RECIPES))
-            .tooltips(LangUtil.getMultiLang("machine.gtceu.electric_blast_furnace.tooltip"))
+            .tooltip(t -> {
+                t.tooltip(GTCommonComponents.CAN_PARALLEL);
+                t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(BLAST_RECIPES));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+            })
             .rotationState(RotationState.ALL)
             .recipeType(BLAST_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, GTRecipeModifiers::ebfOverclock, BATCH_MODE)

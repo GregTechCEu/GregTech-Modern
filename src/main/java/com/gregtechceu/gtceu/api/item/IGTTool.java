@@ -789,6 +789,10 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
 
         // unique tooltip
 
+        if (Language.getInstance().has(getToolType().getUnlocalizedName() + ".tooltip")) {
+            tooltip.add(Component.translatable(getToolType().getUnlocalizedName() + ".tooltip"));
+        }
+
         var defaultEnchants = getDefaultEnchantments(stack);
         if (!defaultEnchants.isEmpty()) {
             tooltip.add(Component.translatable("tool.gtceu.tooltip.innate_enchantments")

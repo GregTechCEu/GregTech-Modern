@@ -511,6 +511,6 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
 
     @Override
     public Component getFailReason() {
-        return Component.translatable("gtceu.multiblock.universal.has_problems");
+        return Component.translatable("gui.gtceu.machine.maintenance.broken");
     }
 }

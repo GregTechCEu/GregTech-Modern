@@ -202,14 +202,14 @@ public class LargeMinerMachine extends WorkableElectricMultiblockMachine
                 .child(new ToggleButton()
                         .value(silk)
                         .overlay(new ItemDrawable(Items.FEATHER))
-                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.miner.silk_touch")
-                                .append(LangUtil.enabledBooleanKey("common.gtceu", chunk.getBoolValue()))))
+                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.large_miner.silk_touch")
+                                .append(LangUtil.enabledBooleanKey("common.gtceu", silk.getBoolValue()))))
                         .tooltipAutoUpdate(true))
                 .child(new ToggleButton()
                         .value(chunk)
                         .overlay(false, GTGuiTextures.BUTTON_CHUNK_ALIGN[0])
                         .overlay(true, GTGuiTextures.BUTTON_CHUNK_ALIGN[1])
-                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.miner.chunk_mode")
+                        .tooltipDynamic(r -> r.addLine(Component.translatable("machine.gtceu.large_miner.chunk_mode")
                                 .append(LangUtil.enabledBooleanKey("common.gtceu", chunk.getBoolValue()))))
                         .tooltipAutoUpdate(true)));
     }
