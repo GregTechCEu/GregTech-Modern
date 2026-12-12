@@ -17,8 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import brachy.modularui.drawable.SchemaRenderer;
-import brachy.modularui.widgets.SchemaWidget;
 import com.google.common.collect.HashBasedTable;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -61,13 +59,7 @@ public class MultiblockSchemaInfo {
     private final MultiblockMachineDefinition definition;
     @Getter
     @Setter
-    private SchemaWidget multiSchema;
-    @Getter
-    @Setter
     private MutableSchema mapSchema;
-    @Getter
-    @Setter
-    private SchemaRenderer renderer;
     @Getter
     @Setter
     private Reference2IntMap<Block> blockCounts = new Reference2IntOpenHashMap<>();

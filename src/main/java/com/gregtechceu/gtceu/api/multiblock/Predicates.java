@@ -142,11 +142,16 @@ public class Predicates {
         return blocks("MachineDefinitions", blocks);
     }
 
+    /**
+     * Do not create a block tag predicate before world load, as it will have no candidates since tags are not loaded.
+     * Can be safely called during the pattern supplier function, but you should not statically store it.
+     */
     public static MultiPredicate blockTag(TagKey<Block> tag) {
         Objects.requireNonNull(tag, "Block tag cannot be null");
         ITagManager<Block> manager = Objects.requireNonNull(ForgeRegistries.BLOCKS.tags());
         return builder("BlockTag")
                 .blockTag(tag)
+                .candidates(manager.getTag(tag).stream().map(BlockInfo::new))
                 .contents(builder -> builder.append(tag.location()))
                 .predicate(ctx -> ctx.state().is(tag))
                 .errorFunction(ctx -> new BlockMatchingError(ctx.pos(), manager.getTag(tag)
@@ -177,11 +182,16 @@ public class Predicates {
                 .toMultiPredicate();
     }
 
+    /**
+     * Do not create a fluid tag predicate before world load, as it will have no candidates since tags are not loaded.
+     * Can be safely called during the pattern supplier function, but you should not statically store it.
+     */
     public static MultiPredicate fluidTag(TagKey<Fluid> tag) {
         Objects.requireNonNull(tag, "Fluid tag cannot be null");
+        ITagManager<Fluid> manager = Objects.requireNonNull(ForgeRegistries.FLUIDS.tags());
         return builder("FluidTag")
+                .candidates(manager.getTag(tag).stream().map(BlockInfo::fromFluid))
                 .predicate(ctx -> ctx.fluidState().is(tag))
-                // .errorConsumer(ctx -> ctx.appendError(PLACEHOLDER))
                 .fluidTag(tag)
                 .contents(builder -> builder.append(tag.location()))
                 .toMultiPredicate();

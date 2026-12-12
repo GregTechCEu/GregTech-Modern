@@ -1,12 +1,13 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
+import brachy.modularui.screen.ModularScreen;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
+import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
@@ -44,11 +45,11 @@ import brachy.modularui.factory.ClientGUI;
 import brachy.modularui.factory.PlayerInventoryGuiData;
 import brachy.modularui.factory.inventory.InventoryTypes;
 import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.*;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -58,7 +59,7 @@ import java.util.Optional;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
-public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddInformation {
+public class TerminalBehavior implements IInteractionItem, IAddInformation {
 
     public static final String ACCESS_POINT_TAG = "access_pos";
     private static final String CONTROLLER_INFO_TAG = "controller";
@@ -71,7 +72,6 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
-        CompoundTag tag = stack.getOrCreateTag();
 
         if (player == null || !player.isShiftKeyDown()) {
             return InteractionResult.PASS;
@@ -208,7 +208,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
             if (clientPanel.isEmpty()) {
                 return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), true);
             }
-            ClientGUI.open(createScreen(guiData, clientPanel.get()));
+            ClientGUI.open(createScreen(clientPanel.get()));
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), level.isClientSide);
     }
@@ -291,19 +291,19 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                 .getOrThrow(false, GTCEu.LOGGER::error);
     }
 
-    @Override
-    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
-        return null;
+    @OnlyIn(Dist.CLIENT)
+    private ModularScreen createScreen(ModularPanel<?> mainPanel) {
+        return new GTGuiScreen(mainPanel);
     }
+
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        CompoundTag tag = stack.getOrCreateTag();
 
         var info = loadControllerInfo(stack);
         if (info != null) {
-            tooltipComponents.add(Component.translatable("gtceu.terminal.controller_bound",
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
                     info.pos().getX(), info.pos().getY(), info.pos().getZ())
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
@@ -311,7 +311,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
 
         GlobalPos aeBinding = getLinkedPos(stack);
         if (aeBinding != null) {
-            tooltipComponents.add(Component.translatable("gtceu.terminal.network_bound", aeBinding.dimension(),
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network", aeBinding.dimension(),
                     aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
                     .withStyle(ChatFormatting.GOLD));
         }

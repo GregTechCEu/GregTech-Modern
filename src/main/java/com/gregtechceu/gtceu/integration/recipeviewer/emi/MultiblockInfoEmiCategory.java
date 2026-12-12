@@ -16,13 +16,17 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
 public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
 
     public static final MultiblockInfoEmiCategory CATEGORY = new MultiblockInfoEmiCategory();
+    public static final int WIDTH = 300;
+    public static final int HEIGHT = 230;
+    public static final int SCHEMA_WIDTH = 200;
+    public static final int SCHEMA_HEIGHT = 180;
 
     private MultiblockInfoEmiCategory() {
         super(GTCEu.id("multiblock_info"), EmiStack.of(GTMultiMachines.ELECTRIC_BLAST_FURNACE.getItem()));
@@ -47,13 +51,13 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         private final MultiblockMachineDefinition definition;
 
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
-            super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null, 200, 180, false));
+            super(definition.getId(), 250, 230, () -> new MultiblockPreviewWidget(definition, null, SCHEMA_WIDTH, SCHEMA_HEIGHT, false));
             this.definition = definition;
             calculateSize();
         }
 
         @Override
-        public void addWidgets(WidgetHolder widgets) {
+        public void addWidgets(@NotNull WidgetHolder widgets) {
             super.addWidgets(widgets);
         }
 
@@ -63,7 +67,7 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         }
 
         @Override
-        public @Nullable ResourceLocation getId() {
+        public @NotNull ResourceLocation getId() {
             return definition.getId().withPrefix("/multi_info/");
         }
 

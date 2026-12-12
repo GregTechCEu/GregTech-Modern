@@ -40,10 +40,15 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
             GTCEu.id("multiblock_info"),
             MultiblockMachineDefinition.class);
 
+    public static final int WIDTH = 300;
+    public static final int HEIGHT = 200;
+    public static final int SCHEMA_WIDTH = 200;
+    public static final int SCHEMA_HEIGHT = 180;
+
     private final IDrawable icon;
 
     public MultiblockInfoJeiCategory(IJeiHelpers helpers) {
-        super(v -> new MultiblockPreviewWidget(v, null, 200, 180, false), MachineDefinition::getId);
+        super(v -> new MultiblockPreviewWidget(v, null, SCHEMA_WIDTH, SCHEMA_HEIGHT, false), MachineDefinition::getId);
         IGuiHelper guiHelper = helpers.getGuiHelper();
         this.icon = guiHelper.createDrawableItemStack(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack());
     }
@@ -68,12 +73,12 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
 
     @Override
     public int getMaxWidth() {
-        return 200;
+        return WIDTH;
     }
 
     @Override
     public int getMaxHeight() {
-        return 180;
+        return HEIGHT;
     }
 
     @Override

@@ -165,6 +165,10 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
         return this.isAny;
     }
 
+    public boolean hasNoCandidates() {
+        return getCandidates().isEmpty() || getCandidates().stream().allMatch(List::isEmpty);
+    }
+
     private MultiPredicate isAir(boolean b) {
         this.isAir = b;
         return this;
@@ -538,6 +542,7 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
     public static MultiPredicate any() {
         BasePredicate predicate = new PredicateBuilder("Any")
                 .predicate(ctx -> true)
+                .candidates(BlockInfo.EMPTY)
                 .build().markImmutable();
         return Logic.OR.makePredicate(List.of(), List.of(predicate), false)
                 .isAny(true).markImmutable();
