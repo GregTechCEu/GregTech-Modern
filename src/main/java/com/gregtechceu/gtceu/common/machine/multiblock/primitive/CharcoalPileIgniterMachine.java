@@ -72,7 +72,8 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
         int b = bounds.get(5);
         if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
             pState.setError(
-                    new PatternStringError(Component.translatable("gtceu.predicate_error.pile_igniter.too_small")));
+                    new PatternStringError(
+                            Component.translatable("multiblock.gtceu.pattern_error.charcoal.too_small")));
             invalidateStructure();
             return;
         }
@@ -175,7 +176,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
                 .errorFunction(ctx -> {
                     BlockPos p = ctx.pos();
                     return PatternStringError.translatable(
-                            "gtceu.predicate_error.charcoal.walls", p.getX(), p.getY(), p.getZ()).pos(p);
+                            "multiblock.gtceu.pattern_error.charcoal.walls", p.getX(), p.getY(), p.getZ()).pos(p);
                 })
                 .blockTag(CustomTags.CHARCOAL_PILE_IGNITER_WALLS)
                 .contents(builder -> builder.append(CustomTags.CHARCOAL_PILE_IGNITER_WALLS.location()))
@@ -186,7 +187,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
         return Predicates.builder("LogPredicate")
                 .predicate(ctx -> ctx.state().is(BlockTags.LOGS_THAT_BURN))
                 .errorFunction(ctx -> PatternStringError.translatable(
-                        "gtceu.predicate_error.charcoal.logs").pos(ctx.pos()))
+                        "multiblock.gtceu.pattern_error.charcoal.logs").pos(ctx.pos()))
                 .blockTag(BlockTags.LOGS_THAT_BURN)
                 .contents(builder -> builder.append(BlockTags.LOGS_THAT_BURN.location()))
                 .toMultiPredicate();
