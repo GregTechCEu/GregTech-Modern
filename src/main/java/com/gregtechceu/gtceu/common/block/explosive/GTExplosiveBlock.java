@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.block.explosive;
 
 import com.gregtechceu.gtceu.common.entity.GTExplosiveEntity;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -166,10 +167,10 @@ public abstract class GTExplosiveBlock extends Block {
                                 TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         if (explodeOnMine) {
-            tooltip.add(Component.translatable("block.gtceu.explosive.breaking_tooltip"));
+            tooltip.add(Component.translatable("block.gtceu.explosive.breaking_tooltip").withStyle(ChatFormatting.GRAY));
         }
         if (!canRedstoneActivate) {
-            tooltip.add(Component.translatable("block.gtceu.explosive.lighting_tooltip"));
+            tooltip.add(Component.translatable("block.gtceu.explosive.lighting_tooltip").withStyle(ChatFormatting.GRAY));
         }
     }
 }

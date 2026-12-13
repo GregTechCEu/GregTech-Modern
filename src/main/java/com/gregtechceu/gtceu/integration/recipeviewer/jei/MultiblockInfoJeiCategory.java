@@ -99,7 +99,7 @@ public class MultiblockInfoJeiCategory extends
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gtceu.jei.multiblock_info");
+        return Component.translatable("recipeviewer.gtceu.category.multiblock_info");
     }
 
     @NotNull

@@ -87,9 +87,10 @@ public class OreVeinIcon implements MapIcon {
     private void openContextMenu(LargeMapScreen screen) {
         MutableComponent title = getName().copy();
         if (veinMetadata.depleted()) {
-            title.append(" (").append(Component.translatable("gtceu.minimap.ore_vein.depleted")).append(")");
+            title.append(" (").append(Component.translatable("minimap.gtceu.ore_vein.depleted")).append(")");
         }
-        ContextMenuItem markDepleted = new ContextMenuItem(Component.translatable("button.gtceu.mark_as_depleted.name"),
+        ContextMenuItem markDepleted = new ContextMenuItem(
+                Component.translatable("map.gtceu.button.mark_as_depleted.name"),
                 Icons.REMOVE,
                 b -> veinMetadata.depleted(!veinMetadata.depleted()));
 
@@ -97,7 +98,7 @@ public class OreVeinIcon implements MapIcon {
         var color = Color4I.rgba(matColor);
         var waypointIcon = WaypointType.DEFAULT.getIcon().withColor(color);
         ContextMenuItem toggleWaypoint = new ContextMenuItem(
-                Component.translatable("button.gtceu.toggle_waypoint.name"),
+                Component.translatable("map.gtceu.button.toggle_waypoint.name"),
                 waypointIcon,
                 b -> toggleWaypoint(screen));
 

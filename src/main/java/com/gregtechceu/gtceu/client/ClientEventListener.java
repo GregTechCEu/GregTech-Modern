@@ -47,6 +47,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerHeartTypeEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -155,6 +156,11 @@ public class ClientEventListener {
     public static void onBlockHighlightEvent(RenderHighlightEvent.Block event) {
         BlockHighlightRenderer.renderBlockHighlight(event.getPoseStack(), event.getCamera(), event.getTarget(),
                 event.getMultiBufferSource(), event.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onTooltipEvent(ItemTooltipEvent event) {
+        TooltipsHandler.appendTooltips(event.getItemStack(), event.getFlags(), event.getToolTip(), event.getContext());
     }
 
     @SubscribeEvent

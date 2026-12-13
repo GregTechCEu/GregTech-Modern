@@ -25,7 +25,6 @@ import com.gregtechceu.gtceu.api.item.module.TieredAttributeItemModule;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.client.TooltipsHandler;
 import com.gregtechceu.gtceu.common.capability.EnvironmentalHazardSavedData;
 import com.gregtechceu.gtceu.common.capability.LocalizedHazardSavedData;
 import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
@@ -97,7 +96,6 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.*;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -540,11 +538,6 @@ public class CommonEventListener {
     }
 
     @SubscribeEvent
-    public static void onTooltipEvent(ItemTooltipEvent event) {
-        TooltipsHandler.appendTooltips(event.getItemStack(), event.getFlags(), event.getToolTip(), event.getContext());
-    }
-
-    @SubscribeEvent
     public static void modifyBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         for (ItemStack stack : player.getArmorSlots()) {
@@ -595,7 +588,7 @@ public class CommonEventListener {
             GlobalPosWithRot target = stack.get(GTDataComponents.MONITOR_TARGET);
             BlockPos pos = target.pos();
             event.addTooltipLines(Component.translatable(
-                    "gtceu.tooltip.wireless_transmitter_bind",
+                    "tooltip.gtceu.wireless_transmitter_bind",
                     Component.literal("" + pos.getX()).withStyle(ChatFormatting.GOLD),
                     Component.literal("" + pos.getY()).withStyle(ChatFormatting.GOLD),
                     Component.literal("" + pos.getZ()).withStyle(ChatFormatting.GOLD),
@@ -606,14 +599,14 @@ public class CommonEventListener {
         }
         if (!stack.has(GTDataComponents.RESEARCH_ITEM) && stack.has(GTDataComponents.DATA_COPY_POS)) {
             BlockPos pos = stack.get(GTDataComponents.DATA_COPY_POS);
-            event.addTooltipLines(Component.translatable("gtceu.tooltip.proxy_bind",
+            event.addTooltipLines(Component.translatable("gui.gtceu.machine.pattern_buffer.proxy_bind",
                     Component.literal("" + pos.getX()).withStyle(ChatFormatting.LIGHT_PURPLE),
                     Component.literal("" + pos.getY()).withStyle(ChatFormatting.LIGHT_PURPLE),
                     Component.literal("" + pos.getZ()).withStyle(ChatFormatting.LIGHT_PURPLE)));
         }
         if (stack.has(GTDataComponents.COMPUTER_MONITOR_DATA)) {
             FormatStringList list = stack.getOrDefault(GTDataComponents.COMPUTER_MONITOR_DATA, FormatStringList.EMPTY);
-            event.addTooltipLines(Component.translatable("gtceu.tooltip.computer_monitor_data",
+            event.addTooltipLines(Component.translatable("tooltip.gtceu.computer_monitor_data",
                     GTStringUtils.toCompactedComponent(list.lines())));
         }
         if (!stack.has(GTDataComponents.DATA_COPY_POS)) {
