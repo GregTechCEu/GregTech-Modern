@@ -48,7 +48,7 @@ public class CustomMachine extends MetaMachine {
 
       // Traits can be queried by class. Returns null if the machine doesn't have a trait of that type.
       AutoOutputTrait autoOutputTrait = machine.getTrait(AutoOutputTrait.class);
-      @Nullable RecipeLogic recipeLogic = machine.getTrait(RecipeLogic.class);
+      Optional<RecipeLogic> recipeLogic = machine.getTraitOptional(RecipeLogic.class);
 
       // Gets all traits with the specified type.
       List<NotifiableItemStackHandler> allItemStackHandlers = machine.getTraits(NotifiableItemStackHandler.class);
