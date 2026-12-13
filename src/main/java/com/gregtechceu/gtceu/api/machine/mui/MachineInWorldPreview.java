@@ -46,6 +46,9 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         this.machine = machine;
         this.psm = syncManager;
 
+        if (machine.getLevel().isClientSide()) {
+            createSchemaWidget();
+        }
         MachineCoverContainer coverContainer = machine.getCoverContainer();
         CoverInventoryItemHandler coverHandler = new CoverInventoryItemHandler(coverContainer, data.getPlayer());
         for (var direction : GTUtil.DIRECTIONS) {
@@ -63,10 +66,6 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                     .bottom(6)
                     .background(GTGuiTextures.SLOT_DARK, GTGuiTextures.OVERLAY_COVER_SLOT)
                     .setEnabledIf($ -> selectedSide == direction));
-        }
-
-        if (machine.getLevel().isClientSide()) {
-            createSchemaWidget();
         }
 
         coverChildren();
