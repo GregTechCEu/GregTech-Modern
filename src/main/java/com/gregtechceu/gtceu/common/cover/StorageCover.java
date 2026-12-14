@@ -27,7 +27,7 @@ public class StorageCover extends CoverBehavior implements IMuiCover {
     @SaveField
     @SyncToClient
     public final CustomItemStackHandler inventory;
-    private final int SIZE = 18;
+    public static final int SIZE = 18;
 
     public StorageCover(CoverDefinition definition, ICoverable coverableView,
                         Direction attachedSide) {

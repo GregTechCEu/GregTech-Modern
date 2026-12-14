@@ -24,6 +24,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.cover.ConveyorCover;
 import com.gregtechceu.gtceu.common.cover.InfiniteWaterCover;
 import com.gregtechceu.gtceu.common.cover.PumpCover;
+import com.gregtechceu.gtceu.common.cover.StorageCover;
 import com.gregtechceu.gtceu.common.data.materials.GTFoods;
 import com.gregtechceu.gtceu.common.entity.GTBoat;
 import com.gregtechceu.gtceu.common.item.*;
@@ -1610,78 +1611,79 @@ public class GTItems {
     /// //////////////////////////////////////
 
     public static ItemEntry<ComponentItem> ITEM_FILTER = REGISTRATE.item("item_filter", ComponentItem::create)
-            .transform(nameAndTooltip("Item Filter",
-                    "Filters §fItem§r I/O as §fCover§r.",
-                    "Can be used as a §fConveyor Module§r and §fRobotic Arm§r upgrade."))
+            .transform(nameAndTooltip("Item Filter", "Filters §fItem§r I/O as §fCover§r."))
             .onRegister(attach(new FilterBehaviour<>(ItemStack.class, SimpleItemFilter::new),
-                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER),
+                    new TooltipBehavior(Component.translatable("gui.gtceu.item_filter.used_in"))))
             .onRegister(materialInfo(new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 2),
                     new MaterialStack(GTMaterials.Steel, GTValues.M))))
             .register();
 
     public static ItemEntry<ComponentItem> TAG_FILTER = REGISTRATE
             .item("item_tag_filter", ComponentItem::create)
-            .transform(nameAndTooltip("Item Tag Filter",
-                    "Filters §fItem§r I/O with §fItem Tags§r as §fCover§r.",
-                    "Can be used as a §fConveyor Module§r and §fRobotic Arm§r upgrade."))
+            .transform(nameAndTooltip("Item Tag Filter", "Filters §fItem§r I/O with §fItem Tags§r as §fCover§r."))
             .onRegister(attach(
                     new FilterBehaviour<>(ItemStack.class,
                             stack -> new TagFilter<>(stack, ItemStack::getItem, ItemStack::getTags)),
-                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER),
+                    new TooltipBehavior(Component.translatable("gui.gtceu.item_filter.used_in"))))
             .onRegister(materialInfo(new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 2))))
             .register();
 
     public static ItemEntry<ComponentItem> SMART_ITEM_FILTER = REGISTRATE
             .item("item_smart_filter", ComponentItem::create)
             .transform(nameAndTooltip("Smart Item Filter",
-                    "Filters §fItem§r I/O with §fMachine Recipes§r as §fCover§r.",
-                    "Can be used as a §fConveyor Module§r and §fRobotic Arm§r upgrade."))
+                    "Filters §fItem§r I/O with §fMachine Recipes§r as §fCover§r."))
             .onRegister(attach(new FilterBehaviour<>(ItemStack.class, SmartItemFilter::new),
-                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER),
+                    new TooltipBehavior(Component.translatable("gui.gtceu.item_filter.used_in"))))
             .onRegister(materialInfo(new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 3 / 2))))
             .register();
 
     public static ItemEntry<ComponentItem> FLUID_FILTER = REGISTRATE.item("fluid_filter", ComponentItem::create)
-            .transform(nameAndTooltip("Fluid Filter",
-                    "Filters §fFluid§r I/O as §fCover§r.",
-                    "Can be used as a §fElectric Pump§r and §fFluid Regulator§r upgrade."))
+            .transform(nameAndTooltip("Fluid Filter", "Filters §fFluid§r I/O as §fCover§r."))
             .onRegister(attach(new FilterBehaviour<>(FluidStack.class, SimpleFluidFilter::new),
-                    new CoverPlaceBehavior(GTCovers.FLUID_FILTER)))
+                    new CoverPlaceBehavior(GTCovers.FLUID_FILTER),
+                    new TooltipBehavior(Component.translatable("gui.gtceu.fluid_filter.used_in"))))
             .onRegister(materialInfo(new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 2))))
             .register();
 
     public static ItemEntry<ComponentItem> TAG_FLUID_FILTER = REGISTRATE.item("fluid_tag_filter", ComponentItem::create)
             .transform(nameAndTooltip("Fluid Tag Filter",
-                    "Filters §fFluid§r I/O with §fFluid Tags§r as §fCover§r.",
-                    "Can be used as a §fElectric Pump§r and §fFluid Regulator§r upgrade."))
+                    "Filters §fFluid§r I/O with §fFluid Tags§r as §fCover§r."))
             .onRegister(attach(
                     new FilterBehaviour<>(FluidStack.class, stack -> new TagFilter<>(stack, FluidStack::getFluid,
                             f -> f.getFluid().defaultFluidState().getTags())),
-                    new CoverPlaceBehavior(GTCovers.FLUID_FILTER)))
+                    new CoverPlaceBehavior(GTCovers.FLUID_FILTER),
+                    new TooltipBehavior(Component.translatable("gui.gtceu.fluid_filter.used_in"))))
             .onRegister(materialInfo(new ItemMaterialInfo(new MaterialStack(GTMaterials.Zinc, GTValues.M * 3 / 2))))
             .register();
 
     public static ItemEntry<ComponentItem> COMPOSITE_ITEM_FILTER = REGISTRATE
             .item("composite_item_filter", ComponentItem::create)
             .transform(nameAndTooltip("Composite Item Filter",
-                    "TODO: FIX ME"))
+                    "Filters §fItem§r I/O as §fCover§r.",
+                    "Accepts §f9§r other §fItem Filters§r and §fOR§rs between them."))
             .onRegister(attach(
                     new FilterBehaviour<>(ItemStack.class, stack -> new CompositeFilter<>(stack, ItemStack.class)),
-                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER),
+                    new TooltipBehavior(Component.translatable("gui.gtceu.item_filter.used_in"))))
             .register();
 
     public static ItemEntry<ComponentItem> COMPOSITE_FLUID_FILTER = REGISTRATE
             .item("composite_fluid_filter", ComponentItem::create)
             .transform(nameAndTooltip("Composite Fluid Filter",
-                    "TODO: FIX ME"))
+                    "Filters §fFluid§r I/O as §fCover§r.",
+                    "Accepts §f9§r other §fFluid Filters§r and §fOR§rs between them."))
             .onRegister(attach(
                     new FilterBehaviour<>(FluidStack.class, stack -> new CompositeFilter<>(stack, FluidStack.class)),
-                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
+                    new CoverPlaceBehavior(GTCovers.ITEM_FILTER),
+                    new TooltipBehavior(Component.translatable("gui.gtceu.fluid_filter.used_in"))))
             .register();
 
     public static ItemEntry<ComponentItem> COVER_WIRELESS_TRANSMITTER = REGISTRATE
             .item("wireless_transmitter_cover", ComponentItem::create)
-            .lang("Wireless Transmitter Cover")
+            .transform(nameAndTooltip("Wireless Transmitter Cover", "Transmits machine data to the §fCentral Monitor§r as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.WIRELESS_TRANSMITTER)))
             .register();
 
@@ -1753,8 +1755,10 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> COVER_STORAGE = REGISTRATE
             .item("storage_cover", ComponentItem::create)
-            .lang("Storage Cover")
-            .onRegister(attach(new CoverPlaceBehavior(GTCovers.COVER_STORAGE)))
+            .transform(nameAndTooltip("Storage Cover",
+                    "Stores §fItems§r as §fCover§r.", "Accepts §f1§r item per slot only!"))
+            .onRegister(attach(new CoverPlaceBehavior(GTCovers.COVER_STORAGE),
+                    new TooltipBehavior(GTCommonComponents.Tooltips.itemSlots(StorageCover.SIZE))))
             .register();
     public static ItemEntry<ComponentItem> COVER_SHUTTER = REGISTRATE
             .item("shutter_module_cover", ComponentItem::create)
@@ -1822,7 +1826,7 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> COVER_FACADE = REGISTRATE.item("facade_cover", ComponentItem::create)
             .transform(nameAndTooltip("%s Cover Facade",
-                    "7Decorative Outfit §fCover§r.", "§rCrafted using an Iron Plate and any block"))
+                    "Decorative Outfit §fCover§r.", "Crafted using an Iron Plate and any block"))
             .onRegister(attach(new FacadeItemBehaviour(), new CoverPlaceBehavior(GTCovers.FACADE)))
             .model(NonNullBiConsumer.noop())
             .register();

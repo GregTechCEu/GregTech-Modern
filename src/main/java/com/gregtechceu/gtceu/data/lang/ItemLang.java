@@ -12,9 +12,9 @@ public class ItemLang {
     private static void initItemTooltips(GTLangProvider provider) {
         // Cover Tooltips
         provider.add("item.gtceu.electric_pump.tooltip", "Transfers §fFluids§r at specific rates as §fCover§r.");
-        provider.add("item.gtceu.fluid_regulator.tooltip", "Limits §fFluids§r to specific quantities as §fCover§r.");
+        provider.add("item.gtceu.fluid_regulator.tooltip", "Transfers §fFluids§r in specific quantities as §fCover§r.");
         provider.add("item.gtceu.conveyor_module.tooltip", "Transfers §fItems§r at specific rates as §fCover§r.");
-        provider.add("item.gtceu.robot_arm.tooltip", "Limits §fItems§r to specific quantities as §fCover§r.");
+        provider.add("item.gtceu.robot_arm.tooltip", "Transfers §fItems§r in specific quantities as §fCover§r.");
 
         // Programmed Circuit
         provider.add("item.gtceu.circuit.integrated.gui", "Programmed Circuit Configuration");

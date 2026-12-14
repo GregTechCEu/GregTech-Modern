@@ -42,6 +42,9 @@ public class CoverLang {
 
         // Simple filter
 
+        provider.add("gui.gtceu.item_filter.used_in", "Can be used as a §fConveyor Module§r and §fRobotic Arm§r upgrade.");
+        provider.add("gui.gtceu.fluid_filter.used_in", "Can be used as a §fElectric Pump§r and §fFluid Regulator§r upgrade.");
+
         provider.add("gui.gtceu.simple_item_filter.blacklist", "Set if this filter should whitelist or blacklist the given items.");
         provider.add("gui.gtceu.simple_item_filter.ignore_nbt", "Set if this filter should ignore item NBT.");
 
