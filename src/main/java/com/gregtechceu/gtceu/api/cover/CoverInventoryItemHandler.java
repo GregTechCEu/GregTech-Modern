@@ -73,11 +73,13 @@ public class CoverInventoryItemHandler implements IItemHandlerModifiable {
 
         if (!isItemValid(slot, stack) || coverable.hasCover(direction)) return stack;
 
-        CoverDefinition definition = getCoverToPlace(stack);
-        ServerPlayer sPlayer = player instanceof ServerPlayer s ? s : null;
-        if (definition == null) return stack;
+        if (!simulate) {
+            CoverDefinition definition = getCoverToPlace(stack);
+            ServerPlayer sPlayer = player instanceof ServerPlayer s ? s : null;
+            if (definition == null) return stack;
 
-        coverable.placeCoverOnSide(GTUtil.DIRECTIONS[slot], stack.copyWithCount(1), definition, false, true, sPlayer);
+            coverable.placeCoverOnSide(GTUtil.DIRECTIONS[slot], stack.copyWithCount(1), definition, false, true, sPlayer);
+        }
 
         if (stack.getCount() > 1) return stack.copyWithCount(stack.getCount() - 1);
         return ItemStack.EMPTY;
@@ -91,7 +93,7 @@ public class CoverInventoryItemHandler implements IItemHandlerModifiable {
         if (cover == null) return ItemStack.EMPTY;
         ItemStack result = cover.getAttachItem();
 
-        if (simulate) return result;
+        if (simulate) return result.copy();
         coverable.removeCover(false, direction, player);
 
         return result;
