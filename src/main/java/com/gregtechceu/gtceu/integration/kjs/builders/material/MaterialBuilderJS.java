@@ -763,6 +763,6 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
 
     @Override
     public Material register() {
-        return internal.register();
+        return value = internal.register();
     }
 }
