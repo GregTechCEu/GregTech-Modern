@@ -7,12 +7,14 @@ import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.GuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
@@ -125,8 +127,14 @@ public class SimpleItemFilter extends Filter<ItemStack> {
 
         Flow filterConfigButtons = Flow.col()
                 .coverChildren()
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_BLACKLIST).syncHandler("blacklist"))
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT).syncHandler("ignoreNBT"));
+                .child(new ToggleButton()
+                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.blacklist").withStyle(ChatFormatting.GRAY)))
+                        .stateBackground(GTGuiTextures.BUTTON_BLACKLIST)
+                        .syncHandler("blacklist"))
+                .child(new ToggleButton()
+                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.ignore_nbt").withStyle(ChatFormatting.GRAY)))
+                        .stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT)
+                        .syncHandler("ignoreNBT"));
         return Flow.row()
                 .coverChildrenHeight()
                 .child(filterGrid.horizontalCenter())

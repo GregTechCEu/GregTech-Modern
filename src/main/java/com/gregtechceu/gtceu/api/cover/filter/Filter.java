@@ -19,7 +19,6 @@ import brachy.modularui.widgets.SlotGroupWidget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
 
@@ -124,6 +123,6 @@ public abstract class Filter<T> implements Predicate<T> {
      */
     @Range(from = 0, to = Integer.MAX_VALUE)
     public int testAmount(T stack) {
-        throw new NotImplementedException("This filter does not support testing amounts.");
+        throw new UnsupportedOperationException("This filter does not support testing amounts.");
     }
 }

@@ -14,9 +14,10 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -114,8 +116,9 @@ public class ActiveTransformerMachine extends WorkableElectricMultiblockMachine
         // Invalidate the structure if there is not at least one output and one input
         if (powerInput.isEmpty() || powerOutput.isEmpty()) {
             pState.setError(
-                    new PatternStringError(Component.translatable("gtceu.predicate_error.active_transformer.missing_io",
-                            powerInput.isEmpty(), powerOutput.isEmpty())));
+                    new PatternStringError(
+                            Component.translatable("multiblock.gtceu.pattern_error.active_transformer.missing_io",
+                                    powerInput.isEmpty(), powerOutput.isEmpty())));
             this.invalidateStructure(substructureName);
         }
 
@@ -197,51 +200,53 @@ public class ActiveTransformerMachine extends WorkableElectricMultiblockMachine
         LongSyncValue outputPerSec = new LongSyncValue(this.powerOutput::getOutputPerSec);
         syncManager.syncValue("outputPerSec", outputPerSec);
 
-        widgets.add(Text.lang("gtceu.multiblock.work_paused")
+        LongSupplier maxInput = () -> Math.abs(inputVoltage.getLongValue() * inputAmperage.getLongValue());
+        LongSupplier maxOutput = () -> Math.abs(outputVoltage.getLongValue() * outputAmperage.getLongValue());
+        LongSupplier avgInput = () -> Math.abs(inputPerSec.getLongValue() / 20);
+        LongSupplier avgOutput = () -> Math.abs(outputPerSec.getLongValue() / 20);
+
+        widgets.add(Text.lang("gui.gtceu.machine.work_paused")
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && !workingEnabled.getBoolValue()));
 
-        widgets.add(Text.lang("gtceu.multiblock.running")
+        widgets.add(Text.lang("gui.gtceu.machine.running")
+                .asWidget()
+                .setEnabledIf(
+                        (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
+
+        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.active_transformer.max_input",
+                GTCommonComponents.euPerTick(maxInput.getAsLong()).withStyle(ChatFormatting.WHITE)))
                 .asWidget()
                 .setEnabledIf(
                         (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
 
         widgets.add(Text.dynamic(() -> Component
-                .translatable("gtceu.multiblock.active_transformer.max_input",
-                        FormattingUtil.formatNumbers(
-                                Math.abs(inputVoltage.getLongValue() * inputAmperage.getLongValue()))))
+                .translatable("gui.gtceu.machine.active_transformer.max_output",
+                        GTCommonComponents.euPerTick(maxOutput.getAsLong()).withStyle(ChatFormatting.WHITE)))
                 .asWidget()
                 .setEnabledIf(
                         (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
 
         widgets.add(Text.dynamic(() -> Component
-                .translatable("gtceu.multiblock.active_transformer.max_output",
-                        FormattingUtil.formatNumbers(
-                                Math.abs(outputVoltage.getLongValue() * outputAmperage.getLongValue()))))
+                .translatable("gui.gtceu.machine.active_transformer.average_in",
+                        GTCommonComponents.euPerTick(avgInput.getAsLong()).withStyle(ChatFormatting.WHITE)))
                 .asWidget()
                 .setEnabledIf(
                         (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
 
         widgets.add(Text.dynamic(() -> Component
-                .translatable("gtceu.multiblock.active_transformer.average_in",
-                        FormattingUtil.formatNumbers(Math.abs(inputPerSec.getLongValue() / 20))))
+                .translatable("gui.gtceu.machine.active_transformer.average_out",
+                        GTCommonComponents.euPerTick(avgOutput.getAsLong()).withStyle(ChatFormatting.WHITE)))
                 .asWidget()
                 .setEnabledIf(
                         (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
 
-        widgets.add(Text.dynamic(() -> Component
-                .translatable("gtceu.multiblock.active_transformer.average_out",
-                        FormattingUtil.formatNumbers(Math.abs(outputPerSec.getLongValue() / 20))))
-                .asWidget()
-                .setEnabledIf(
-                        (widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() && active.getBoolValue()));
-
-        widgets.add(Text.lang("gtceu.multiblock.active_transformer.danger_enabled")
+        widgets.add(Text.lang("gui.gtceu.machine.active_transformer.danger_enabled")
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() &&
                         active.getBoolValue() && !ConfigHolder.INSTANCE.machines.harmlessActiveTransformers));
 
-        widgets.add(Text.lang("gtceu.multiblock.idling")
+        widgets.add(Text.lang("gui.gtceu.machine.idling")
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() &&
                         !active.getBoolValue()));

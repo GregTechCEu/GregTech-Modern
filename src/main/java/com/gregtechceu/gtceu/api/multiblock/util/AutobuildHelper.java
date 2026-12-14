@@ -148,7 +148,8 @@ public class AutobuildHelper {
             whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player);
         }
 
-        printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA), whatWeHaveAE,
+        printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA),
+                whatWeHaveAE,
                 player);
 
         Map<Item, Integer> whatWePlaced = new Object2IntArrayMap<>();
@@ -164,7 +165,7 @@ public class AutobuildHelper {
                 level.setBlockAndUpdate(pos, blockState);
                 continue;
             }
-            var blocksLeft = whatWeHave.merge(blockState.getBlock().asItem(), -1, Integer::sum);
+            int blocksLeft = whatWeHave.merge(blockState.getBlock().asItem(), -1, Integer::sum);
             if (blocksLeft < 0) {
                 blocksLeft = whatWeHaveAE.merge(blockState.getBlock().asItem(), -1, Integer::sum);
                 if (blocksLeft < 0) continue;
@@ -228,7 +229,7 @@ public class AutobuildHelper {
         }
     }
 
-    public class AEWrapper {
+    public static class AEWrapper {
 
         @Nullable
         public static IGrid getLinkedGrid(ItemStack stack, Level level, Player player) {
