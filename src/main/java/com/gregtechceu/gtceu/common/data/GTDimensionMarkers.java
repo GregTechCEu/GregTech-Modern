@@ -30,9 +30,9 @@ public class GTDimensionMarkers {
 
     public static final Holder<DimensionMarker> OVERWORLD = BASE_MC_DIMENSION_MARKERS.register("overworld",
             () -> new DimensionMarker(0, () -> OVERWORLD_MARKER, null));
-    public static final Holder<DimensionMarker> NETHER = BASE_MC_DIMENSION_MARKERS.register("nether",
+    public static final Holder<DimensionMarker> NETHER = BASE_MC_DIMENSION_MARKERS.register("the_nether",
             () -> new DimensionMarker(0, () -> NETHER_MARKER, null));
-    public static final Holder<DimensionMarker> END = BASE_MC_DIMENSION_MARKERS.register("end",
+    public static final Holder<DimensionMarker> END = BASE_MC_DIMENSION_MARKERS.register("the_end",
             () -> new DimensionMarker(0, () -> END_MARKER, null));
 
     private static BlockEntry<Block> createMarker(String name) {
