@@ -1328,6 +1328,7 @@
   "gui.gtceu.multi_preview.clear_preferences": "Clear Preferences",
   "gui.gtceu.multi_preview.display_in_world": "Press to display preview in world.",
   "gui.gtceu.multi_preview.flip_structure": "Press to flip structure.",
+  "gui.gtceu.multi_preview.ignore_preview_count": "Ignore Preview Count",
   "gui.gtceu.multi_preview.layer_selection": "Layer Selection",
   "gui.gtceu.multiblock_highlight_error": "Highlight Error",
   "gui.gtceu.output_settings": "Output Settings",

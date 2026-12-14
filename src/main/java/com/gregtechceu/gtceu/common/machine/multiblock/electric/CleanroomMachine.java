@@ -324,7 +324,6 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
             MultiPredicate facePredicate = wallPredicate.and(energyPredicate)
                     .and(doorPredicate().setMaxGlobalLimited(8))
                     .and(abilities(PartAbility.PASSTHROUGH_HATCH).setMaxGlobalLimited(30));
-            MultiPredicate verticalEdgePredicate = edgePredicate.and(blocks(getGlassState().getBlock()));
 
             return ExpandableMultiblockPatternBuilder
                     .start(RelativeDirection.UP, RelativeDirection.RIGHT, RelativeDirection.FRONT)
@@ -334,7 +333,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS)))
                     .where('c', Predicates.controller(definition))
                     .where('e', edgePredicate)
-                    .where('v', verticalEdgePredicate)
+                    .where('v', edgePredicate)
                     .where('f', cleanroomFilters())
                     .where('a', facePredicate)
                     .where('i', innerPredicate())

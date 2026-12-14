@@ -70,6 +70,7 @@ public class MultiblockLang {
         provider.add("gui.gtceu.multi_preview.layer_selection", "Layer Selection");
         provider.add("gui.gtceu.multi_preview.clear_preferences", "Clear Preferences");
         provider.add("gui.gtceu.multi_preview.clear_multiblock", "Clear Multiblock");
+        provider.add("gui.gtceu.multi_preview.ignore_preview_count", "Ignore Preview Count");
 
         provider.add("gui.gtceu.terminal.bound_to_controller", "Bound to multiblock controller at (%s, %s, %s).");
         provider.add("gui.gtceu.terminal.bound_to_me_network", "Bound to ME network. (%s, %s, %s, %s)");
