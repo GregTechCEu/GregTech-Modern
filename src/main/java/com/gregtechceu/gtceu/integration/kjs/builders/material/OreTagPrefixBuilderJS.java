@@ -73,6 +73,6 @@ public class OreTagPrefixBuilderJS extends TagPrefixBuilderJS {
             GTOreByProduct.addOreByProductPrefix(newPrefix);
         }
 
-        return newPrefix;
+        return value = newPrefix;
     }
 }
