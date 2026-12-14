@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -41,9 +42,9 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
             MultiblockMachineDefinition.class);
 
     public static final int WIDTH = 300;
-    public static final int HEIGHT = 200;
-    public static final int SCHEMA_WIDTH = 200;
-    public static final int SCHEMA_HEIGHT = 180;
+    public static final int HEIGHT = 230;
+    public static final int SCHEMA_WIDTH = 150;
+    public static final int SCHEMA_HEIGHT = 150;
 
     private final IDrawable icon;
 
@@ -89,9 +90,10 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
         builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredient(VanillaTypes.ITEM_STACK,
                 new ItemStack(definition.getBlock()));
 
-        var recipeUI = ((MultiblockPreviewWidget) ((Function<MultiblockMachineDefinition, IWidget>) ((ModularUIJeiRecipeAccessor) this)
+        var recipeUI = ((MultiblockPreviewWidget)((Function<MultiblockMachineDefinition, IWidget>) ((ModularUIJeiRecipeAccessor) this)
                 .getRecipeUI()).apply(definition));
         if (recipeUI.getMultiblockSchemaInfo() == null) return;
+        recipeUI.getMultiblockSchemaInfo().refreshSchema(definition, Direction.NORTH, Direction.UP, false, null);
         var blockCounts = recipeUI.getMultiblockSchemaInfo().getBlockCounts();
         blockCounts.forEach((block, count) -> containedBlocks.add(new ItemStack(block.asItem(), count)));
 

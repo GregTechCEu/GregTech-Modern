@@ -397,8 +397,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     }
 
     private ContextMenuButton<?> createSelectedBlockMenu(MultiPredicate predicate) {
-        List<BasePredicate> basePredicates = predicate.expand().stream()
-                .filter(f -> !f.getCandidates().isEmpty()).toList();
+        List<BasePredicate> basePredicates = predicate.expand().stream().filter(f -> !f.getCandidates().isEmpty()).toList();
 
         // TODO this can throw invalid state exception when
         // opening after clicking on a block twice
@@ -487,13 +486,13 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
             var menu = new ContextMenuButton<>(String.valueOf(entry.getCharKey()))
                     .overlay(overlay)
-                    .tooltip(text -> {
-                        text.addLine(Text.str("Multiblock Key: %s", String.valueOf(entry.getCharKey())));
-                    })
                     .size(20)
                     .requiresClick()
                     .onMouseStartHover(ctx -> hoveredMultiPredicate = entry.getValue())
-                    .onMouseEndHover((ctx, i) -> hoveredMultiPredicate = null)
+                    .onMouseEndHover((ctx, i) -> {
+                        if (hoveredMultiPredicate != entry.getValue()) return;
+                        hoveredMultiPredicate = null;
+                    })
                     .menuList(l -> l
                             .maxSize(80)
                             .width(22)
@@ -549,8 +548,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     /// ==== Schema setup ====
     @ApiStatus.Internal
     public void refreshSchema() {
-        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, isFlipped,
-                onSchemaRefresh);
+        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, isFlipped, onSchemaRefresh);
     }
 
     private void notifyWidgetHandlers() {
@@ -566,8 +564,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     }
 
     /// ==== User Preference UI ======
-    private void setPredicateDefaultBlock(char predicate,
-                                          BlockInfo blockInfo) {
+    private void setPredicateDefaultBlock(char predicate, BlockInfo blockInfo) {
         this.multiblockSchemaInfo.getBlockPreferences().put(predicate, blockInfo);
         refreshSchema();
         notifyWidgetHandlers();
@@ -698,7 +695,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
     private void highlightHoveredKey(PoseStack stack) {
         if (hoveredMultiPredicate == null) return;
-        BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.RED.main, true);
+        BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.LIME.darker(1), true, 0.1f);
 
         IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
