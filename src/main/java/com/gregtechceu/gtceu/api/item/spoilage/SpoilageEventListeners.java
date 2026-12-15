@@ -1,9 +1,7 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
-import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +26,6 @@ public class SpoilageEventListeners {
 
     public static void init(IEventBus eventBus) {
         if (!SpoilUtils.spoilageEnabled()) return;
-        eventBus.addListener(SpoilageEventListeners::addSpoilTransferModifier);
         NeoForge.EVENT_BUS.register(SpoilageEventListeners.class);
     }
 
@@ -55,10 +52,6 @@ public class SpoilageEventListeners {
             // process spoilage updates for all loaded entities
             SpoilUtils.updateEntity(entity);
         }
-    }
-
-    private static void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
-        event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
     }
 
     @SubscribeEvent
