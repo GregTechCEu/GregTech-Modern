@@ -4958,11 +4958,11 @@ Do note that this means that a setter isn't necessary. You can use only a getter
 <li><code>EnumSyncValue</code>  </li>
 <li><code>FloatSyncValue</code>  </li>
 <li><code>FluidSlotSyncHandler</code>  </li>
-<li><code>GenericCollectionSyncHandler&lt;T&gt;</code>  </li>
-<li><code>GenericListSyncHandler&lt;T&gt;</code>  </li>
-<li><code>GenericMapSyncHandler&lt;T&gt;</code>  </li>
-<li><code>GenericSetSyncHandler&lt;T&gt;</code>  </li>
-<li><code>GenericSyncValue&lt;T&gt;</code>  </li>
+<li><code>GenericCollectionSyncHandler&lt;B, T, C&gt;</code>  </li>
+<li><code>GenericListSyncHandler&lt;B, T&gt;</code>  </li>
+<li><code>GenericMapSyncHandler&lt;B, K, V&gt;</code>  </li>
+<li><code>GenericSetSyncHandler&lt;B, T&gt;</code>  </li>
+<li><code>GenericSyncValue&lt;B, T&gt;</code>  </li>
 <li><code>IntSyncValue</code>  </li>
 <li><code>LongArraySyncValue</code>  </li>
 <li><code>LongSyncValue</code>  </li>
@@ -4972,7 +4972,7 @@ Do note that this means that a setter isn't necessary. You can use only a getter
 <h2 id="generic-sync-handlers">Generic Sync Handlers</h2>
 <p>In the previous list, I specifically want to draw attention to the Generic- SyncHandlers. These can take in custom methods for writing- and reading data for syncing stuff that isn't in this list.
 e.g.
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="w">        </span><span class="n">GenericListSyncHandler</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">numberListSyncHandler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenericListSyncHandler</span><span class="p">.</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="n">builder</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="w">        </span><span class="n">GenericListSyncHandler</span><span class="o">&lt;</span><span class="n">FriendlyByteBuf</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">numberListSyncHandler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenericListSyncHandler</span><span class="p">.</span><span class="o">&lt;</span><span class="n">FriendlyByteBuf</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="n">builder</span><span class="p">()</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">                </span><span class="p">.</span><span class="na">getter</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">serverInts</span><span class="p">)</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">                </span><span class="p">.</span><span class="na">setter</span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">serverInts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">)</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">                </span><span class="p">.</span><span class="na">serializer</span><span class="p">(</span><span class="n">FriendlyByteBuf</span><span class="p">::</span><span class="n">writeInt</span><span class="p">)</span>
@@ -4981,7 +4981,7 @@ e.g.
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">                </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
 </code></pre></div></p>
 <p>To make this easier as to not have to re-invent the (de)serializers, you can use what's called an <code>IByteBufAdapter</code>. They hold serialize, deserialize and equals methods. So you could do
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="w">        </span><span class="n">GenericSyncValue</span><span class="o">&lt;</span><span class="n">GTRecipe</span><span class="o">&gt;</span><span class="w"> </span><span class="n">recipeSyncHandler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenericSyncValue</span><span class="p">.</span><span class="o">&lt;</span><span class="n">GTRecipe</span><span class="o">&gt;</span><span class="n">builder</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="w">        </span><span class="n">GenericSyncValue</span><span class="o">&lt;</span><span class="n">RegistryFriendlyByteBuf</span><span class="p">,</span><span class="w"> </span><span class="n">GTRecipe</span><span class="o">&gt;</span><span class="w"> </span><span class="n">recipeSyncHandler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenericSyncValue</span><span class="p">.</span><span class="o">&lt;</span><span class="n">RegistryFriendlyByteBuf</span><span class="p">,</span><span class="w"> </span><span class="n">GTRecipe</span><span class="o">&gt;</span><span class="n">builder</span><span class="p">(</span><span class="n">GTRecipe</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">                        </span><span class="p">.</span><span class="na">getter</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">rlmachine</span><span class="p">.</span><span class="na">getRecipeLogic</span><span class="p">().</span><span class="na">getLastRecipe</span><span class="p">())</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">                        </span><span class="p">.</span><span class="na">adapter</span><span class="p">(</span><span class="n">GTByteBufAdapters</span><span class="p">.</span><span class="na">GTRECIPE</span><span class="p">)</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">                        </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
@@ -5012,7 +5012,7 @@ Here's a list of existing ByteBufAdapter:</p>
 <li><code>GTByteBufAdapters.PATTERN_ERRORS</code>  </li>
 <li><code>GTByteBufAdapters.GTRECIPE</code>  </li>
 </ul>
-<p>It is also possible to make your own ByteBufAdapter from a <a href="https://docs.minecraftforge.net/en/latest/datastorage/codecs/">CODEC</a> using <code>ByteBufAdapters.makeAdapter(Codec&lt;T&gt; codec)</code></p>
+<p>It is also possible to make your own ByteBufAdapter from a <a href="https://docs.minecraftforge.net/en/latest/datastorage/codecs/">CODEC</a> using <code>ByteBufAdapters.makeAdapterFromCodec(Codec&lt;T&gt; codec, EqualityTest&lt;T&gt; equals)</code></p>
 
 
 

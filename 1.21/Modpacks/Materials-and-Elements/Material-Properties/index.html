@@ -5102,7 +5102,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">GTCEuStartupEvents</span><span class="p">.</span><span class="nx">registry</span><span class="p">(</span><span class="s1">'gtceu:material'</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'my_material'</span><span class="p">)</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="c1">// ...</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">blastTemp</span><span class="p">(</span><span class="mf">3700</span><span class="p">,</span><span class="w"> </span><span class="s2">"mid"</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">VA</span><span class="p">[</span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">EV</span><span class="p">],</span><span class="w"> </span><span class="mf">1600</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">blast</span><span class="p">(</span><span class="nx">b</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">b</span><span class="p">.</span><span class="nx">temp</span><span class="p">(</span><span class="mf">3700</span><span class="p">,</span><span class="w"> </span><span class="s2">"mid"</span><span class="p">).</span><span class="nx">blastStats</span><span class="p">(</span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">VA</span><span class="p">[</span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">EV</span><span class="p">],</span><span class="w"> </span><span class="mf">1600</span><span class="p">))</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">})</span>
 </code></pre></div>
 </div>
@@ -5125,16 +5125,10 @@
 <p>For an ABS recipe to actually generate from your material, you must set <code>.components()</code>. To disable the alloy blast smelter recipes from generating while <code>.components</code> and <code>.blastTemp</code> are set, check out <a href="../Material-Flags/#dust-flags">DISABLE_ALLOY_BLAST</a></p>
 </div>
 <ul>
-<li>
-<p><code>.durationOverride(int duration)</code></p>
-<ul>
-<li><code>int duration</code> -&gt; Overrides the EBF's default behaviour for recipe durations.</li>
-</ul>
-</li>
-<li>
-<p><code>.eutOverride(int EU/t)</code></p>
-<ul>
+<li><code>.blast(b =&gt; b.temp(...).blastStats(int EU/t, int duration))</code><ul>
 <li><code>int EU/t</code> -&gt; Overrides the EBF's default behaviour for EU/t.</li>
+<li><code>int duration</code> -&gt; Overrides the EBF's default behaviour for recipe durations.</li>
+<li><code>.vacuumStats(int EU/t, int duration)</code> -&gt; Overrides the Vacuum Freezer's default behaviour for the hot ingot recipe.</li>
 </ul>
 </li>
 </ul>

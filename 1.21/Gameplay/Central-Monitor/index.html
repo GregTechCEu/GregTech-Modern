@@ -4964,10 +4964,10 @@ slot your data stick is in and click "Set target". The target will be set to the
 <p>Placeholders can be used by players in the monitor text module, or in the computer monitor cover (though a bit more limited).
 For example, a player may write something like this in a text module:
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Hello on day {calc {tick} / 20000}!
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Current energy buffer: {formatInt {energy}}/{formatInt {energyCapacity}} EU\
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Current energy buffer: {format_int {energy}}/{format_int {energy_capacity}} EU\
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>{if {cmp {energy} &lt; 5000000} {color red "\nLOW ENERGY!"}}
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Here's some random stuff:
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>{repeat 5 {repeat {random 2 10} {block}}
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>{repeat 5 {repeat {random 2 10} {block}}}
 </code></pre></div>
 And something like this would be displayed:
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Hello on day 420!

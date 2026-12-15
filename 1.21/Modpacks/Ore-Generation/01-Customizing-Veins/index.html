@@ -5026,7 +5026,7 @@ It is also possible to modify or even delete existing ones.</p>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">        </span><span class="c1">// Define where the vein can generate</span>
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">layer</span><span class="p">(</span><span class="s2">"deepslate"</span><span class="p">)</span><span class="w"> </span><span class="c1">// [*] (5)</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">dimensions</span><span class="p">(</span><span class="s2">"minecraft:overworld"</span><span class="p">)</span><span class="w"> </span><span class="c1">// (6)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">dimensions</span><span class="p">([</span><span class="s2">"minecraft:overworld"</span><span class="p">])</span><span class="w"> </span><span class="c1">// (6)</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">biomes</span><span class="p">(</span><span class="s2">"#minecraft:is_overworld"</span><span class="p">)</span><span class="w"> </span><span class="c1">// (7)</span>
 <a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">        </span><span class="c1">// Define a height range:</span>
@@ -5036,10 +5036,10 @@ It is also possible to modify or even delete existing ones.</p>
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">heightRange</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span><span class="w"> </span><span class="c1">// (10)</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
 <a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">        </span><span class="c1">// Define the vein's generator:</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">generator</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span><span class="w"> </span><span class="c1">// [*] (11)</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">layeredVeinGenerator</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span><span class="w"> </span><span class="c1">// [*] (11)</span>
 <a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
 <a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">        </span><span class="c1">// Add one or more type of surface indicator to the vein:</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">addIndicator</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span><span class="w"> </span><span class="c1">// (12)</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">surfaceIndicatorGenerator</span><span class="p">(</span><span class="cm">/* ... */</span><span class="p">)</span><span class="w"> </span><span class="c1">// (12)</span>
 <a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">    </span><span class="p">})</span>
 <a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="p">})</span>
 </code></pre></div>
@@ -5057,7 +5057,7 @@ It is also possible to modify or even delete existing ones.</p>
 <li>Limits vein generation to the supplied dimensions. Note that these vein's layer must be applicable for them.<br />
 <strong>Default:</strong> All dimensions of the vein's layer.<br />
    <br>
-   <em>Accepts any number of parameters.</em></li>
+   <em>Accepts a list of dimensions.</em></li>
 <li>Determines the biome (or biome tag) the vein can generate in.<br />
 <strong>Default:</strong> If no biome is explicitly set, the vein will generate in any biome.<br />
    <br>
@@ -5065,7 +5065,7 @@ It is also possible to modify or even delete existing ones.</p>
 <li>Uniformly distributed across the height range</li>
 <li>Biased towards the center of the height range</li>
 <li>You can also use Minecraft's <code>HeightRangePlacement</code> directly, instead of the above shorthand versions:<br />
-    <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nx">vein</span><span class="p">.</span><span class="nx">heightRange</span><span class="p">(</span>
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nx">vein</span><span class="p">.</span><span class="nx">heightRange</span><span class="p">({</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="nx">height</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">        </span><span class="nx">type</span><span class="o">:</span><span class="w"> </span><span class="s2">"uniform"</span><span class="p">,</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">        </span><span class="nx">min_inclusive</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
@@ -5074,7 +5074,8 @@ It is also possible to modify or even delete existing ones.</p>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="nx">max_inclusive</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">            </span><span class="nx">absolute</span><span class="o">:</span><span class="w"> </span><span class="mf">20</span>
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="p">})</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">})</span>
 </code></pre></div></li>
 <li>See <a href="../02-Generators/#vein-generators">Generators</a> for a list of available generators.</li>
 <li>See <a href="../02-Generators/#indicator-generators">Generators</a> for a list of available generators.</li>
@@ -5118,7 +5119,7 @@ in your modpack), you can use the following code:</p>
 </details>
 <h2 id="modifying-existing-veins">Modifying Existing Veins</h2>
 <div class="highlight"><span class="filename">server_scripts/modify_ore_vein.js</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nx">GTCEuServerEvents</span><span class="p">.</span><span class="nx">oreVeins</span><span class="p">(</span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">modify</span><span class="p">(</span><span class="s2">"gtceu:cassiterite_vein"</span><span class="p">,</span><span class="w"> </span><span class="nx">vein</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">modify</span><span class="p">(</span><span class="s2">"gtceu:cassiterite"</span><span class="p">,</span><span class="w"> </span><span class="nx">vein</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">        </span><span class="nx">vein</span><span class="p">.</span><span class="nx">density</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="p">})</span>
 <a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="p">})</span>

@@ -5246,7 +5246,7 @@ Setting all three properties for an axis will remove one of the other properties
 </div>
 <h2 id="changing-the-relative-parent">Changing the relative Parent</h2>
 <p>By default, the size and position are calculated relative to the widget's parent, but that can be changed with
-<code>relative(Area)</code>, <code>relative(IGuiElement)</code> and <code>relativeToScreen()</code>.
+<code>relative(Area)</code>, <code>relative(IWidget)</code> and <code>relativeToScreen()</code>.
 The parent of all panels is by default the screen.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -5270,7 +5270,7 @@ into one of those.</p>
 </li>
 <li><code>childPadding(int)</code> adds fixed spacing between children.</li>
 <li><code>coverChildren()</code> / <code>coverChildrenWidth()</code> / <code>coverChildrenHeight()</code> sizes the flow to fit its children.</li>
-<li><code>collapseDisabledChild()</code> does not consider disabled children during position calculations.<ul>
+<li><code>collapseDisabledChildren()</code> does not consider disabled children during position calculations.<ul>
 <li>This is useful when the enabled state of children changes dynamically.</li>
 </ul>
 </li>
@@ -5312,12 +5312,12 @@ into one of those.</p>
 </ul>
 <h2 id="examples">Examples</h2>
 <h3 id="simple-centered-panel-with-a-row-of-buttons">Simple centered panel with a row of buttons</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">ModularPanel</span><span class="w"> </span><span class="n">panel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ModularPanel</span><span class="p">(</span><span class="s">"example"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">ModularPanel</span><span class="o">&lt;?&gt;</span><span class="w"> </span><span class="n">panel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ModularPanel</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="s">"example"</span><span class="p">)</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">        </span><span class="p">.</span><span class="na">size</span><span class="p">(</span><span class="mi">176</span><span class="p">,</span><span class="w"> </span><span class="mi">168</span><span class="p">);</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">panel</span><span class="p">.</span><span class="na">child</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ParentWidget</span><span class="o">&lt;&gt;</span><span class="p">()</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">        </span><span class="p">.</span><span class="na">size</span><span class="p">(</span><span class="mi">90</span><span class="p">,</span><span class="w"> </span><span class="mi">63</span><span class="p">)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="p">.</span><span class="na">align</span><span class="p">(</span><span class="n">Alignment</span><span class="p">.</span><span class="na">CENTER</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="p">.</span><span class="na">center</span><span class="p">()</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="p">.</span><span class="na">child</span><span class="p">(</span><span class="n">Flow</span><span class="p">.</span><span class="na">row</span><span class="p">()</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">                </span><span class="p">.</span><span class="na">coverChildren</span><span class="p">()</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">                </span><span class="p">.</span><span class="na">childPadding</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>

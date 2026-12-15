@@ -4928,7 +4928,7 @@
 <ul>
 <li>Biome: <code>.biome("namespace:biome_id")</code><ul>
 <li>Locks a recipe behind being inside a certain biome, works with any biome a pack has loaded. 
-For example, you could use <code>minecraft:plains</code>. We also have <code>biomeTag("minecraft:biome")</code>.</li>
+For example, you could use <code>minecraft:plains</code>. We also have <code>.biomeTag("minecraft:is_forest")</code>.</li>
 </ul>
 </li>
 <li>Dimension: <code>.dimension("namespace:dimension_id")</code><ul>
@@ -4949,13 +4949,13 @@ For example, you could use <code>minecraft:plains</code>. We also have <code>bio
 <li>Adjacent Fluids: <code>.adjacentFluids("namespace:fluid_id", ...)</code><ul>
 <li>You can pass any amount of fluids into the array. Moreover, any fluid passed into the array will make the recipe require a full source block touching the machine.</li>
 <li>For example, you could use <code>.adjacentFluids("minecraft:water", "minecraft:lava")</code> to make a recipe require BOTH a water source and a lava source next to the machine.</li>
-<li>We also have <code>.adjacentFluidTag("forge:water", "forge:lava")</code>, which does the same, but allows fluid <em>tags</em> to be used.</li>
+<li>We also have <code>.adjacentFluidTag(["minecraft:water", "minecraft:lava"])</code>, which does the same, but allows fluid <em>tags</em> to be used.</li>
 </ul>
 </li>
 <li>Adjacent Blocks: <code>.adjacentBlocks("namespace:block_id", ...)</code><ul>
 <li>Much like the fluid condition, you can pass blocks into the array that lock the recipe behind needing the machine to touch these blocks.</li>
 <li>For example, you could use <code>.adjacentBlocks("minecraft:stone", "minecraft:iron_block")</code> to make a recipe require a Stone block and a Block of Iron.</li>
-<li>We also have <code>.adjacentBlockTag("forge:stone", "forge:storage_blocks/iron")</code>, which does the same, but allows block <em>tags</em> to be used.</li>
+<li>We also have <code>.adjacentBlockTag(["c:stones", "c:storage_blocks/iron"])</code>, which does the same, but allows block <em>tags</em> to be used.</li>
 </ul>
 </li>
 <li>Thunder: <code>.thunder(float level)</code><ul>
@@ -5003,6 +5003,7 @@ For example, you could use <code>minecraft:plains</code>. We also have <code>bio
 </li>
 <li>Game Stages: <code>.gameStage("gamestage_id")</code><ul>
 <li>Locks a recipe behind a certain game stage.  </li>
+<li>This condition is currently not available on 1.21.1.</li>
 </ul>
 </li>
 <li>Odyssey Quests (Heracles): <code>.heraclesQuest("quest_id")</code><ul>

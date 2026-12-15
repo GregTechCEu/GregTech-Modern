@@ -4955,14 +4955,17 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><span class="filename">test_steam_machine.js</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">GTCEuStartupEvents</span><span class="p">.</span><span class="nx">registry</span><span class="p">(</span><span class="s1">'gtceu:machine'</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'test_simple_steam_machine'</span><span class="p">,</span><span class="w"> </span><span class="s1">'steam'</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">})</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'test_simple_steam_machine'</span><span class="p">,</span><span class="w"> </span><span class="s1">'steam'</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="p">.</span><span class="nx">hasHighPressure</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span><span class="w"> </span><span class="c1">// (2)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">definition</span><span class="p">((</span><span class="nx">isHP</span><span class="p">,</span><span class="w"> </span><span class="nx">builder</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">builder</span><span class="p">.</span><span class="nx">recipeType</span><span class="p">(</span><span class="s1">'test_recipe_type'</span><span class="p">))</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">})</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 <ol>
-<li>Machine ID, Machine Type, Has High Pressure Varient</li>
+<li>Machine ID, Machine Type</li>
+<li>Has High Pressure Variant</li>
 </ol>
 <h2 id="creating-custom-electric-machine">Creating Custom Electric Machine</h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Java</label><label for="__tabbed_2_2">JavaScript</label></div>
@@ -4977,17 +4980,20 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><span class="filename">test_electric_machine.js</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nx">GTCEuStartupEvents</span><span class="p">.</span><span class="nx">registry</span><span class="p">(</span><span class="s1">'gtceu:machine'</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'test_electric'</span><span class="p">,</span><span class="w"> </span><span class="s1">'simple'</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">LV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">MV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">HV</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="nx">rotationState</span><span class="p">(</span><span class="nx">RotationState</span><span class="p">.</span><span class="nx">NON_Y_AXIS</span><span class="p">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">recipeType</span><span class="p">(</span><span class="s1">'test_recipe_type'</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="p">.</span><span class="nx">tankScalingFunction</span><span class="p">(</span><span class="nx">tier</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">tier</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">3200</span><span class="p">)</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">})</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'test_electric'</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="nx">tiers</span><span class="p">(</span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">LV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">MV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">HV</span><span class="p">)</span><span class="w"> </span><span class="c1">// (2)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">definition</span><span class="p">((</span><span class="nx">tier</span><span class="p">,</span><span class="w"> </span><span class="nx">builder</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">builder</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">            </span><span class="p">.</span><span class="nx">rotationState</span><span class="p">(</span><span class="nx">RotationState</span><span class="p">.</span><span class="nx">NON_Y_AXIS</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">            </span><span class="p">.</span><span class="nx">recipeType</span><span class="p">(</span><span class="s1">'test_recipe_type'</span><span class="p">))</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">        </span><span class="p">.</span><span class="nx">tankScalingFunction</span><span class="p">(</span><span class="nx">tier</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">tier</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">3200</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">})</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 <ol>
-<li>Machine ID, Machine Type, Pollution Produced, Voltage Tiers</li>
+<li>Machine ID</li>
+<li>Voltage Tiers</li>
 </ol>
 <h2 id="creating-custom-generator">Creating Custom Generator</h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Java</label><label for="__tabbed_3_2">JavaScript</label></div>
@@ -5000,14 +5006,19 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><span class="filename">test_generator.js</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nx">GTCEuStartupEvents</span><span class="p">.</span><span class="nx">registry</span><span class="p">(</span><span class="s1">'gtceu:machine'</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'test_generator'</span><span class="p">,</span><span class="w"> </span><span class="s1">'generator'</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">LV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">MV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">HV</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">        </span><span class="p">.</span><span class="nx">recipeType</span><span class="p">(</span><span class="s1">'test_generator_recipe_type'</span><span class="p">)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">tankScalingFunction</span><span class="p">(</span><span class="nx">tier</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">tier</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">3200</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">})</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'test_generator'</span><span class="p">,</span><span class="w"> </span><span class="s1">'generator'</span><span class="p">)</span><span class="w"> </span><span class="c1">// (1)</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">        </span><span class="p">.</span><span class="nx">tiers</span><span class="p">(</span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">LV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">MV</span><span class="p">,</span><span class="w"> </span><span class="nx">GTValues</span><span class="p">.</span><span class="nx">HV</span><span class="p">)</span><span class="w"> </span><span class="c1">// (2)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">definition</span><span class="p">((</span><span class="nx">tier</span><span class="p">,</span><span class="w"> </span><span class="nx">builder</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">builder</span><span class="p">.</span><span class="nx">recipeType</span><span class="p">(</span><span class="s1">'test_generator_recipe_type'</span><span class="p">))</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">        </span><span class="p">.</span><span class="nx">tankScalingFunction</span><span class="p">(</span><span class="nx">tier</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">tier</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">3200</span><span class="p">)</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">})</span>
 </code></pre></div>
 </div>
 </div>
 </div>
+<ol>
+<li>Machine ID, Machine Type</li>
+<li>Voltage Tiers</li>
+</ol>
 
 
 

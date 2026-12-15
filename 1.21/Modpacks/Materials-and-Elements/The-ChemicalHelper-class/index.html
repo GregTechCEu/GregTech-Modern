@@ -1498,10 +1498,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#getmaterial" class="md-nav__link">
+  <a href="#getmaterialstack-getmaterial" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .getMaterial()
+        .getMaterialStack() / .getMaterial()
       
     </span>
   </a>
@@ -1531,10 +1531,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#gettag-getblocktag-gettags-getblocktags" class="md-nav__link">
+  <a href="#gettag-getblocktag-gettags" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .getTag() / .getBlockTag() / .getTags() / .getBlockTags()
+        .getTag() / .getBlockTag() / .getTags()
       
     </span>
   </a>
@@ -4946,10 +4946,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#getmaterial" class="md-nav__link">
+  <a href="#getmaterialstack-getmaterial" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .getMaterial()
+        .getMaterialStack() / .getMaterial()
       
     </span>
   </a>
@@ -4979,10 +4979,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#gettag-getblocktag-gettags-getblocktags" class="md-nav__link">
+  <a href="#gettag-getblocktag-gettags" class="md-nav__link">
     <span class="md-ellipsis">
       
-        .getTag() / .getBlockTag() / .getTags() / .getBlockTags()
+        .getTag() / .getBlockTag() / .getTags()
       
     </span>
   </a>
@@ -5050,10 +5050,10 @@
 Materials in contexts where it might not be possible, or it might be unsafe, to work with item or block tags.</p>
 <h2 id="useful-functions-that-chemicalhelper-offers">Useful functions that ChemicalHelper offers</h2>
 <p>The following functions are available for use by packmakers:</p>
-<h3 id="getmaterial"><code>.getMaterial()</code></h3>
-<p>Can take almost any form of item reference (<code>Item</code>, <code>ItemStack</code>, <code>Ingredient</code> and so on) and will return the
-<code>Material</code> entry associated with it. If there is no associated Material, the method returns <code>null</code>.
-A <code>Fluid</code> may also be passed as input.</p>
+<h3 id="getmaterialstack-getmaterial"><code>.getMaterialStack()</code> / <code>.getMaterial()</code></h3>
+<p><code>.getMaterialStack()</code> can take almost any form of item reference (<code>Item</code>, <code>ItemStack</code>, <code>MaterialEntry</code> and so on) and will return the
+<code>MaterialStack</code> (a <code>Material</code> and an amount) associated with it. If there is no associated Material, the method returns <code>MaterialStack.EMPTY</code>.
+<code>.getMaterial()</code> takes a <code>Fluid</code> as input and will return the associated <code>Material</code>, or <code>null</code> if there is none.</p>
 <h3 id="getprefix"><code>.getPrefix()</code></h3>
 <p>Takes an item reference as input and will return the TagPrefix it is associated with it. If there is
 non associated, the method will return <code>null</code>.</p>
@@ -5069,10 +5069,11 @@ and will return an ItemStack representation of the respective Material's dust or
 <li><code>.getDust()</code>, in similar fashion, will return regular, small or tiny dust ItemStack representations depending on the
   material amount passed.</li>
 </ul>
-<h3 id="gettag-getblocktag-gettags-getblocktags"><code>.getTag()</code> / <code>.getBlockTag()</code> / <code>.getTags()</code> / <code>.getBlockTags()</code></h3>
+<h3 id="gettag-getblocktag-gettags"><code>.getTag()</code> / <code>.getBlockTag()</code> / <code>.getTags()</code></h3>
 <p>Takes a <code>TagPrefix</code> and a non-<code>null</code> <code>Material</code> as input and returns the first item or block tag
-(or a Java array of all item or block tags if the plural functions are used) possessed by the item represented by
-that <code>TagPrefix</code>-<code>Material</code> combination.</p>
+(or a Java list of all item tags if <code>.getTags()</code> is used) possessed by the item represented by
+that <code>TagPrefix</code>-<code>Material</code> combination.
+To get all block tags, use <code>tagPrefix.getBlockTags(material)</code>.</p>
 <h3 id="get"><code>.get()</code></h3>
 <p>Takes a <code>TagPrefix</code>, a <code>Material</code> and optionally an item count that otherwise defaults to 1, and returns an
 ItemStack representing that <code>TagPrefix</code>-<code>Material</code> combination with the specified item count.</p>
@@ -5084,13 +5085,13 @@ ItemStack representing that <code>TagPrefix</code>-<code>Material</code> combina
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">TagPrefix</span><span class="w"> </span><span class="n">rawOrePrefix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">getPrefix</span><span class="p">(</span><span class="n">rawPlatinum</span><span class="p">);</span><span class="w"> </span><span class="c1">// (2)</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">ItemStack</span><span class="w"> </span><span class="n">cobaltIngotStack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">TagPrefix</span><span class="p">.</span><span class="na">ingot</span><span class="p">,</span><span class="w"> </span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">Cobalt</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">);</span><span class="w"> </span><span class="c1">// (3)</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">ItemStack</span><span class="w"> </span><span class="n">goldNugget</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">getIngot</span><span class="p">(</span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">Gold</span><span class="p">,</span><span class="w"> </span><span class="n">GTValues</span><span class="p">.</span><span class="na">M</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span><span class="w"> </span><span class="c1">// (4)</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">ItemStack</span><span class="w"> </span><span class="n">steelBlock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">getIngot</span><span class="p">(</span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">Steel</span><span class="p">,</span><span class="w"> </span><span class="n">GTValues</span><span class="p">.</span><span class="na">M</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">ItemStack</span><span class="w"> </span><span class="n">goldNugget</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">getIngot</span><span class="p">(</span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">Gold</span><span class="p">.</span><span class="na">get</span><span class="p">(),</span><span class="w"> </span><span class="n">GTValues</span><span class="p">.</span><span class="na">M</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span><span class="w"> </span><span class="c1">// (4)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">ItemStack</span><span class="w"> </span><span class="n">steelBlock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">getIngot</span><span class="p">(</span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">Steel</span><span class="p">.</span><span class="na">get</span><span class="p">(),</span><span class="w"> </span><span class="n">GTValues</span><span class="p">.</span><span class="na">M</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">ItemStack</span><span class="w"> </span><span class="n">ashSmallDust</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">getDust</span><span class="p">(</span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">Ash</span><span class="p">,</span><span class="w"> </span><span class="n">GTValues</span><span class="p">.</span><span class="na">M</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w"> </span><span class="c1">// (5)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">ItemStack</span><span class="w"> </span><span class="n">ashSmallDust</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ChemicalHelper</span><span class="p">.</span><span class="na">getDust</span><span class="p">(</span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">Ash</span><span class="p">.</span><span class="na">get</span><span class="p">(),</span><span class="w"> </span><span class="n">GTValues</span><span class="p">.</span><span class="na">M</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w"> </span><span class="c1">// (5)</span>
 </code></pre></div>
 <ol>
-<li><code>ironMaterial</code> is now a reference to <code>GTMaterials.Iron</code>.</li>
+<li><code>ironMaterial</code> is now a <code>MaterialStack</code> of <code>GTMaterials.Iron</code>, with an amount of <code>GTValues.M * 2</code>.</li>
 <li><code>rawOrePrefix</code> is now a reference to <code>TagPrefix.rawOre</code>.</li>
 <li><code>cobaltIngotStack</code> is now an ItemStack representing half a stack of cobalt ingots.</li>
 <li><code>goldNugget</code> is now an ItemStack representing one gold nugget.</li>

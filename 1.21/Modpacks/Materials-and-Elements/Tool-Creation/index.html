@@ -4852,9 +4852,10 @@
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><span class="filename">ExampleToolMaterial.java</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">MaterialRegistryEntry</span><span class="w"> </span><span class="n">ALUMINFROST</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ADDON_REGISTRATE</span><span class="p">.</span><span class="na">material</span><span class="p">(</span><span class="s">"aluminfrost"</span><span class="p">,</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">builder</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">        </span><span class="p">.</span><span class="na">color</span><span class="p">(</span><span class="mh">0xadd8e6</span><span class="p">).</span><span class="na">secondaryColor</span><span class="p">(</span><span class="mh">0xc0c0c0</span><span class="p">).</span><span class="na">iconSet</span><span class="p">(</span><span class="n">MaterialIconSet</span><span class="p">.</span><span class="na">DULL</span><span class="p">)</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">        </span><span class="p">.</span><span class="na">toolStats</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ToolProperty</span><span class="p">(</span><span class="mf">12.0F</span><span class="p">,</span><span class="w"> </span><span class="mf">7.0F</span><span class="p">,</span><span class="w"> </span><span class="mi">3072</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">                </span><span class="k">new</span><span class="w"> </span><span class="n">GTToolType</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">DRILL_LV</span><span class="p">,</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">MINING_HAMMER</span><span class="w"> </span><span class="p">})));</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">        </span><span class="p">.</span><span class="na">ingot</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">        </span><span class="p">.</span><span class="na">color</span><span class="p">(</span><span class="mh">0xadd8e6</span><span class="p">).</span><span class="na">secondaryColor</span><span class="p">(</span><span class="mh">0xc0c0c0</span><span class="p">).</span><span class="na">iconSet</span><span class="p">(</span><span class="n">MaterialIconSet</span><span class="p">.</span><span class="na">DULL</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">        </span><span class="p">.</span><span class="na">toolStats</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ToolProperty</span><span class="p">(</span><span class="mf">12.0F</span><span class="p">,</span><span class="w"> </span><span class="mf">7.0F</span><span class="p">,</span><span class="w"> </span><span class="mi">3072</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">                </span><span class="k">new</span><span class="w"> </span><span class="n">GTToolType</span><span class="o">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">DRILL_LV</span><span class="p">,</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">MINING_HAMMER</span><span class="w"> </span><span class="p">})));</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -4901,7 +4902,8 @@ The builder has the same arguments as the constructor, and can have chained meth
 <p><code>.enchantment(Enchantment enchantment, int level)</code></p>
 <ul>
 <li>Enchantment is the default enchantment applied on tool creation.<br />
-  Level is the level of said enchantment.</li>
+  Level is the level of said enchantment.<br />
+  Only applied when the <code>recipes.enchantedTools</code> config option is enabled (it is <code>false</code> by default).</li>
 </ul>
 </li>
 <li><code>enchantability(int enchantability)</code><ul>
@@ -4929,23 +4931,24 @@ The builder has the same arguments as the constructor, and can have chained meth
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><span class="filename">example_tool_material.js</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nx">GTCEuStartupEvents</span><span class="p">.</span><span class="nx">registry</span><span class="p">(</span><span class="s1">'gtceu:material'</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'aluminfrost'</span><span class="p">)</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="p">.</span><span class="nx">ingot</span><span class="p">()</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">color</span><span class="p">(</span><span class="mh">0xadd8e6</span><span class="p">).</span><span class="nx">secondaryColor</span><span class="p">(</span><span class="mh">0xc0c0c0</span><span class="p">).</span><span class="nx">iconSet</span><span class="p">(</span><span class="nx">GTMaterialIconSet</span><span class="p">.</span><span class="nx">DULL</span><span class="p">)</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="p">.</span><span class="nx">toolStats</span><span class="p">(</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">            </span><span class="nx">ToolProperty</span><span class="p">.</span><span class="nx">Builder</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">1.8</span><span class="p">,</span><span class="w"> </span><span class="mf">1.7</span><span class="p">,</span><span class="w"> </span><span class="mf">700</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">                </span><span class="p">[</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">                    </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">SWORD</span><span class="p">,</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">                    </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">PICKAXE</span><span class="p">,</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">                    </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">SHOVEL</span><span class="p">,</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">                </span><span class="p">]</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">            </span><span class="p">)</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">            </span><span class="p">.</span><span class="nx">unbreakable</span><span class="p">()</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">            </span><span class="p">.</span><span class="nx">enchantment</span><span class="p">(</span><span class="nx">SILK_TOUCH</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">            </span><span class="p">.</span><span class="nx">build</span><span class="p">()</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">        </span><span class="p">)</span><span class="w"> </span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="p">});</span>
+<div class="highlight"><span class="filename">example_tool_material.js</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">$Enchantments</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">Java</span><span class="p">.</span><span class="nx">loadClass</span><span class="p">(</span><span class="s1">'net.minecraft.world.item.enchantment.Enchantments'</span><span class="p">);</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nx">GTCEuStartupEvents</span><span class="p">.</span><span class="nx">registry</span><span class="p">(</span><span class="s1">'gtceu:material'</span><span class="p">,</span><span class="w"> </span><span class="nx">event</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nx">event</span><span class="p">.</span><span class="nx">create</span><span class="p">(</span><span class="s1">'aluminfrost'</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">        </span><span class="p">.</span><span class="nx">ingot</span><span class="p">()</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="p">.</span><span class="nx">color</span><span class="p">(</span><span class="mh">0xadd8e6</span><span class="p">).</span><span class="nx">secondaryColor</span><span class="p">(</span><span class="mh">0xc0c0c0</span><span class="p">).</span><span class="nx">iconSet</span><span class="p">(</span><span class="nx">GTMaterialIconSet</span><span class="p">.</span><span class="nx">DULL</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">        </span><span class="p">.</span><span class="nx">toolStats</span><span class="p">(</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">            </span><span class="nx">ToolProperty</span><span class="p">.</span><span class="nx">Builder</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">1.8</span><span class="p">,</span><span class="w"> </span><span class="mf">1.7</span><span class="p">,</span><span class="w"> </span><span class="mf">700</span><span class="p">,</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">                </span><span class="p">[</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">                    </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">SWORD</span><span class="p">,</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">                    </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">PICKAXE</span><span class="p">,</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">                    </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">SHOVEL</span><span class="p">,</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">                </span><span class="p">]</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">            </span><span class="p">)</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">            </span><span class="p">.</span><span class="nx">unbreakable</span><span class="p">()</span>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">            </span><span class="p">.</span><span class="nx">enchantment</span><span class="p">(</span><span class="nx">$Enchantments</span><span class="p">.</span><span class="nx">SILK_TOUCH</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">            </span><span class="p">.</span><span class="nx">build</span><span class="p">()</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">        </span><span class="p">)</span><span class="w"> </span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="p">});</span>
 </code></pre></div>
 </div>
 </div>
@@ -4959,8 +4962,8 @@ The builder has the same arguments as the constructor, and can have chained meth
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">TungstenCarbide</span><span class="p">.</span><span class="na">hasProperty</span><span class="p">(</span><span class="n">PropertyKey</span><span class="p">.</span><span class="na">TOOL</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">        </span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">TungstenCarbide</span><span class="p">.</span><span class="na">removeProperty</span><span class="p">(</span><span class="n">PropertyKey</span><span class="p">.</span><span class="na">TOOL</span><span class="p">);</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="n">TungstenCarbide</span><span class="p">.</span><span class="na">setProperty</span><span class="p">(</span><span class="n">PropertyKey</span><span class="p">.</span><span class="na">TOOL</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="p">(</span><span class="n">ToolProperty</span><span class="p">.</span><span class="na">Builder</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">180</span><span class="p">,</span><span class="w"> </span><span class="mf">5.9f</span><span class="p">,</span><span class="w"> </span><span class="mi">2147483647</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">SOFT_MALLET</span><span class="p">,</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">DRILL_LV</span><span class="p">)</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="n">GTMaterials</span><span class="p">.</span><span class="na">TungstenCarbide</span><span class="p">.</span><span class="na">setProperty</span><span class="p">(</span><span class="n">PropertyKey</span><span class="p">.</span><span class="na">TOOL</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="p">(</span><span class="n">ToolProperty</span><span class="p">.</span><span class="na">Builder</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="mi">180</span><span class="p">,</span><span class="w"> </span><span class="mf">5.9f</span><span class="p">,</span><span class="w"> </span><span class="mi">2147483647</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">SOFT_MALLET</span><span class="p">,</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">DRILL_LV</span><span class="p">,</span><span class="w"> </span><span class="n">GTToolType</span><span class="p">.</span><span class="na">BUZZSAW_LV</span><span class="p">)</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">        </span><span class="p">.</span><span class="na">build</span><span class="p">()));</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
 </code></pre></div>
@@ -4974,10 +4977,11 @@ The builder has the same arguments as the constructor, and can have chained meth
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">        </span><span class="nx">ToolProperty</span><span class="p">.</span><span class="nx">Builder</span><span class="p">.</span><span class="k">of</span><span class="p">(</span><span class="mf">180</span><span class="p">,</span><span class="w"> </span><span class="mf">5.9</span><span class="p">,</span><span class="w"> </span><span class="mf">2147483647</span><span class="p">,</span><span class="w"> </span><span class="mf">6</span><span class="p">,</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">        </span><span class="p">[</span>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">            </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">SOFT_MALLET</span><span class="p">,</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">            </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">DRILL_LV</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">        </span><span class="p">]</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="p">).</span><span class="nx">build</span><span class="p">());</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="p">});</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">            </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">DRILL_LV</span><span class="p">,</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">            </span><span class="nx">GTToolType</span><span class="p">.</span><span class="nx">BUZZSAW_LV</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">        </span><span class="p">]</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="p">).</span><span class="nx">build</span><span class="p">());</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="p">});</span>
 </code></pre></div>
 </div>
 </div>
@@ -5004,17 +5008,22 @@ The builder has the same arguments as the constructor, and can have chained meth
 <li>KNIFE</li>
 <li>BUTCHERY_KNIFE</li>
 <li>PLUNGER</li>
+<li>SHEARS</li>
 <li>DRILL_LV</li>
 <li>DRILL_MV</li>
 <li>DRILL_HV</li>
 <li>DRILL_EV</li>
 <li>DRILL_IV</li>
 <li>CHAINSAW_LV</li>
+<li>CHAINSAW_HV</li>
+<li>CHAINSAW_IV</li>
 <li>WRENCH_LV</li>
 <li>WRENCH_HV</li>
 <li>WRENCH_IV</li>
-<li>BUZZSAW</li>
+<li>BUZZSAW_LV</li>
 <li>SCREWDRIVER_LV</li>
+<li>SCREWDRIVER_HV</li>
+<li>SCREWDRIVER_IV</li>
 <li>WIRE_CUTTER_LV</li>
 <li>WIRE_CUTTER_HV</li>
 <li>WIRE_CUTTER_IV</li>

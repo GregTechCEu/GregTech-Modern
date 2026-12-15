@@ -5035,7 +5035,7 @@
 <p>Where the inputs or outputs will be rolled inclusively from min to max.</p>
 <h2 id="rock-breaker-conditions">Rock breaker conditions</h2>
 <p>Previously, rock breaker recipes used the <code>addData("fluidA", ...)</code> methods.</p>
-<p>Now, they work by AdjacentFluidConditions, added with the <code>adjacentFluids(Fluid...)</code> methods. See <a href="https://github.com/GregTechCEu/GregTech-Modern/blob/1.20.1/src/main/java/com/gregtechceu/gtceu/integration/kjs/recipe/GTRecipeSchema.java#L894">our other condition builder methods</a>.</p>
+<p>Now, they work by AdjacentFluidConditions, added with the <code>adjacentFluids(Fluid...)</code> methods. See <a href="https://github.com/GregTechCEu/GregTech-Modern/blob/1.21/src/main/java/com/gregtechceu/gtceu/integration/kjs/recipe/GTRecipeSchema.java#L960">our other condition builder methods</a>.</p>
 <p>In a similar vein, recipes that used to have adjacent block requirements, you now need to use <code>adjacentBlocks(Block...)</code> rather than <code>addData("blockA")</code>.</p>
 <p>There also exist methods for tagged fluids, by using <code>.adjacentFluidTag(ResourceLocation)</code> and <code>.adjacentBlockTag(ResourceLocation)</code>.</p>
 <h2 id="recipe-conditions">Recipe Conditions</h2>
