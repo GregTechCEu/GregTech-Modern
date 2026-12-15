@@ -570,10 +570,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         return isWorking() || isWaiting() || (isSuspend() && isActive);
     }
 
-    public boolean hasCustomProgressLine() {
-        return false;
-    }
-
     public void onRecipeFinish() {
         getRLMachine().afterWorking();
         if (lastRecipe != null) {

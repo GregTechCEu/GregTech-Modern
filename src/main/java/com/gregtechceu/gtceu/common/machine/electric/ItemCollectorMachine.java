@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.utils.ISubscription;
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -107,6 +108,15 @@ public class ItemCollectorMachine extends TieredEnergyMachine
         range = maxRange;
 
         attachPersistentTrait("batterySlot", new BatterySlotTrait(energyContainer));
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("filterInventory")) {
+            tag.put("filterHandler", new CompoundTag());
+            tag.getCompound("filterHandler").put("filterItem", tag.getCompound("filterInventory"));
+        }
     }
 
     @Override

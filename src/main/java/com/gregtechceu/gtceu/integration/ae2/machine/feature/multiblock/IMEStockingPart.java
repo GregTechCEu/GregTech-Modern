@@ -89,7 +89,7 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
                                 .child(new TextFieldWidget()
                                         .size(120, 18)
                                         .value(SyncHandlers.intNumber(this::getMinStackSize, this::setMinStackSize).allowC2S())
-                                        .tooltip(t -> t.addLine(Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip")))
+                                        .tooltip(t -> t.addLine(Text.lang("gui.gtceu.machine.me.stocking.min_stack_size_tooltip")))
                                         .setNumbers(1, Integer.MAX_VALUE))
                                 .child(Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle").asWidget())
                                 .child(new TextFieldWidget()

@@ -535,7 +535,7 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.maintenance.configurable_duration.changed_description",
                 "Recipes will run with %fx duration, applied before overclocking.");
         provider.add("gui.gtceu.machine.maintenance.configurable_duration.modify", "Modify Duration:");
-        provider.add("gui.gtceu.machine.maintenance.configurable_time", "Time between maintenance: %sx");
+        provider.add("gui.gtceu.machine.maintenance.configurable_time", "Maintenance Frequency: %sx");
         provider.add("gui.gtceu.machine.maintenance.configurable_time.unchanged_description",
                 "Maintenance problems will occur at normal rate. Change configuration to update.");
         provider.add("gui.gtceu.machine.maintenance.configurable_time.changed_description",
@@ -619,7 +619,7 @@ public class MachineLang {
                 "Auto-Pull Disabled");
 
         provider.add("gui.gtceu.machine.me.stocking.min_stack_size", "Min Stack Size");
-        provider.add("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip",
+        provider.add("gui.gtceu.machine.me.stocking.min_stack_size_tooltip",
                 "The minimum amount of an item/fluid required for it to be stocked.");
         provider.add("gui.gtceu.machine.me.stocking.ticks_per_cycle",
                 "Ticks Per Cycle");

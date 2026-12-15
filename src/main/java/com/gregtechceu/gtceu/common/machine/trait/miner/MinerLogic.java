@@ -207,6 +207,16 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
+    @Override
+    public int getProgress() {
+        return blocksToMineOriginalCount - blocksToMine.size();
+    }
+
+    @Override
+    public int getMaxProgress() {
+        return blocksToMineOriginalCount;
+    }
+
     /**
      * Performs the actual mining in world
      * Call this method every tick in update
@@ -684,10 +694,5 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
 
     public BlockPos getCurrentPos() {
         return new BlockPos(x, y, z);
-    }
-
-    @Override
-    public boolean hasCustomProgressLine() {
-        return true;
     }
 }

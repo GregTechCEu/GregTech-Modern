@@ -271,12 +271,12 @@ public class ItemBusPartMachine extends TieredIOPartMachine
                                 })
                                 .accessibility(inventory.handlerIO.support(IO.IN), true)));
 
-        Flow filterRow = Flow.row().width(Math.max(rowSize, 9) * 18).coverChildrenHeight().childPadding(2);
-        GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings,
-                s -> s.tooltip(r -> r.addLine(Text.lang("gui.gtceu.item_bus.output_filter_slot")
-                        .withStyle(ChatFormatting.GRAY))));
-
         if (io == IO.OUT) {
+            Flow filterRow = Flow.row().width(Math.max(rowSize, 9) * 18).coverChildrenHeight().childPadding(2);
+            GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings,
+                    s -> s.tooltip(r -> r.addLine(Text.lang("gui.gtceu.item_bus.output_filter_slot")
+                            .withStyle(ChatFormatting.GRAY))));
+
             if (getInventorySize(tier) == 1) {
                 mainWidget.child(grid.center());
                 mainWidget.child(filterRow.bottomRel(0).horizontalCenter());
