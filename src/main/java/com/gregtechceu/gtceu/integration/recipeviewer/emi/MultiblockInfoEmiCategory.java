@@ -1,16 +1,12 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.emi;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.screen.EmbedHandler;
-import brachy.modularui.screen.ModularScreen;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.core.mixins.mui.ModularUIEmiRecipeAccessor;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
 
-import dev.emi.emi.api.widget.Bounds;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -20,7 +16,6 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.widget.WidgetHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -56,7 +51,7 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         private final MultiblockMachineDefinition definition;
 
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
-            super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null, SCHEMA_WIDTH, SCHEMA_HEIGHT, false));
+            super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null, SCHEMA_WIDTH, SCHEMA_HEIGHT));
             this.definition = definition;
         }
 
@@ -74,6 +69,8 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         public List<EmiIngredient> getInputs() {
             var recipeUI = ((MultiblockPreviewWidget) ((ModularUIEmiRecipeAccessor) this).getRecipeUI().get());
             if (recipeUI.getMultiblockSchemaInfo() == null) return Collections.emptyList();
+            recipeUI.getMultiblockSchemaInfo().refreshSchema(definition, Direction.NORTH, Direction.UP, false, null);
+
             var blockCounts = recipeUI.getMultiblockSchemaInfo().getBlockCounts();
             List<EmiIngredient> inputs = new ArrayList<>();
             blockCounts.forEach((block, count) -> inputs.add(EmiStack.of(block.asItem(), count)));

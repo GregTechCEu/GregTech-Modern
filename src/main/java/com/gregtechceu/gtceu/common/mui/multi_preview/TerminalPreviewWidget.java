@@ -1,17 +1,13 @@
-package com.gregtechceu.gtceu.integration.recipeviewer.widgets;
+package com.gregtechceu.gtceu.common.mui.multi_preview;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
-import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
-import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
@@ -24,7 +20,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -43,8 +38,6 @@ import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.value.BoolValue;
-import brachy.modularui.value.IntValue;
-import brachy.modularui.value.StringValue;
 import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.*;
@@ -52,9 +45,7 @@ import brachy.modularui.widgets.dynamic.DynamicHandler;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.menu.ContextMenuButton;
-import brachy.modularui.widgets.textfield.TextFieldWidget;
 import com.mojang.blaze3d.platform.InputConstants;
-import it.unimi.dsi.fastutil.ints.*;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import lombok.Getter;
@@ -67,7 +58,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 @Accessors(chain = true)
-public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidget> {
+public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
     private final MultiblockMachineDefinition multiblockDefinition;
 
@@ -107,8 +98,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     @Getter
     private boolean clearPreferences = false;
 
-    public MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,
-                                   int height, boolean terminal) {
+    public TerminalPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,
+                                   int height) {
 
         this.multiblockDefinition = definition;
         this.frontFacing = definition.getRotationState().defaultDirection;
@@ -174,20 +165,10 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
             if (selected.isEmpty()) return null;
 
             IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
-            if (pattern instanceof BlockPattern blockPattern) {
-                @SuppressWarnings("DataFlowIssue") // realistically it can't be null here
-                MultiPredicate predicate = this.multiblockSchemaInfo.getStructureHelper().getPredicateFromPos(
-                        blockPattern, this.selectionInfo.pos(), frontFacing, upFacing, isFlipped);
+            MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
+                    .getPredicateFromPos(pattern, this.selectionInfo.pos(), frontFacing, upFacing, isFlipped);
 
-                return createSelectedBlockMenu(predicate);
-            } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                @SuppressWarnings("DataFlowIssue") // realistically it can't be null here
-                MultiPredicate predicate = this.multiblockSchemaInfo.getStructureHelper().getPredicateFromPos(
-                        expandablePattern, this.selectionInfo.pos(), frontFacing, upFacing, isFlipped);
-
-                return createSelectedBlockMenu(predicate);
-            }
-            return null;
+            return createSelectedBlockMenu(predicate);
         });
 
         this.structureErrorHandler.widgetProvider(() -> {
@@ -254,9 +235,9 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                 .widthRel(1f)
                                 .marginBottom(2)
                                 .coverChildrenHeight()
-                                .child(createLeftSideButtons(terminal).leftRel(0))
+                                .child(createLeftSideButtons().leftRel(0))
                                 .child(createPatternConfigurationWidgets(mainPattern).horizontalCenter())
-                                .childIf(terminal, () -> createRightSideTerminalButtons().rightRel(0))
+                                .child(createRightSideButtons().rightRel(0))
                         ).child(Flow.row()
                                 .name("schema_widgets")
                                 .crossAxisAlignment(Alignment.CrossAxis.START)
@@ -290,23 +271,22 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 .height(20)
                 .coverChildrenWidth();
 
-        if (pattern instanceof BlockPattern blockPattern) {
-            createSliceSliders(patternColumn, blockPattern);
-        } else if (pattern instanceof ExpandablePattern expandablePattern) {
-            createConstraintSliders(patternColumn, expandablePattern);
-        }
-        createPredicateMenus(predicatesRow, pattern);
+        patternColumn.child(new PatternConstraintWidget(pattern, multiblockSchemaInfo, () -> {
+            refreshSchema();
+            notifyWidgetHandlers();
+        }));
 
+        createPredicateMenus(predicatesRow, pattern);
 
         patternColumn.child(predicatesRow);
         return patternColumn;
     }
 
-    private Flow createLeftSideButtons(boolean terminal) {
+    private Flow createLeftSideButtons() {
         return Flow.row()
                 .coverChildren()
                 .childPadding(1)
-                .childIf(terminal, () -> new ButtonWidget<>()
+                .child(new ButtonWidget<>()
                         .overlay(new ItemDrawable(GTDimensionMarkers.OVERWORLD.getIcon()).asIcon())
                         .tooltip(r -> r.addLine(Text.lang("gui.gtceu.multi_preview.display_in_world")))
                         .size(20)
@@ -370,7 +350,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         }));
     }
 
-    private Flow createRightSideTerminalButtons() {
+    private Flow createRightSideButtons() {
         return Flow.row()
                 .coverChildren()
                 .childPadding(1)
@@ -385,23 +365,23 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         }))
                         .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.ignore_preview_count"))))
                 .child(new ButtonWidget<>()
-                    .size(20)
-                    .overlay(new DrawableStack(new ItemDrawable(GTBlocks.COIL_CUPRONICKEL), new ItemDrawable(Items.BARRIER)).asIcon().size(18))
-                    .onMousePressed((guiContext, button) -> {
-                        clearPreferences = true;
-                        ((ModularGuiContext) guiContext).getScreen().getMainPanel().closeIfOpen();
-                        return true;
-                    }).tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.clear_preferences"))))
+                        .size(20)
+                        .overlay(new DrawableStack(new ItemDrawable(GTBlocks.COIL_CUPRONICKEL), new ItemDrawable(Items.BARRIER)).asIcon().size(18))
+                        .onMousePressed((guiContext, button) -> {
+                            clearPreferences = true;
+                            ((ModularGuiContext) guiContext).getScreen().getMainPanel().closeIfOpen();
+                            return true;
+                        }).tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.clear_preferences"))))
                 .child(new ButtonWidget<>()
-                    .overlay(new DrawableStack(new ItemDrawable(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack()), new ItemDrawable(Items.BARRIER))
-                            .asIcon().size(18))
-                    .size(20)
-                    .onMousePressed((guiContext, button) -> {
-                        clearMulti = true;
-                        ((ModularGuiContext) guiContext).getScreen().getMainPanel().closeIfOpen();
-                        return true;
-                    })
-                    .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.clear_multiblock"))));
+                        .overlay(new DrawableStack(new ItemDrawable(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack()), new ItemDrawable(Items.BARRIER))
+                                .asIcon().size(18))
+                        .size(20)
+                        .onMousePressed((guiContext, button) -> {
+                            clearMulti = true;
+                            ((ModularGuiContext) guiContext).getScreen().getMainPanel().closeIfOpen();
+                            return true;
+                        })
+                        .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.clear_multiblock"))));
     }
 
     private ContextMenuButton<?> createSelectedBlockMenu(MultiPredicate predicate) {
@@ -583,95 +563,6 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         this.multiblockSchemaInfo.getUserGlobalBlockPreferences().put(pos, blockInfo);
         refreshSchema();
         notifyWidgetHandlers();
-    }
-
-    private void createConstraintSliders(Flow parent, ExpandablePattern pattern) {
-        if (pattern.getBoundsConstraints() == null) {
-            return;
-        }
-        List<IntIntPair> constraints = pattern.getBoundsConstraints().apply();
-        Flow topRow = Flow.row()
-                .coverChildren();
-        Flow bottomRow = Flow.row()
-                .coverChildren();
-
-        for (int i = 0; i < constraints.size(); i++) {
-            IntIntPair value = constraints.get(i);
-            if (value.leftInt() != value.rightInt()) {
-                final int index = i;
-                IntValue.Dynamic syncValue = new IntValue.Dynamic(
-                        () -> this.getMultiblockSchemaInfo().getUserDimensions().getInt(index), v -> {
-                            int oldValue = this.getMultiblockSchemaInfo().getUserDimensions().getInt(index);
-                            if (oldValue == v) return;
-                            this.getMultiblockSchemaInfo().getUserDimensions().set(index, v);
-                            refreshSchema();
-                            notifyWidgetHandlers();
-                        });
-
-                var textField = new TextFieldWidget() {
-
-                    @Override
-                    public boolean onMouseScrolled(double delta) {
-                        int inc = (int) delta;
-                        int val = Mth.clamp(syncValue.getIntValue() + inc, value.leftInt(),
-                                value.rightInt());
-                        syncValue.setIntValue(val);
-                        return true;
-                    }
-                };
-
-                textField.tooltip(r -> r.addLine(Component.literal(RelativeDirection.values()[index].name())))
-                        .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()), $ -> {}));
-
-                (i < 3 ? topRow : bottomRow).child(textField.width(20));
-            }
-        }
-
-        parent.child(topRow);
-        parent.child(bottomRow);
-    }
-
-    private void createSliceSliders(Flow col, BlockPattern blockPattern) {
-        int repeatSliceIndex = 0;
-        for (var patternSlice : blockPattern.getSlices()) {
-            if (patternSlice.getMinRepeats() == 1 && patternSlice.getMaxRepeats() == 1) {
-                repeatSliceIndex++;
-                continue;
-            }
-            if (!this.multiblockSchemaInfo.getUserSliceRepeats().containsKey(repeatSliceIndex)) {
-                this.multiblockSchemaInfo.getUserSliceRepeats().put(repeatSliceIndex, patternSlice.getMinRepeats());
-            }
-            if (patternSlice.getMinRepeats() != patternSlice.getMaxRepeats()) {
-                final int index = repeatSliceIndex;
-                IntValue.Dynamic syncValue = new IntValue.Dynamic(() -> {
-                    if (!this.multiblockSchemaInfo.getUserSliceRepeats().containsKey(index)) return 0;
-                    return this.multiblockSchemaInfo.getUserSliceRepeats().get(index);
-                }, v -> {
-                    int oldValue = this.multiblockSchemaInfo.getUserSliceRepeats().getOrDefault(index, 0);
-                    if (oldValue == v) return;
-                    this.multiblockSchemaInfo.getUserSliceRepeats().put(index, v);
-                    refreshSchema();
-                    notifyWidgetHandlers();
-                });
-
-                var textField = new TextFieldWidget() {
-
-                    @Override
-                    public boolean onMouseScrolled(double delta) {
-                        int inc = (int) delta;
-                        int val = Mth.clamp(syncValue.getIntValue() + inc, patternSlice.getMinRepeats(),
-                                patternSlice.getMaxRepeats());
-                        syncValue.setIntValue(val);
-                        return true;
-                    }
-                };
-
-                textField.value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()), $ -> {}));
-
-                col.child(textField.width(20).setNumbers(patternSlice.getMinRepeats(), patternSlice.getMaxRepeats()));
-            }
-            repeatSliceIndex++;
-        }
     }
 
     private void highlightHoveredKey(PoseStack stack) {

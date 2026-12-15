@@ -1,0 +1,524 @@
+package com.gregtechceu.gtceu.common.mui.multi_preview;
+
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
+import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+
+import brachy.modularui.api.drawable.IDrawable;
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IGuiAction;
+import brachy.modularui.drawable.*;
+import brachy.modularui.drawable.schema.BlockHighlight;
+import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
+import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
+import brachy.modularui.utils.Alignment;
+import brachy.modularui.utils.Color;
+import brachy.modularui.value.BoolValue;
+import brachy.modularui.widget.EmptyWidget;
+import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.*;
+import brachy.modularui.widgets.dynamic.DynamicHandler;
+import brachy.modularui.widgets.dynamic.DynamicWidget;
+import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.menu.ContextMenuButton;
+import com.mojang.blaze3d.platform.InputConstants;
+import it.unimi.dsi.fastutil.objects.Reference2IntMap;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.*;
+
+@Accessors(chain = true)
+public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidget> {
+
+    private final MultiblockMachineDefinition multiblockDefinition;
+
+    // schema stuff
+    private final DynamicHandler partsHandler = new DynamicHandler();
+    private final DynamicHandler selectedBlockHandler = new DynamicHandler();
+    private final DynamicHandler structureErrorHandler = new DynamicHandler();
+
+    @Getter
+    @Setter
+    private MultiblockSchemaInfo multiblockSchemaInfo;
+
+    @Getter
+    private final SchemaRenderer renderer;
+    @Getter
+    private final SchemaWidget schema;
+
+    @Setter
+    private Direction frontFacing;
+    @Setter
+    private Direction upFacing;
+    private SelectionInfo selectionInfo = SelectionInfo.empty();
+
+    private int yLevel = Integer.MAX_VALUE;
+
+    private @Nullable MultiPredicate hoveredMultiPredicate = null;
+
+    public MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,
+                                   int height) {
+
+        this.multiblockDefinition = definition;
+        this.frontFacing = definition.getRotationState().defaultDirection;
+        this.upFacing = switch (definition.getRotationState()) {
+            case Y_AXIS -> Direction.NORTH;
+            case ALL, NON_Y_AXIS, NONE -> Direction.UP;
+        };
+        this.multiblockSchemaInfo = schemaInfo == null ? new MultiblockSchemaInfo(definition) : schemaInfo;
+        refreshSchema();
+
+        if (!GTCEu.isClientThread()) {
+            this.renderer = null;
+            this.schema = null;
+            return;
+        }
+
+        this.renderer = new SchemaRenderer(this.multiblockSchemaInfo.getMapSchema())
+                .highlightRenderer(new BlockHighlight(Color.withAlpha(Color.GREEN.brighter(1), 0.9f), 1 / 32f))
+                .renderAdditional(this::highlightHoveredKey);
+        this.renderer.updateRenderFilter((pos, state) -> {
+            if (yLevel == Integer.MAX_VALUE) {
+                return true;
+            }
+            return pos.getY() <= yLevel;
+        });
+
+        IGuiAction.MouseReleased setBlockOnClick = (ctx, m) -> {
+            if (m == InputConstants.MOUSE_BUTTON_LEFT) {
+                BlockHitResult rayTrace = renderer.lastRayTrace();
+                if (rayTrace != null && rayTrace.getType() == HitResult.Type.BLOCK) {
+                    BlockState state = this.multiblockSchemaInfo.getMapSchema().getLevel()
+                            .getBlockState(rayTrace.getBlockPos());
+                    this.selectionInfo = SelectionInfo.of(rayTrace, state);
+                    this.selectedBlockHandler.notifyUpdate();
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        this.partsHandler.widgetProvider(() -> Flow.col()
+                .name("wrapping_parts_col")
+                // NOTE wrapped flows require a fixed size in their axis, relative/coverChildren does not work
+                .wrap()
+                .coverChildrenWidth()
+                .childPadding(1)
+                .margin(3)
+                .height(height)
+                .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                .children(this.multiblockSchemaInfo.getBlockCounts().reference2IntEntrySet(), e -> {
+                    ItemStack stack = new ItemStack(e.getKey(), e.getIntValue());
+                    return RecipeViewerSlotWidget.create(ItemStack.class)
+                            .recipeSlotRole(RecipeSlotRole.OUTPUT)
+                            .value(stack)
+                            .background(IDrawable.EMPTY)
+                            .size(18)
+                            .tooltip(r -> r.addFromItem(stack));
+                })
+                .horizontalCenter());
+
+        this.selectedBlockHandler.widgetProvider(() -> {
+            ItemStack selected = this.selectionInfo.stack();
+            if (selected.isEmpty()) return null;
+
+            IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+            MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
+                    .getPredicateFromPos(pattern, this.selectionInfo.pos(), frontFacing, upFacing, false);
+
+            return createSelectedBlockMenu(predicate);
+        });
+
+        this.structureErrorHandler.widgetProvider(() -> {
+            var schema = this.multiblockSchemaInfo.getMapSchema();
+            var controllerPos = schema.getControllerPos();
+            if (schema.getLevel().getBlockEntity(controllerPos) instanceof MultiblockControllerMachine controller) {
+                if (controller.isFormed()) {
+                    return new EmptyWidget();
+                }
+                return new Icon(GuiTextures.EXCLAMATION).asWidget()
+                        .tooltip(r -> {
+                            var patternState = controller
+                                    .getPatternState(MultiblockControllerMachine.DEFAULT_STRUCTURE);
+                            if (!patternState.hasErrors()) return;
+                            Flow col = Flow.col();
+                            for (var error : patternState.getErrors()) {
+                                error.getPatternErrorUIModifier().apply(col);
+                            }
+                            col.getChildren().forEach(child -> {
+                                if (child instanceof IDrawable drawableChild) r.addDrawableLine(drawableChild);
+                                else if (child instanceof TextWidget<?> textWidget) r.addLine(textWidget.getKey());
+                            });
+                        });
+            }
+            return new EmptyWidget();
+        });
+
+        IBlockPattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+
+        renderer.camera().setPosAndLookAt(0, 0, 0, this.multiblockSchemaInfo.getMapSchema().getCenter());
+        PredicateContext context = new PredicateContext(null);
+
+        this.schema = renderer.asWidget()
+                .listenGuiAction(setBlockOnClick)
+                .tooltipDynamic(text -> {
+                    BlockHitResult hit = renderer.lastRayTrace();
+                    if (hit != null && hit.getType() == HitResult.Type.BLOCK) {
+                        BlockState state = this.getMultiblockSchemaInfo().getMapSchema().getLevel()
+                                .getBlockState(hit.getBlockPos());
+                        ItemStack pickedItem = state.getCloneItemStack(hit,
+                                this.getMultiblockSchemaInfo().getMapSchema().getLevel(), hit.getBlockPos(),
+                                this.getContext().getMC().player);
+                        text.addFromItem(pickedItem);
+
+                        context.updateLevel(this.multiblockSchemaInfo.getMapSchema().getLevel());
+                        context.updatePos(hit.getBlockPos());
+                        MultiPredicate root = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
+                                .getPredicateFromPos(mainPattern, hit.getBlockPos(), frontFacing, upFacing, false);
+                        root.resetLogic();
+                        BasePredicate predicate = root.getPredicateAtPos(context).match();
+                        if (predicate != null) {
+                            predicate.getRecipeViewerTooltips(root).forEach(t -> text.addLine(t));
+                        }
+                    }
+                }).tooltipAutoUpdate(true)
+                .size(width, height);
+
+        this.coverChildren()
+                .padding(7)
+                .child(Flow.col()
+                        .name("main")
+                        .coverChildren()
+                        .child(Flow.row()
+                                .widthRel(1f)
+                                .marginBottom(2)
+                                .coverChildrenHeight()
+                                .child(createLeftSideButtons().leftRel(0))
+                                .child(createPatternConfigurationWidgets(mainPattern).horizontalCenter())
+                        ).child(Flow.row()
+                                .name("schema_widgets")
+                                .crossAxisAlignment(Alignment.CrossAxis.START)
+                                .coverChildren()
+                                .childPadding(2)
+                                .child(new DynamicWidget<>()
+                                        .name("selected_block")
+                                        .coverChildren(20)
+                                        .clientOnlyHandler(this.selectedBlockHandler))
+                                .child(new ParentWidget<>()
+                                        .coverChildren()
+                                        .background(GTGuiTextures.BACKGROUND_INVERSE)
+                                        .padding(3)
+                                        .child(this.schema)
+                                        .child(new DynamicWidget<>()
+                                                .posRel(Alignment.BottomCenter)
+                                                .clientOnlyHandler(structureErrorHandler)))
+                                .child(new DynamicWidget<>()
+                                        .background(GTGuiTextures.BACKGROUND)
+                                        .coverChildrenWidth()
+                                        .heightRel(1f)
+                                        .name("parts_view")
+                                        .clientOnlyHandler(partsHandler))));
+    }
+
+    private Flow createPatternConfigurationWidgets(IBlockPattern pattern) {
+        Flow patternColumn = Flow.col()
+                .coverChildren();
+        Flow predicatesRow = Flow.row()
+                .name("predicates")
+                .height(20)
+                .coverChildrenWidth();
+
+        patternColumn.child(new PatternConstraintWidget(pattern, multiblockSchemaInfo, () -> {
+            refreshSchema();
+            notifyWidgetHandlers();
+        }));
+
+        createPredicateMenus(predicatesRow, pattern);
+
+        patternColumn.child(predicatesRow);
+        return patternColumn;
+    }
+
+    private Flow createLeftSideButtons() {
+        return Flow.row()
+                .coverChildren()
+                .childPadding(1)
+                .child(new ButtonWidget<>()
+                        .overlay(new DynamicDrawable(() -> Text.dynamic(
+                                        () -> Component.literal(yLevel == Integer.MAX_VALUE ? "A" : String.valueOf(yLevel)))
+                                .asIcon()))
+                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.multi_preview.layer_selection")))
+                        .size(20)
+                        .onMousePressed((c, b) -> {
+                            var bounds = multiblockSchemaInfo.getMapSchema().getBounds();
+                            int min = bounds.getFirst().getY();
+                            int max = bounds.getSecond().getY();
+
+                            if (b == InputConstants.MOUSE_BUTTON_LEFT) {
+                                if (yLevel == Integer.MAX_VALUE) yLevel = min - 1;
+                                yLevel += 1;
+                            } else if (b == InputConstants.MOUSE_BUTTON_RIGHT) {
+                                if (yLevel == Integer.MAX_VALUE) yLevel = max;
+                                yLevel -= 1;
+                            } else if (b == InputConstants.MOUSE_BUTTON_MIDDLE) {
+                                yLevel = Integer.MAX_VALUE;
+                            }
+                            if (yLevel >= max) {
+                                yLevel = Integer.MAX_VALUE;
+                            }
+                            if (yLevel < min) {
+                                yLevel = Integer.MAX_VALUE;
+                            }
+                            refreshSchema();
+                            Reference2IntMap<Block> newBlockCounts = new Reference2IntOpenHashMap<>();
+                            for (var entry : this.multiblockSchemaInfo.getStructureBlocks().entrySet()) {
+                                if (entry.getKey().getY() <= yLevel) {
+                                    newBlockCounts.merge(entry.getValue().getBlockState().getBlock(), 1, Integer::sum);
+                                }
+                            }
+                            this.multiblockSchemaInfo.setBlockCounts(newBlockCounts);
+                            notifyWidgetHandlers();
+                            return true;
+                        }));
+    }
+
+    private ContextMenuButton<?> createSelectedBlockMenu(MultiPredicate predicate) {
+        List<BasePredicate> basePredicates = predicate.expand().stream().filter(f -> !f.getCandidates().isEmpty()).toList();
+
+        // TODO this can throw invalid state exception when
+        // opening after clicking on a block twice
+        return new ContextMenuButton<>(this.selectionInfo.pos().toString())
+                .size(20)
+                .overlay(new ItemDrawable(this.selectionInfo.stack()).asIcon().center())
+                .tooltip(text -> text.addFromItem(this.selectionInfo.stack()))
+                .requiresClick()
+                .menuList(l -> l
+                        .maxSize(80)
+                        .coverChildrenWidth()
+                        .collapseDisabledChildren()
+                        .childSeparator(Icon.EMPTY_2PX)
+                        .children(basePredicates, basePredicate -> {
+                            List<BlockInfo> candidates = basePredicate.getCandidates();
+                            if (candidates.isEmpty())
+                                // This will cause a resizer failure as empty widgets have no size,
+                                // but this should never happen due to the filtering on the basePredicates variable.
+                                return new EmptyWidget();
+                            if (candidates.size() > 1) {
+                                return new ContextMenuButton<>(basePredicate.getTypeName())
+                                        .size(16)
+                                        .tooltip(r -> r.add(basePredicate.getTypeName()))
+                                        .overlay(new ItemDrawable(
+                                                candidates.get(0).getItemStackForm()))
+                                        .requiresClick()
+                                        .openRightDown()
+                                        .menuList(l1 -> l1
+                                                .maxSize(80)
+                                                .coverChildrenWidth()
+                                                .childSeparator(Icon.EMPTY_2PX)
+                                                .children(candidates, blockInfo -> {
+                                                    Component stackName = blockInfo
+                                                            .getItemStackForm().getHoverName();
+                                                    return new ToggleButton()
+                                                            .value(new BoolValue.Dynamic(
+                                                                    () -> false,
+                                                                    (b) -> setUserDefinedBlockInfo(
+                                                                            this.selectionInfo.pos(),
+                                                                            blockInfo)))
+                                                            .size(16)
+                                                            .tooltip(r -> r.add(stackName))
+                                                            .overlay(new ItemDrawable(
+                                                                    blockInfo.getItemStackForm()));
+                                                }));
+                            } else {
+                                return new ToggleButton()
+                                        .value(new BoolValue.Dynamic(() -> false,
+                                                (b) -> setUserDefinedBlockInfo(this.selectionInfo.pos(),
+                                                        candidates.get(0))))
+                                        .size(16)
+                                        .tooltip(r -> r.add(
+                                                basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
+                                        .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
+                            }
+                        }));
+    }
+
+    private void createPredicateMenus(Flow predicatesRow, IBlockPattern blockPattern) {
+        for (var entry : blockPattern.getPredicates().char2ObjectEntrySet()) {
+            MultiPredicate predicate = entry.getValue();
+            char key = entry.getCharKey();
+            // todo figure out sliders needed for predicate min/max depending on base predicates in the
+            // main predicate
+            if (predicate.isAny() || predicate.isAir()) {
+                continue;
+            }
+            IDrawable overlay;
+            if (predicate.hasNoCandidates() || (predicate.getCandidates().size() == 1 && predicate.getCandidates().get(0).size() == 1)) {
+                continue;
+            } else {
+                overlay = new DynamicDrawable(() -> {
+                    BlockInfo info = multiblockSchemaInfo.getBlockPreferences().get(entry.getCharKey());
+                    return new ItemDrawable(info == null ?
+                            predicate.getCandidates().get(0).get(0).getItemStackForm() :
+                            info.getItemStackForm())
+                            .asIcon()
+                            .size(16);
+                });
+                // overlay = Text.str(String.valueOf(entry.getCharKey())).asIcon().size(8).center();
+            }
+
+            List<BasePredicate> basePredicates = predicate.expand().stream()
+                    .filter(f -> !f.getCandidates().isEmpty()).toList();
+
+
+            var menu = new ContextMenuButton<>(String.valueOf(entry.getCharKey()))
+                    .overlay(overlay)
+                    .size(20)
+                    .requiresClick()
+                    .onMouseStartHover(ctx -> hoveredMultiPredicate = entry.getValue())
+                    .onMouseEndHover((ctx, i) -> {
+                        if (hoveredMultiPredicate != entry.getValue()) return;
+                        hoveredMultiPredicate = null;
+                    })
+                    .menuList(l -> l
+                            .maxSize(80)
+                            .width(22)
+                            .collapseDisabledChildren()
+                            .childSeparator(Icon.EMPTY_2PX)
+                            .children(basePredicates, basePredicate -> {
+                                List<BlockInfo> candidates = basePredicate.getCandidates();
+                                if (candidates.isEmpty()) {
+                                    // This will cause a resizer failure as empty widgets have no size,
+                                    // but this should never happen due to the filtering on the basePredicates variable.
+                                    return new EmptyWidget();
+                                } else if (candidates.size() > 1) {
+                                    return createInnerPredicateMenu(key, basePredicate, candidates);
+                                } else {
+                                    return new ToggleButton()
+                                            .value(new BoolValue.Dynamic(() -> false,
+                                                    (b) -> setPredicateDefaultBlock(key,
+                                                            candidates.get(0))))
+                                            .size(16)
+                                            .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
+                                            .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
+                                }
+                            }));
+
+            predicatesRow.child(menu);
+        }
+    }
+
+    private ContextMenuButton<?> createInnerPredicateMenu(char predicateKey, @NotNull BasePredicate basePredicate, List<BlockInfo> candidates) {
+        return new ContextMenuButton<>(basePredicate.toString())
+                .size(16)
+                .tooltip(r -> r.add(basePredicate.getTypeName()))
+                .overlay(new ItemDrawable(
+                        candidates.get(0).getItemStackForm()))
+                .requiresClick()
+                .openRightDown()
+                .menuList(l1 -> l1
+                        .maxSize(80)
+                        .coverChildrenWidth()
+                        .childSeparator(Icon.EMPTY_2PX)
+                        .children(candidates, blockInfo -> {
+                            Component stackName = blockInfo.getItemStackForm().getHoverName();
+                            return new ToggleButton()
+                                    .value(new BoolValue.Dynamic(
+                                            () -> false,
+                                            (b) -> setPredicateDefaultBlock(predicateKey, blockInfo)))
+                                    .size(16)
+                                    .tooltip(r -> r.add(stackName))
+                                    .overlay(new ItemDrawable(blockInfo.getItemStackForm()));
+                        }));
+    }
+
+    /// ==== Schema setup ====
+    @ApiStatus.Internal
+    public void refreshSchema() {
+        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, false, null);
+    }
+
+    private void notifyWidgetHandlers() {
+        if (partsHandler != null) {
+            partsHandler.notifyUpdate();
+        }
+        if (structureErrorHandler != null) {
+            structureErrorHandler.notifyUpdate();
+        }
+        if (renderer != null) {
+            renderer.notifyRecompile();
+        }
+    }
+
+    /// ==== User Preference UI ======
+    private void setPredicateDefaultBlock(char predicate, BlockInfo blockInfo) {
+        this.multiblockSchemaInfo.getBlockPreferences().put(predicate, blockInfo);
+        refreshSchema();
+        notifyWidgetHandlers();
+    }
+
+    private void setUserDefinedBlockInfo(BlockPos pos, BlockInfo blockInfo) {
+        // todo validation testing?
+        this.multiblockSchemaInfo.getUserGlobalBlockPreferences().put(pos, blockInfo);
+        refreshSchema();
+        notifyWidgetHandlers();
+    }
+
+    private void highlightHoveredKey(PoseStack stack) {
+        if (hoveredMultiPredicate == null) return;
+        BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.LIME.darker(1), true, 0.1f);
+
+        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+
+        multiblockSchemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
+            MultiPredicate predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateFromPos(pattern, pos, frontFacing, upFacing, false);
+            if (predicate == hoveredMultiPredicate) {
+                multiPredicateHighlight.renderHighlight(stack, pos, Direction.UP, renderer.camera().pos());
+            }
+        });
+    }
+
+    protected record SelectionInfo(BlockPos pos, BlockInfo info) {
+
+        protected static SelectionInfo empty() {
+            return new SelectionInfo(BlockPos.ZERO, BlockInfo.EMPTY);
+        }
+
+        protected static SelectionInfo of(BlockHitResult result, BlockState state) {
+            return new SelectionInfo(result.getBlockPos(), BlockInfo.fromBlockState(state));
+        }
+
+        public Block block() {
+            return state().getBlock();
+        }
+
+        public BlockState state() {
+            return info().getBlockState();
+        }
+
+        public ItemStack stack() {
+            return info().getItemStackForm();
+        }
+    }
+}

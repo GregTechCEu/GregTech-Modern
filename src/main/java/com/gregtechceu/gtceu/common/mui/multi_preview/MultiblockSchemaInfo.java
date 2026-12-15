@@ -1,4 +1,4 @@
-package com.gregtechceu.gtceu.api.mui;
+package com.gregtechceu.gtceu.common.mui.multi_preview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;

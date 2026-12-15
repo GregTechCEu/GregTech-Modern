@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
@@ -49,7 +49,7 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
     private final IDrawable icon;
 
     public MultiblockInfoJeiCategory(IJeiHelpers helpers) {
-        super(v -> new MultiblockPreviewWidget(v, null, SCHEMA_WIDTH, SCHEMA_HEIGHT, false), MachineDefinition::getId);
+        super(v -> new MultiblockPreviewWidget(v, null, SCHEMA_WIDTH, SCHEMA_HEIGHT), MachineDefinition::getId);
         IGuiHelper guiHelper = helpers.getGuiHelper();
         this.icon = guiHelper.createDrawableItemStack(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack());
     }

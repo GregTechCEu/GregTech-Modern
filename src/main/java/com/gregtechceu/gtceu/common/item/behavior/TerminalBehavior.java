@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
@@ -16,9 +16,10 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -219,8 +220,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
 
         MultiblockSchemaInfo schemaInfo = loadSchemaInfo(item, controllerInfo);
 
-        MultiblockPreviewWidget previewWidget = new MultiblockPreviewWidget(controllerInfo.definition(), schemaInfo,
-                200, 200, true)
+        TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo.definition(), schemaInfo, 200, 200)
                 .setControllerPos(controllerInfo.pos())
                 .setFrontFacing(controllerInfo.facing()).setUpFacing(controllerInfo.upFace())
                 .setFlipped(schemaInfo.isFlipped());
@@ -233,7 +233,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
     }
 
     private void writeMultiblockInfo(MultiblockMachineDefinition definition, InteractionHand hand,
-                                     MultiblockPreviewWidget previewWidget) {
+                                     TerminalPreviewWidget previewWidget) {
         MultiblockSchemaInfo schemaInfo = previewWidget.getMultiblockSchemaInfo();
 
         GTNetwork.sendToServer(new CPacketTerminalSettings(hand, definition, schemaInfo.getUserSliceRepeats(),
