@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.OreProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
@@ -22,12 +23,15 @@ import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.data.lang.LangGenerationHandler;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
@@ -50,12 +54,14 @@ import net.minecraftforge.fml.ModLoader;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Table;
+import com.tterrag.registrate.providers.RegistrateLangProvider;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
@@ -81,6 +87,15 @@ public class TagPrefix {
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTRegistryInfo.registerFor(GTRegistries.TAG_PREFIXES.getRegistryName());
         }
+
+        for (TagPrefix tagPrefix : GTRegistries.TAG_PREFIXES) {
+            var event = new ContentModificationEvent.TagPrefix(tagPrefix);
+            ModLoader.get().postEvent(event);
+            if (GTCEu.Mods.isKubeJSLoaded()) {
+                GTKubeJSEventHooks.tagPrefixModification(event);
+            }
+        }
+
         GTRegistries.TAG_PREFIXES.freeze();
     }
 
@@ -252,7 +267,8 @@ public class TagPrefix {
             .unificationEnabled(true)
             .generateItem(true)
             .generationCondition(hasOreProperty)
-            .tooltip((mat, tooltips) -> tooltips.add(Component.translatable("metaitem.crushed.tooltip.purify")));
+            .tooltip((mat, tooltips) -> tooltips
+                    .add(Component.translatable("tooltip.gtceu.purify_crushed_ore")));
 
     // A hot Ingot, which has to be cooled down by a Vacuum Freezer.
     public static final TagPrefix ingotHot = new TagPrefix(GTCEu.id("hotIngot"))
@@ -264,6 +280,8 @@ public class TagPrefix {
             .materialIconType(MaterialIconType.ingotHot)
             .unificationEnabled(true)
             .generateItem(true)
+            .tooltip((m, l) -> l.add(Component.translatable("item.gtceu.hot_ingot.tooltip")
+                    .withStyle(ChatFormatting.GOLD)))
             .generationCondition(
                     hasBlastProperty.and(mat -> mat.getProperty(PropertyKey.BLAST).getBlastTemperature() > 1750));
 
@@ -271,6 +289,7 @@ public class TagPrefix {
     public static final TagPrefix ingot = new TagPrefix(GTCEu.id("ingot"))
             .defaultTagPath("ingots/%s")
             .unformattedTagPath("ingots")
+            .langValue("%s Ingot")
             .materialAmount(GTValues.M)
             .materialIconType(MaterialIconType.ingot)
             .unificationEnabled(true)
@@ -350,6 +369,7 @@ public class TagPrefix {
             .defaultTagPath("small_dusts/%s")
             .unformattedTagPath("small_dusts")
             .langValue("Small Pile of %s Dust")
+            .polymerLangValue("Small Pile of %s Pulp")
             .materialAmount(GTValues.M / 4)
             .materialIconType(MaterialIconType.dustSmall)
             .unificationEnabled(true)
@@ -362,6 +382,7 @@ public class TagPrefix {
             .defaultTagPath("tiny_dusts/%s")
             .unformattedTagPath("tiny_dusts")
             .langValue("Tiny Pile of %s Dust")
+            .polymerLangValue("Tiny Pile of %s Pulp")
             .materialAmount(GTValues.M / 9)
             .materialIconType(MaterialIconType.dustTiny)
             .unificationEnabled(true)
@@ -379,7 +400,8 @@ public class TagPrefix {
             .unificationEnabled(true)
             .generateItem(true)
             .generationCondition(hasOreProperty)
-            .tooltip((mat, tooltips) -> tooltips.add(Component.translatable("metaitem.dust.tooltip.purify")));
+            .tooltip((mat, tooltips) -> tooltips
+                    .add(Component.translatable("tooltip.gtceu.purify_impure_dust")));
 
     // Pure Dust worth of one Ingot or Gem.
     public static final TagPrefix dustPure = new TagPrefix(GTCEu.id("pureDust"))
@@ -392,11 +414,14 @@ public class TagPrefix {
             .unificationEnabled(true)
             .generateItem(true)
             .generationCondition(hasOreProperty)
-            .tooltip((mat, tooltips) -> tooltips.add(Component.translatable("metaitem.dust.tooltip.purify")));
+            .tooltip((mat, tooltips) -> tooltips
+                    .add(Component.translatable("tooltip.gtceu.purify_impure_dust")));
 
     public static final TagPrefix dust = new TagPrefix(GTCEu.id("dust"))
             .defaultTagPath("dusts/%s")
             .unformattedTagPath("dusts")
+            .langValue("%s Dust")
+            .polymerLangValue("%s Pulp")
             .materialAmount(GTValues.M)
             .materialIconType(MaterialIconType.dust)
             .unificationEnabled(true)
@@ -408,6 +433,8 @@ public class TagPrefix {
     public static final TagPrefix nugget = new TagPrefix(GTCEu.id("nugget"))
             .defaultTagPath("nuggets/%s")
             .unformattedTagPath("nuggets")
+            .langValue("%s Nugget")
+            .polymerLangValue("%s Chip")
             .materialAmount(GTValues.M / 9)
             .materialIconType(MaterialIconType.nugget)
             .unificationEnabled(true)
@@ -421,6 +448,7 @@ public class TagPrefix {
             .defaultTagPath("dense_plates/%s")
             .unformattedTagPath("dense_plates")
             .langValue("Dense %s Plate")
+            .polymerLangValue("Dense %s Sheet")
             .materialAmount(GTValues.M * 9)
             .maxStackSize(7)
             .materialIconType(MaterialIconType.plateDense)
@@ -435,6 +463,7 @@ public class TagPrefix {
             .defaultTagPath("double_plates/%s")
             .unformattedTagPath("double_plates")
             .langValue("Double %s Plate")
+            .polymerLangValue("Double %s Sheet")
             .materialAmount(GTValues.M * 2)
             .maxStackSize(32)
             .materialIconType(MaterialIconType.plateDouble)
@@ -448,6 +477,8 @@ public class TagPrefix {
     public static final TagPrefix plate = new TagPrefix(GTCEu.id("plate"))
             .defaultTagPath("plates/%s")
             .unformattedTagPath("plates")
+            .langValue("%s Plate")
+            .polymerLangValue("%s Sheet")
             .materialAmount(GTValues.M)
             .materialIconType(MaterialIconType.plate)
             .unificationEnabled(true)
@@ -470,6 +501,8 @@ public class TagPrefix {
     public static final TagPrefix foil = new TagPrefix(GTCEu.id("foil"))
             .defaultTagPath("foils/%s")
             .unformattedTagPath("foils")
+            .langValue("%s Foil")
+            .polymerLangValue("Thin %s Sheet")
             .materialAmount(GTValues.M / 4)
             .materialIconType(MaterialIconType.foil)
             .unificationEnabled(true)
@@ -982,9 +1015,23 @@ public class TagPrefix {
     public final boolean invertedName;
 
     protected final List<TagType> tags = new ArrayList<>();
+
+    /**
+     * The English lang value for material items with this tag prefix. Should have a single '%s' to denote the material
+     * name.<br>
+     * Generated during your addon's datagen with key {@code tagprefix.<mod_id>.<tag_prefix_name>}
+     */
     @Setter
     @Getter
     public String langValue;
+    /**
+     * An optional English lang value used instead of {@link #langValue} if the material has
+     * {@link PropertyKey#POLYMER}<br>
+     * Generated during your addon's datagen with key {@code tagprefix.<mod_id>.polymer.<tag_prefix_name>}
+     */
+    @Setter
+    @Getter
+    public @Nullable String polymerLangValue = null;
 
     @Getter
     @Setter
@@ -1070,6 +1117,8 @@ public class TagPrefix {
         this.invertedName = invertedName;
         this.langValue = "%s " + FormattingUtil.toEnglishName(getLowerCaseName());
         GTRegistries.TAG_PREFIXES.register(id, this);
+
+        LangGenerationHandler.forNamespace(id.getNamespace()).add(this::generateLang);
     }
 
     /**
@@ -1091,6 +1140,12 @@ public class TagPrefix {
                 .generationCondition(hasOreProperty);
         if (miningToolTag != null) prefix.miningToolTag(miningToolTag);
         return prefix;
+    }
+
+    @ApiStatus.Internal
+    public void setTags(List<TagType> tags) {
+        this.tags.clear();
+        this.tags.addAll(tags);
     }
 
     public void addSecondaryMaterial(MaterialStack secondaryMaterial) {
@@ -1292,7 +1347,7 @@ public class TagPrefix {
     }
 
     public String getUnlocalizedName() {
-        return "tagprefix." + getLowerCaseName();
+        return id.toLanguageKey("tag_prefix");
     }
 
     public MutableComponent getLocalizedName(Material material) {
@@ -1306,10 +1361,10 @@ public class TagPrefix {
             return matSpecificKey;
         }
         if (material.hasProperty(PropertyKey.POLYMER)) {
-            String localizationKey = String.format("tagprefix.polymer.%s", getLowerCaseName());
+            String key = id.toLanguageKey("tag_prefix", "polymer");
             // Not every polymer tag prefix gets a special name
-            if (Language.getInstance().has(localizationKey)) {
-                return localizationKey;
+            if (Language.getInstance().has(key)) {
+                return key;
             }
         }
 
@@ -1419,5 +1474,10 @@ public class TagPrefix {
     public interface BlockItemConstructor {
 
         BlockItem create(Block block, Item.Properties properties, TagPrefix prefix, Material material);
+    }
+
+    private void generateLang(RegistrateLangProvider provider) {
+        provider.add(getUnlocalizedName(), langValue);
+        if (polymerLangValue != null) provider.add(id.toLanguageKey("tag_prefix", "polymer"), polymerLangValue);
     }
 }

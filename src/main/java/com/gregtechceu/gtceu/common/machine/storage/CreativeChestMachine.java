@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.api.machine.mui.MachineUIPanelBuilder;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
-import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -116,9 +115,9 @@ public class CreativeChestMachine extends QuantumChestMachine {
 
         syncManager.syncValue("stored", storedSlot);
 
-        IntSyncValue itemsPerCycle = new IntSyncValue(this::getItemsPerCycle, this::setItemsPerCycle).allowC2S();;
+        IntSyncValue itemsPerCycle = new IntSyncValue(this::getItemsPerCycle, this::setItemsPerCycle).allowC2S();
         syncManager.syncValue("itemsPerCycle", itemsPerCycle);
-        IntSyncValue ticksPerCycle = new IntSyncValue(this::getTicksPerCycle, this::setTicksPerCycle).allowC2S();;
+        IntSyncValue ticksPerCycle = new IntSyncValue(this::getTicksPerCycle, this::setTicksPerCycle).allowC2S();
         syncManager.syncValue("ticksPerCycle", ticksPerCycle);
 
         mainWidget
@@ -128,7 +127,7 @@ public class CreativeChestMachine extends QuantumChestMachine {
                         .padding(7)
                         .mainAxisAlignment(Alignment.MainAxis.START)
                         .child(Flow.row().coverChildrenHeight()
-                                .child(Text.lang("gtceu.creative.chest.item").asWidget()
+                                .child(Text.lang("gui.gtceu.machine.creative_chest.item").asWidget()
                                         .marginRight(4)
                                         .verticalCenter())
                                 .child(new PhantomItemSlot().syncHandler("stored")))
@@ -136,7 +135,7 @@ public class CreativeChestMachine extends QuantumChestMachine {
                                 .height(1).widthRel(0.95f).marginBottom(4).marginTop(4))
                         .child(Flow.row()
                                 .height(18)
-                                .child(Text.lang("gtceu.creative.chest.ipc").asWidget()
+                                .child(Text.lang("gui.gtceu.machine.creative_chest.ipc").asWidget()
                                         .marginRight(4)
                                         .width(80)
                                         .verticalCenter())
@@ -148,7 +147,7 @@ public class CreativeChestMachine extends QuantumChestMachine {
                                 .height(1).widthRel(0.95f).marginBottom(4).marginTop(4))
                         .child(Flow.row()
                                 .height(18)
-                                .child(Text.lang("gtceu.creative.chest.tpc").asWidget()
+                                .child(Text.lang("gui.gtceu.machine.creative_chest.tpc").asWidget()
                                         .marginRight(4)
                                         .width(80)
                                         .verticalCenter())
@@ -176,7 +175,7 @@ public class CreativeChestMachine extends QuantumChestMachine {
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (!stored.isEmpty() && GTUtil.isSameItemSameTags(stored, stack)) return ItemStack.EMPTY;
+            if (!stored.isEmpty() && ItemStack.isSameItemSameTags(stored, stack)) return ItemStack.EMPTY;
             return stack;
         }
 

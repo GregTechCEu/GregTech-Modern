@@ -53,9 +53,12 @@ import com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.common.mui.GTSingleblockMachinePanels;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -65,8 +68,10 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 
+import com.google.common.collect.Streams;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
+import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import lombok.Setter;
@@ -89,8 +94,9 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 import static com.gregtechceu.gtceu.common.machine.electric.BatteryBufferMachine.AMPS_PER_BATTERY_NORMAL;
 import static com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine.TANK_CAPACITY;
-import static com.gregtechceu.gtceu.utils.FormattingUtil.*;
+import static com.gregtechceu.gtceu.utils.lang.FormattingUtil.*;
 
+@SuppressWarnings("unused")
 public class GTMachineUtils {
 
     public static final int[] ALL_TIERS = GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? MAX : UHV);
@@ -235,26 +241,20 @@ public class GTMachineUtils {
                             .colorOverlayTieredHullModel(ioOverlay, pipeOverlay, emissiveOverlay)
                             .abilities(abilities)
                             .modelProperty(IS_FORMED, false)
-                            .tooltips(Component.translatable("gtceu.machine." + tooltip + ".tooltip"))
+                            .tooltips(Component.translatable("machine.gtceu." + tooltip + ".tooltip"))
                             .allowCoverOnFront(true);
 
-                    if (slots == 1) {
-                        builder.tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                                FormattingUtil
-                                        .formatNumbers(FluidHatchPartMachine.getTankCapacity(initialCapacity, tier))));
-                    } else {
-                        builder.tooltips(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity_mult",
-                                slots, FormattingUtil
-                                        .formatNumbers(FluidHatchPartMachine.getTankCapacity(initialCapacity, tier))));
-                    }
+                    builder.tooltips(GTCommonComponents.Tooltips.fluidStorageCapacity(
+                            FluidHatchPartMachine.getTankCapacity(initialCapacity, tier), slots));
+
                     return builder.register();
                 },
                 tiers);
     }
 
-    public static MachineDefinition[] registerTransformerMachines(GTRegistrate registrate, String langName,
+    public static MachineDefinition[] registerTransformerMachines(GTRegistrate registrate, String langPrefix,
                                                                   int baseAmp) {
-        return registerTieredMachines(registrate, "transformer_%da".formatted(baseAmp),
+        return registerTieredMachines(registrate, "transformer_%sa".formatted(baseAmp),
                 (holder, tier) -> new TransformerMachine(holder, tier, baseAmp),
                 (tier, builder) -> builder
                         .rotationState(RotationState.ALL)
@@ -267,28 +267,47 @@ public class GTMachineUtils {
                         .modelProperty(GTMachineModelProperties.IS_TRANSFORM_UP, false)
                         .model(createTransformerModel(baseAmp))
                         .langValue("%s %sTransformer".formatted(VCF[tier] + VOLTAGE_NAMES[tier] + ChatFormatting.RESET,
-                                langName.isEmpty() ? "" : langName + " "))
-                        .tooltips(Component.translatable("gtceu.machine.transformer.description"),
-                                Component.translatable("gtceu.machine.transformer.tooltip_tool_usage"),
-                                Component.translatable("gtceu.machine.transformer.tooltip_transform_down",
-                                        baseAmp, FormattingUtil.formatNumbers(GTValues.V[tier + 1]),
-                                        GTValues.VNF[tier + 1],
-                                        baseAmp * 4, FormattingUtil.formatNumbers(GTValues.V[tier]),
-                                        GTValues.VNF[tier]),
-                                Component.translatable("gtceu.machine.transformer.tooltip_transform_up",
-                                        baseAmp * 4, FormattingUtil.formatNumbers(GTValues.V[tier]), GTValues.VNF[tier],
-                                        baseAmp, FormattingUtil.formatNumbers(GTValues.V[tier + 1]),
-                                        GTValues.VNF[tier + 1]))
+                                langPrefix.isEmpty() ? "" : langPrefix + " "))
+                        .tooltip(t -> {
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip"));
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_tool_usage"));
+
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_transform_down",
+                                    GTCommonComponents.amps(baseAmp).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier + 1])),
+                                    VNC[tier + 1],
+                                    GTCommonComponents.amps(baseAmp * 4L).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier])),
+                                    VNC[tier]));
+
+                            t.tooltip(Component.translatable("machine.gtceu.transformer.tooltip_transform_up",
+                                    GTCommonComponents.amps(baseAmp * 4L).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier])),
+                                    VNC[tier],
+                                    GTCommonComponents.amps(baseAmp).withStyle(ChatFormatting.WHITE)
+                                            .append(CommonComponents.SPACE)
+                                            .append(GTCommonComponents.eu(GTValues.V[tier + 1])),
+                                    VNC[tier + 1]));
+                        })
                         .register(),
                 GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? OpV : UV));
         // UHV not needed, as a UV transformer transforms up to UHV
     }
 
     public static MachineDefinition[] registerSimpleGenerator(GTRegistrate registrate, String name,
-                                                              GTRecipeType recipeType,
+                                                              GTRecipeType recipeType, boolean addRecipeTooltip,
                                                               Int2IntFunction tankScalingFunction,
                                                               float hazardStrengthPerOperation,
                                                               int... tiers) {
+        List<Component> machineTooltips = new ArrayList<>();
+        if (addRecipeTooltip) {
+            var regName = recipeType.registryName;
+            machineTooltips.add(Component.translatable(regName.toLanguageKey("recipe_type", "tooltip")));
+        }
+
         return registerTieredMachines(registrate, name,
                 (holder, tier) -> new SimpleGeneratorMachine(holder, tier, hazardStrengthPerOperation * tier,
                         tankScalingFunction),
@@ -301,8 +320,11 @@ public class GTMachineUtils {
                         .addOutputLimit(ItemRecipeCapability.CAP, 0)
                         .addOutputLimit(FluidRecipeCapability.CAP, 0)
                         .simpleGeneratorModel(GTCEu.id("block/generators/" + name))
-                        .tooltips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64, recipeType,
-                                tankScalingFunction.applyAsInt(tier), false))
+                        .tooltips(Streams
+                                .concat(machineTooltips.stream(),
+                                        Arrays.stream(workableTiered(tier, V[tier] * 64, recipeType,
+                                                tankScalingFunction.applyAsInt(tier), false)))
+                                .toArray(Component[]::new))
                         .register(),
                 tiers);
     }
@@ -322,6 +344,23 @@ public class GTMachineUtils {
                         .register());
     }
 
+    public static Pair<MachineDefinition, MachineDefinition> registerSimpleSteamMachines(GTRegistrate registrate,
+                                                                                         String name,
+                                                                                         GTRecipeType recipeType,
+                                                                                         String descTooltip) {
+        return registerSteamMachines(registrate, "steam_" + name, SimpleSteamMachine::new,
+                (pressure, builder) -> builder
+                        .rotationState(RotationState.ALL)
+                        .recipeType(recipeType)
+                        .recipeModifier(SimpleSteamMachine::recipeModifier)
+                        .themeId((i) -> i > 0 ? GTGuiTheme.STEEL.getId() : GTGuiTheme.BRONZE.getId())
+                        .ui(GTSingleblockMachinePanels.GENERAL_MACHINE)
+                        .tooltipLang(descTooltip)
+                        .modelProperty(GTMachineModelProperties.VENT_DIRECTION, RelativeDirection.BACK)
+                        .workableSteamHullModel(pressure, GTCEu.id("block/machines/" + name))
+                        .register());
+    }
+
     public static MachineDefinition[] registerBatteryBuffer(GTRegistrate registrate, int batterySlotSize) {
         return registerTieredMachines(registrate, "battery_buffer_" + batterySlotSize + "x",
                 (holder, tier) -> new BatteryBufferMachine(holder, tier, batterySlotSize, AMPS_PER_BATTERY_NORMAL,
@@ -333,14 +372,10 @@ public class GTMachineUtils {
                                 VCF[tier] + VOLTAGE_NAMES[tier] + ChatFormatting.RESET,
                                 batterySlotSize))
                         .tooltips(
-                                Component.translatable("gtceu.universal.tooltip.item_storage_capacity",
-                                        batterySlotSize),
-                                Component.translatable("gtceu.universal.tooltip.voltage_in_out",
-                                        FormattingUtil.formatNumbers(GTValues.V[tier]),
-                                        GTValues.VNF[tier]),
-                                Component.translatable("gtceu.universal.tooltip.amperage_in_till",
-                                        batterySlotSize * AMPS_PER_BATTERY_NORMAL),
-                                Component.translatable("gtceu.universal.tooltip.amperage_out_till", batterySlotSize))
+                                GTCommonComponents.Tooltips.itemSlots(batterySlotSize),
+                                GTCommonComponents.Tooltips.voltage(BOTH, tier),
+                                GTCommonComponents.Tooltips.amperageUpTo(IN, batterySlotSize * AMPS_PER_BATTERY_NORMAL),
+                                GTCommonComponents.Tooltips.amperageUpTo(OUT, batterySlotSize))
                         .register(),
                 ALL_TIERS);
     }
@@ -356,11 +391,9 @@ public class GTMachineUtils {
                         .langValue("%s %sx Turbo Charger".formatted(
                                 VCF[tier] + VOLTAGE_NAMES[tier] + ChatFormatting.RESET,
                                 itemSlotSize))
-                        .tooltips(Component.translatable("gtceu.universal.tooltip.item_storage_capacity", itemSlotSize),
-                                Component.translatable("gtceu.universal.tooltip.voltage_in_out",
-                                        FormattingUtil.formatNumbers(GTValues.V[tier]),
-                                        GTValues.VNF[tier]),
-                                Component.translatable("gtceu.universal.tooltip.amperage_in_till",
+                        .tooltips(GTCommonComponents.Tooltips.itemSlots(itemSlotSize),
+                                GTCommonComponents.Tooltips.voltage(IN, tier),
+                                GTCommonComponents.Tooltips.amperage(IN,
                                         itemSlotSize * BatteryBufferMachine.AMPS_PER_BATTERY_CHARGER))
                         .register(),
                 ALL_TIERS);
@@ -381,16 +414,26 @@ public class GTMachineUtils {
                                 amperage))
                         .modelProperty(GTMachineModelProperties.IS_FE_TO_EU, false)
                         .model(GTMachineModels.createConverterModel(amperage))
-                        .tooltips(Component.translatable("gtceu.machine.energy_converter.description"),
-                                Component.translatable("gtceu.machine.energy_converter.tooltip_tool_usage"),
-                                Component.translatable("gtceu.machine.energy_converter.tooltip_conversion_native",
-                                        FeCompat.toFeLong(V[tier] * amperage,
-                                                FeCompat.ratio(true)),
-                                        amperage, V[tier], GTValues.VNF[tier]),
-                                Component.translatable("gtceu.machine.energy_converter.tooltip_conversion_eu", amperage,
-                                        V[tier], GTValues.VNF[tier],
-                                        FeCompat.toFeLong(V[tier] * amperage,
-                                                FeCompat.ratio(false))))
+                        .tooltip(t -> {
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.description")
+                                    .withStyle(ChatFormatting.GRAY));
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.tooltip_tool_usage")
+                                    .withStyle(ChatFormatting.GRAY));
+
+                            Component ampsComponent = GTCommonComponents.amps(amperage).withStyle(ChatFormatting.WHITE)
+                                    .append(CommonComponents.SPACE)
+                                    .append(GTCommonComponents.eu(GTValues.V[tier]));
+
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.tooltip_conversion_native",
+                                    GTCommonComponents.formattedNumber(FeCompat.toFeLong(V[tier] * amperage, FeCompat.ratio(true)))
+                                            .withStyle(ChatFormatting.WHITE),
+                                    ampsComponent, VNC[tier]));
+
+                            t.tooltip(Component.translatable("machine.gtceu.energy_converter.tooltip_conversion_eu",
+                                    ampsComponent, VNC[tier],
+                                    GTCommonComponents.formattedNumber(FeCompat.toFeLong(V[tier] * amperage, FeCompat.ratio(false)))
+                                            .withStyle(ChatFormatting.WHITE)));
+                        })
                         .register(),
                 ALL_TIERS);
 
@@ -408,16 +451,15 @@ public class GTMachineUtils {
                         .langValue(VNF[tier] + "§r " + FormattingUtil.formatNumbers(amperage) + "§eA§r Laser " +
                                 FormattingUtil.toEnglishName(name) + " Hatch")
                         .rotationState(RotationState.ALL)
-                        .tooltips(Component.translatable("gtceu.machine.laser_hatch." + name + ".tooltip"),
-                                Component.translatable("gtceu.machine.laser_hatch.both.tooltip"),
-                                Component.translatable("gtceu.universal.tooltip.voltage_" + (io == IN ? "in" : "out"),
-                                        FormattingUtil.formatNumbers(V[tier]), VNF[tier]),
-                                Component.translatable("gtceu.universal.tooltip.amperage_in", amperage),
-                                Component.translatable("gtceu.universal.tooltip.energy_storage_capacity",
-                                        FormattingUtil
-                                                .formatNumbers(
-                                                        EnergyHatchPartMachine.getHatchEnergyCapacity(tier, amperage))),
-                                Component.translatable("gtceu.part_sharing.disabled"))
+                        .tooltips(
+                                Component.translatable("machine.gtceu.laser_hatch." + name + ".tooltip"),
+                                Component.translatable("machine.gtceu.laser_hatch.both.tooltip")
+                                        .withStyle(ChatFormatting.RED),
+                                GTCommonComponents.Tooltips.voltage(io, tier),
+                                GTCommonComponents.Tooltips.amperage(IN, amperage),
+                                GTCommonComponents.Tooltips
+                                        .energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, amperage)),
+                                GTCommonComponents.PART_SHARING_DISABLED)
                         .abilities(ability)
                         .modelProperty(IS_FORMED, false)
                         .overlayTieredHullModel("laser_" + name + "_hatch")
@@ -434,7 +476,7 @@ public class GTMachineUtils {
                         info -> new CrateMachine(info, material, capacity, rowLength))
                 .langValue(lang)
                 .rotationState(RotationState.NONE)
-                .tooltips(Component.translatable("gtceu.universal.tooltip.item_storage_capacity", capacity))
+                .tooltips(GTCommonComponents.Tooltips.itemSlots(capacity))
                 .modelProperty(GTMachineModelProperties.IS_TAPED, false)
                 .model(GTMachineModels.createCrateModel(wooden))
                 .paintingColor(wooden ? 0xFFFFFF : material.getMaterialRGB())
@@ -453,16 +495,18 @@ public class GTMachineUtils {
                 .langValue(lang)
                 .rotationState(RotationState.NONE)
                 .simpleModel(GTCEu.id("block/machine/template/drum/" + (wooden ? "wooden" : "metal") + "_drum"))
-                .tooltipBuilder((stack, list) -> {
-                    TANK_TOOLTIPS.accept(stack, list);
-                    if (material.hasProperty(PropertyKey.FLUID_PIPE)) {
-                        FluidPipeProperties pipeprops = material.getProperty(PropertyKey.FLUID_PIPE);
-                        pipeprops.appendTooltips(list, false, true);
-                    }
+                .tooltip(t -> {
+                    t.tooltip(TANK_TOOLTIP);
+                    t.tooltip(Component.translatable("machine.gtceu.quantum_tank.tooltip"));
+                    t.tooltip(GTCommonComponents.Tooltips.fluidStorageCapacity(capacity));
+
+                    t.customTooltipProvider((s, l, tooltips) -> {
+                        if (material.hasProperty(PropertyKey.FLUID_PIPE)) {
+                            FluidPipeProperties pipeprops = material.getPropertyOrThrow(PropertyKey.FLUID_PIPE);
+                            pipeprops.appendTooltips(tooltips, false, true);
+                        }
+                    });
                 })
-                .tooltips(Component.translatable("gtceu.machine.quantum_tank.tooltip"),
-                        Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                                FormattingUtil.formatNumbers(capacity)))
                 .paintingColor(wooden ? 0xFFFFFF : material.getMaterialRGB())
                 .itemColor((s, i) -> wooden ? 0xFFFFFF : material.getMaterialRGB())
                 .register();
@@ -486,10 +530,11 @@ public class GTMachineUtils {
                     .model(createTieredHullMachineModel(GTCEu.id("block/machine/template/quantum/quantum_tank"))
                             .andThen(b -> b.addDynamicRenderer(DynamicRenderHelper::createQuantumTankRender)))
                     .hasBER(true)
-                    .tooltipBuilder(TANK_TOOLTIPS)
-                    .tooltips(Component.translatable("gtceu.machine.quantum_tank.tooltip"),
-                            Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                                    FormattingUtil.formatNumbers(maxAmount)))
+                    .tooltip(t -> {
+                        t.tooltip(TANK_TOOLTIP);
+                        t.tooltip(Component.translatable("machine.gtceu.quantum_tank.tooltip"));
+                        t.tooltip(GTCommonComponents.Tooltips.fluidStorageCapacity(maxAmount));
+                    })
                     .tier(tier)
                     .register();
             TANK_CAPACITY.put(register, maxAmount);
@@ -501,7 +546,7 @@ public class GTMachineUtils {
     public static MachineDefinition[] registerQuantumChests(GTRegistrate registrate, String name, int... tiers) {
         return registerTieredMachines(registrate, name,
                 (holder, tier) -> new QuantumChestMachine(holder, tier,
-                        tier == MAX ? Long.MAX_VALUE : 4_000_000 * (long) Math.pow(2, tier - 1)),
+                        QuantumChestMachine.getItemCapacity(tier)),
                 (tier, builder) -> builder.langValue(toEnglishName(name) + " " + LVT[tier])
                         .blockProp(BlockBehaviour.Properties::dynamicShape)
                         .rotationState(RotationState.ALL)
@@ -510,11 +555,11 @@ public class GTMachineUtils {
                                 .andThen(
                                         b -> b.addDynamicRenderer(DynamicRenderHelper::createQuantumChestRender)))
                         .hasBER(true)
-                        .tooltipBuilder(CHEST_TOOLTIPS)
-                        .tooltips(Component.translatable("gtceu.machine.quantum_chest.tooltip"),
-                                Component.translatable("gtceu.universal.tooltip.item_storage_total",
-                                        FormattingUtil.formatNumbers(tier == MAX ? Long.MAX_VALUE :
-                                                4_000_000 * (long) Math.pow(2, tier - 1))))
+                        .tooltip(t -> {
+                            t.tooltip(CHEST_TOOLTIP);
+                            t.tooltip(Component.translatable("machine.gtceu.quantum_chest.tooltip"));
+                            t.tooltip(GTCommonComponents.Tooltips.itemCapacity(QuantumChestMachine.getItemCapacity(tier)));
+                        })
                         .register(),
                 tiers);
     }
@@ -534,17 +579,17 @@ public class GTMachineUtils {
                 .multiblock(name, holder -> new MultiblockTankMachine(holder, capacity, filter))
                 .langValue(displayName)
                 .tooltips(
-                        Component.translatable("gtceu.machine.multiblock.tank.tooltip"),
-                        Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity", capacity),
-                        (filter != null) ? Component.translatable("gtceu.fluid_pipe.max_temperature",
-                                FormattingUtil.formatTemperature(filter.getMaxFluidTemperature())) : null)
+                        Component.translatable("machine.gtceu.multiblock.tank.tooltip"),
+                        GTCommonComponents.Tooltips.fluidStorageCapacity(capacity),
+                        (filter != null) ? Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
+                                GTCommonComponents.temperature(filter.getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE)) : null)
                 .rotationState(RotationState.ALL)
                 .recipeType(DUMMY_RECIPES)
                 .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                         .slice("CCC", "CCC", "CCC")
                         .slice("CCC", "C#C", "CCC")
                         .slice("CCC", "CSC", "CCC")
-                        .where('S', controller(blocks(definition.get())))
+                        .where('S', controller(definition))
                         .where('C', blocks(casing.get())
                                 .and(blocks(valve.get()).setMaxGlobalLimited(2, 0)))
                         .where('#', air())
@@ -560,8 +605,8 @@ public class GTMachineUtils {
         MachineBuilder<MachineDefinition, ?, ?> builder = registrate
                 .machine(name, holder -> new TankValvePartMachine(holder, isMetal))
                 .langValue(displayName)
-                .tooltips(Component.translatable("gtceu.machine.tank_valve.tooltip"),
-                        Component.translatable("gtceu.part_sharing.disabled"))
+                .tooltips(Component.translatable("machine.gtceu.tank_valve.tooltip"),
+                        GTCommonComponents.PART_SHARING_DISABLED)
                 .rotationState(RotationState.ALL);
         rendererSetup.accept(builder, GTCEu.id("block/multiblock/tank_valve"));
         return builder.register();
@@ -619,7 +664,7 @@ public class GTMachineUtils {
                             .slice("XXX", "CCC", "CCC", "CCC")
                             .slice("XXX", "CPC", "CPC", "CCC")
                             .slice("XXX", "CSC", "CCC", "CCC")
-                            .where('S', Predicates.controller(blocks(definition.getBlock())))
+                            .where('S', Predicates.controller(definition))
                             .where('P', blocks(pipe.get()))
                             .where('X', fireboxPred)
                             .where('C', blocks(casing.get()).setMinGlobalLimited(20)
@@ -635,12 +680,12 @@ public class GTMachineUtils {
                         GTCEu.id("block/multiblock/generator/large_%s_boiler".formatted(name)))
                         .andThen(b -> b.addDynamicRenderer(() -> DynamicRenderHelper.makeBoilerPartRender(firebox, casing))))
                 .tooltips(
-                        Component.translatable("gtceu.multiblock.large_boiler.max_temperature", maxTemperature + 274,
-                                maxTemperature),
-                        Component.translatable("gtceu.multiblock.large_boiler.heat_time_tooltip",
-                                maxTemperature / heatSpeed / 20),
-                        Component.translatable("gtceu.multiblock.large_boiler.explosion_tooltip")
-                                .withStyle(ChatFormatting.DARK_RED))
+                        Component.translatable("machine.gtceu.large_boiler.info_tooltip",
+                                GTCommonComponents.temperature(maxTemperature + 274).withStyle(ChatFormatting.WHITE),
+                                GTCommonComponents.mbPerTick(maxTemperature).withStyle(ChatFormatting.WHITE)),
+                        Component.translatable("gui.gtceu.machine.large_boiler.heat_time_tooltip",
+                                GTCommonComponents.seconds(maxTemperature / heatSpeed / 20).withStyle(ChatFormatting.WHITE)),
+                        Component.translatable("gui.gtceu.machine.large_boiler.explosion_tooltip").withStyle(ChatFormatting.RED))
                 .register();
         // spotless:on
     }
@@ -673,26 +718,28 @@ public class GTMachineUtils {
                                         IntStream.of(ULV, LV, MV, HV, EV, IV, LuV, ZPM, UV, UHV)
                                                 .filter(t -> t >= tier)
                                                 .toArray())
-                                        .addTooltips(Component.translatable(
-                                                "gtceu.multiblock.pattern.error.limited.1", GTValues.VN[tier])))
+                                        .addTooltips(Component.translatable("multiblock.gtceu.predicate.limit_min",
+                                                GTValues.VN[tier])))
                         .where('A',
                                 blocks(intake.get())
-                                        .addTooltips(Component.translatable("gtceu.multiblock.pattern.clear_amount_1")))
-                        .where('Y', controller(blocks(definition.getBlock())))
+                                        .addTooltips(Component.translatable("multiblock.gtceu.pattern.clear_amount", 1,
+                                                1, 1).withStyle(ChatFormatting.GOLD)))
+                        .where('Y', controller(definition))
                         .build())
                 .recoveryItems(
                         () -> new ItemLike[] {
                                 ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash) })
                 .workableCasingModel(casingTexture, overlayModel)
-                .tooltips(
-                        Component.translatable("gtceu.universal.tooltip.base_production_eut", V[tier]),
-                        Component.translatable("gtceu.universal.tooltip.uses_per_hour_lubricant",
-                                FluidType.BUCKET_VOLUME),
-                        tier > EV ?
-                                Component.translatable("gtceu.machine.large_combustion_engine.tooltip.boost_extreme",
-                                        V[tier] * 4) :
-                                Component.translatable("gtceu.machine.large_combustion_engine.tooltip.boost_regular",
-                                        V[tier] * 3))
+                .tooltip(t -> {
+                    t.tooltip(Component.translatable("common.gtceu.tooltip.base_production", GTCommonComponents.euPerTick(V[tier])
+                            .withStyle(ChatFormatting.WHITE)));
+                    t.tooltip(Component.translatable("machine.gtceu.large_combustion_engine.tooltip.lubricant_use",
+                            GTCommonComponents.mbPerHour(FluidType.BUCKET_VOLUME).withStyle(ChatFormatting.WHITE)));
+                    var boostKey = tier > EV ? "machine.gtceu.large_combustion_engine.tooltip.boost_extreme" :
+                            "machine.gtceu.large_combustion_engine.tooltip.boost_regular";
+                    var boostEU = tier > EV ? V[tier] * 4 : V[tier] * 3;
+                    t.tooltip(Component.translatable(boostKey, GTCommonComponents.euPerTick(boostEU).withStyle(ChatFormatting.WHITE)));
+                })
                 .register();
     }
 
@@ -702,7 +749,19 @@ public class GTMachineUtils {
                                                                    Supplier<? extends Block> gear,
                                                                    ResourceLocation casingTexture,
                                                                    ResourceLocation overlayModel) {
-        return registerLargeTurbine(registrate, name, tier, recipeType, casing, gear, casingTexture, overlayModel,
+        return registerLargeTurbine(registrate, name, null, tier, recipeType, casing, gear, casingTexture, overlayModel,
+                true);
+    }
+
+    public static MultiblockMachineDefinition registerLargeTurbine(GTRegistrate registrate,
+                                                                   String name, String langName, int tier,
+                                                                   GTRecipeType recipeType,
+                                                                   Supplier<? extends Block> casing,
+                                                                   Supplier<? extends Block> gear,
+                                                                   ResourceLocation casingTexture,
+                                                                   ResourceLocation overlayModel) {
+        return registerLargeTurbine(registrate, name, langName, tier, recipeType, casing, gear, casingTexture,
+                overlayModel,
                 true);
     }
 
@@ -713,7 +772,19 @@ public class GTMachineUtils {
                                                                    ResourceLocation casingTexture,
                                                                    ResourceLocation overlayModel,
                                                                    boolean needsMuffler) {
-        return registrate.multiblock(name, holder -> new LargeTurbineMachine(holder, tier))
+        return registerLargeTurbine(registrate, name, null, tier, recipeType, casing, gear, casingTexture, overlayModel,
+                needsMuffler);
+    }
+
+    public static MultiblockMachineDefinition registerLargeTurbine(GTRegistrate registrate,
+                                                                   String name, @Nullable String langName, int tier,
+                                                                   GTRecipeType recipeType,
+                                                                   Supplier<? extends Block> casing,
+                                                                   Supplier<? extends Block> gear,
+                                                                   ResourceLocation casingTexture,
+                                                                   ResourceLocation overlayModel,
+                                                                   boolean needsMuffler) {
+        var multi = registrate.multiblock(name, holder -> new LargeTurbineMachine(holder, tier))
                 .rotationState(RotationState.ALL)
                 .recipeType(recipeType)
                 .generator(true)
@@ -723,7 +794,7 @@ public class GTMachineUtils {
                         .slice("CCCC", "CHHC", "CCCC")
                         .slice("CHHC", "RGGR", "CHHC")
                         .slice("CCCC", "CSHC", "CCCC")
-                        .where('S', controller(blocks(definition.getBlock())))
+                        .where('S', controller(definition))
                         .where('G', blocks(gear.get()))
                         .where('C', blocks(casing.get()))
                         .where('R', rotorHolder(tier).setExactLimit(1)
@@ -737,9 +808,11 @@ public class GTMachineUtils {
                                 ChemicalHelper.getItemOrThrow(TagPrefix.dustTiny, GTMaterials.Ash) })
                 .workableCasingModel(casingTexture, overlayModel)
                 .tooltips(
-                        Component.translatable("gtceu.universal.tooltip.base_production_eut", V[tier] * 2),
-                        Component.translatable("gtceu.multiblock.turbine.efficiency_tooltip", VNF[tier]))
-                .register();
+                        Component.translatable("common.gtceu.tooltip.base_production",
+                                GTCommonComponents.euPerTick(V[tier] * 2).withStyle(ChatFormatting.WHITE)),
+                        Component.translatable("gui.gtceu.machine.large_turbine.efficiency_tooltip", VNC[tier]));
+        if (langName != null) multi.langValue(langName);
+        return multi.register();
     }
 
     private static MultiPredicate rotorHolder(int tier) {
@@ -754,64 +827,69 @@ public class GTMachineUtils {
                 .blocks(PartAbility.ROTOR_HOLDER.getAllBlocks())
                 .contents(builder -> builder.append(PartAbility.ROTOR_HOLDER.getName()))
                 .toMultiPredicate()
-                .addTooltips(Component.translatable("gtceu.multiblock.pattern.clear_amount_3"))
+                .addTooltips(Component.translatable("multiblock.gtceu.pattern.clear_amount", 3, 3, 3)
+                        .withStyle(ChatFormatting.GOLD))
                 // todo lang: must be of tier %s
-                .addTooltips(Component.literal("Can only be of tier: %s".formatted(VN[tier])));
+                .addTooltips(Component.translatable("multiblock.gtceu.predicate.tier_must_match", VNC[tier]));
     }
+
+    public static final GTCustomTooltip.TooltipEntry<ItemStack> DEFAULT_ENV_REQUIREMENT = new GTCustomTooltip.TooltipEntry<>(
+            defaultEnvironmentRequirement(),
+            s -> ConfigHolder.INSTANCE.gameplay.environmentalHazards);
 
     // Tooltips
     public static Component explosion() {
         if (ConfigHolder.INSTANCE.machines.shouldWeatherOrTerrainExplosion)
-            return Component.translatable("gtceu.universal.tooltip.terrain_resist");
+            return Component.translatable("gui.gtceu.machine.terrain_resist");
         return null;
     }
 
     public static Component environmentRequirement(MedicalCondition condition) {
-        return Component.translatable("gtceu.recipe.environmental_hazard.reverse", condition.getTranslatableName());
+        return Component.translatable("recipe_condition.gtceu.environmental_hazard.reverse",
+                condition.getTranslatableName());
     }
 
     public static Component defaultEnvironmentRequirement() {
         return environmentRequirement(GTMedicalConditions.CARBON_MONOXIDE_POISONING);
     }
 
-    public static BiConsumer<ItemStack, List<Component>> TANK_TOOLTIPS = (stack, list) -> {
-        if (stack.hasTag()) {
-            String key = stack.getTag().contains("stored") ? "stored" : "Fluid";
-            FluidStack stored = FluidStack.loadFluidStackFromNBT(stack.getOrCreateTagElement(key));
-            long storedAmount = stack.getOrCreateTag().getLong("storedAmount");
-            if (storedAmount == 0 && !stored.isEmpty()) storedAmount = stored.getAmount();
-            list.add(1, Component.translatable("gtceu.universal.tooltip.fluid_stored", stored.getDisplayName(),
-                    FormattingUtil.formatNumbers(storedAmount)));
-        }
-    };
+    public static final GTCustomTooltip.TooltipEntry<ItemStack> TANK_TOOLTIP = new GTCustomTooltip.TooltipEntry<>(stack -> {
+        String key = stack.getOrCreateTag().contains("stored") ? "stored" : "Fluid";
+        FluidStack stored = FluidStack.loadFluidStackFromNBT(stack.getOrCreateTagElement(key));
+        long storedAmount = stack.getOrCreateTag().getLong("storedAmount");
+        if (storedAmount == 0 && !stored.isEmpty()) storedAmount = stored.getAmount();
+        return GTCommonComponents.Tooltips.fluidStored(stored.getFluid(), storedAmount);
+    }, ItemStack::hasTag);
 
-    public static BiConsumer<ItemStack, List<Component>> CHEST_TOOLTIPS = (stack, list) -> {
-        if (stack.hasTag()) {
-            ItemStack itemStack = ItemStack.of(stack.getOrCreateTagElement("stored"));
-            long storedAmount = stack.getOrCreateTag().getLong("storedAmount");
-            list.add(1, Component.translatable("gtceu.universal.tooltip.item_stored", itemStack.getHoverName(),
-                    FormattingUtil.formatNumbers(storedAmount)));
-        }
-    };
+    public static final GTCustomTooltip.TooltipEntry<ItemStack> CHEST_TOOLTIP = new GTCustomTooltip.TooltipEntry<>(stack -> {
+        ItemStack itemStack = ItemStack.of(stack.getOrCreateTagElement("stored"));
+        long storedAmount = stack.getOrCreateTag().getLong("storedAmount");
+        return GTCommonComponents.Tooltips.itemStored(itemStack.getItem(), storedAmount);
+    }, ItemStack::hasTag);
 
-    public static Component[] workableTiered(int tier, long voltage, long energyCapacity, GTRecipeType recipeType,
+    public static Component[] workableTiered(int tier, long energyCapacity, GTRecipeType recipeType,
                                              long tankCapacity, boolean input) {
         List<Component> tooltipComponents = new ArrayList<>();
-        tooltipComponents
-                .add(input ?
-                        Component.translatable("gtceu.universal.tooltip.voltage_in",
-                                FormattingUtil.formatNumbers(voltage), GTValues.VNF[tier]) :
-                        Component.translatable("gtceu.universal.tooltip.voltage_out",
-                                FormattingUtil.formatNumbers(voltage), GTValues.VNF[tier]));
-        tooltipComponents
-                .add(Component.translatable("gtceu.universal.tooltip.energy_storage_capacity",
-                        FormattingUtil.formatNumbers(energyCapacity)));
+        tooltipComponents.add(GTCommonComponents.Tooltips.voltage(input ? IO.IN : IO.OUT, tier));
+        tooltipComponents.add(GTCommonComponents.Tooltips.energyCapacity(energyCapacity));
         if (recipeType.getMaxInputs(FluidRecipeCapability.CAP) > 0 ||
                 recipeType.getMaxOutputs(FluidRecipeCapability.CAP) > 0)
-            tooltipComponents
-                    .add(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity",
-                            FormattingUtil.formatNumbers(tankCapacity)));
+            tooltipComponents.add(GTCommonComponents.Tooltips.fluidStorageCapacity(tankCapacity));
         return tooltipComponents.toArray(Component[]::new);
+    }
+
+    public static Component availableRecipeTypesTooltip(GTRecipeType... recipeTypes) {
+        if (recipeTypes != null) {
+            var components = Arrays.stream(recipeTypes)
+                    .map(s -> Component.translatable(s.getCategory().getLanguageKey()).withStyle(ChatFormatting.YELLOW))
+                    .collect(Component::empty, FormattingUtil::combineComponents,
+                            FormattingUtil::combineComponents);
+
+            return Component.translatable("gui.gtceu.machine.available_recipe_types")
+                    .append(CommonComponents.SPACE)
+                    .append(components);
+        }
+        return Component.empty();
     }
 
     @Accessors(chain = true, fluent = true)
@@ -830,7 +908,11 @@ public class GTMachineUtils {
         private boolean hasPollutionDebuff = false;
         @Setter
         private PanelFactory panelFactory = null;
+        @Setter
         private int[] tiers = ELECTRIC_TIERS;
+
+        private @Nullable String defaultTooltipLang;
+        private final Map<Integer, String> tieredTooltipLang = new Int2ObjectArrayMap<>();
 
         // Simple Machines need to have a name, recipe type, and a registrate to register the machine to.
         public SimpleMachineBuilder(GTRegistrate registrate, String name, GTRecipeType recipeType) {
@@ -839,8 +921,28 @@ public class GTMachineUtils {
             this.recipeType = recipeType;
         }
 
-        public SimpleMachineBuilder tiers(int... tiers) {
-            this.tiers = tiers;
+        /**
+         * Adds English language tooltips to this machine item. Lang keys for these tooltips will be generated during
+         * your addon's datagen.
+         *
+         * @param lang The English language string to add.
+         */
+        public SimpleMachineBuilder tooltipLang(String lang) {
+            defaultTooltipLang = lang;
+            return this;
+        }
+
+        /**
+         * Adds English language tooltips to this machine item. Lang keys for these tooltips will be generated during
+         * your addon's datagen.
+         *
+         * @param lang  The English language string to add.
+         * @param tiers The machine tiers which this language string should be applied to
+         */
+        public SimpleMachineBuilder tooltipLang(String lang, int... tiers) {
+            for (int tier : tiers) {
+                tieredTooltipLang.put(tier, lang);
+            }
             return this;
         }
 
@@ -855,8 +957,7 @@ public class GTMachineUtils {
                             builder.recipeModifiers(GTRecipeModifiers.ENVIRONMENT_REQUIREMENT
                                     .apply(GTMedicalConditions.CARBON_MONOXIDE_POISONING, 100 * tier),
                                     GTRecipeModifiers.OC_NON_PERFECT)
-                                    .conditionalTooltip(defaultEnvironmentRequirement(),
-                                            ConfigHolder.INSTANCE.gameplay.environmentalHazards);
+                                    .tooltip().tooltip(DEFAULT_ENV_REQUIREMENT);
                         } else {
                             builder.recipeModifier(GTRecipeModifiers.OC_NON_PERFECT);
                         }
@@ -866,9 +967,17 @@ public class GTMachineUtils {
                                 .recipeType(recipeType)
                                 .workableTieredHullModel(
                                         registrate.makeResourceLocation("block/machines/" + name))
-                                .tooltips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64, recipeType,
-                                        tankScalingFunction.applyAsInt(tier), true))
                                 .ui(panelFactory);
+
+                        if (tieredTooltipLang.containsKey(tier)) {
+                            builder.tooltipLang(tieredTooltipLang.get(tier));
+                        } else if (defaultTooltipLang != null) {
+                            builder.tooltipLang(defaultTooltipLang);
+                        }
+                        builder.defaultTooltip();
+
+                        builder.tooltips(workableTiered(tier, GTValues.V[tier] * 64, recipeType,
+                                tankScalingFunction.applyAsInt(tier), true));
 
                         return builder.register();
                     },
