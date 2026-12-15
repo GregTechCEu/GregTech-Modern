@@ -22,7 +22,6 @@ import static com.gregtechceu.gtceu.api.GTValues.*;
 @Accessors(fluent = true, chain = true)
 public class KJSTieredMultiblockBuilder extends BuilderBase<MultiblockMachineDefinition> {
 
-    @Setter
     public transient int[] tiers = GTMachineUtils.ELECTRIC_TIERS;
     @Setter
     public transient TieredCreationFunction machine;
@@ -32,6 +31,11 @@ public class KJSTieredMultiblockBuilder extends BuilderBase<MultiblockMachineDef
     public KJSTieredMultiblockBuilder(ResourceLocation id) {
         super(id);
         this.dummyBuilder = true;
+    }
+
+    public KJSTieredMultiblockBuilder tiers(int... tiers) {
+        this.tiers = tiers;
+        return this;
     }
 
     @Override
