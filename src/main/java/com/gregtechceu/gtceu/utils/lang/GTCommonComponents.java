@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.utils.lang;
 
+import brachy.modularui.api.drawable.Text;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
@@ -37,10 +38,10 @@ public final class GTCommonComponents {
 
     public static final Component FLUID_AMOUNT = Component.translatable("common.gtceu.fluid_amount");
 
-    public static final Component CREATIVE_NEEDED = Component.translatable("gui.gtceu.machine.creative_tooltip.1")
+    public static final Component CREATIVE_NEEDED = Text.dynamic(() -> Component.translatable("gui.gtceu.machine.creative_tooltip.1")
             .append(Component.translatable("gui.gtceu.machine.creative_tooltip.2")
                     .withStyle(TooltipHelper.RAINBOW_HSL_SLOW))
-            .append(Component.translatable("gui.gtceu.machine.creative_tooltip.3"));
+            .append(Component.translatable("gui.gtceu.machine.creative_tooltip.3")));
 
     public static final Component SINGLE_ENERGY_HATCH_ONLY = Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip");
 

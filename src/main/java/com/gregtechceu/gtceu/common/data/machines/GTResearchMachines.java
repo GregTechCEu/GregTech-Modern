@@ -64,7 +64,7 @@ public class GTResearchMachines {
                     .slice(" X ", "XAX", "---", "---", "---", "XAX", " X ")
                     .slice(" X ", "XAX", "-A-", "-H-", "-A-", "XAX", " X ")
                     .slice("   ", "XXX", "---", "---", "---", "XXX", "   ")
-                    .where('S', controller(blocks(definition.getBlock())))
+                    .where('S', controller(definition))
                     .where('X', blocks(COMPUTER_CASING.get()))
                     .where(' ', any())
                     .where('-', air())
@@ -115,7 +115,7 @@ public class GTResearchMachines {
                     .slice("XDDDX", "XDDDX", "XDDDX")
                     .slice("XDDDX", "XAAAX", "XDDDX")
                     .slice("XCCCX", "XCSCX", "XCCCX")
-                    .where('S', controller(blocks(definition.getBlock())))
+                    .where('S', controller(definition))
                     .where('X', blocks(COMPUTER_HEAT_VENT.get()))
                     .where('D', blocks(COMPUTER_CASING.get()).setMinGlobalLimited(3)
                             .and(abilities(PartAbility.DATA_ACCESS).setPreviewCount(3))
@@ -149,7 +149,7 @@ public class GTResearchMachines {
                     .slice("XXX", "XXX", "XXX")
                     .slice("XXX", "XAX", "XXX")
                     .slice("XXX", "XSX", "XXX")
-                    .where('S', controller(blocks(definition.getBlock())))
+                    .where('S', controller(definition))
                     .where('A', blocks(ADVANCED_COMPUTER_CASING.get()))
                     .where('X', blocks(COMPUTER_CASING.get()).setMinGlobalLimited(7)
                             .and(abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2, 1))
@@ -169,9 +169,9 @@ public class GTResearchMachines {
             // good API addition for packdevs
             .appearanceBlock(COMPUTER_CASING)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-            .tooltipLang("Just your average Supercomputer",
+            .tooltipLang("Just your average Supercomputer.",
                     "Used to generate §fComputation§r (and heat).",
-                    "Requires HPCA components to generate §fCWU/t§r (Compute Work Units).")
+                    "Fill the HPCA components to generate §fCWU/t§r (Compute Work Units).")
             .defaultTooltip()
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("AA", "CC", "CC", "CC", "AA")
@@ -179,7 +179,7 @@ public class GTResearchMachines {
                     .slice("VA", "XV", "XV", "XV", "VA")
                     .slice("VA", "XV", "XV", "XV", "VA")
                     .slice("SA", "CC", "CC", "CC", "AA")
-                    .where('S', controller(blocks(definition.getBlock())))
+                    .where('S', controller(definition))
                     .where('A', blocks(ADVANCED_COMPUTER_CASING.get()))
                     .where('V', blocks(COMPUTER_HEAT_VENT.get()))
                     .where('X', abilities(PartAbility.HPCA_COMPONENT))
@@ -201,6 +201,8 @@ public class GTResearchMachines {
             "computation_transmitter_hatch", "Computation Data Transmission Hatch",
             ZPM, (holder) -> new OpticalComputationHatchMachine(holder, true),
             "computation_data_hatch", PartAbility.COMPUTATION_DATA_TRANSMISSION)
+            .tooltipLang("Transmits §fComputation§r to other multiblocks using §fOptical Cables§r.")
+            .defaultTooltip()
             .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
@@ -208,6 +210,8 @@ public class GTResearchMachines {
             "computation_receiver_hatch", "Computation Data Reception Hatch",
             ZPM, (holder) -> new OpticalComputationHatchMachine(holder, false),
             "computation_data_hatch", PartAbility.COMPUTATION_DATA_RECEPTION)
+            .tooltipLang("Receives §fComputation§r from other multiblocks using §fOptical Cables§r.")
+            .defaultTooltip()
             .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
@@ -215,6 +219,8 @@ public class GTResearchMachines {
             "data_transmitter_hatch", "Optical Data Transmission Hatch",
             LuV, (holder) -> new OpticalDataHatchMachine(holder, true),
             "optical_data_hatch", PartAbility.OPTICAL_DATA_TRANSMISSION)
+            .tooltipLang("Transmits §fResearch Data§r to other multiblocks using §fOptical Cables§r.")
+            .defaultTooltip()
             .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
@@ -222,6 +228,8 @@ public class GTResearchMachines {
             "data_receiver_hatch", "Optical Data Reception Hatch",
             LuV, (holder) -> new OpticalDataHatchMachine(holder, false),
             "optical_data_hatch", PartAbility.OPTICAL_DATA_RECEPTION)
+            .tooltipLang("Receives §fResearch Data§r from other multiblocks using §fOptical Cables§r.")
+            .defaultTooltip()
             .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
@@ -245,7 +253,8 @@ public class GTResearchMachines {
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
             .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
-                    GTCommonComponents.formattedNumber(9).withStyle(ChatFormatting.WHITE),
+                    Component.translatable("machine.gtceu.data_access_hatch.tooltip.1",
+                            GTCommonComponents.formattedNumber(9).withStyle(ChatFormatting.WHITE)),
                     GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();
@@ -257,7 +266,8 @@ public class GTResearchMachines {
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
             .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
-                    GTCommonComponents.formattedNumber(16).withStyle(ChatFormatting.WHITE),
+                    Component.translatable("machine.gtceu.data_access_hatch.tooltip.1",
+                            GTCommonComponents.formattedNumber(16).withStyle(ChatFormatting.WHITE)),
                     GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();

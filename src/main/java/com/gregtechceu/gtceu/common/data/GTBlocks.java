@@ -151,8 +151,9 @@ public class GTBlocks {
         var entry = REGISTRATE
                 .block("%s_optical_pipe".formatted(type.getSerializedName()), (p) -> new OpticalPipeBlock(p, type))
                 .setData(ProviderType.LANG,
-                        nameAndTooltipLang("Optical Fiber Cable",
-                                "Transmitting §fComputation§r or §fResearch Data§r"))
+                        nameAndMultilineTooltipLang("Optical Fiber Cable",
+                                "Transmitting §fComputation§r or §fResearch Data§r.",
+                                "Optical Cables can only connect one transmitter to one receiver, they cannot split data!"))
                 .initialProperties(() -> Blocks.IRON_BLOCK)
                 .properties(p -> p.dynamicShape().noOcclusion().forceSolidOn())
                 .gtBlockstate(GTModels::createPipeBlockModel)
@@ -1280,7 +1281,7 @@ public class GTBlocks {
             .lang("Brittle Charcoal")
             .setData(ProviderType.LANG,
                     nameAndMultilineTooltipLang("Brittle Charcoal",
-                            "Produced by the Charcoal Pile Igniter.\nMine this to get Charcoal."))
+                            "Produced by the Charcoal Pile Igniter.", "Mine this to get Charcoal."))
             .exBlockstate(GTModels.cubeAllModel(GTCEu.id("block/misc/brittle_charcoal")))
             .tag(BlockTags.MINEABLE_WITH_SHOVEL)
             .item()
@@ -1536,11 +1537,9 @@ public class GTBlocks {
 
     public static <
             T extends Block> NonNullBiConsumer<DataGenContext<Block, T>, RegistrateLangProvider> nameAndMultilineTooltipLang(String name,
-                                                                                                                             String multiline) {
+                                                                                                                             String... lines) {
         return (ctx, prov) -> {
             prov.add(ctx.getEntry().getDescriptionId(), name);
-
-            var lines = multiline.split("\n");
 
             for (var i = 0; i < lines.length; i++) {
                 prov.add(ctx.getEntry().getDescriptionId() + ".tooltip." + i, lines[i]);

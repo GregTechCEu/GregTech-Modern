@@ -1311,6 +1311,8 @@ public class GTMachines {
             .rotationState(RotationState.NONE)
             .themeId(GTGuiTheme.EQUIPMENT_FOUNDRY.getId())
             .model(createBasicMachineModel(GTCEu.id("block/machine/equipment_foundry/base")))
+            .tooltipLang("Workstation for configuring Modular Armor.")
+            .defaultTooltip()
             .register();
 
     public static void init() {

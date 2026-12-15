@@ -263,7 +263,8 @@ public class GTMultiMachines {
             .workableCasingModel(GTCEu.id("block/casings/voltage/ulv/side"),
                     GTCEu.id("block/multiblock/pyrolyse_oven"))
             .tooltipLang("Electric Coke Oven",
-                    "§6Cupronickel§r coils are §f25%%§r slower. Every coil after §bKanthal§r increases speed by §f50%%§r.")
+                    "§6Cupronickel§r coils are §f25%%§r slower.",
+                    "Every coil after §bKanthal§r increases speed by §f50%%§r.")
             .defaultTooltip()
             .additionalDisplay((controller, syncManager) -> {
                 if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
@@ -398,6 +399,7 @@ public class GTMultiMachines {
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
                     GTCEu.id("block/multiblock/distillation_tower"))
             .tooltipLang("Fluid Refinery")
+            .tooltipLang("Outputs 1 fluid per layer, increase height to output more fluids.")
             .defaultTooltip()
             .register();
 
@@ -496,6 +498,8 @@ public class GTMultiMachines {
                             return models;
                         });
                     }))
+            .tooltipLang("Gathers §9Water§r from the surrounding environment.", "Wetter biomes produce more water.")
+            .defaultTooltip()
             .register();
 
     public static final MultiblockMachineDefinition STEAM_GRINDER = REGISTRATE
@@ -799,9 +803,9 @@ public class GTMultiMachines {
             .appearanceBlock(HIGH_POWER_CASING)
             .tooltips(Component.translatable("machine.gtceu.active_transformer.tooltip.0"),
                     Component.translatable("machine.gtceu.active_transformer.tooltip.1"),
-                    Component.translatable("machine.gtceu.active_transformer.tooltip.2")
+                    Text.dynamic(() -> Component.translatable("machine.gtceu.active_transformer.tooltip.2")
                             .append(Component.translatable("machine.gtceu.active_transformer.tooltip.3")
-                                    .withStyle(TooltipHelper.RAINBOW_HSL_SLOW)))
+                                    .withStyle(TooltipHelper.RAINBOW_HSL_SLOW))))
             .pattern((definition) -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XXX", "XXX", "XXX")
                     .slice("XXX", "XCX", "XXX")
@@ -833,9 +837,9 @@ public class GTMultiMachines {
                     Component.translatable("machine.gtceu.power_substation.tooltip.3"),
                     Component.translatable("machine.gtceu.power_substation.tooltip.4",
                             PowerSubstationMachine.PASSIVE_DRAIN_MAX_PER_STORAGE / 1000),
-                    Component.translatable("machine.gtceu.power_substation.tooltip.5")
+                    Text.dynamic(() -> Component.translatable("machine.gtceu.power_substation.tooltip.5")
                             .append(Component.translatable("machine.gtceu.power_substation.tooltip.6")
-                                    .withStyle(TooltipHelper.RAINBOW_HSL_SLOW)))
+                                    .withStyle(TooltipHelper.RAINBOW_HSL_SLOW))))
             .appearanceBlock(CASING_PALLADIUM_SUBSTATION)
             .pattern(definition -> MultiblockPatternBuilder.start(UP, BACK, RIGHT)
                     .slice("XXSXX", "XXXXX", "XXXXX", "XXXXX", "XXXXX")

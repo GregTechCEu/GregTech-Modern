@@ -1052,7 +1052,6 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> TOOL_DATA_ORB = REGISTRATE.item("data_orb", ComponentItem::create)
             .transform(nameAndTooltip("Data Orb", "A High Capacity Data Storage"))
-            .lang("Data Orb")
             .onRegister(attach(new DataItemBehavior(false, 64)))
             .register();
 

@@ -592,6 +592,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_DISTILLERY = REGISTRATE
             .multiblock("large_distillery", DistillationTowerMachine::new)
             .langValue("Large Fractionating Distillery")
+            .tooltipLang("Outputs 1 fluid per layer, increase height to output more fluids.")
+            .defaultTooltip()
             .tooltips(GTCommonComponents.CAN_PARALLEL)
             .tooltips(GTMachineUtils.availableRecipeTypesTooltip(DISTILLATION_RECIPES, DISTILLERY_RECIPES))
             .rotationState(RotationState.NON_Y_AXIS)
