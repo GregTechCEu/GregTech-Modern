@@ -2826,7 +2826,7 @@
   "machine.gtceu.high_performance_computation_array": "High Performance Computation Array (HPCA)",
   "machine.gtceu.high_performance_computation_array.tooltip.0": "Just your average Supercomputer.",
   "machine.gtceu.high_performance_computation_array.tooltip.1": "Used to generate §fComputation§r (and heat).",
-  "machine.gtceu.high_performance_computation_array.tooltip.2": "Fill the HPCA components to generate §fCWU/t§r (Compute Work Units).",
+  "machine.gtceu.high_performance_computation_array.tooltip.2": "Requires HPCA components to generate §fCWU/t§r (Compute Work Units).",
   "machine.gtceu.hp_steam_alloy_smelter": "High Pressure Steam Alloy Smelter",
   "machine.gtceu.hp_steam_alloy_smelter.tooltip": "Combination Smelter",
   "machine.gtceu.hp_steam_compressor": "High Pressure Steam Compressor",

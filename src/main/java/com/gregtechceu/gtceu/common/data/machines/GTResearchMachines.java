@@ -171,7 +171,7 @@ public class GTResearchMachines {
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
             .tooltipLang("Just your average Supercomputer.",
                     "Used to generate §fComputation§r (and heat).",
-                    "Fill the HPCA components to generate §fCWU/t§r (Compute Work Units).")
+                    "Requires HPCA components to generate §fCWU/t§r (Compute Work Units).")
             .defaultTooltip()
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("AA", "CC", "CC", "CC", "AA")
