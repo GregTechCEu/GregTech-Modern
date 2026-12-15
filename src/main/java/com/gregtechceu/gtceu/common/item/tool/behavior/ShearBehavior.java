@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.item.tool.aoe.AoESymmetrical;
 import com.gregtechceu.gtceu.api.item.tool.behavior.IToolBehavior;
 import com.gregtechceu.gtceu.core.mixins.BeehiveBlockAccessor;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -190,6 +191,6 @@ public class ShearBehavior implements IToolBehavior {
     @Override
     public void addInformation(@NotNull ItemStack stack, @Nullable Level world, @NotNull List<Component> tooltip,
                                @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("tool_behavior.gtceu.shears"));
+        tooltip.add(Component.translatable("tool_behavior.gtceu.shears").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -7,8 +7,11 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -229,6 +232,27 @@ public interface IElectricItem {
         Duration durationCurrent = Duration.between(start, current);
         Duration durationMax = Duration.between(start, max);
 
+        tooltip.add(Component.translatable("item.gtceu.electric.tooltip.tier", GTValues.VNC[tier]).withStyle(ChatFormatting.GRAY));
+        tooltip.add(GTCommonComponents.Tooltips.energyCapacity(currentCharge, maxCharge).withStyle(ChatFormatting.GRAY));
+
+        if (showTimeRemaining) {
+            MutableComponent timeRemaining = Component.empty()
+                    .append(Component.translatable("common.gtceu.time_remaining").withStyle(ChatFormatting.GOLD));
+            long hours = durationCurrent.toHours();
+            long minutes = durationCurrent.toMinutes() - (durationCurrent.toHours() * 60);
+            long seconds = durationCurrent.toSeconds() - (durationCurrent.toMinutes() * 60);
+            if (hours > 0) {
+                timeRemaining.append(GTCommonComponents.hours(hours).withStyle(ChatFormatting.GRAY))
+                        .append(GTCommonComponents.COMMA_SPACE);
+            }
+            if (minutes > 0) {
+                timeRemaining.append(GTCommonComponents.minutes(minutes).withStyle(ChatFormatting.GRAY))
+                        .append(GTCommonComponents.COMMA_SPACE);
+            }
+            timeRemaining.append(GTCommonComponents.seconds(seconds).withStyle(ChatFormatting.GRAY));
+            tooltip.add(timeRemaining.withStyle(ChatFormatting.GRAY));
+        }
+
         ChatFormatting color = ChatFormatting.RED;
         if (percentage > 0.5) {
             color = ChatFormatting.GREEN;
@@ -236,7 +260,7 @@ public interface IElectricItem {
             color = ChatFormatting.YELLOW;
         }
 
-        if (showTimeRemaining) {
+        /*if (showTimeRemaining) {
             long currentChargeTime;
             Component maxChargeTimeComponent;
 
@@ -262,6 +286,6 @@ public interface IElectricItem {
             tooltip.add(Component.translatable("item.gtceu.electric.tooltip",
                     FormattingUtil.formatNumbers(currentCharge), FormattingUtil.formatNumbers(maxCharge),
                     GTValues.VNC[tier]).withStyle(color));
-        }
+        }*/
     }
 }

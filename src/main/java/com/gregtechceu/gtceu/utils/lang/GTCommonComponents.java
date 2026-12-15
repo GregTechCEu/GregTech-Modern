@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.utils.lang;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
 
 import net.minecraft.ChatFormatting;
@@ -67,7 +68,15 @@ public final class GTCommonComponents {
     }
 
     public static MutableComponent seconds(long amount) {
-        return Component.translatable("common.gtceu.seconds", amount);
+        return Component.translatable("common.gtceu.seconds", FormattingUtil.formatNumbers(amount));
+    }
+
+    public static MutableComponent minutes(long amount) {
+        return Component.translatable("gui.minutes", FormattingUtil.formatNumbers(amount));
+    }
+
+    public static MutableComponent hours(long amount) {
+        return Component.translatable("gui.hours", FormattingUtil.formatNumbers(amount));
     }
 
     public static MutableComponent milliBuckets(long amount) {
@@ -112,6 +121,10 @@ public final class GTCommonComponents {
 
     public static MutableComponent computationPerTick(long amount) {
         return FormattingUtil.prepend("common.gtceu.cwu_per_tick", FormattingUtil.formatNumbers(amount));
+    }
+
+    public static MutableComponent percent(long amount) {
+        return Component.literal(FormattingUtil.formatNumbers(amount)).append(Component.translatable("common.gtceu.percent"));
     }
 
     /**
@@ -187,6 +200,21 @@ public final class GTCommonComponents {
             return Component.empty()
                     .append(Component.translatable("common.gtceu.energy_capacity").withStyle(ChatFormatting.RED))
                     .append(eu(eu).withStyle(ChatFormatting.WHITE));
+        }
+
+        /**
+         * Creates an energy capacity tooltip in the format {@code Energy Capacity: [eu]}<br>
+         * Colour formatting is applied to the label.
+         *
+         * @param current The current EU value.
+         * @param max The max EU value.
+         */
+        public static MutableComponent energyCapacity(long current, long max) {
+            return Component.empty()
+                    .append(Component.translatable("common.gtceu.energy_capacity").withStyle(ChatFormatting.GREEN))
+                    .append(eu(current).withStyle(ChatFormatting.GRAY))
+                    .append(Component.literal(" / "))
+                    .append(eu(max).withStyle(ChatFormatting.GRAY));
         }
 
         /// Item Storage / Capacity
@@ -322,6 +350,22 @@ public final class GTCommonComponents {
             return Component.empty()
                     .append(Component.translatable("common.gtceu.transfer_rate").withStyle(ChatFormatting.AQUA))
                     .append(milliBuckets(mb).withStyle(ChatFormatting.WHITE));
+        }
+
+        ///  Materials
+
+        public static MutableComponent durability(long current, long max) {
+            return Component.empty()
+                    .append(Component.translatable("common.gtceu.durability").withStyle(ChatFormatting.AQUA))
+                    .append(FormattingUtil.formatNumbers(current))
+                    .append(Component.literal(" / "))
+                    .append(FormattingUtil.formatNumbers(max));
+        }
+
+        public static MutableComponent material(Material material) {
+            return Component.empty()
+                    .append(Component.translatable("common.gtceu.material").withStyle(ChatFormatting.AQUA))
+                    .append(material.getLocalizedName());
         }
     }
 }

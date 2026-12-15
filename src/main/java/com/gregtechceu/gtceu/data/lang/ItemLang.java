@@ -63,7 +63,7 @@ public class ItemLang {
         provider.add("item.gtceu.behavior.tool_mode.mode", "Configuration Mode:");
         provider.add("item.gtceu.behavior.tool_mode.fluid", "Fluid");
         provider.add("item.gtceu.behavior.tool_mode.item", "Item");
-        provider.add("item.gtceu.behavior.tool_mode.both", "Both (Fluid And Item)");
+        provider.add("item.gtceu.behavior.tool_mode.both", "Fluid & Item");
 
         // Spray can
         provider.add("item.gtceu.behavior.spray_paint.solvent.tooltip", "Can remove color from things");

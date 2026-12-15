@@ -48,6 +48,7 @@ public class CommonLang {
 
         provider.add("common.gtceu.fluid_amount", "Fluid Amount: ");
         provider.add("common.gtceu.fluid_capacity", "Fluid Capacity: ");
+        provider.add("common.gtceu.steam_capacity", "Steam Capacity: ");
         provider.add("common.gtceu.fluid_stored", "Fluid Stored: ");
         provider.add("common.gtceu.transfer_rate", "Transfer Rate: ");
         provider.add("common.gtceu.item_slots", "Item Slots: ");
@@ -61,6 +62,7 @@ public class CommonLang {
         provider.add("common.gtceu.increment", "Increase by %s");
         provider.add("common.gtceu.decrement", "Decrease by %s");
         provider.add("common.gtceu.unit_select", "Displaying amount in %s");
+        provider.add("common.gtceu.percent", "%%");
 
         // Units & Amounts
 
@@ -81,9 +83,13 @@ public class CommonLang {
         provider.add("common.gtceu.items_per_second", "items/s");
         provider.add("common.gtceu.stacks_per_second", "stacks/s");
 
+        provider.add("common.gtceu.durability", "Durability: ");
+        provider.add("common.gtceu.material", "Material: ");
+
         // Base mc has gui.minutes/hours/days
         provider.add("common.gtceu.seconds", "%s second(s)");
         provider.add("common.gtceu.years", "%s year(s)");
+        provider.add("common.gtceu.time_remaining", "Time Remaining: ");
     }
 
     private static void generateCommonTooltips(GTLangProvider provider) {
@@ -117,6 +123,8 @@ public class CommonLang {
         // Fluid Storage/Transfer
         provider.add("common.gtceu.tooltip.fluid_storage_capacity_mult",
                 "%s Tanks, %s each");
+        provider.add("common.gtceu.tooltip.steam_in", "Steam IN: ");
+        provider.add("common.gtceu.tooltip.steam_out", "Steam OUT: ");
 
         // General Consumption
         provider.add("common.gtceu.tooltip.uses_per_tick", "Uses §f%s EU/t§r while working");

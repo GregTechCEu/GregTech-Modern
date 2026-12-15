@@ -43,24 +43,24 @@ public class ToolLang {
 
     public static void generateTooltips(GTLangProvider provider) {
         // Generic Tool Behaviors
-        provider.add("tool_behavior.gtceu.silk_ice", "§bIce Cutter: §fSilk Harvests Ice");
-        provider.add("tool_behavior.gtceu.torch_place", "§eSpelunker: §fPlaces Torches on RIGHT CLICK");
-        provider.add("tool_behavior.gtceu.tree_felling", "§4Lumberjack: §fTree Felling");
-        provider.add("tool_behavior.gtceu.strip_log", "§5Artisan: §fStrips Logs");
-        provider.add("tool_behavior.gtceu.scrape", "§bPolisher: §fRemoves Oxidation");
-        provider.add("tool_behavior.gtceu.remove_wax", "§6Cleaner: §fRemoves Wax");
-        provider.add("tool_behavior.gtceu.shield_disable", "§cBrute: §fDisables Shields");
-        provider.add("tool_behavior.gtceu.relocate_mining", "§2Magnetic: §fRelocates Mined Blocks and Mob Drops");
-        provider.add("tool_behavior.gtceu.aoe_mining", "§5Area-of-Effect: §f%sx%sx%s");
-        provider.add("tool_behavior.gtceu.ground_tilling", "§eFarmer: §fTills Ground");
-        provider.add("tool_behavior.gtceu.shears", "§aGardener: §fShears blocks and mobs");
-        provider.add("tool_behavior.gtceu.grass_path", "§eLandscaper: §fCreates Grass Paths");
-        provider.add("tool_behavior.gtceu.rail_rotation", "§eRailroad Engineer: §fRotates Rails");
-        provider.add("tool_behavior.gtceu.crop_harvesting", "§aHarvester: §fHarvests Crops");
-        provider.add("tool_behavior.gtceu.plunger", "§9Plumber: §fDrains Fluids");
-        provider.add("tool_behavior.gtceu.block_rotation", "§2Mechanic: §fRotates Blocks");
-        provider.add("tool_behavior.gtceu.dowse_campfire", "§6Firefighter: §fDowses Campfires");
-        provider.add("tool_behavior.gtceu.damage_boost", "§4Damage Boost: §fExtra damage against %s");
+        provider.add("tool_behavior.gtceu.silk_ice", "§bIce Cutter: §rSilk Harvests Ice");
+        provider.add("tool_behavior.gtceu.torch_place", "§eSpelunker: §rPlaces Torches on RIGHT-CLICK");
+        provider.add("tool_behavior.gtceu.tree_felling", "§4Lumberjack: §rTree Felling");
+        provider.add("tool_behavior.gtceu.strip_log", "§5Artisan: §rStrips Logs");
+        provider.add("tool_behavior.gtceu.scrape", "§bPolisher: §rRemoves Oxidation");
+        provider.add("tool_behavior.gtceu.remove_wax", "§6Cleaner: §rRemoves Wax");
+        provider.add("tool_behavior.gtceu.shield_disable", "§cBrute: §rDisables Shields");
+        provider.add("tool_behavior.gtceu.relocate_mining", "§2Magnetic: §rRelocates Mined Blocks and Mob Drops");
+        provider.add("tool_behavior.gtceu.aoe_mining", "§5Area-of-Effect: §r%sx%sx%s");
+        provider.add("tool_behavior.gtceu.ground_tilling", "§eFarmer: §rTills Ground");
+        provider.add("tool_behavior.gtceu.shears", "§aGardener: §rShears blocks and mobs");
+        provider.add("tool_behavior.gtceu.grass_path", "§eLandscaper: §rCreates Grass Paths");
+        provider.add("tool_behavior.gtceu.rail_rotation", "§eRailroad Engineer: §rRotates rails");
+        provider.add("tool_behavior.gtceu.crop_harvesting", "§aHarvester: §rHarvests crops");
+        provider.add("tool_behavior.gtceu.plunger", "§9Plumber: §rDrains fluids");
+        provider.add("tool_behavior.gtceu.block_rotation", "§2Mechanic: §rRotates blocks");
+        provider.add("tool_behavior.gtceu.dowse_campfire", "§6Firefighter: §rDowses campfires");
+        provider.add("tool_behavior.gtceu.damage_boost", "§4Damage Boost: §rExtra damage against %s");
         provider.add("tool_behavior.gtceu.prospecting.ore", "Found ore: %s");
         provider.add("tool_behavior.gtceu.prospecting.air", "Found an air pocket");
         provider.add("tool_behavior.gtceu.prospecting.water", "Found water");
@@ -68,51 +68,49 @@ public class ToolLang {
         provider.add("tool_behavior.gtceu.prospecting.changing", "Detected material change");
 
         // Tool Tooltips
-        provider.add("item.gtceu.tool.hammer.tooltip", "§8Crushes Blocks when harvesting them");
+        provider.add("item.gtceu.tool.hammer.tooltip", "Crushes Blocks when harvesting them");
         provider.addMultiLang("item.gtceu.tool.mallet.tooltip",
-                "§8Sneak to Pause Machine After Current Recipe.",
-                "§8Stops/Starts Machines");
-        provider.add("item.gtceu.tool.wrench.tooltip", "§8Hold left click to dismantle Machines");
-        provider.add("item.gtceu.tool.crowbar.tooltip", "§8Dismounts Covers");
-        provider.add("item.gtceu.tool.screwdriver.tooltip", "§8Adjusts Covers and Machines");
-        provider.add("item.gtceu.tool.butchery_knife.tooltip", "§8Has a slow Attack Rate");
-        provider.add("item.gtceu.tool.scythe.tooltip", "§8Because a Scythe doesn't make Sense");
+                "Sneak to Pause Machine After Current Recipe.",
+                "Stops/Starts Machines");
+        provider.add("item.gtceu.tool.wrench.tooltip", "Hold left click to dismantle Machines");
+        provider.add("item.gtceu.tool.crowbar.tooltip", "Dismounts Covers");
+        provider.add("item.gtceu.tool.screwdriver.tooltip", "Adjusts Covers and Machines");
+        provider.add("item.gtceu.tool.butchery_knife.tooltip", "Has a slow Attack Rate");
+        provider.add("item.gtceu.tool.scythe.tooltip", "Because a Scythe doesn't make Sense");
         provider.add("item.gtceu.tool.mining_hammer.tooltip",
-                "§8Mines a large area at once (unless you're crouching)");
-        provider.add("item.gtceu.tool.spade.tooltip", "§8Mines a large area at once (unless you're crouching)");
-        provider.add("item.gtceu.tool.lv_wrench.tooltip", "§8Hold left click to dismantle Machines");
-        provider.add("item.gtceu.tool.hv_wrench.tooltip", "§8Hold left click to dismantle Machines");
-        provider.add("item.gtceu.tool.iv_wrench.tooltip", "§8Hold left click to dismantle Machines");
-        provider.add("item.gtceu.tool.buzzsaw.tooltip", "§8Not suitable for harvesting Blocks");
-        provider.add("item.gtceu.tool.lv_screwdriver.tooltip", "§8Adjusts Covers and Machines");
-        provider.add("item.gtceu.tool.hv_screwdriver.tooltip", "§8Adjusts Covers and Machines");
-        provider.add("item.gtceu.tool.iv_screwdriver.tooltip", "§8Adjusts Covers and Machines");
-        provider.add("item.gtceu.tool.plunger.tooltip", "§8Removes Fluids from Machines");
+                "Mines a large area at once (unless you're crouching)");
+        provider.add("item.gtceu.tool.spade.tooltip", "Mines a large area at once (unless you're crouching)");
+        provider.add("item.gtceu.tool.lv_wrench.tooltip", "Hold left click to dismantle Machines");
+        provider.add("item.gtceu.tool.hv_wrench.tooltip", "Hold left click to dismantle Machines");
+        provider.add("item.gtceu.tool.iv_wrench.tooltip", "Hold left click to dismantle Machines");
+        provider.add("item.gtceu.tool.buzzsaw.tooltip", "Not suitable for harvesting Blocks");
+        provider.add("item.gtceu.tool.lv_screwdriver.tooltip", "Adjusts Covers and Machines");
+        provider.add("item.gtceu.tool.hv_screwdriver.tooltip", "Adjusts Covers and Machines");
+        provider.add("item.gtceu.tool.iv_screwdriver.tooltip", "Adjusts Covers and Machines");
+        provider.add("item.gtceu.tool.plunger.tooltip", "Removes Fluids from Machines");
 
         // Tool Stats Tooltips
 
-        provider.add("tool.gtceu.tooltip.crafting_uses", "%s Crafting Uses");
-        provider.add("tool.gtceu.tooltip.general_uses", "%s / %s Durability");
-        provider.add("tool.gtceu.tooltip.attack_damage", "%s Attack Damage");
-        provider.add("tool.gtceu.tooltip.attack_speed", "%s Attack Speed");
-        provider.add("tool.gtceu.tooltip.mining_speed", "%s Mining Speed");
-        provider.add("tool.gtceu.tooltip.harvest_level", "Harvest Level %s");
+        provider.add("tool.gtceu.tooltip.crafting_uses", "Crafting Uses: ");
+        provider.add("tool.gtceu.tooltip.attack_damage", "Attack Damage: ");
+        provider.add("tool.gtceu.tooltip.attack_speed", "Attack Speed: ");
+        provider.add("tool.gtceu.tooltip.mining_speed", "Mining Speed: ");
+        provider.add("tool.gtceu.tooltip.harvest_level", "Harvest Level: ");
         provider.addMultiLang("tool.gtceu.tooltip.harvest_level_name",
                 "§8Wood", "§7Stone", "§aIron", "§bDiamond",
                 "§dNetherite", "§9Duranium", "§cNeutronium");
 
         // Repair Info
         provider.add("tool.gtceu.tooltip.show_repair_info", "Hold SHIFT to show Repair Info");
-        provider.add("tool.gtceu.tooltip.repair_material", "Repair with: %s");
-        provider.add("tool.gtceu.tooltip.innate_enchantments", "Innate Enchantments:");
+        provider.add("tool.gtceu.tooltip.repair_material", "Repair with: ");
+        provider.add("tool.gtceu.tooltip.innate_enchantments", "Innate Enchantments: ");
         provider.add("tool.gtceu.tooltip.replace_tool_head", "Craft with a new Tool Head to replace it");
-        provider.add("tool.gtceu.tooltip.usable_as", "Usable as: %s");
+        provider.add("tool.gtceu.tooltip.usable_as", "Usable as: ");
 
         // Rotors
-        provider.add("item.gtceu.turbine_rotor.tooltip.primary_material", "Material: %s");
         provider.add("item.gtceu.turbine_rotor.tooltip.durability", "§fDurability: §a%s / %s");
-        provider.add("item.gtceu.turbine_rotor.tooltip.efficiency", "Turbine Efficiency: §9%s%%");
-        provider.add("item.gtceu.turbine_rotor.tooltip.power", "Turbine Power: §9%s%%");
+        provider.add("item.gtceu.turbine_rotor.tooltip.efficiency", "Turbine Efficiency: ");
+        provider.add("item.gtceu.turbine_rotor.tooltip.power", "Turbine Power: ");
 
         // AOE
         provider.add("gui.gtceu.tool_aoe.rows", "Rows");

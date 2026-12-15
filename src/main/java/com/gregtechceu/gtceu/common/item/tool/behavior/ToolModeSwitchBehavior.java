@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -101,9 +102,11 @@ public class ToolModeSwitchBehavior implements IToolBehavior {
             if (toolTypes.contains(GTToolType.WRENCH)) {
                 tagCompound.putByte("Mode",
                         (byte) ((tagCompound.getByte("Mode") + 1) % WrenchModeType.values().length));
-                player.displayClientMessage(Component.translatable("item.gtceu.behavior.tool_mode.mode")
-                        .withStyle(ChatFormatting.GREEN).append(CommonComponents.SPACE)
-                        .append(WrenchModeType.values()[tagCompound.getByte("Mode")].getName()), true);
+                WrenchModeType type = WrenchModeType.values()[tagCompound.getByte("Mode")];
+                MutableComponent comp = Component.translatable("item.gtceu.behavior.tool_mode.mode").withStyle(ChatFormatting.GREEN)
+                        .append(CommonComponents.SPACE)
+                        .append(Component.translatable("item.gtceu.behavior.tool_mode." + type.getLangKey()).withStyle(type.getColor()));
+                player.displayClientMessage(comp, true);
             }
             return InteractionResultHolder.success(itemStack);
         }
@@ -118,25 +121,28 @@ public class ToolModeSwitchBehavior implements IToolBehavior {
 
         var toolTypes = ToolHelper.getToolTypes(stack);
         if (toolTypes.contains(GTToolType.WRENCH)) {
+            WrenchModeType type = WrenchModeType.values()[tagCompound.getByte("Mode")];
             tooltip.add(Component.translatable("item.gtceu.behavior.tool_mode.mode").withStyle(ChatFormatting.GREEN)
                     .append(CommonComponents.SPACE)
-                    .append(WrenchModeType.values()[tagCompound.getByte("Mode")].getName()));
+                    .append(Component.translatable("item.gtceu.behavior.tool_mode." + type.getLangKey()).withStyle(type.getColor())));
         }
     }
 
     @Getter
     public enum WrenchModeType {
 
-        ITEM(Component.translatable("item.gtceu.behavior.tool_mode.item").withStyle(ChatFormatting.GOLD)),
-        FLUID(Component.translatable("item.gtceu.behavior.tool_mode.fluid").withStyle(ChatFormatting.BLUE)),
-        BOTH(Component.translatable("item.gtceu.behavior.tool_mode.both").withStyle(ChatFormatting.LIGHT_PURPLE));
+        ITEM("item", ChatFormatting.GOLD),
+        FLUID("fluid", ChatFormatting.BLUE),
+        BOTH("both", ChatFormatting.LIGHT_PURPLE);
 
         public static final WrenchModeType[] VALUES = values();
 
-        private final Component name;
+        private final String langKey;
+        private final ChatFormatting color;
 
-        WrenchModeType(Component name) {
-            this.name = name;
+        WrenchModeType(String key, ChatFormatting color) {
+            this.langKey = key;
+            this.color = color;
         }
 
         public boolean isItem() {
