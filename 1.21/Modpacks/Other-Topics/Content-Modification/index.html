@@ -8,13 +8,13 @@
       
       
       
-        <link rel="canonical" href="https://gregtechceu.github.io/GregTech-Modern/1.21/Modpacks/Other-Topics/Machine-Modification/">
+        <link rel="canonical" href="https://gregtechceu.github.io/GregTech-Modern/1.21/Modpacks/Other-Topics/Content-Modification/">
       
       
-        <link rel="prev" href="../Dynamic-Renders/">
+        <link rel="prev" href="../Connected-Textures/">
       
       
-        <link rel="next" href="../Modular-Items/">
+        <link rel="next" href="../Cover-Machine-Copy-Paste-Support/">
       
       
         
@@ -25,7 +25,7 @@
     
     
       
-        <title>Machine Modification - GregTech Modern Docs</title>
+        <title>Content Modification - GregTech Modern Docs</title>
       
     
     
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Machine Modification
+              Content Modification
             
           </span>
         </div>
@@ -2520,6 +2520,44 @@
                 
   
   
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Content Modification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
   
   
     <li class="md-nav__item">
@@ -2679,44 +2717,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Machine Modification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
     </li>
   
 
@@ -4826,19 +4826,40 @@
     
       
     
-    <a href="https://github.com/GregTechCEu/GregTech-Modern/raw/1.20.1/docs/content/Modpacks/Other-Topics/Machine-Modification.md" title="View source of this page" class="md-content__button md-icon">
+    <a href="https://github.com/GregTechCEu/GregTech-Modern/raw/1.20.1/docs/content/Modpacks/Other-Topics/Content-Modification.md" title="View source of this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"/></svg>
     </a>
   
 
 
+<p>Many addons and modpacks often wish to modify the content of base GTM and other addons.</p>
+<p>The <code>ContentModificationEvent</code> can be used to perform modification of multiple types of GT content when they are registered.</p>
 <h1 id="machine-modification">Machine Modification</h1>
-<p>If you want to modify an existing machine's definition, you can do so using the <code>ModifyMachineEvent</code> forge event or the
-<code>GTCEuStartupEvents.machineModification</code> KJS event. It is fired right before a machine gets registered, so that
-its builder is still accessible through the <code>event.getBuilder()</code> method. For examples of methods that machine builders
+<p>If you want to modify an existing machine's definition, you can do so using the <code>ContentModificationEvent.Machine</code> forge event or the
+<code>GTCEuStartupEvents.machineModification</code> KJS event. </p>
+<p>It is fired right before a machine gets registered, so that its builder is still accessible through the <code>event.getBuilder()</code> method. For examples of methods that machine builders
 have, see <a href="../../Examples/Custom-Machines/">Custom Machines</a>.
-For a full list of methods, see <a href="https://github.com/GregTechCEu/GregTech-Modern/blob/1.21/src/main/java/com/gregtechceu/gtceu/api/registry/registrate/builder/MachineBuilder.java">source</a>.</p>
+For a full list of methods, see <a href="https://github.com/GregTechCEu/GregTech-Modern/blob/1.20.1/src/main/java/com/gregtechceu/gtceu/api/registry/registrate/MachineBuilder.java">source</a>.</p>
+<p>Machine traits are an easy way to add extensible and generic behaviours to a machine without modifying the machine class.
+For more info on machine traits, see the <a href="../../../Development/General-Topics/Machine-Trait-System/">docs page</a></p>
+<p>To add a trait during the machine content modification event, do the following:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nd">@SubscribeEvent</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">modifyMachines</span><span class="p">(</span><span class="n">ContentModificationEvent</span><span class="p">.</span><span class="na">Machine</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="c1">// Add a machine trait to all lathes. </span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">event</span><span class="p">.</span><span class="na">getId</span><span class="p">().</span><span class="na">getPath</span><span class="p">().</span><span class="na">endsWith</span><span class="p">(</span><span class="s">"lathe"</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="n">event</span><span class="p">.</span><span class="na">afterCreation</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">            </span><span class="n">m</span><span class="p">.</span><span class="na">attachTrait</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">CustomMachineTrait</span><span class="p">());</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">        </span><span class="p">});</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">}</span>
+</code></pre></div></p>
+<h1 id="tag-prefix-modification">Tag Prefix Modification</h1>
+<p>To modify tag prefixes, use the <code>ContentModificationEvent.TagPrefix</code> event, or the <code>GTCEuStartupEvents.tagPrefixModification</code> KJS event.</p>
+<h1 id="recipe-type-category-modification">Recipe Type &amp; Category Modification</h1>
+<p>To modify recipe types &amp; categories, use the <code>ContentModificationEvent.RecipeType</code> and <code>ContentModificationEvent.RecipeCategory</code> events, 
+or the <code>GTCEuStartupEvents.recipeTypeModification</code> and <code>GTCEuStartupEvents.recipeCategoryModification</code> KJS events.</p>
 
 
 
