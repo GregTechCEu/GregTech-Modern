@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -23,10 +24,9 @@ import java.util.List;
 @ApiStatus.Internal
 public class SpoilageEventListeners {
 
-    public static void init() {
-        if (SpoilUtils.spoilageEnabled()) {
-            NeoForge.EVENT_BUS.register(SpoilageEventListeners.class);
-        }
+    public static void init(IEventBus eventBus) {
+        if (!SpoilUtils.spoilageEnabled()) return;
+        NeoForge.EVENT_BUS.register(SpoilageEventListeners.class);
     }
 
     @SubscribeEvent
