@@ -164,6 +164,11 @@ public class ClientEventListener {
     }
 
     @SubscribeEvent
+    public static void onAttributeTooltipEvent(AddAttributeTooltipsEvent event) {
+        TooltipsHandler.appendAttributeTooltips(event.getStack(), event::addTooltipLines, event.getContext());
+    }
+
+    @SubscribeEvent
     public static void onRenderPlayerHearts(PlayerHeartTypeEvent event) {
         if (event.getEntity().hasEffect(GTMobEffects.WEAK_POISON)) {
             event.setType(Gui.HeartType.POISIONED);

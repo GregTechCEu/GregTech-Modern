@@ -21,6 +21,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -35,10 +36,10 @@ public class SpoilUtils {
         return GTMixinPlugin.isOptionEnabled(GTEarlyConfig.SPOILAGE);
     }
 
-    public static void initSpoilage() {
+    public static void initSpoilage(IEventBus modBus) {
         if (!SpoilUtils.spoilageEnabled()) return;
 
-        SpoilageEventListeners.init();
+        SpoilageEventListeners.init(modBus);
 
         RegisterSpoilablesEvent event = new RegisterSpoilablesEvent(SpoilableBehavior::builder);
         ModLoader.postEvent(event);

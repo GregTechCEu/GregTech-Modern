@@ -38,6 +38,7 @@ public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
 
         public GTProgrammedCircuitWrapper() {
             super(GTCEu.id("/programmed_circuit"), ProgrammedCircuitRecipeWidget::new);
+            calculateSize();
         }
 
         @Override

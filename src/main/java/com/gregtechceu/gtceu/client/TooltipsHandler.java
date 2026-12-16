@@ -12,19 +12,26 @@ import com.gregtechceu.gtceu.api.fluids.GTFluid;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.common.data.GTFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.fluid.potion.PotionFluidHelper;
+import com.gregtechceu.gtceu.common.item.datacomponents.FormatStringList;
+import com.gregtechceu.gtceu.utils.GTStringUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.GlobalPosWithRot;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.EmptyFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.AttributeTooltipContext;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
@@ -43,7 +50,7 @@ public class TooltipsHandler {
         var materialEntry = ChemicalHelper.getMaterialEntry(stack.getItem());
         if (materialEntry != null) {
             var formula = materialEntry.material().getChemicalFormula();
-            if (formula != null && !formula.isEmpty()) {
+            if (!formula.isEmpty()) {
                 tooltips.add(1, Component.literal(formula).withStyle(ChatFormatting.YELLOW));
             }
         }
@@ -82,6 +89,40 @@ public class TooltipsHandler {
         // if (advancedDurability != null) tooltips.add(advancedDurability);
         // if (advancedItemRegistryKey != null) tooltips.add(advancedItemRegistryKey);
         // if (advancedNBT != null) tooltips.add(advancedNBT);
+    }
+
+    public static void appendAttributeTooltips(ItemStack stack, Consumer<Component> tooltips, AttributeTooltipContext context) {
+        stack.addToTooltip(GTDataComponents.BINDING_DATA, context, tooltips, context.flag());
+        stack.addToTooltip(GTDataComponents.COMPUTER_MONITOR_CONFIG, context, tooltips, context.flag());
+
+        if (stack.has(GTDataComponents.MONITOR_TARGET)) {
+            GlobalPosWithRot target = stack.get(GTDataComponents.MONITOR_TARGET);
+            BlockPos pos = target.pos();
+            tooltips.accept(Component.translatable(
+                    "tooltip.gtceu.wireless_transmitter_bind",
+                    Component.literal("" + pos.toShortString()).withStyle(ChatFormatting.GOLD),
+                    Component.literal("" + pos.getY()).withStyle(ChatFormatting.GOLD),
+                    Component.literal("" + pos.getZ()).withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gtceu.direction.tooltip." + target.side().getName())
+                            .withStyle(ChatFormatting.DARK_PURPLE),
+                    Component.translatable(target.dimension().location().toLanguageKey(Level.TRANSLATION_PREFIX))
+                            .withStyle(ChatFormatting.DARK_PURPLE)));
+        }
+        if (!stack.has(GTDataComponents.RESEARCH_ITEM) && stack.has(GTDataComponents.DATA_COPY_POS)) {
+            BlockPos pos = stack.get(GTDataComponents.DATA_COPY_POS);
+            tooltips.accept(Component.translatable("gui.gtceu.machine.pattern_buffer.proxy_bind",
+                    Component.literal("" + pos.getX()).withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.literal("" + pos.getY()).withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.literal("" + pos.getZ()).withStyle(ChatFormatting.LIGHT_PURPLE)));
+        }
+        if (stack.has(GTDataComponents.COMPUTER_MONITOR_DATA)) {
+            FormatStringList list = stack.getOrDefault(GTDataComponents.COMPUTER_MONITOR_DATA, FormatStringList.EMPTY);
+            tooltips.accept(Component.translatable("tooltip.gtceu.computer_monitor_data",
+                    GTStringUtils.toCompactedComponent(list.lines())));
+        }
+        if (!stack.has(GTDataComponents.DATA_COPY_POS)) {
+            stack.addToTooltip(GTDataComponents.RESEARCH_ITEM, context, tooltips, context.flag());
+        }
     }
 
     public static void appendFluidTooltips(FluidStack fluidStack, Consumer<Component> tooltips, TooltipFlag flag,
