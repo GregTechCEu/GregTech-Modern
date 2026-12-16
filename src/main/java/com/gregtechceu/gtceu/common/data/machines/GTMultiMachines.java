@@ -215,6 +215,7 @@ public class GTMultiMachines {
             })
             .tooltipLang("Black Box Reactor")
             .defaultTooltip()
+            .tooltips(Component.translatable("gui.gtceu.machine.recipe_modifier.perfect_overclock"))
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_inert_ptfe"),
                     GTCEu.id("block/multiblock/large_chemical_reactor"))
             .register();
@@ -571,9 +572,9 @@ public class GTMultiMachines {
                     .tooltips(
                             Component.translatable("machine.gtceu.fusion_reactor.capacity",
                                     FusionReactorMachine.calculateEnergyStorageFactor(tier, 16) / 1000000L),
-                            Component.translatable("machine.gtceu.fusion_reactor.overclocking"),
                             Component.translatable("machine.gtceu.%s_fusion_reactor.description"
-                                    .formatted(VNL[tier])))
+                                    .formatted(VNL[tier])),
+                            Component.translatable("machine.gtceu.fusion_reactor.overclocking"))
                     .appearanceBlock(() -> FusionReactorMachine.getCasingState(tier))
                     .pattern((definition) -> {
                         var casing = blocks(FusionReactorMachine.getCasingState(tier));

@@ -107,7 +107,7 @@ public class DataItemBehavior implements IInteractionItem, IAddInformation, IDat
             Collection<GTRecipe> recipes = researchData.recipeType().getDataStickEntry(researchData.researchId());
             if (recipes != null && !recipes.isEmpty()) {
                 tooltipComponents.add(Component.translatable("item.gtceu.behavior.data_item.title",
-                        Component.translatable(researchData.recipeType().registryName.toLanguageKey())));
+                        Component.translatable(researchData.recipeType().getLanguageKey())));
                 Collection<ItemStack> addedItems = new ObjectOpenHashSet<>();
                 Collection<FluidStack> addedFluids = new ObjectOpenHashSet<>();
                 outerItems:

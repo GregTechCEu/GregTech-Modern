@@ -142,7 +142,7 @@ public class DataAccessHatchMachine extends TieredPartMachine
             List<Component> list = new ArrayList<>();
 
             list.add(Component.translatable("item.gtceu.behavior.data_item.title",
-                    Component.translatable(GTRecipeTypes.ASSEMBLY_LINE_RECIPES.registryName.toLanguageKey())));
+                    Component.translatable(GTRecipeTypes.ASSEMBLY_LINE_RECIPES.getLanguageKey())));
             list.add(Component.empty());
             Collection<ItemStack> itemsAdded = new ObjectOpenCustomHashSet<>(ItemStackHashStrategy.comparingAll());
             for (GTRecipe recipe : recipes) {

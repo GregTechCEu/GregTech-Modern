@@ -1306,6 +1306,7 @@
   "gui.gtceu.machine.progress": "Progress: %ss / %ss (%s%%)",
   "gui.gtceu.machine.progress_percent": "Progress: %s%%",
   "gui.gtceu.machine.pyrolyse_oven.processing_speed": "Processing Speed: %s%%",
+  "gui.gtceu.machine.recipe_modifier.perfect_overclock": "§6Perfect Overclock§r: Overclocking increases energy usage and speed by §f4x§r.",
   "gui.gtceu.machine.research_station.researching": "Researching.",
   "gui.gtceu.machine.rotor_obstructed": "Rotor is Obstructed!",
   "gui.gtceu.machine.running": "Running perfectly.",

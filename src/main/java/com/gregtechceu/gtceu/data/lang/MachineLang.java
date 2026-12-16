@@ -103,6 +103,9 @@ public class MachineLang {
                 "Click to move the output to the currently selected side.");
         provider.add("gui.gtceu.directional_setting.title", "Directional Setting");
         provider.add("gui.gtceu.directional_setting.tab_tooltip", "Change Directional Setting");
+
+        provider.add("gui.gtceu.machine.recipe_modifier.perfect_overclock", "§6Perfect Overclock§r: Overclocking increases energy usage and speed by §f4x§r.");
+
     }
 
     private static void generateCustomMachineLang(GTLangProvider provider) {
@@ -393,14 +396,15 @@ public class MachineLang {
 
         // Fusion Reactor
         provider.add("machine.gtceu.fusion_reactor.capacity", "Maximum Energy Storage: §e%sM EU");
+
         provider.add("machine.gtceu.fusion_reactor.overclocking",
                 "Overclocks double energy and halve duration.");
         provider.add("machine.gtceu.luv_fusion_reactor.description",
-                "The Fusion Reactor MK 1 is a large multiblock structure used for fusing elements into heavier ones. It can only use LuV, ZPM, and UV Energy Hatches. For every Hatch it has, its buffer increases by 10M EU, and has a maximum of 160M.");
+                "Can only use LuV, ZPM, and UV Energy Hatches. Each energy hatch increases energy buffer by 10M EU.");
         provider.add("machine.gtceu.zpm_fusion_reactor.description",
-                "The Fusion Reactor MK 2 is a large multiblock structure used for fusing elements into heavier ones. It can only use ZPM and UV Energy Hatches. For every Hatch it has, its buffer increases by 20M EU, and has a maximum of 320M.");
+                "Can only only use ZPM and UV Energy Hatches. Each energy hatch increases energy buffer by 20M EU.");
         provider.add("machine.gtceu.uv_fusion_reactor.description",
-                "The Fusion Reactor MK 3 is a large multiblock structure used for fusing elements into heavier ones. It can only use UV Energy Hatches. For every Hatch it has, its buffer increases by 40M EU, and has a maximum of 640M.");
+                "Can only use UV Energy Hatches. Each energy hatch increases energy buffer by 40M EU.");
         provider.add("gui.gtceu.machine.fusion_reactor.heat", "Heat: %s EU");
         provider.add("gui.gtceu.machine.fusion_reactor.stored", "Stored: %s EU");
         provider.add("gui.gtceu.machine.fusion_reactor.capacity", "Capacity: %s EU");
@@ -680,7 +684,7 @@ public class MachineLang {
         provider.add("machine.gtceu.hpca_component.tooltip.computation_cwut", "§9Computation: %s");
         provider.add("machine.gtceu.hpca_component.tooltip.computation_cooling", "§cRequires up to: §f%s Cooling");
         provider.add("machine.gtceu.hpca_component.tooltip.bridge",
-                "Allows §fHPCA§r to connect to §fNetwork Switches§r");
+                "Allows §fHPCA§r to connect to §fNetwork Switches§r.");
         provider.add("machine.gtceu.hpca_component.tooltip.damaged", "Can be damaged by HPCA overheating!");
 
         provider.add("machine.gtceu.hpca.empty_component.tooltip", "Just for filling space");
