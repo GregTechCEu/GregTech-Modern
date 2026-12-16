@@ -29,6 +29,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.*;
@@ -38,6 +39,7 @@ import net.minecraft.core.component.*;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -574,16 +576,13 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
                 var damageStr = FormattingUtil
                         .formatNumbers(damageRemaining / Math.max(1, toolStats.getToolDamagePerCraft(stack)));
 
-                tooltip.add(Component
-                        .translatable("tool.gtceu.tooltip.crafting_uses",
-                                Component.literal(damageStr).withStyle(ChatFormatting.WHITE))
+                tooltip.add(Component.translatable("tool.gtceu.tooltip.crafting_uses",
+                        Component.literal(damageStr).withStyle(ChatFormatting.WHITE))
                         .withStyle(ChatFormatting.GREEN));
             }
 
-            var damageRemainingComp = Component.literal(FormattingUtil.formatNumbers(damageRemaining))
-                    .withStyle(ChatFormatting.WHITE);
-            var maxDurabilityComp = Component
-                    .literal(FormattingUtil.formatNumbers(tool.getTotalMaxDurability(stack) + 1))
+            var damageRemainingComp = GTCommonComponents.formattedNumber(damageRemaining).withStyle(ChatFormatting.WHITE);
+            var maxDurabilityComp = GTCommonComponents.formattedNumber(tool.getTotalMaxDurability(stack) + 1)
                     .withStyle(ChatFormatting.WHITE);
 
             tooltip.add(Component.translatable("tool.gtceu.tooltip.general_uses",
@@ -653,8 +652,9 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
 
         // unique tooltip
 
-        if (Language.getInstance().has(getToolType().getUnlocalizedName() + ".tooltip")) {
-            tooltip.add(Component.translatable(getToolType().getUnlocalizedName() + ".tooltip"));
+        Component defaultTooltip = Component.translatable(getToolType().getUnlocalizedName() + ".tooltip");
+        if (ComponentUtils.isTranslationResolvable(defaultTooltip)) {
+            tooltip.add(defaultTooltip);
         }
 
         if (stack.has(GTDataComponents.INNATE_ENCHANTMENTS)) {

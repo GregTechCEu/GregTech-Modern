@@ -99,12 +99,12 @@ public class GTAEMachines {
 
     public static final MachineEntry<MachineDefinition> ME_PATTERN_BUFFER = REGISTRATE
             .machine("me_pattern_buffer", MEPatternBufferPartMachine::new)
+            .lang("ME Pattern Buffer")
             .tier(IV)
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS)
             .rotationState(RotationState.ALL)
             .colorOverlayTieredHullModel(GTCEu.id("block/overlay/appeng/me_buffer_hatch"))
-            .lang("ME Pattern Buffer")
             .tooltipLang("Allows direct §6AE2 pattern storage§r for GregTech Multiblocks.",
                     "AE2 Patterns can utilize anything stored in the §6shared inventory§r widget.",
                     "Link §6Pattern Buffer Proxies§r with a §bdatastick§r to link machines together!")
@@ -113,12 +113,12 @@ public class GTAEMachines {
 
     public static final MachineEntry<MachineDefinition> ME_PATTERN_BUFFER_PROXY = REGISTRATE
             .machine("me_pattern_buffer_proxy", MEPatternBufferProxyPartMachine::new)
+            .lang("ME Pattern Buffer Proxy")
             .tier(LuV)
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS)
             .rotationState(RotationState.ALL)
             .colorOverlayTieredHullModel(GTCEu.id("block/overlay/appeng/me_buffer_hatch_proxy"))
-            .lang("ME Pattern Buffer Proxy")
             .tooltipLang("Allows linking many machines to a singular §6ME Pattern Buffer§r.",
                     "All connected proxies will share the patterns held within the §6original buffer§r.",
                     "Let the factory grow!")

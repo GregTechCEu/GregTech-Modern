@@ -64,12 +64,10 @@ public interface IMaterialPartItem extends IItemComponent, IDurabilityBar, IAddI
         var material = getPartMaterial(stack);
         var maxDurability = getPartMaxDurability(stack);
         var damage = getPartDamage(stack);
-        tooltipComponents
-                .add(Component.translatable("item.gtceu.turbine_rotor.tooltip.durability", maxDurability - damage,
-                        maxDurability));
-        tooltipComponents
-                .add(Component.translatable("item.gtceu.turbine_rotor.tooltip.primary_material",
-                        material.getLocalizedName().withStyle(ChatFormatting.YELLOW)));
+        tooltipComponents.add(Component.translatable("item.gtceu.turbine_rotor.tooltip.durability", maxDurability - damage,
+                maxDurability));
+        tooltipComponents.add(Component.translatable("item.gtceu.turbine_rotor.tooltip.primary_material",
+                material.getLocalizedName().withStyle(ChatFormatting.YELLOW)));
     }
 
     @OnlyIn(Dist.CLIENT)

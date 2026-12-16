@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.events.ModifyMachineEvent;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
@@ -29,8 +29,7 @@ import com.gregtechceu.gtceu.client.renderer.ItemWithBERModelRenderer;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
-import com.gregtechceu.gtceu.integration.kjs.events.ModifyMachineEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -86,6 +85,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         SELF extends MachineBuilder<DEFINITION, MACHINE, SELF>>
                            extends AbstractBuilder<MachineDefinition, DEFINITION, GTRegistrate, SELF> {
 
+    @Getter
     protected MachineInstanceFactory<MACHINE> instanceFactory;
 
     @Getter
@@ -709,10 +709,10 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
      */
     @HideFromJS
     public MachineEntry<DEFINITION> register() {
-        ModifyMachineEvent event = new ModifyMachineEvent(this);
+        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
         ModLoader.postEvent(event);
         if (GTCEu.Mods.isKubeJSLoaded()) {
-            KJSCallWrapper.fireKJSEvent(event);
+            GTKubeJSEventHooks.machineModification(event);
         }
 
         return (MachineEntry<DEFINITION>) super.register();
@@ -757,13 +757,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         default ModelInitializer compose(UnaryOperator<MachineModelBuilder<BlockModelBuilder>> before) {
             Objects.requireNonNull(before);
             return (ctx, prov, builder) -> this.configureModel(ctx, prov, before.apply(builder));
-        }
-    }
-
-    protected static final class KJSCallWrapper {
-
-        public static void fireKJSEvent(ModifyMachineEvent event) {
-            GTCEuStartupEvents.MACHINE_MODIFICATION.post(new ModifyMachineEventJS(event));
         }
     }
 }

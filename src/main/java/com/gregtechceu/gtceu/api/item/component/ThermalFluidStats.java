@@ -69,27 +69,30 @@ public class ThermalFluidStats implements IItemComponent, IComponentCapability, 
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
         FluidUtil.getFluidContained(stack).ifPresentOrElse(tank -> {
-            tooltipComponents
-                    .add(GTCommonComponents.Tooltips.fluidStored(tank));
+            tooltipComponents.add(GTCommonComponents.Tooltips.fluidStored(tank));
             TooltipsHandler.appendFluidTooltips(tank, tooltipComponents::add, isAdvanced, context);
         }, () -> tooltipComponents.add(GTCommonComponents.Tooltips.fluidStorageCapacity(capacity)));
 
         if (GTUtil.isShiftDown()) {
             tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
                     GTCommonComponents.temperature(maxFluidTemperature).withStyle(ChatFormatting.WHITE)));
-            if (gasProof) tooltipComponents
-                    .add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
-            else tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof")
-                    .withStyle(ChatFormatting.DARK_RED));
-            if (plasmaProof) tooltipComponents.add(
-                    Component.translatable("tooltip.gtceu.fluid_pipe.plasma_proof").withStyle(ChatFormatting.GOLD));
-            if (cryoProof) tooltipComponents
-                    .add(Component.translatable("tooltip.gtceu.fluid_pipe.cryo_proof").withStyle(ChatFormatting.GOLD));
-            if (acidProof) tooltipComponents
-                    .add(Component.translatable("tooltip.gtceu.fluid_pipe.acid_proof").withStyle(ChatFormatting.GOLD));
+            if (gasProof) {
+                tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
+            } else {
+                tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof").withStyle(ChatFormatting.DARK_RED));
+            }
+            if (plasmaProof) {
+                tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.plasma_proof").withStyle(ChatFormatting.GOLD));
+            }
+            if (cryoProof) {
+                tooltipComponents.add(Component.translatable("tooltip.gtceu.fluid_pipe.cryo_proof").withStyle(ChatFormatting.GOLD));
+            }
+            if (acidProof) {
+                tooltipComponents
+                        .add(Component.translatable("tooltip.gtceu.fluid_pipe.acid_proof").withStyle(ChatFormatting.GOLD));
+            }
         } else if (gasProof || cryoProof || plasmaProof || acidProof) {
-            tooltipComponents.add(Component.translatable("common.gtceu.tooltip.hold_shift.fluid_pipe")
-                    .withStyle(ChatFormatting.GRAY));
+            tooltipComponents.add(Component.translatable("common.gtceu.tooltip.hold_shift.fluid_pipe").withStyle(ChatFormatting.GRAY));
         }
     }
 }

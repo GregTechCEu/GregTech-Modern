@@ -86,25 +86,27 @@ public interface IPropertyFluidFilter extends Predicate<FluidStack> {
      */
     default void appendTooltips(@NotNull List<Component> tooltip, boolean showToolsInfo, boolean showTemperatureInfo) {
         if (GTUtil.isShiftDown()) {
-            if (showTemperatureInfo)
+            if (showTemperatureInfo) {
                 tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
                         GTCommonComponents.temperature(getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE)));
-            if (isGasProof()) tooltip
-                    .add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
-            else tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof")
-                    .withStyle(ChatFormatting.DARK_RED));
-            if (isPlasmaProof()) tooltip.add(
-                    Component.translatable("tooltip.gtceu.fluid_pipe.plasma_proof").withStyle(ChatFormatting.GOLD));
-            if (isCryoProof()) tooltip
-                    .add(Component.translatable("tooltip.gtceu.fluid_pipe.cryo_proof").withStyle(ChatFormatting.GOLD));
+            }
+            if (isGasProof()) {
+                tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
+            } else {
+                tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof").withStyle(ChatFormatting.DARK_RED));
+            }
+            if (isPlasmaProof()) {
+                tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.plasma_proof").withStyle(ChatFormatting.GOLD));
+            }
+            if (isCryoProof()) {
+                tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.cryo_proof").withStyle(ChatFormatting.GOLD));
+            }
             getContainedAttributes().forEach(a -> a.appendContainerTooltips(tooltip::add));
         } else if (isGasProof() || isCryoProof() || isPlasmaProof() || !getContainedAttributes().isEmpty()) {
             if (showToolsInfo) {
-                tooltip.add(Component.translatable("common.gtceu.tooltip.hold_shift.tool_fluid")
-                        .withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("common.gtceu.tooltip.hold_shift.tool_fluid").withStyle(ChatFormatting.GRAY));
             } else {
-                tooltip.add(Component.translatable("common.gtceu.tooltip.hold_shift.fluid_pipe")
-                        .withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("common.gtceu.tooltip.hold_shift.fluid_pipe").withStyle(ChatFormatting.GRAY));
             }
         }
     }
