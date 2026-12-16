@@ -508,7 +508,7 @@ public class GTBlocks {
     }
 
     public static BlockEntry<Block> createCasingBlock(String name, ResourceLocation texture, String lang) {
-        return createCasingBlock(name, Block::new, texture, () -> Blocks.IRON_BLOCK,
+        return createCasingBlock(name, Block::new, texture, lang, () -> Blocks.IRON_BLOCK,
                 () -> RenderType::solid);
     }
 
