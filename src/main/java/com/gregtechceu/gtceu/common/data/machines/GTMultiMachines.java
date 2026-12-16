@@ -386,7 +386,7 @@ public class GTMultiMachines {
                                 .and(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
                                 .and(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1)
                                         .setMaxGlobalLimited(2))
-                                .and(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1))
+                                .and(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1).setPreviewCount(1))
                                 .and(maint))
                         .where('Z', blocks(CASING_STAINLESS_CLEAN.get())
                                 .and(exportPredicate)

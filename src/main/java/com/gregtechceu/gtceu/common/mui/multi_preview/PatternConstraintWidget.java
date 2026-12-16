@@ -73,7 +73,8 @@ public class PatternConstraintWidget extends Flow {
                 };
 
                 textField.tooltipDynamic(r -> r.addLine(Component.literal(RelativeDirection.values()[index].name())))
-                        .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()), $ -> {}));
+                        .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()), s ->
+                                syncValue.setIntValue(Mth.clamp(Integer.parseInt(s), value.leftInt(), value.rightInt()))));
 
                 (i < 3 ? topRow : bottomRow).child(textField.width(20));
             }
