@@ -31,14 +31,14 @@ public class PatternConstraintWidget extends Flow {
         this.refreshCallback = refreshCallback;
 
         if (pattern instanceof BlockPattern blockPattern) {
-            createSliceSliders(blockPattern);
+            createSliceMenu(blockPattern);
         } else if (pattern instanceof ExpandablePattern expandablePattern) {
-            createConstraintSliders(expandablePattern);
+            createConstraintMenu(expandablePattern);
         }
 
     }
 
-    private void createConstraintSliders(ExpandablePattern pattern) {
+    private void createConstraintMenu(ExpandablePattern pattern) {
         if (pattern.getBoundsConstraints() == null) {
             return;
         }
@@ -83,7 +83,7 @@ public class PatternConstraintWidget extends Flow {
         child(bottomRow);
     }
 
-    private void createSliceSliders(BlockPattern blockPattern) {
+    private void createSliceMenu(BlockPattern blockPattern) {
         int repeatSliceIndex = 0;
         for (var patternSlice : blockPattern.getSlices()) {
             if (patternSlice.getMinRepeats() == 1 && patternSlice.getMaxRepeats() == 1) {

@@ -346,8 +346,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
     }
 
     @Override
-    public MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
-                                              Direction frontFacing, Direction upFacing, boolean isFlipped) {
+    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing, boolean isFlipped) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
         Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped)
                 .absolutes();
@@ -355,9 +354,8 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
         int relX = getOffsetFromDirection(absolutes[0], pos);
         int relY = getOffsetFromDirection(absolutes[1], pos);
         int relZ = getOffsetFromDirection(absolutes[2], pos);
-        char key = expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ).mutable(),
+        return expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ).mutable(),
                 userRepeats);
-        return expandablePattern.getSymbolMap().get(key);
     }
 
     private static int getOffsetFromDirection(Direction dir, BlockPos pos) {

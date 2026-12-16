@@ -120,7 +120,9 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
     public List<List<BlockInfo>> getCandidates() {
         List<List<BlockInfo>> result = new ArrayList<>();
         for (BasePredicate predicate : predicates()) {
-            result.add(predicate.getCandidates());
+            List<BlockInfo> innerPredicates = predicate.getCandidates();
+            if (innerPredicates.isEmpty()) continue;
+            result.add(innerPredicates);
         }
         for (MultiPredicate child : children()) {
             result.addAll(child.getCandidates());

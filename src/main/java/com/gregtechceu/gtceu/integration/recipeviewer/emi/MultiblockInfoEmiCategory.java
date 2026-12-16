@@ -23,10 +23,6 @@ import java.util.*;
 public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
 
     public static final MultiblockInfoEmiCategory CATEGORY = new MultiblockInfoEmiCategory();
-    public static final int WIDTH = 300;
-    public static final int HEIGHT = 230;
-    public static final int SCHEMA_WIDTH = 150;
-    public static final int SCHEMA_HEIGHT = 150;
 
     private MultiblockInfoEmiCategory() {
         super(GTCEu.id("multiblock_info"), EmiStack.of(GTMultiMachines.ELECTRIC_BLAST_FURNACE.getItem()));
@@ -51,7 +47,7 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         private final MultiblockMachineDefinition definition;
 
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
-            super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null, SCHEMA_WIDTH, SCHEMA_HEIGHT));
+            super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null));
             this.definition = definition;
         }
 

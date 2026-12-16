@@ -378,10 +378,10 @@ public class Predicates {
                 .filter(Objects::nonNull)
                 .toArray(Block[]::new);
         return blocks("Frames", frameBlocks)
-                .or(framedPipes(frameMaterials, frameBlocks));
+                .or(framedPipes(frameMaterials));
     }
 
-    public static MultiPredicate framedPipes(Material[] frameMaterials, Block[] frameBlocks) {
+    public static MultiPredicate framedPipes(Material[] frameMaterials) {
         return builder("FramedPipes")
                 .predicate(ctx -> {
                     BlockEntity tileEntity = ctx.blockEntity();
@@ -390,12 +390,12 @@ public class Predicates {
                     }
                     return ArrayUtils.contains(frameMaterials, pipeNode.getFrameMaterial());
                 })
-                // .errorConsumer(ctx -> PLACEHOLDER)
-                .blocks(frameBlocks)
                 .contents(builder -> {
                     StringJoiner joiner = new StringJoiner(", ");
-                    Arrays.stream(frameBlocks).forEach(block -> joiner.add(blockToString(block)));
+                    Arrays.stream(frameMaterials).forEach(mat -> joiner.add(mat.getResourceLocation().toString()));
+                    builder.append("FramedPipes{");
                     builder.append(joiner);
+                    builder.append("}");
                 })
                 .toMultiPredicate();
     }

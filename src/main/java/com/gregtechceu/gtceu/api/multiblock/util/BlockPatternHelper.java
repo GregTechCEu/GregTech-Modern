@@ -42,8 +42,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         this.sliceRepeats = sliceRepeats;
     }
 
-    public MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
-                                              Direction frontFacing, Direction upFacing, boolean isFlipped) {
+    @Override
+    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing, boolean isFlipped) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         char[][][] flattenedBlockPattern = flattenBlockPattern(blockPattern);
         char[][][] adjustedBlockPattern = rotateAndFlipPattern(flattenedBlockPattern, blockPattern.getDirections(),
@@ -52,10 +52,9 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         if (pos.getX() < 0 || pos.getX() >= dimensions.getX() ||
                 pos.getY() < 0 || pos.getY() >= dimensions.getY() ||
                 pos.getZ() < 0 || pos.getZ() >= dimensions.getZ()) {
-            return Predicates.air();
+            return null;
         }
-        char c = adjustedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
-        return blockPattern.getPredicates().get(c);
+        return adjustedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
     }
 
     protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,

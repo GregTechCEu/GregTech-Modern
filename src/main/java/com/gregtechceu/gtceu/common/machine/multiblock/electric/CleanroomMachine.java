@@ -333,7 +333,6 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS)))
                     .where('c', Predicates.controller(definition))
                     .where('e', edgePredicate)
-                    .where('v', edgePredicate)
                     .where('f', cleanroomFilters())
                     .where('a', facePredicate)
                     .where('i', innerPredicate())
@@ -352,7 +351,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                         if (bp.getZ() == b.get(4) || bp.getZ() == -b.get(5)) intersections++;
 
                         if (intersections >= 2) {
-                            return topAisle || bottomAisle ? 'e' : 'v';
+                            return 'e';
                         }
                         if (intersections == 1) {
                             return topAisle ? 'f' : 'a';

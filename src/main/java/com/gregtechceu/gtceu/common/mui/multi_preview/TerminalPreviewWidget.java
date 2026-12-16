@@ -89,7 +89,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
     private int yLevel = Integer.MAX_VALUE;
 
-    private @Nullable MultiPredicate hoveredMultiPredicate = null;
+    private @Nullable Character hoveredMultiPredicate = null;
 
     @Setter
     private @Nullable Runnable onSchemaRefresh;
@@ -465,7 +465,6 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                             .asIcon()
                             .size(16);
                 });
-                // overlay = Text.str(String.valueOf(entry.getCharKey())).asIcon().size(8).center();
             }
 
             List<BasePredicate> basePredicates = predicate.expand().stream()
@@ -476,9 +475,9 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .overlay(overlay)
                     .size(20)
                     .requiresClick()
-                    .onMouseStartHover(ctx -> hoveredMultiPredicate = entry.getValue())
+                    .onMouseStartHover(ctx -> hoveredMultiPredicate = entry.getCharKey())
                     .onMouseEndHover((ctx, i) -> {
-                        if (hoveredMultiPredicate != entry.getValue()) return;
+                        if (!Objects.equals(hoveredMultiPredicate, entry.getCharKey())) return;
                         hoveredMultiPredicate = null;
                     })
                     .menuList(l -> l
@@ -572,8 +571,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
         multiblockSchemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
-            MultiPredicate predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
-            if (predicate == hoveredMultiPredicate) {
+            Character predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateCharFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
+            if (Objects.equals(hoveredMultiPredicate, predicate)) {
                 multiPredicateHighlight.renderHighlight(stack, pos, Direction.UP, renderer.camera().pos());
             }
         });
