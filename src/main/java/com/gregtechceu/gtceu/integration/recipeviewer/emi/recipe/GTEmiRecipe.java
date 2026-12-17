@@ -10,6 +10,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 import brachy.modularui.integration.emi.EmiStackConverter;
 import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
+import dev.emi.emi.api.forge.ForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -68,6 +69,11 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
                     .map(Ingredient::of)
                     .map(EmiIngredient::of)
                     .toList());
+            ingredients.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .map(ForgeEmiStack::of)
+                    .toList());
         }
 
         return ingredients;
@@ -104,6 +110,11 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
                     .map(EmiStack::of)
+                    .toList());
+            outputs.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .map(s -> EmiStack.of(s.getFluid(), s.getAmount()))
                     .toList());
         }
 

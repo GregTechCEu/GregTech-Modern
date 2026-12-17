@@ -96,6 +96,10 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
                     .toList());
+            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .toList());
         }
 
         for (var itemContent : itemOut) {
@@ -116,6 +120,10 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
             RecipeCapability<?> cap = entry.getKey();
             builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(entry.getValue().stream()
                     .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .toList());
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
                     .flatMap(List::stream)
                     .toList());
         }

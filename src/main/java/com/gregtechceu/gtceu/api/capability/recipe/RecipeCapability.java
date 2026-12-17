@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.Unpooled;
@@ -245,7 +246,15 @@ public abstract class RecipeCapability<T> {
         return List.of();
     }
 
+    protected List<FluidStack> getRecipeViewerFluidStacks(T content) {
+        return List.of();
+    }
+
     public final List<ItemStack> getRecipeViewerStacks(Content content) {
         return getRecipeViewerStacks(of(content));
+    }
+
+    public final List<FluidStack> getRecipeViewerFluidStacks(Content content) {
+        return getRecipeViewerFluidStacks(of(content));
     }
 }
