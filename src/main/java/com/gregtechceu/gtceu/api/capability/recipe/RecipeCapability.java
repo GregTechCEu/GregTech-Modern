@@ -17,6 +17,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.Unpooled;
@@ -235,5 +236,16 @@ public abstract class RecipeCapability<T> {
     public List<? extends NotifiableRecipeHandlerTrait<T>> getCapabilityHandlers(MetaMachine machine, IO io) {
         return getCapabilityHandlers(machine).stream()
                 .filter(v -> v.getHandlerIO() == io).toList();
+    }
+
+    /**
+     * @return a list of stacks to be treated as inputs/outputs in place of this ingredient by recipe viewers
+     */
+    protected List<ItemStack> getRecipeViewerStacks(T content) {
+        return List.of();
+    }
+
+    public final List<ItemStack> getRecipeViewerStacks(Content content) {
+        return getRecipeViewerStacks(of(content));
     }
 }
