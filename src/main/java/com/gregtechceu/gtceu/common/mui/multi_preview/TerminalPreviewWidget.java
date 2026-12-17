@@ -133,7 +133,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .wrap()
                 .coverChildrenWidth()
                 .childPadding(2)
-                .padding(2)
+                .padding(3)
                 .height(height)
                 .crossAxisAlignment(Alignment.CrossAxis.CENTER)
                 .children(this.multiblockSchemaInfo.getBlockCounts().reference2IntEntrySet(), e -> {
@@ -343,7 +343,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         return new EmptyWidget();
                     if (candidates.size() > 1) {
                         return new ContextMenuButton<>(basePredicate.getTypeName())
-                                .size(16)
+                                .size(18)
                                 .tooltip(r -> r.add(basePredicate.getTypeName()))
                                 .overlay(new ItemDrawable(
                                         candidates.get(0).getItemStackForm()))
@@ -372,7 +372,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 .value(new BoolValue.Dynamic(() -> false,
                                         (b) -> setUserDefinedBlockInfo(this.selectionInfo.pos(),
                                                 candidates.get(0))))
-                                .size(16)
+                                .size(18)
                                 .tooltip(r -> r.add(
                                         basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                 .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
