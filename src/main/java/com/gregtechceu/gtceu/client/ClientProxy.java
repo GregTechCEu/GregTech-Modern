@@ -78,6 +78,7 @@ public class ClientProxy {
         ModelEventHelper.initInternalAssetReloadListeners();
 
         NeoForge.EVENT_BUS.register(GTParticleManager.INSTANCE);
+        NeoForge.EVENT_BUS.register(EnvironmentalHazardClientHandler.INSTANCE);
         GTGuiTextures.init();
         modBus.addListener(GTGuiTheme::onReloadThemes);
     }

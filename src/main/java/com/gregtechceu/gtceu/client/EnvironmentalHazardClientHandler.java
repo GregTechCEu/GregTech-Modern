@@ -3,17 +3,17 @@ package com.gregtechceu.gtceu.client;
 import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData.HazardZone;
 import com.gregtechceu.gtceu.common.particle.HazardParticleOptions;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.core.mixins.client.ClientLevelAccessor;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.FastColor;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import it.unimi.dsi.fastutil.floats.FloatIntPair;
 import lombok.Getter;
@@ -44,7 +44,8 @@ public class EnvironmentalHazardClientHandler {
     private final Map<SectionPos, HazardZone> hazardZones = new ConcurrentHashMap<>();
     private final Map<SectionPos, FloatIntPair> colorCache = new ConcurrentHashMap<>();
 
-    public void onClientTick() {
+    @SubscribeEvent
+    public void onClientTick(ClientTickEvent.Post event) {
         if (!ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
             return;
         }
@@ -139,9 +140,6 @@ public class EnvironmentalHazardClientHandler {
 
     private void updateSection(SectionPos pos) {
         Minecraft.getInstance().levelRenderer.setSectionDirtyWithNeighbors(pos.x(), pos.y(), pos.z());
-
-        ((ClientLevelAccessor) Minecraft.getInstance().level).getTintCaches()
-                .forEach((colorResolver, blockTintCache) -> blockTintCache.invalidateForChunk(pos.x(), pos.z()));
     }
 
     public int colorZone(int color, SectionPos pos) {
@@ -168,18 +166,18 @@ public class EnvironmentalHazardClientHandler {
     private static int colorize(int color, float pollution, int newColor) {
         if (pollution < COLORING_LOW) return color;
 
-        int r = (color >> 16) & 0xFF;
-        int g = (color >> 8) & 0xFF;
-        int b = color & 0xFF;
+        int r = red(color);
+        int g = green(color);
+        int b = blue(color);
         float ratio = (pollution - COLORING_LOW) / COLORING_HIGH;
         if (ratio > 1) ratio = 1;
 
         float complement = 1 - ratio;
 
-        r = ((int) (r * complement + ratio * FastColor.ARGB32.red(newColor))) & 0xFF;
-        g = ((int) (g * complement + ratio * FastColor.ARGB32.green(newColor))) & 0xFF;
-        b = ((int) (b * complement + ratio * FastColor.ARGB32.blue(newColor))) & 0xFF;
+        r = (int) (r * complement + ratio * red(newColor)) & 0xFF;
+        g = (int) (g * complement + ratio * green(newColor)) & 0xFF;
+        b = (int) (b * complement + ratio * blue(newColor)) & 0xFF;
 
-        return FastColor.ARGB32.color(0xFF, r, g, b);
+        return color(0xFF, r, g, b);
     }
 }
