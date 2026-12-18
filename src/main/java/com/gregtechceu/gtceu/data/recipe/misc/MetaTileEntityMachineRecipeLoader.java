@@ -20,6 +20,8 @@ import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
 
+import java.util.function.IntUnaryOperator;
+
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.LD_FLUID_PIPE;
@@ -723,17 +725,15 @@ public class MetaTileEntityMachineRecipeLoader {
         }
     }
 
-    private static int laserComponentTier(int tier) {
-        // UHV laser hatches are available even when UHV pumps, sensors and emitters are disabled.
-        return tier == UHV && !GTCEuAPI.isHighTier() ? UV : tier;
-    }
-
     private static void registerLaserRecipes(RecipeOutput provider) {
+        // UHV laser hatches are available even when UHV pumps, sensors and emitters are disabled.
+        IntUnaryOperator laserComponentTier = tier -> tier == UHV && !GTCEuAPI.isHighTier() ? UV : tier;
+
         // 256A Laser Target Hatches
         for (int tier = 0; tier < LASER_INPUT_HATCH_256.length; tier++) {
             var hatch = LASER_INPUT_HATCH_256[tier];
             if (hatch == null) continue;
-            int componentTier = laserComponentTier(tier);
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_256a_laser_target_hatch")
                     .inputItems(HULL[tier])
@@ -751,7 +751,7 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_OUTPUT_HATCH_256.length; tier++) {
             var hatch = LASER_OUTPUT_HATCH_256[tier];
             if (hatch == null) continue;
-            int componentTier = laserComponentTier(tier);
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_256a_laser_source_hatch")
                     .inputItems(HULL[tier])
@@ -769,7 +769,7 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_INPUT_HATCH_1024.length; tier++) {
             var hatch = LASER_INPUT_HATCH_1024[tier];
             if (hatch == null) continue;
-            int componentTier = laserComponentTier(tier);
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_1024a_laser_target_hatch")
                     .inputItems(HULL[tier])
@@ -787,7 +787,7 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_OUTPUT_HATCH_1024.length; tier++) {
             var hatch = LASER_OUTPUT_HATCH_1024[tier];
             if (hatch == null) continue;
-            int componentTier = laserComponentTier(tier);
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_1024a_laser_source_hatch")
                     .inputItems(HULL[tier])
@@ -805,7 +805,7 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_INPUT_HATCH_4096.length; tier++) {
             var hatch = LASER_INPUT_HATCH_4096[tier];
             if (hatch == null) continue;
-            int componentTier = laserComponentTier(tier);
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_4096a_laser_target_hatch")
                     .inputItems(HULL[tier])
@@ -823,7 +823,7 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_OUTPUT_HATCH_4096.length; tier++) {
             var hatch = LASER_OUTPUT_HATCH_4096[tier];
             if (hatch == null) continue;
-            int componentTier = laserComponentTier(tier);
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_4096a_laser_output_hatch")
                     .inputItems(HULL[tier])
