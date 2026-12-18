@@ -1,25 +1,23 @@
+# Optional Substructures
 
+This example shows how to change multi logic / UI based on whether a substructure is present.
 
 ```java
 
 public class OptionalSubstructure extends WorkableElectricMultiblockMachine {
 
     @Getter
-    private boolean substructurePresent = false; // (1)
+    private boolean substructurePresent = false;
 
-    public SliceMultiblock(BlockEntityCreationInfo info, RecipeLogic recipeLogic) {
-        super(info, recipeLogic);
-    }
-
-    public SliceMultiblock(BlockEntityCreationInfo info) {
+    public OptionalSubstructure(BlockEntityCreationInfo info) {
         super(info);
     }
 
     @Override
-    public void formStructure(@NotNull String substructureName) {
+    public void formStructure(String substructureName) {
         super.formStructure(substructureName);
         if (substructureName.equals("mySubstructurePatternName")) {
-            substructurePresent = true; // (2)
+            substructurePresent = true;
 
             // any logic here is done if the substructure is present
         }
@@ -36,17 +34,24 @@ public class OptionalSubstructure extends WorkableElectricMultiblockMachine {
     }
 
     @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager, UISettings settings) {
+    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
+        List<IWidget> widgets = super.getWidgetsForDisplay(syncManager);
+
         var substructurePresentSyncField = syncManager.getOrCreateSyncHandler("substructurePresent",
                 BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isSubstructurePresent)); // (3)
-        mainWidget.child(
-                Text.of(
-                                Component.literal(
-                                        (substructurePresentSyncField.getValue() ? "True" : "False"))) // (4)
-                        .asWidget());
+                () -> new BooleanSyncValue(this::isSubstructurePresent)); // (1)
+        widgets.add(
+                Text.dynamic(() -> Component.literal( // (2)
+                        "Substructure present: " + (substructurePresentSyncField.getValue() ? "True" : "False")
+                )).asWidget());
+
+        return widgets;
     }
 }
 
 
 ```
+
+1. Sync the value of `isSubstructurePresent` to the client
+
+2. `dynamic(...)` so the text shows correctly when the sync value updates
