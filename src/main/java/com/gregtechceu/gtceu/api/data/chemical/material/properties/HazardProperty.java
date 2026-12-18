@@ -16,6 +16,8 @@ import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
@@ -26,6 +28,8 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 
 import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -57,16 +61,18 @@ public class HazardProperty implements IMaterialProperty {
     public record HazardTrigger(String name, ProtectionType protectionType, HolderSet<TagPrefix> affectedTagPrefixes)
             implements StringRepresentable {
 
+        // spotless:off
         public static final Map<String, HazardTrigger> ALL_TRIGGERS = new HashMap<>();
+        public static final Codec<HazardTrigger> CODEC = StringRepresentable.fromValues(() -> ALL_TRIGGERS.values().toArray(HazardTrigger[]::new));
+        public static final StreamCodec<ByteBuf, HazardTrigger> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(ALL_TRIGGERS::get, HazardTrigger::getSerializedName);
 
-        public static final HazardTrigger INHALATION = new HazardTrigger("inhalation", ProtectionType.MASK,
-                CustomTags.INHALATION_TRIGGER_PREFIXES);
+        public static final HazardTrigger INHALATION = new HazardTrigger("inhalation", ProtectionType.MASK, CustomTags.INHALATION_TRIGGER_PREFIXES);
         public static final HazardTrigger ANY = new HazardTrigger("any", ProtectionType.FULL);
-        public static final HazardTrigger SKIN_CONTACT = new HazardTrigger("skin_contact", ProtectionType.HANDS,
-                CustomTags.SKIN_CONTACT_TRIGGER_PREFIXES);
+        public static final HazardTrigger SKIN_CONTACT = new HazardTrigger("skin_contact", ProtectionType.HANDS, CustomTags.SKIN_CONTACT_TRIGGER_PREFIXES);
         public static final HazardTrigger NONE = new HazardTrigger("none", ProtectionType.NONE);
         /// special trigger that's activated when the player eats a hazardous item with this trigger
         public static final HazardTrigger CONSUMPTION = new HazardTrigger("consumption", ProtectionType.NONE);
+        // spotless:on
 
         public HazardTrigger {
             ALL_TRIGGERS.put(name, this);

@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common.medicalcondition;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
@@ -12,17 +11,20 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.*;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.util.ExtraCodecs;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -153,9 +155,6 @@ public class EnvironmentalHazardSavedData extends SavedData {
             }
 
             MedicalConditionTracker tracker = GTCapabilityHelper.getMedicalConditionTracker(player);
-            if (tracker == null) {
-                return;
-            }
             tracker.progressCondition(zone.condition(), zone.strength() / 1000f);
         });
     }
@@ -235,23 +234,48 @@ public class EnvironmentalHazardSavedData extends SavedData {
 
     @NotNull
     @Override
-    public CompoundTag save(@NotNull CompoundTag compoundTag, HolderLookup.Provider provider) {
+    public CompoundTag save(@NotNull CompoundTag compoundTag, @NotNull HolderLookup.Provider provider) {
+        var ops = RegistryOps.create(NbtOps.INSTANCE, provider);
+
         ListTag hazardZonesTag = new ListTag();
         for (var entry : hazardZones.entrySet()) {
             CompoundTag zoneTag = new CompoundTag();
 
-            zoneTag.putLong("pos", entry.getKey().toLong());
-            entry.getValue().serializeNBT(zoneTag);
+            zoneTag.putLong("pos", entry.getKey().asLong());
 
-            hazardZonesTag.add(zoneTag);
+            var realTag = HazardZone.CODEC.encode(entry.getValue(), ops, zoneTag).result();
+            if (realTag.isEmpty()) {
+                continue;
+            }
+            // realTag also contains the initial zoneTag's contents, so we don't need to merge the two
+            hazardZonesTag.add(realTag.get());
         }
         compoundTag.put("zones", hazardZonesTag);
         return compoundTag;
     }
 
-    @Accessors(fluent = true)
+    @Accessors(fluent = true, chain = true)
     @AllArgsConstructor
     public static class HazardZone {
+
+        // spotless:off
+        public static final Codec<HazardZone> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                BlockPos.CODEC.fieldOf("source").forGetter(HazardZone::source),
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("strength").forGetter(HazardZone::strength),
+                Codec.BOOL.fieldOf("can_spread").forGetter(HazardZone::canSpread),
+                HazardProperty.HazardTrigger.CODEC.fieldOf("trigger").forGetter(HazardZone::trigger),
+                GTRegistries.MEDICAL_CONDITIONS.byNameCodec().fieldOf("condition").forGetter(HazardZone::condition)
+        ).apply(instance, HazardZone::new));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, HazardZone> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, HazardZone::source,
+                ByteBufCodecs.FLOAT, HazardZone::strength,
+                ByteBufCodecs.BOOL, HazardZone::canSpread,
+                HazardProperty.HazardTrigger.STREAM_CODEC, HazardZone::trigger,
+                ByteBufCodecs.registry(GTRegistries.Keys.MEDICAL_CONDITION), HazardZone::condition,
+                HazardZone::new
+        );
+        // spotless:on
 
         @Getter
         private final BlockPos source;
@@ -276,46 +300,6 @@ public class EnvironmentalHazardSavedData extends SavedData {
                 return null;
             }
             return this;
-        }
-
-        public CompoundTag serializeNBT(CompoundTag zoneTag) {
-            zoneTag.put("source", NbtUtils.writeBlockPos(source));
-            zoneTag.putFloat("strength", strength);
-            zoneTag.putBoolean("can_spread", canSpread);
-            zoneTag.putString("trigger", trigger.name());
-            zoneTag.putString("condition", condition.id.toString());
-
-            return zoneTag;
-        }
-
-        public static @Nullable HazardZone deserializeNBT(HolderLookup.Provider lookup, CompoundTag zoneTag) {
-            BlockPos source = NbtUtils.readBlockPos(zoneTag, "source").orElse(null);
-            float strength = zoneTag.getFloat("strength");
-            boolean canSpread = zoneTag.getBoolean("can_spread");
-            HazardProperty.HazardTrigger trigger = HazardProperty.HazardTrigger.ALL_TRIGGERS
-                    .get(zoneTag.getString("trigger"));
-            ResourceKey<MedicalCondition> id = ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION,
-                    GTCEu.id(zoneTag.getString("condition")));
-            return lookup.holder(id).map(medicalConditionReference -> new HazardZone(source, strength, canSpread,
-                    trigger, medicalConditionReference.value())).orElse(null);
-        }
-
-        public void toNetwork(FriendlyByteBuf buf) {
-            buf.writeBlockPos(source);
-            buf.writeFloat(strength);
-            buf.writeBoolean(canSpread);
-            buf.writeUtf(trigger.name());
-            buf.writeResourceKey(ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION, condition.id));
-        }
-
-        public static HazardZone fromNetwork(FriendlyByteBuf buf) {
-            BlockPos source = buf.readBlockPos();
-            float strength = buf.readFloat();
-            boolean canSpread = buf.readBoolean();
-            HazardProperty.HazardTrigger trigger = HazardProperty.HazardTrigger.ALL_TRIGGERS.get(buf.readUtf());
-            MedicalCondition condition = GTRegistries.MEDICAL_CONDITIONS
-                    .get(buf.readResourceKey(GTRegistries.Keys.MEDICAL_CONDITION));
-            return new HazardZone(source, strength, canSpread, trigger, condition);
         }
     }
 
