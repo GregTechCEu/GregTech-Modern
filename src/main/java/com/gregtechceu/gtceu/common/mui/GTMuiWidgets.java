@@ -436,6 +436,7 @@ public class GTMuiWidgets {
                 .tooltip(r -> {
                     r.addFromItem(cover.getAttachItem());
                     r.addLine(
+                            // FIXME the direction isn't translated
                             Component.translatable("cover.gtceu.direction", cover.attachedSide.getSerializedName())
                                     .withStyle(ChatFormatting.DARK_PURPLE));
                 })
