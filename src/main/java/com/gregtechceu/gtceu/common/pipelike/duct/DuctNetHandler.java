@@ -74,8 +74,8 @@ public class DuctNetHandler implements IHazardParticleContainer {
                             }
                         }
 
-                        var savedData = EnvironmentalHazardSavedData.getOrCreate(net.getLevel());
-                        savedData.addZone(path.getTargetPipePos().relative(path.getTargetFacing()),
+                        var levelHazards = LevelEnvironmentalHazards.get(net.getLevel());
+                        levelHazards.addZone(path.getTargetPipePos().relative(path.getTargetFacing()),
                                 differenceAmount, true, HazardProperty.HazardTrigger.INHALATION, condition);
                         total += differenceAmount;
                         emitPollutionParticles(net.getLevel(), path.getTargetPipePos(), path.getTargetFacing());

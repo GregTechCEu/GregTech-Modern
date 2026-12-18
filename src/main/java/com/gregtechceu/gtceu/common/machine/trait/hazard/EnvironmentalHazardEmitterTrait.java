@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardPropert
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IRecipeLogicModifierTrait;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.core.Holder;
@@ -62,9 +62,8 @@ public class EnvironmentalHazardEmitterTrait extends MachineTrait implements IRe
         if (container != null && container.getHazardCanBeInserted(getConditionToEmit()) > getEmissionStrength()) {
             container.addHazard(getConditionToEmit(), getEmissionStrength());
         } else {
-            var savedData = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
-            savedData.addZone(getBlockPos(), getEmissionStrength(), true,
-                    HazardProperty.HazardTrigger.INHALATION, getConditionToEmit());
+            LevelEnvironmentalHazards levelHazards = LevelEnvironmentalHazards.get(serverLevel);
+            levelHazards.addZone(getBlockPos(), getEmissionStrength(), true, HazardProperty.HazardTrigger.INHALATION, getConditionToEmit());
         }
     }
 }

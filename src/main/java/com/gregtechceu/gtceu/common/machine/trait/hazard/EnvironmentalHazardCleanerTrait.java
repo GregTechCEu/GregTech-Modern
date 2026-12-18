@@ -5,8 +5,7 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IRecipeLogicModifierTrait;
 import com.gregtechceu.gtceu.common.blockentity.DuctPipeBlockEntity;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
-import com.gregtechceu.gtceu.common.network.packets.hazard.SPacketRemoveHazardZone;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
@@ -14,10 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.network.PacketDistributor;
 
-import it.unimi.dsi.fastutil.objects.Object2FloatMap;
-import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -92,43 +88,37 @@ public class EnvironmentalHazardCleanerTrait extends MachineTrait implements IRe
             }
 
             final ServerLevel serverLevel = (ServerLevel) getLevel();
-            EnvironmentalHazardSavedData savedData = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
+            LevelEnvironmentalHazards levelHazards = LevelEnvironmentalHazards.get(serverLevel);
 
             final SectionPos pos = SectionPos.of(getBlockPos());
-            Object2FloatMap<SectionPos> relativePositions = new Object2FloatOpenHashMap<>();
             if (cleaningRadius <= 0) {
                 // LV scrubber can only process the chunk it's in
-                relativePositions.put(pos, 1);
+                cleanSectionHazard(pos, 1.0f, levelHazards);
             } else {
                 for (int x = -cleaningRadius; x <= cleaningRadius; ++x) {
                     for (int y = -cleaningRadius; y <= cleaningRadius; ++y) {
                         for (int z = -cleaningRadius; z <= cleaningRadius; ++z) {
-                            relativePositions.put(pos.offset(x, y, z), (float) (Math.cbrt(Mth.abs(x * y * z)) + 1.0D));
+                            cleanSectionHazard(pos.offset(x, y, z), (float) (Math.cbrt(Mth.abs(x * y * z)) + 1.0D), levelHazards);
                         }
                     }
                 }
             }
-            for (SectionPos rel : relativePositions.keySet()) {
-                final float distance = relativePositions.getFloat(rel);
-                savedData.getHazardZones().compute(rel, (sectionPos, zone) -> {
-                    if (zone == null || zone.strength() <= 0) {
-                        return null;
-                    }
-
-                    float toClean = amountPerOperation / distance;
-                    removedLastSecond += toClean;
-                    zone.removeStrength(toClean);
-                    if (zone.strength() > 0) {
-                        return zone;
-                    }
-                    if (serverLevel.hasChunk(sectionPos.x(), sectionPos.z())) {
-                        PacketDistributor.sendToPlayersTrackingChunk(serverLevel, sectionPos.chunk(),
-                                new SPacketRemoveHazardZone(sectionPos));
-                    }
-                    return null;
-                });
-            }
         }
-        return;
+    }
+
+    protected void cleanSectionHazard(SectionPos pos, float distance, LevelEnvironmentalHazards levelHazards) {
+        levelHazards.compute(pos, zone -> {
+            if (zone == null || zone.strength() <= 0.0f) {
+                return null;
+            }
+
+            float toClean = this.amountPerOperation / distance;
+            this.removedLastSecond += toClean;
+            zone = zone.removeStrength(toClean);
+            if (zone == null) {
+                levelHazards.removeZone(pos);
+            }
+            return zone;
+        });
     }
 }

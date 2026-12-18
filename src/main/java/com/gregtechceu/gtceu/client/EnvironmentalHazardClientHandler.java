@@ -1,6 +1,6 @@
 package com.gregtechceu.gtceu.client;
 
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData.HazardZone;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards.HazardZone;
 import com.gregtechceu.gtceu.common.particle.HazardParticleOptions;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 

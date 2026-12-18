@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.medicalcondition.GTMedicalConditions;
 import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.network.chat.Component;
@@ -47,8 +47,7 @@ public class EnvironmentalHazardCondition extends RecipeCondition<EnvironmentalH
     @Override
     public Component getTooltips() {
         return isReverse ?
-                Component.translatable("recipe_condition.gtceu.environmental_hazard.reverse",
-                        condition.getTranslatableName()) :
+                Component.translatable("recipe_condition.gtceu.environmental_hazard.reverse", condition.getTranslatableName()) :
                 Component.translatable("recipe_condition.gtceu.environmental_hazard", condition.getTranslatableName());
     }
 
@@ -58,8 +57,8 @@ public class EnvironmentalHazardCondition extends RecipeCondition<EnvironmentalH
         if (!(recipeLogic.getMachine().getLevel() instanceof ServerLevel serverLevel)) {
             return false;
         }
-        EnvironmentalHazardSavedData savedData = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
-        var zone = savedData.getZoneByContainedPos(recipeLogic.getMachine().getBlockPos());
+        LevelEnvironmentalHazards levelHazards = LevelEnvironmentalHazards.get(serverLevel);
+        var zone = levelHazards.getZoneByContainedPos(recipeLogic.getMachine().getBlockPos());
         return zone != null && zone.strength() > 0 && zone.condition() == condition;
     }
 

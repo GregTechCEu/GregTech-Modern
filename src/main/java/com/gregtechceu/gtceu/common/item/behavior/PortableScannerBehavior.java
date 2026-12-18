@@ -18,7 +18,7 @@ import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncBlockEntity;
 import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 import com.gregtechceu.gtceu.common.network.packets.prospecting.SPacketProspectBedrockFluid;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
@@ -406,7 +406,7 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                 }
 
                 // Pollution
-                var hazards = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
+                var hazards = LevelEnvironmentalHazards.get(serverLevel);
                 var hazardZone = hazards.getZoneByContainedPos(pos);
                 if (hazardZone != null) {
                     list.add(Component.translatable("behavior.portable_scanner.environmental_hazard",

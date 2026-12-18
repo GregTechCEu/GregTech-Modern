@@ -2,7 +2,9 @@ package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.spoilage.BlockSpoilTicker;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards.ChunkHazards;
 import com.gregtechceu.gtceu.common.medicalcondition.MedicalConditionTracker;
+import com.gregtechceu.gtceu.utils.codec.MoreAttachmentBuilders;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +34,12 @@ public class GTAttachmentTypes {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LevelChunkTicks<Block>>> SPOILAGE_CHUNK_TICKS = ATTACHMENT_TYPES
             .register("spoilage_chunk_ticks", () -> AttachmentType.builder(() -> new LevelChunkTicks<Block>())
                     .serialize(BlockSpoilTicker.ChunkTickSerializer.INSTANCE).build());
+
+    @ApiStatus.Internal
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ChunkHazards>> CHUNK_HAZARDS = ATTACHMENT_TYPES
+            .register("chunk_hazards", () -> MoreAttachmentBuilders.serializableAndNetworkable(ChunkHazards::new)
+                    .copyHandler(ChunkHazards::copy)
+                    .build());
 
     public static void init(IEventBus modBus) {
         ATTACHMENT_TYPES.register(modBus);

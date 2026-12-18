@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.common.network.packets.hazard;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.EnvironmentalHazardClientHandler;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData.HazardZone;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards.HazardZone;
 
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;

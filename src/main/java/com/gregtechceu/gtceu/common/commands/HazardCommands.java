@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.common.commands;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -58,19 +58,18 @@ public class HazardCommands {
                 GTRegistries.Keys.MEDICAL_CONDITION, ERROR_UNKNOWN_CONDITION);
         boolean canSpread = BoolArgumentType.getBool(context, "can_spread");
 
-        EnvironmentalHazardSavedData.getOrCreate(serverLevel)
+        LevelEnvironmentalHazards.get(serverLevel)
                 .addZone(source, strength, canSpread, HazardProperty.HazardTrigger.INHALATION, condition.value());
 
         return 1;
     }
 
-    private static int clearEnvironmentalHazard(CommandContext<CommandSourceStack> context,
-                                                BlockPos clearAt, MedicalCondition condition) {
+    private static int clearEnvironmentalHazard(CommandContext<CommandSourceStack> context, BlockPos clearAt, MedicalCondition condition) {
         ServerLevel serverLevel = context.getSource().getLevel();
         if (condition == null) {
-            EnvironmentalHazardSavedData.getOrCreate(serverLevel).removeZone(clearAt);
+            LevelEnvironmentalHazards.get(serverLevel).removeZone(clearAt);
         } else {
-            EnvironmentalHazardSavedData.getOrCreate(serverLevel).removeZone(clearAt, condition);
+            LevelEnvironmentalHazards.get(serverLevel).removeZone(clearAt, condition);
         }
         return 1;
     }
