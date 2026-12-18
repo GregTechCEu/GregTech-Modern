@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.capability.IHazardParticleContainer;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
-import com.gregtechceu.gtceu.common.capability.LocalizedHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LocalizedHazardSavedData;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.server.level.ServerLevel;

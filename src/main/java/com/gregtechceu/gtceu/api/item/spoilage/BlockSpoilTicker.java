@@ -38,8 +38,7 @@ import java.util.Set;
  */
 public class BlockSpoilTicker {
 
-    private static final LevelAttached<BlockSpoilTicker> TICKERS = new LevelAttached<>(
-            BlockSpoilTicker::new);
+    private static final LevelAttached<BlockSpoilTicker> TICKERS = new LevelAttached<>(BlockSpoilTicker::new);
 
     public static final int MAX_TICKS_PER_UPDATE = 128;
     public static final long UPDATE_FREQUENCY = 10;

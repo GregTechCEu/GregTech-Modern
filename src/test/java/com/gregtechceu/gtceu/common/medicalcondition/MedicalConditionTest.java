@@ -1,4 +1,4 @@
-package com.gregtechceu.gtceu.common.capability;
+package com.gregtechceu.gtceu.common.medicalcondition;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
