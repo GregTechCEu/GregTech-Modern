@@ -11,9 +11,9 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
@@ -94,21 +94,23 @@ public class EnvironmentalHazardCleanerTrait extends MachineTrait implements IRe
             final ServerLevel serverLevel = (ServerLevel) getLevel();
             EnvironmentalHazardSavedData savedData = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
 
-            final ChunkPos pos = new ChunkPos(getBlockPos());
-            Object2FloatMap<ChunkPos> relativePositions = new Object2FloatOpenHashMap<>();
+            final SectionPos pos = SectionPos.of(getBlockPos());
+            Object2FloatMap<SectionPos> relativePositions = new Object2FloatOpenHashMap<>();
             if (cleaningRadius <= 0) {
                 // LV scrubber can only process the chunk it's in
                 relativePositions.put(pos, 1);
             } else {
                 for (int x = -cleaningRadius; x <= cleaningRadius; ++x) {
-                    for (int z = -cleaningRadius; z <= cleaningRadius; ++z) {
-                        relativePositions.put(new ChunkPos(pos.x + x, pos.z + z), Mth.sqrt(Mth.abs(x * z)) + 1);
+                    for (int y = -cleaningRadius; y <= cleaningRadius; ++y) {
+                        for (int z = -cleaningRadius; z <= cleaningRadius; ++z) {
+                            relativePositions.put(pos.offset(x, y, z), (float) (Math.cbrt(Mth.abs(x * y * z)) + 1.0D));
+                        }
                     }
                 }
             }
-            for (ChunkPos rel : relativePositions.keySet()) {
+            for (SectionPos rel : relativePositions.keySet()) {
                 final float distance = relativePositions.getFloat(rel);
-                savedData.getHazardZones().compute(rel, (chunkPos, zone) -> {
+                savedData.getHazardZones().compute(rel, (sectionPos, zone) -> {
                     if (zone == null || zone.strength() <= 0) {
                         return null;
                     }
@@ -116,13 +118,14 @@ public class EnvironmentalHazardCleanerTrait extends MachineTrait implements IRe
                     float toClean = amountPerOperation / distance;
                     removedLastSecond += toClean;
                     zone.removeStrength(toClean);
-                    if (zone.strength() <= 0) {
-                        if (serverLevel.hasChunk(chunkPos.x, chunkPos.z)) {
-                            PacketDistributor.sendToPlayersTrackingChunk(serverLevel, chunkPos,
-                                    new SPacketRemoveHazardZone(chunkPos));
-                        }
-                        return null;
-                    } else return zone;
+                    if (zone.strength() > 0) {
+                        return zone;
+                    }
+                    if (serverLevel.hasChunk(sectionPos.x(), sectionPos.z())) {
+                        PacketDistributor.sendToPlayersTrackingChunk(serverLevel, sectionPos.chunk(),
+                                new SPacketRemoveHazardZone(sectionPos));
+                    }
+                    return null;
                 });
             }
         }

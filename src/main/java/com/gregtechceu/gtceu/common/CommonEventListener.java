@@ -26,7 +26,7 @@ import com.gregtechceu.gtceu.common.item.armor.IJetpack;
 import com.gregtechceu.gtceu.common.item.behavior.ToggleEnergyConsumerBehavior;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
-import com.gregtechceu.gtceu.common.medicalcondition.LocalizedHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData.HazardZone;
 import com.gregtechceu.gtceu.common.medicalcondition.MedicalConditionTracker;
 import com.gregtechceu.gtceu.common.module.AttackDamageItemModule;
 import com.gregtechceu.gtceu.common.module.AttackSpeedItemModule;
@@ -45,6 +45,7 @@ import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
 import com.gregtechceu.gtceu.utils.TaskHandler;
 
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -188,7 +189,7 @@ public class CommonEventListener {
 
         if (ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
             ServerLevel level = serverPlayer.serverLevel();
-            var data = EnvironmentalHazardSavedData.getOrCreate(level);
+            EnvironmentalHazardSavedData data = EnvironmentalHazardSavedData.getOrCreate(level);
             PacketDistributor.sendToPlayer(serverPlayer, new SPacketSyncLevelHazards(data.getHazardZones()));
         }
         CapeRegistry.detectNewCapes(serverPlayer);
@@ -401,34 +402,46 @@ public class CommonEventListener {
         if (!ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
             return;
         }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
 
-        ServerLevel newLevel = event.getEntity().getServer().getLevel(event.getTo());
-        var data = EnvironmentalHazardSavedData.getOrCreate(newLevel);
-        PacketDistributor.sendToPlayer((ServerPlayer) event.getEntity(),
-                new SPacketSyncLevelHazards(data.getHazardZones()));
+        @SuppressWarnings("DataFlowIssue") // a ServerPlayer's server cannot be null
+        ServerLevel newLevel = player.getServer().getLevel(event.getTo());
+        assert newLevel != null;
+        EnvironmentalHazardSavedData data = EnvironmentalHazardSavedData.getOrCreate(newLevel);
+        PacketDistributor.sendToPlayer(player, new SPacketSyncLevelHazards(data.getHazardZones()));
     }
 
     @SubscribeEvent
     public static void onChunkWatch(ChunkWatchEvent.Watch event) {
-        ChunkPos pos = event.getPos();
+        ServerLevel level = event.getLevel();
+        ChunkPos chunkPos = event.getPos();
         ServerPlayer player = event.getPlayer();
-        var data = EnvironmentalHazardSavedData.getOrCreate(event.getLevel());
+        EnvironmentalHazardSavedData data = EnvironmentalHazardSavedData.getOrCreate(level);
 
-        var zone = data.getZoneByPos(pos);
-        if (zone != null) {
-            PacketDistributor.sendToPlayer(player, new SPacketAddHazardZone(pos, zone));
+        for (int y = level.getMinSection(); y < level.getMaxSection(); y++) {
+            SectionPos pos = SectionPos.of(chunkPos, y);
+            HazardZone zone = data.getZoneByPos(pos);
+            if (zone != null) {
+                PacketDistributor.sendToPlayer(player, new SPacketAddHazardZone(pos, zone));
+            }
         }
     }
 
     @SubscribeEvent
     public static void onChunkUnWatch(ChunkWatchEvent.UnWatch event) {
-        ChunkPos pos = event.getPos();
+        ServerLevel level = event.getLevel();
+        ChunkPos chunkPos = event.getPos();
         ServerPlayer player = event.getPlayer();
-        var data = EnvironmentalHazardSavedData.getOrCreate(event.getLevel());
+        EnvironmentalHazardSavedData data = EnvironmentalHazardSavedData.getOrCreate(level);
 
-        var zone = data.getZoneByPos(pos);
-        if (zone != null) {
-            PacketDistributor.sendToPlayer(player, new SPacketRemoveHazardZone(pos));
+        for (int y = level.getMinSection(); y < level.getMaxSection(); y++) {
+            SectionPos pos = SectionPos.of(chunkPos, y);
+            HazardZone zone = data.getZoneByPos(pos);
+            if (zone != null) {
+                PacketDistributor.sendToPlayer(player, new SPacketRemoveHazardZone(pos));
+            }
         }
     }
 

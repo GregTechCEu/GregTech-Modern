@@ -20,7 +20,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -28,6 +27,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.apache.commons.lang3.mutable.MutableFloat;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +50,7 @@ public class EnvironmentalHazardSavedData extends SavedData {
      * Map of source position to a triple of (trigger, material).
      */
     @Getter
-    private final Map<ChunkPos, HazardZone> hazardZones = new HashMap<>();
+    private final Map<SectionPos, HazardZone> hazardZones = new HashMap<>();
 
     public static EnvironmentalHazardSavedData getOrCreate(ServerLevel serverLevel) {
         return serverLevel.getDataStorage()
@@ -68,18 +68,18 @@ public class EnvironmentalHazardSavedData extends SavedData {
         if (!ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
             return;
         }
+        var ops = RegistryOps.create(NbtOps.INSTANCE, serverLevel.registryAccess());
 
         ListTag allHazardZones = tag.getList("zones", Tag.TAG_COMPOUND);
         for (int i = 0; i < allHazardZones.size(); ++i) {
             CompoundTag zoneTag = allHazardZones.getCompound(i);
 
-            ChunkPos source = new ChunkPos(zoneTag.getLong("pos"));
-            HazardZone zone = HazardZone.deserializeNBT(serverLevel.registryAccess(), zoneTag);
-            if (zone == null) {
+            SectionPos source = SectionPos.of(zoneTag.getLong("pos"));
+            var zone = HazardZone.CODEC.parse(ops, zoneTag).result();
+            if (zone.isEmpty()) {
                 continue;
             }
-
-            this.hazardZones.put(source, zone);
+            this.hazardZones.put(source, zone.get());
         }
     }
 
@@ -88,61 +88,54 @@ public class EnvironmentalHazardSavedData extends SavedData {
             return;
         }
 
-        Set<ChunkPos> zonesToSpread = new HashSet<>();
-        Set<ChunkPos> zonesToRemove = new HashSet<>();
+        Set<SectionPos> zonesToSpread = new HashSet<>();
+        Set<SectionPos> zonesToRemove = new HashSet<>();
         for (final var entry : hazardZones.entrySet()) {
+            SectionPos pos = entry.getKey();
             HazardZone zone = entry.getValue();
             Stream<ServerPlayer> playersInZone = serverLevel.players()
                     .stream()
-                    .filter(player -> new ChunkPos(BlockPos.containing(player.getEyePosition()))
-                            .equals(entry.getKey()));
+                    .filter(player -> SectionPos.of(BlockPos.containing(player.getEyePosition())).equals(pos));
             tickPlayerHazards(zone, playersInZone);
 
             zone = zone.removeStrength(ConfigHolder.INSTANCE.gameplay.environmentalHazardDecayRate);
             if (zone == null) {
-                zonesToRemove.add(entry.getKey());
+                zonesToRemove.add(pos);
             } else if (zone.canSpread() && zone.strength() > MIN_STRENGTH_FOR_SPREAD) {
-                zonesToSpread.add(entry.getKey());
+                zonesToSpread.add(pos);
             }
         }
 
         // remove empty zones
-        for (ChunkPos pos : zonesToRemove) {
+        for (SectionPos pos : zonesToRemove) {
             hazardZones.remove(pos);
-            if (this.serverLevel.hasChunk(pos.x, pos.z)) {
-                PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos, new SPacketRemoveHazardZone(pos));
+            if (this.serverLevel.hasChunk(pos.x(), pos.z())) {
+                PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos.chunk(), new SPacketRemoveHazardZone(pos));
             }
         }
 
-        for (ChunkPos pos : zonesToSpread) {
+        for (SectionPos pos : zonesToSpread) {
             final HazardZone zone = hazardZones.get(pos);
-            ChunkPos[] relativePositions = new ChunkPos[] {
-                    new ChunkPos(pos.x, pos.z - 1),
-                    new ChunkPos(pos.x, pos.z + 1),
-                    new ChunkPos(pos.x - 1, pos.z),
-                    new ChunkPos(pos.x + 1, pos.z)
-            };
-            float removedStrength = 0;
-            for (ChunkPos relativePos : relativePositions) {
-                hazardZones.compute(relativePos, (k, v) -> {
+            MutableFloat removedStrength = new MutableFloat(0.0f);
+            SectionPos.cube(pos, 1).forEach(relativePos -> {
+                hazardZones.compute(relativePos, (p, v) -> {
                     HazardZone newZone;
                     if (v != null && v.condition() == zone.condition() && v.trigger() == zone.trigger()) {
                         newZone = v.addStrength(20);
-                        sendSyncZonePacket(k, newZone);
+                        sendSyncZonePacket(p, newZone);
                     } else {
-                        newZone = new HazardZone(k.getMiddleBlockPosition(zone.source().getY()), 20, true,
-                                zone.trigger(), zone.condition());
-                        sendAddZonePacket(k, newZone);
+                        newZone = new HazardZone(p.center(), 20, true, zone.trigger(), zone.condition());
+                        sendAddZonePacket(p, newZone);
                     }
                     return newZone;
                 });
-                removedStrength += 20;
-            }
-            HazardZone newZone = zone.removeStrength(removedStrength);
+                removedStrength.add(20.0f);
+            });
+            HazardZone newZone = zone.removeStrength(removedStrength.floatValue());
             if (newZone == null) {
                 hazardZones.remove(pos);
-                if (this.serverLevel.hasChunk(pos.x, pos.z)) {
-                    PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos,
+                if (this.serverLevel.hasChunk(pos.x(), pos.z())) {
+                    PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos.chunk(),
                             new SPacketRemoveHazardZone(pos));
                 }
             }
@@ -174,7 +167,7 @@ public class EnvironmentalHazardSavedData extends SavedData {
      * @return all zones that were found.
      */
     @Nullable
-    public HazardZone getZoneByPos(ChunkPos pos) {
+    public HazardZone getZoneByPos(SectionPos pos) {
         return hazardZones.get(pos);
     }
 
@@ -186,7 +179,7 @@ public class EnvironmentalHazardSavedData extends SavedData {
      */
     @Nullable
     public HazardZone getZoneByContainedPos(BlockPos containedPos) {
-        return getZoneByPos(new ChunkPos(containedPos));
+        return getZoneByPos(SectionPos.of(containedPos));
     }
 
     /**
@@ -197,30 +190,29 @@ public class EnvironmentalHazardSavedData extends SavedData {
      */
     @Nullable
     public HazardZone getZoneByContainedPosAndCondition(BlockPos containedPos, MedicalCondition condition) {
-        HazardZone zone = hazardZones.get(new ChunkPos(containedPos));
+        HazardZone zone = hazardZones.get(SectionPos.of(containedPos));
         return zone != null && zone.condition == condition ? zone : null;
     }
 
-    public void removeZone(BlockPos inChunkPos) {
-        this.removeZone(new ChunkPos(inChunkPos));
+    public void removeZone(BlockPos blockPos) {
+        this.removeZone(SectionPos.of(blockPos));
     }
 
-    public void removeZone(BlockPos inChunkPos, MedicalCondition condition) {
-        ChunkPos chunkPos = new ChunkPos(inChunkPos);
-        if (this.hazardZones.get(chunkPos).condition() == condition) {
-            removeZone(chunkPos);
+    public void removeZone(BlockPos blockPos, MedicalCondition condition) {
+        SectionPos pos = SectionPos.of(blockPos);
+        if (this.hazardZones.get(pos).condition() == condition) {
+            removeZone(pos);
         }
     }
 
-    public void removeZone(ChunkPos chunkPos) {
-        this.hazardZones.remove(chunkPos);
-        if (this.serverLevel.hasChunk(chunkPos.x, chunkPos.z)) {
-            PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, chunkPos,
-                    new SPacketRemoveHazardZone(chunkPos));
+    public void removeZone(SectionPos pos) {
+        this.hazardZones.remove(pos);
+        if (this.serverLevel.hasChunk(pos.x(), pos.z())) {
+            PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos.chunk(), new SPacketRemoveHazardZone(pos));
         }
     }
 
-    public void addZone(ChunkPos source, HazardZone zone) {
+    public void addZone(SectionPos source, HazardZone zone) {
         if (!ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
             return;
         }
@@ -238,7 +230,7 @@ public class EnvironmentalHazardSavedData extends SavedData {
 
     public void addZone(BlockPos source, float strength, boolean canSpread,
                         HazardProperty.HazardTrigger trigger, MedicalCondition condition) {
-        addZone(new ChunkPos(source), new HazardZone(source, strength, canSpread, trigger, condition));
+        addZone(SectionPos.of(source), new HazardZone(source, strength, canSpread, trigger, condition));
     }
 
     @NotNull
@@ -327,15 +319,15 @@ public class EnvironmentalHazardSavedData extends SavedData {
         }
     }
 
-    public void sendAddZonePacket(ChunkPos pos, HazardZone zone) {
-        if (this.serverLevel.hasChunk(pos.x, pos.z)) {
-            PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos, new SPacketAddHazardZone(pos, zone));
+    public void sendAddZonePacket(SectionPos pos, HazardZone zone) {
+        if (this.serverLevel.hasChunk(pos.x(), pos.z())) {
+            PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos.chunk(), new SPacketAddHazardZone(pos, zone));
         }
     }
 
-    public void sendSyncZonePacket(ChunkPos pos, HazardZone zone) {
-        if (this.serverLevel.hasChunk(pos.x, pos.z)) {
-            PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos,
+    public void sendSyncZonePacket(SectionPos pos, HazardZone zone) {
+        if (this.serverLevel.hasChunk(pos.x(), pos.z())) {
+            PacketDistributor.sendToPlayersTrackingChunk(this.serverLevel, pos.chunk(),
                     new SPacketSyncHazardZoneStrength(pos, zone.strength()));
         }
     }

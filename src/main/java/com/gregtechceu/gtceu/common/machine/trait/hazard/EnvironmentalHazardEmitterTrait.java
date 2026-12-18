@@ -54,15 +54,14 @@ public class EnvironmentalHazardEmitterTrait extends MachineTrait implements IRe
             return;
         }
 
-        if (getLevel() instanceof ServerLevel serverLevel) {
-            IHazardParticleContainer container = GTCapabilityHelper.getHazardContainer(serverLevel,
-                    getBlockPos().relative(getMachine().getFrontFacing()), getMachine().getFrontFacing().getOpposite());
-            if (container != null &&
-                    container.getHazardCanBeInserted(getConditionToEmit()) > getEmissionStrength()) {
-                container.addHazard(getConditionToEmit(), getEmissionStrength());
-                return;
-            }
-
+        if (!(getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        IHazardParticleContainer container = GTCapabilityHelper.getHazardContainer(serverLevel,
+                getBlockPos().relative(getMachine().getFrontFacing()), getMachine().getFrontFacing().getOpposite());
+        if (container != null && container.getHazardCanBeInserted(getConditionToEmit()) > getEmissionStrength()) {
+            container.addHazard(getConditionToEmit(), getEmissionStrength());
+        } else {
             var savedData = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
             savedData.addZone(getBlockPos(), getEmissionStrength(), true,
                     HazardProperty.HazardTrigger.INHALATION, getConditionToEmit());
