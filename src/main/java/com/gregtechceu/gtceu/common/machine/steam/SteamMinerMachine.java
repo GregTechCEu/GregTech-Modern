@@ -71,8 +71,8 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
         this.inventorySize = 4;
         this.energyPerTick = energyPerTick;
         this.exportItems = attachTrait(exportItems);
-        this.exhaustVentTrait = attachTrait(new ExhaustVentMachineTrait());
-        exhaustVentTrait.setVentingDirection(Direction.UP);
+        this.exhaustVentTrait = new ExhaustVentMachineTrait();
+        attachPersistentTrait("exhaustVent", this.exhaustVentTrait);
         exhaustVentTrait.setVentingDamageAmount(isHighPressure() ? 12F : 6F);
         getRecipeLogic().resetRecipeLogic();
     }
@@ -103,6 +103,7 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
     @Override
     public void onLoad() {
         super.onLoad();
+        exhaustVentTrait.setVentingDirection(Direction.UP);
         scheduleForNextServerTick(this::updateAutoOutputSubscription);
         if (!isRemote()) {
             exportItemSubs = exportItems.addChangedListener(this::updateAutoOutputSubscription);
@@ -171,33 +172,36 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
                                 getRecipeLogic().getCustomProgressLine().copy().withStyle(ChatFormatting.WHITE)))
                         .asWidget())
                 .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.x", startX.getIntValue(), mineX.getIntValue())
+                        () -> Component
+                                .translatable("gui.gtceu.machine.miner.x", startX.getIntValue(), mineX.getIntValue())
                                 .withStyle(ChatFormatting.WHITE))
                         .asWidget())
                 .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.y", startY.getIntValue(), mineY.getIntValue())
+                        () -> Component
+                                .translatable("gui.gtceu.machine.miner.y", startY.getIntValue(), mineY.getIntValue())
                                 .withStyle(ChatFormatting.WHITE))
                         .asWidget())
                 .child(Text.dynamic(
-                        () -> Component.translatable("gtceu.machine.miner.z", startZ.getIntValue(), mineZ.getIntValue())
+                        () -> Component
+                                .translatable("gui.gtceu.machine.miner.z", startZ.getIntValue(), mineZ.getIntValue())
                                 .withStyle(ChatFormatting.WHITE))
                         .asWidget())
                 .child(Text
-                        .dynamic(() -> Component.translatable("gtceu.universal.tooltip.working_area",
+                        .dynamic(() -> Component.translatable("machine.gtceu.miner.working_area",
                                 workingArea.getIntValue(), workingArea.getIntValue()).withStyle(ChatFormatting.WHITE))
                         .asWidget())
-                .child(Text.dynamic(() -> Component.translatable("gtceu.multiblock.large_miner.done")
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.done")
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN))).asWidget()
                         .setEnabledIf(w -> getRecipeLogic().isDone()))
-                .child(Text.dynamic(() -> Component.translatable("gtceu.multiblock.large_miner.working")
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.working")
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD))).asWidget()
                         .setEnabledIf(w -> getRecipeLogic().isWorking()))
-                .child(Text.dynamic(() -> Component.translatable("gtceu.multiblock.work_paused")).asWidget()
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.work_paused")).asWidget()
                         .setEnabledIf(w -> !isWorkingEnabled()))
-                .child(Text.dynamic(() -> Component.translatable("gtceu.multiblock.large_miner.invfull")
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.invfull")
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))).asWidget()
                         .setEnabledIf(w -> getRecipeLogic().isInventoryFull()))
-                .child(Text.dynamic(() -> Component.translatable("gtceu.multiblock.large_miner.needspower")
+                .child(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.large_miner.needspower")
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))).asWidget()
                         .setEnabledIf(w -> !drainInput(true)));
 
@@ -215,7 +219,10 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
                                 .background(GuiTextures.DISPLAY)
                                 .child(textList.heightRel(1.0f).padding(3)))
                         .child(GTMuiMachineUtil
-                                .createSquareSlotGroupFromInventory(exportItems, "export_inv", syncManager)
+                                .createSquareSlotGroupFromInventory(exportItems.storage, "export_inv", slot -> {
+                                    slot.getSlot().accessibility(false, true);
+                                    return slot;
+                                }, syncManager)
                                 .verticalCenter())
                         .padding(4, 0));
     }
@@ -237,7 +244,7 @@ public class SteamMinerMachine extends SteamWorkableMachine implements IControll
                 mode == PortableScannerBehavior.DisplayMode.SHOW_MACHINE_INFO) {
             int workingArea = IMiner.getWorkingArea(getRecipeLogic().getCurrentRadius());
             return Collections.singletonList(
-                    Component.translatable("gtceu.universal.tooltip.working_area", workingArea, workingArea));
+                    Component.translatable("machine.gtceu.miner.working_area", workingArea, workingArea));
         }
         return new ArrayList<>();
     }

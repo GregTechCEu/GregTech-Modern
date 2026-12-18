@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
@@ -67,13 +68,13 @@ public class CreativeTankMachine extends QuantumTankMachine {
     }
 
     private void setTicksPerCycle(int value) {
-        ticksPerCycle = value;
-        autoOutput.setTicksPerCycle(value);
+        ticksPerCycle = Mth.clamp(value, 1, Integer.MAX_VALUE);
+        autoOutput.setTicksPerCycle(ticksPerCycle);
         onFluidChanged();
     }
 
     private void setmBPerCycle(int value) {
-        mBPerCycle = value;
+        mBPerCycle = Mth.clamp(value, 1, Integer.MAX_VALUE);
         onFluidChanged();
     }
 
@@ -160,7 +161,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
                         .padding(7)
                         .mainAxisAlignment(Alignment.MainAxis.START)
                         .child(Flow.row().coverChildrenHeight()
-                                .child(Text.lang("gtceu.creative.tank.fluid").asWidget()
+                                .child(Text.lang("gui.gtceu.machine.creative_tank.fluid").asWidget()
                                         .marginRight(4)
                                         .verticalCenter())
                                 .child(createFluidSlot(syncManager)))
@@ -168,7 +169,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
                                 .height(1).widthRel(0.95f).marginBottom(4).marginTop(4))
                         .child(Flow.row()
                                 .height(18)
-                                .child(Text.lang("gtceu.creative.tank.mbpc").asWidget()
+                                .child(Text.lang("gui.gtceu.machine.creative_tank.mbpc").asWidget()
                                         .marginRight(4)
                                         .width(80)
                                         .verticalCenter())
@@ -180,7 +181,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
                                 .height(1).widthRel(0.95f).marginBottom(4).marginTop(4))
                         .child(Flow.row()
                                 .height(18)
-                                .child(Text.lang("gtceu.creative.tank.tpc").asWidget()
+                                .child(Text.lang("gui.gtceu.machine.creative_tank.tpc").asWidget()
                                         .marginRight(4)
                                         .width(80)
                                         .verticalCenter())

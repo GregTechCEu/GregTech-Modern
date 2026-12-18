@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTMath;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +26,7 @@ import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
@@ -86,9 +88,17 @@ public class FluidVoidingCover extends PumpCover {
     @Override
     public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
                                   UISettings settings) {
-        var row = coverUIRow()
-                .child(GTMuiWidgets.createPowerButton(this));
-        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings);
+        ToggleButton toggleVoiding = GTMuiWidgets.createToggleButton(
+                this::isWorkingEnabled,
+                this::setWorkingEnabled,
+                GTGuiTextures.BUTTON_POWER[0],
+                GTGuiTextures.BUTTON_POWER[1],
+                "gui.gtceu.fluid_voiding");
+
+        Flow row = coverUIRow().child(toggleVoiding);
+
+        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, s -> s.tooltip(r -> r
+                .add(Component.translatable("cover.gtceu.fluid_voiding.filter_slot").withStyle(ChatFormatting.GRAY))));
 
         column.child(row);
     }
@@ -98,7 +108,7 @@ public class FluidVoidingCover extends PumpCover {
         if (!isRemote()) {
             setWorkingEnabled(!isWorkingEnabled);
             context.getPlayer().sendSystemMessage(Component.translatable(isWorkingEnabled() ?
-                    "cover.voiding.message.enabled" : "cover.voiding.message.disabled"));
+                    "cover.gtceu.voiding.message.enabled" : "cover.gtceu.voiding.message.disabled"));
         }
         return InteractionResult.sidedSuccess(isRemote());
     }

@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.factory.GuiData;
+import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -18,7 +19,6 @@ import brachy.modularui.widgets.SlotGroupWidget;
 import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
 
@@ -52,11 +52,14 @@ public abstract class Filter<T> implements Predicate<T> {
                     .onMousePressed((c, b) -> {
                         popoutHandler.togglePanel();
                         return true;
-                    }).size(16);
+                    }).size(12);
         }
 
-        return new Dialog<>(Objects.requireNonNull(data.getLevel().registryAccess().registryOrThrow(Registries.ITEM)
-                .getKey(filterItemStack.getItem())).toString())
+        String name = Objects.requireNonNull(data.getLevel().registryAccess().registryOrThrow(Registries.ITEM)
+                .getKey(filterItemStack.getItem())).toString();
+        if (data instanceof SidedPosGuiData sidedData) name += "." + sidedData.getSide().getName();
+
+        return new Dialog<>(name)
                 .disablePanelsBelow(false)
                 .draggable(true)
                 .coverChildrenHeight()
@@ -120,6 +123,6 @@ public abstract class Filter<T> implements Predicate<T> {
      */
     @Range(from = 0, to = Integer.MAX_VALUE)
     public int testAmount(T stack) {
-        throw new NotImplementedException("This filter does not support testing amounts.");
+        throw new UnsupportedOperationException("This filter does not support testing amounts.");
     }
 }
