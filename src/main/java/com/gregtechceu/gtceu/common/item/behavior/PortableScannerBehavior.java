@@ -19,7 +19,6 @@ import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
-import com.gregtechceu.gtceu.common.medicalcondition.LocalizedHazardSavedData;
 import com.gregtechceu.gtceu.common.network.packets.prospecting.SPacketProspectBedrockFluid;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
@@ -407,25 +406,15 @@ public class PortableScannerBehavior implements IInteractionItem, IAddInformatio
                 }
 
                 // Pollution
-                var environmental = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
-                var environmentHazardZone = environmental.getZoneByContainedPos(pos);
-                if (environmentHazardZone != null) {
-                    list.add(Component.translatable("item.gtceu.behavior.portable_scanner.environmental_hazard",
-                            environmentHazardZone.condition().getTranslatableName(),
-                            Component.literal(FormattingUtil.formatNumbers(environmentHazardZone.strength()))));
+                var hazards = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
+                var hazardZone = hazards.getZoneByContainedPos(pos);
+                if (hazardZone != null) {
+                    list.add(Component.translatable("behavior.portable_scanner.environmental_hazard",
+                            hazardZone.condition().getTranslatableName(),
+                            Component.literal(FormattingUtil.formatNumbers(hazardZone.strength()))));
                 } else {
                     list.add(Component
                             .translatable("item.gtceu.behavior.portable_scanner.environmental_hazard.nothing"));
-                }
-
-                var local = LocalizedHazardSavedData.getOrCreate(serverLevel);
-                var localHazardZone = local.getZoneByContainedPos(pos);
-                if (localHazardZone != null) {
-                    list.add(Component.translatable("item.gtceu.behavior.portable_scanner.local_hazard",
-                            localHazardZone.condition().getTranslatableName(),
-                            Component.literal(FormattingUtil.formatNumbers(localHazardZone.strength()))));
-                } else {
-                    list.add(Component.translatable("item.gtceu.behavior.portable_scanner.local_hazard.nothing"));
                 }
             }
         }
