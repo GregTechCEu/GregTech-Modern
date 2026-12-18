@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
-import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeCategories;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -27,7 +26,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
@@ -45,10 +43,6 @@ import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlag
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 
 public class RecyclingRecipes {
-
-    // MachineRecipeLoader supplies dedicated recipes with additional outputs for these stones.
-    private static final Set<Item> CUSTOM_MACERATION = Set.of(Items.END_STONE, Items.ANDESITE, Items.DIORITE,
-            Items.GRANITE, Items.BASALT, GTBlocks.MARBLE.asItem(), GTBlocks.RED_GRANITE.asItem());
 
     // TODO - Work on durations and EUt's
 
@@ -84,9 +78,7 @@ public class RecyclingRecipes {
         int voltageMultiplier = calculateVoltageMultiplier(components);
         TagPrefix tagPrefix = prefix == null ? ChemicalHelper.getPrefix(input.getItem()) : prefix.value();
 
-        if (!isRecyclingDust(tagPrefix) && ConfigHolder.INSTANCE.recipes.enableMaceratorRecycling &&
-                !CUSTOM_MACERATION.contains(input.getItem()) &&
-                (prefix != null || !hasBlockMaceration(input, components))) {
+        if (!isRecyclingDust(tagPrefix) && ConfigHolder.INSTANCE.recipes.enableMaceratorRecycling) {
             registerMaceratorRecycling(provider, input, components, voltageMultiplier);
         }
         if (prefix != null && ConfigHolder.INSTANCE.recipes.enableExtractorRecycling) {
@@ -118,16 +110,6 @@ public class RecyclingRecipes {
         if (ConfigHolder.INSTANCE.recipes.enableArcRecycling) {
             registerArcRecycling(provider, input, components, tagPrefix);
         }
-    }
-
-    // A storage block may also have material info from its crafting recipe.
-    private static boolean hasBlockMaceration(ItemStack input, List<MaterialStack> components) {
-        if (components.size() != 1) return false;
-
-        MaterialStack stack = components.getFirst();
-        Material material = stack.material();
-        return !material.hasFlag(DISABLE_MATERIAL_RECIPES) && stack.amount() == block.getMaterialAmount(material) &&
-                ChemicalHelper.getItem(block, material) == input.getItem();
     }
 
     private static void registerMaceratorRecycling(RecipeOutput provider, ItemStack input,
