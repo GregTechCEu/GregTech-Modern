@@ -1,31 +1,36 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.List;
 import java.util.function.Consumer;
 
 public class TooltipBehavior implements IAddInformation {
 
-    private final Consumer<List<Component>> tooltips;
+    private final GTCustomTooltip<ItemStack> tooltip;
 
-    /**
-     * @param tooltips a consumer adding translated tooltips to the tooltip list
-     */
-    public TooltipBehavior(@NotNull Consumer<List<Component>> tooltips) {
-        this.tooltips = tooltips;
+    public TooltipBehavior(GTCustomTooltip<ItemStack> tooltip) {
+        this.tooltip = tooltip;
+    }
+
+    public TooltipBehavior(Consumer<GTCustomTooltip<ItemStack>> tooltipConsumer) {
+        this.tooltip = new GTCustomTooltip<>();
+        tooltipConsumer.accept(this.tooltip);
+    }
+
+    public TooltipBehavior(Component... components) {
+        this(t -> t.tooltips(components));
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        tooltips.accept(tooltipComponents);
+        tooltip.addTooltips(stack, context, tooltipComponents, isAdvanced);
     }
 }

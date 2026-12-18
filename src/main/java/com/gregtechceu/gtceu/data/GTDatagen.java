@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.SoundEntryBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
+import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.worldgen.GTBiomeModifiers;
 import com.gregtechceu.gtceu.common.data.worldgen.GTConfiguredFeatures;
@@ -41,9 +42,13 @@ public class GTDatagen {
             "ex_blockstate",
             GTBlockstateProvider::new);
 
+    private static final ProviderType<GTLangProvider> LANG_PROVIDER = ProviderType.register("ex_lang",
+            GTLangProvider::new);
+
     public static void initPre() {
         // replace some default providers with ours
         RegistrateDataProviderAccessor.gtceu$getTypes().forcePut("blockstate", BLOCKSTATE_PROVIDER);
+        RegistrateDataProviderAccessor.gtceu$getTypes().forcePut("lang", LANG_PROVIDER);
 
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.BLOCKSTATE,
                 p -> BlockstateModelLoader.init((GTBlockstateProvider) p));
@@ -56,7 +61,7 @@ public class GTDatagen {
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.ENTITY_TAGS, EntityTypeTagLoader::init);
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.TAG_PREFIX_TAGS, TagPrefixTagLoader::init);
 
-        GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LANG, LangHandler::init);
+        GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LANG, p -> LangHandler.init((GTLangProvider) p));
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.DATA_MAP, DataMapsHandler::init);
     }
 

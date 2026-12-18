@@ -10,7 +10,9 @@ import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.BreadthFirstBlockSearch;
 import com.gregtechceu.gtceu.utils.GradientUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -107,7 +109,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
     }
 
     private final Supplier<ItemStack> empty;
-    private final DyeColor color;
+    private final @Nullable DyeColor color;
     public final int totalUses;
     private final IntIntPair durabilityBarColors;
 
@@ -160,11 +162,13 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
         int remainingUses = getUsesLeft(stack);
         if (color != null) {
             tooltipComponents
-                    .add(Component.translatable("behaviour.paintspray." + this.color.getSerializedName() + ".tooltip"));
+                    .add(Component.translatable(
+                            "item.gtceu.behavior.spray_paint." + this.color.getSerializedName() + ".tooltip"));
         } else {
-            tooltipComponents.add(Component.translatable("behaviour.paintspray.solvent.tooltip"));
+            tooltipComponents.add(Component.translatable("item.gtceu.behavior.spray_paint.solvent.tooltip"));
         }
-        tooltipComponents.add(Component.translatable("behaviour.paintspray.uses", remainingUses));
+        tooltipComponents.add(Component.translatable("item.gtceu.behavior.spray_paint.uses",
+                GTCommonComponents.formattedNumber(remainingUses).withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -350,7 +354,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
         return false;
     }
 
-    private static boolean recolorBlockNoState(Map<DyeColor, Block> map, DyeColor color, Level world, BlockPos pos) {
+    private static boolean recolorBlockNoState(Map<DyeColor, Block> map, @Nullable DyeColor color, Level world, BlockPos pos) {
         return recolorBlockNoState(map, color, world, pos, null);
     }
 
@@ -461,7 +465,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
         itemStack.set(DataComponents.DAMAGE, totalUses - usesLeft);
     }
 
-    private static final TriPredicate<IPaintable, IPaintable, Direction> paintablePredicate = (parent, child, dir) -> {
+    private static final TriPredicate<@Nullable IPaintable, IPaintable, Direction> paintablePredicate = (parent, child, dir) -> {
         if (parent == null) return true;
         if (!parent.getClass().equals(child.getClass())) {
             return false;
@@ -470,7 +474,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
     };
 
     @SuppressWarnings("rawtypes")
-    private static final TriPredicate<IPipeNode, IPipeNode, Direction> gtPipePredicate = (parent, child, direction) -> {
+    private static final TriPredicate<@Nullable IPipeNode, IPipeNode, Direction> gtPipePredicate = (parent, child, direction) -> {
         if (parent == null) return true;
         if (!paintablePredicate.test(parent, child, direction)) {
             return false;
@@ -491,7 +495,7 @@ public class ColorSprayBehaviour implements IDurabilityBar, IInteractionItem, IA
             return be instanceof IColorableBlockEntity;
         }
 
-        static boolean ae2CablePredicate(CableBusBlockEntity parent, CableBusBlockEntity child, Direction direction) {
+        static boolean ae2CablePredicate(@Nullable CableBusBlockEntity parent, CableBusBlockEntity child, Direction direction) {
             if (parent == null) return true;
             Direction childDirection = direction.getOpposite();
             return parent.getPart(direction) == null && parent.getCableConnectionType(direction).isValid() &&

@@ -30,7 +30,8 @@ public class ResourceReloadDetector {
             return reloadFuture.get();
         }
 
-        Minecraft.getInstance().player.sendSystemMessage(Component.translatable("gtceu.debug.resource_rebuild.start"));
+        Minecraft.getInstance().player
+                .sendSystemMessage(Component.translatable("command.gtceu.debug.resource_rebuild.start"));
 
         ProcessBuilder builder = switch (Util.getPlatform()) {
             case WINDOWS -> new ProcessBuilder("cmd.exe", "/c", "gradlew.bat", ":processResources");
@@ -51,7 +52,7 @@ public class ResourceReloadDetector {
         // wait for the resource reload to finish, then send chat message, then let MC actually reload resources
         return process.toHandle().onExit()
                 .thenRun(() -> Minecraft.getInstance().player
-                        .sendSystemMessage(Component.translatableEscape("gtceu.debug.resource_rebuild.done",
+                        .sendSystemMessage(Component.translatableEscape("command.gtceu.debug.resource_rebuild.done",
                                 Duration.between(start, Instant.now()))))
                 .thenCompose($ -> reloadFuture.get());
     }

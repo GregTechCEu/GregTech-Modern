@@ -511,6 +511,9 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     @Override
     public InteractionResult onUse(ExtendedUseOnContext context) {
+        var result = super.onUse(context);
+        if (result.consumesAction()) return result;
+
         if (!isFormed() && context.getPlayer().isShiftKeyDown() &&
                 context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
             if (isRemote()) {
@@ -550,7 +553,7 @@ public class MultiblockControllerMachine extends MetaMachine {
             }
             return InteractionResult.sidedSuccess(isRemote());
         }
-        return super.onUse(context);
+        return InteractionResult.PASS;
     }
 
     /**

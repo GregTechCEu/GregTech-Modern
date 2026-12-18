@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
@@ -60,6 +61,9 @@ public class HigherDegreeMaterials {
                 .components(Olivine, 1, Calcite, 3, Flint, 8, DarkAsh, 4));
 
         GraniticMineralSand = REGISTRATE.material("granitic_mineral_sand", builder -> builder
+                .langOverride(dust, "Granitic Mineral Sand")
+                .langOverride(dustSmall, "Small Pile of Granitic Mineral Sand")
+                .langOverride(dustTiny, "Tiny Pile of Granitic Mineral Sand")
                 .dust(1)
                 .ore().oreByproducts(Deepslate, Magnetite).separatedInto(Gold)
                 .oreSmeltInto(Iron)
@@ -74,6 +78,9 @@ public class HigherDegreeMaterials {
                 .components(Calcite, 2, Flint, 1));
 
         GarnetSand = REGISTRATE.material("garnet_sand", builder -> builder
+                .langOverride(dust, "Garnet Sand")
+                .langOverride(dustSmall, "Small Pile of Garnet Sand")
+                .langOverride(dustTiny, "Tiny Pile of Garnet Sand")
                 .dust(1).ore().oreByproducts(GarnetRed, GarnetYellow)
                 .color(0xcc4c25).secondaryColor(0x510b04).iconSet(SAND)
                 .flags(DECOMPOSITION_BY_CENTRIFUGING)
@@ -102,6 +109,9 @@ public class HigherDegreeMaterials {
                 .cableProperties(GTValues.V[0], 1, 0));
 
         BasalticMineralSand = REGISTRATE.material("basaltic_mineral_sand", builder -> builder
+                .langOverride(dust, "Basaltic Mineral Sand")
+                .langOverride(dustSmall, "Small Pile of Basaltic Mineral Sand")
+                .langOverride(dustTiny, "Tiny Pile of Basaltic Mineral Sand")
                 .dust(1).ore().oreByproducts(Basalt, Magnetite)
                 .separatedInto(Gold).oreSmeltInto(Iron)
                 .color(0x5c5c5c).secondaryColor(0x283228).iconSet(SAND)
@@ -134,6 +144,9 @@ public class HigherDegreeMaterials {
                         .vacuumStats(VA[EV], 200)));
 
         IridiumMetalResidue = REGISTRATE.material("iridium_metal_residue", builder -> builder
+                .langOverride(dust, "Iridium Metal Residue")
+                .langOverride(dustSmall, "Small Pile of Iridium Metal Residue")
+                .langOverride(dustTiny, "Tiny Pile of Iridium Metal Residue")
                 .dust()
                 .color(0x484a5e).secondaryColor(0x3e1c38).iconSet(METALLIC)
                 .flags(DISABLE_DECOMPOSITION)
