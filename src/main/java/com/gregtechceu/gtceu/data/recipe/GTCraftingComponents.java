@@ -457,8 +457,6 @@ public class GTCraftingComponents {
                     .add(UIV, GTItems.ELECTRIC_PUMP_UIV.asStack())
                     .add(UXV, GTItems.ELECTRIC_PUMP_UXV.asStack())
                     .add(OpV, GTItems.ELECTRIC_PUMP_OpV.asStack());
-        } else {
-            PUMP.add(UHV, GTItems.ELECTRIC_PUMP_UV.asStack());
         }
 
         PISTON = CraftingComponent.of("piston", GTItems.ELECTRIC_PISTON_LV.asStack())
@@ -494,8 +492,6 @@ public class GTCraftingComponents {
                     .add(UIV, GTItems.EMITTER_UIV.asStack())
                     .add(UXV, GTItems.EMITTER_UXV.asStack())
                     .add(OpV, GTItems.EMITTER_OpV.asStack());
-        } else {
-            EMITTER.add(UHV, GTItems.EMITTER_UV.asStack());
         }
 
         SENSOR = CraftingComponent.of("sensor", GTItems.SENSOR_LV.asStack())
@@ -513,8 +509,6 @@ public class GTCraftingComponents {
                     .add(UIV, GTItems.SENSOR_UIV.asStack())
                     .add(UXV, GTItems.SENSOR_UXV.asStack())
                     .add(OpV, GTItems.SENSOR_OpV.asStack());
-        } else {
-            SENSOR.add(UHV, GTItems.SENSOR_UV.asStack());
         }
 
         CONVEYOR = CraftingComponent.of("conveyor", GTItems.CONVEYOR_MODULE_LV.asStack())
