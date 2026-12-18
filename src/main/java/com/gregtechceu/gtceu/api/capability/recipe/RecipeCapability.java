@@ -251,10 +251,10 @@ public abstract class RecipeCapability<T> {
     }
 
     public final List<ItemStack> getRecipeViewerStacks(Content content) {
-        return getRecipeViewerStacks(of(content));
+        return getRecipeViewerStacks(of(content.content()));
     }
 
     public final List<FluidStack> getRecipeViewerFluidStacks(Content content) {
-        return getRecipeViewerFluidStacks(of(content));
+        return getRecipeViewerFluidStacks(of(content.content()));
     }
 }
