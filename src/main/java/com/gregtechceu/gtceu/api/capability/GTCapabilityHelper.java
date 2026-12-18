@@ -109,7 +109,7 @@ public class GTCapabilityHelper {
         return level.getCapability(GTCapability.CAPABILITY_HAZARD_CONTAINER, pos, side);
     }
 
-    public static MedicalConditionTracker getMedicalConditionTracker(@NotNull Player entity) {
+    public static MedicalConditionTracker getMedicalConditionTracker(Player entity) {
         return entity.getData(GTAttachmentTypes.MEDICAL_CONDITION_TRACKER);
     }
 
