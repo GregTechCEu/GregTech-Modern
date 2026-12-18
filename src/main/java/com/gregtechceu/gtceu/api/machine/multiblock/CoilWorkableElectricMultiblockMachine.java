@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.machine.multiblock;
 
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.widgets.ButtonWidget;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.block.ICoilType;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
