@@ -11,23 +11,21 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class DuctRoutePath implements IRoutePath<IHazardParticleContainer> {
 
     @Getter
     private final DuctPipeBlockEntity targetPipe;
-    @NotNull
     @Getter
     private final Direction targetFacing;
     @Getter
     private final int distance;
     @Getter
-    private final DuctPipeProperties properties;
+    private final @Nullable DuctPipeProperties properties;
 
-    public DuctRoutePath(DuctPipeBlockEntity targetPipe, @NotNull Direction facing, int distance,
-                         DuctPipeProperties properties) {
+    public DuctRoutePath(DuctPipeBlockEntity targetPipe, Direction facing, int distance,
+                         @Nullable DuctPipeProperties properties) {
         this.targetPipe = targetPipe;
         this.targetFacing = facing;
         this.distance = distance;
@@ -35,7 +33,7 @@ public class DuctRoutePath implements IRoutePath<IHazardParticleContainer> {
     }
 
     @Override
-    public @NotNull BlockPos getTargetPipePos() {
+    public BlockPos getTargetPipePos() {
         return targetPipe.getBlockPos();
     }
 

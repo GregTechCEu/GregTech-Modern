@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.common.blockentity.DuctPipeBlockEntity;
 import com.gregtechceu.gtceu.common.machine.trait.hazard.EnvironmentalHazardCleanerTrait;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +15,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -26,9 +25,9 @@ public class DuctNetHandler implements IHazardParticleContainer {
     @Getter
     private DuctPipeNet net;
     private final DuctPipeBlockEntity pipe;
-    private final Direction facing;
+    private final @Nullable Direction facing;
 
-    public DuctNetHandler(DuctPipeNet net, @NotNull DuctPipeBlockEntity pipe, @Nullable Direction facing) {
+    public DuctNetHandler(DuctPipeNet net, DuctPipeBlockEntity pipe, @Nullable Direction facing) {
         this.net = net;
         this.pipe = pipe;
         this.facing = facing;
@@ -40,12 +39,12 @@ public class DuctNetHandler implements IHazardParticleContainer {
 
     @Nullable
     private IHazardParticleContainer getInnerContainer() {
-        if (net == null || pipe.isRemoved() || facing == null || pipe.isBlocked(facing)) {
+        if (pipe.isRemoved() || facing == null || pipe.isBlocked(facing)) {
             return null;
         }
 
         final List<DuctRoutePath> data = net.getNetData(pipe.getBlockPos(), facing);
-        if (data == null) {
+        if (data.isEmpty()) {
             return null;
         }
 

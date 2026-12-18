@@ -30,15 +30,13 @@ public class EnvironmentalHazardEmitterTrait extends MachineTrait implements IRe
     @Setter
     protected boolean emitHazardOnRecipeFinished = true;
 
-    public EnvironmentalHazardEmitterTrait(MedicalCondition conditionToEmit,
-                                           float emissionStrength) {
+    public EnvironmentalHazardEmitterTrait(MedicalCondition conditionToEmit, float emissionStrength) {
         super();
         this.conditionToEmit = conditionToEmit;
         this.emissionStrength = emissionStrength;
     }
 
-    public EnvironmentalHazardEmitterTrait(Holder<MedicalCondition> conditionToEmit,
-                                           float emissionStrength) {
+    public EnvironmentalHazardEmitterTrait(Holder<MedicalCondition> conditionToEmit, float emissionStrength) {
         super();
         this.conditionToEmit = conditionToEmit.value();
         this.emissionStrength = emissionStrength;

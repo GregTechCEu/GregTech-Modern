@@ -73,33 +73,34 @@ public class EnvironmentalHazardCleanerTrait extends MachineTrait implements IRe
 
     public void cleanHazard() {
         if (!cleaningOperationInProgress) return;
-        if (getMachine().getOffsetTimer() % 20 == 0) {
-            removedLastSecond = 0;
+        if (getMachine().getOffsetTimer() % 20 != 0) {
+            return;
+        }
+        this.removedLastSecond = 0;
 
-            for (Direction dir : GTUtil.DIRECTIONS) {
-                BlockPos offset = getBlockPos().relative(dir);
-                if (GTCapabilityHelper.getHazardContainer(getLevel(), offset, dir.getOpposite()) != null) {
-                    if (getLevel().getBlockEntity(offset) instanceof DuctPipeBlockEntity duct &&
-                            !duct.isConnected(dir.getOpposite())) {
-                        continue;
-                    }
-                    return;
+        for (Direction dir : GTUtil.DIRECTIONS) {
+            BlockPos offset = getBlockPos().relative(dir);
+            if (GTCapabilityHelper.getHazardContainer(getLevel(), offset, dir.getOpposite()) != null) {
+                if (getLevel().getBlockEntity(offset) instanceof DuctPipeBlockEntity duct &&
+                        !duct.isConnected(dir.getOpposite())) {
+                    continue;
                 }
+                return;
             }
+        }
 
-            final ServerLevel serverLevel = (ServerLevel) getLevel();
-            LevelEnvironmentalHazards levelHazards = LevelEnvironmentalHazards.get(serverLevel);
+        final ServerLevel serverLevel = (ServerLevel) getLevel();
+        LevelEnvironmentalHazards levelHazards = LevelEnvironmentalHazards.get(serverLevel);
 
-            final SectionPos pos = SectionPos.of(getBlockPos());
-            if (cleaningRadius <= 0) {
-                // LV scrubber can only process the chunk it's in
-                cleanSectionHazard(pos, 1.0f, levelHazards);
-            } else {
-                for (int x = -cleaningRadius; x <= cleaningRadius; ++x) {
-                    for (int y = -cleaningRadius; y <= cleaningRadius; ++y) {
-                        for (int z = -cleaningRadius; z <= cleaningRadius; ++z) {
-                            cleanSectionHazard(pos.offset(x, y, z), (float) (Math.cbrt(Mth.abs(x * y * z)) + 1.0D), levelHazards);
-                        }
+        final SectionPos pos = SectionPos.of(getBlockPos());
+        if (cleaningRadius <= 0) {
+            // LV scrubber can only process the chunk it's in
+            cleanSectionHazard(pos, 1.0f, levelHazards);
+        } else {
+            for (int x = -cleaningRadius; x <= cleaningRadius; ++x) {
+                for (int y = -cleaningRadius; y <= cleaningRadius; ++y) {
+                    for (int z = -cleaningRadius; z <= cleaningRadius; ++z) {
+                        cleanSectionHazard(pos.offset(x, y, z), (float) (Math.cbrt(Mth.abs(x * y * z)) + 1.0D), levelHazards);
                     }
                 }
             }
