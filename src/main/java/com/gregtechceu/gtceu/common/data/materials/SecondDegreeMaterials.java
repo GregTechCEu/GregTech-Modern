@@ -209,7 +209,7 @@ public class SecondDegreeMaterials {
                 .components(SiliconDioxide, 4, Biotite, 1)
                 .buildAndRegister();
 
-        GraniteRed = new Material.Builder(GTCEu.id("granite_red"))
+        RedGranite = new Material.Builder(GTCEu.id("red_granite"))
                 .dust()
                 .color(0xFF0080).iconSet(ROUGH)
                 .flags(NO_SMASHING)
@@ -498,7 +498,7 @@ public class SecondDegreeMaterials {
                 .components(SiliconDioxide, 2, Gold, 3)
                 .buildAndRegister();
 
-        PalladiumRaw = new Material.Builder(GTCEu.id("palladium_raw"))
+        RawPalladium = new Material.Builder(GTCEu.id("raw_palladium"))
                 .langOverride(dust, "Raw Palladium Powder")
                 .langOverride(dustSmall, "Small Pile of Raw Palladium Powder")
                 .langOverride(dustTiny, "Tiny Pile of Raw Palladium Powder")
