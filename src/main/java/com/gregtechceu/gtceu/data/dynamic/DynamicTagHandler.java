@@ -8,8 +8,8 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.OreProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
+import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
@@ -234,7 +234,7 @@ public final class DynamicTagHandler {
                 fluidIdTag = ResourceLocation.fromNamespaceAndPath("c", fluidIdTag.getPath());
                 tags.computeIfAbsent(fluidIdTag, path -> new ArrayList<>()).add(entry);
 
-                FluidState state;
+                MaterialFluidState state;
                 if (fluid instanceof GTFluid gtFluid) {
                     state = gtFluid.getState();
                 } else {
