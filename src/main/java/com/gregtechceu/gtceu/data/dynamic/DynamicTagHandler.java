@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
+import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -152,9 +153,8 @@ public final class DynamicTagHandler {
             var entries = blocks.stream()
                     .map(DynamicTagHandler::makeBlockEntry)
                     .collect(toArrayList());
-
-            var prefixTagKeys = entry.tagPrefix().getAllItemTags(material);
-            for (TagKey<Item> prefixTag : prefixTagKeys) {
+            var prefixTags = entry.tagPrefix().getAllItemTags(material);
+            for (TagKey<Item> prefixTag : prefixTags) {
                 tags.computeIfAbsent(prefixTag.location(), path -> new ArrayList<>()).addAll(entries);
             }
             for (TagKey<Item> materialTag : material.getItemTags()) {
@@ -163,8 +163,8 @@ public final class DynamicTagHandler {
 
             // Add mineability tags
             if (!entry.isIgnored() && !entry.tagPrefix().miningToolTag().isEmpty()) {
-                tags.computeIfAbsent(CustomTags.TOOL_TIERS[material.getBlockHarvestLevel()].location(),
-                        path -> new ArrayList<>()).addAll(entries);
+                tags.computeIfAbsent(CustomTags.TOOL_TIERS[material.getBlockHarvestLevel()].location(), path -> new ArrayList<>())
+                        .addAll(entries);
                 if (material.hasProperty(PropertyKey.WOOD)) {
                     // Wood blocks with this tag always allow a Wrench, but only allow an Axe if the config is
                     // not set. Pickaxe is never allowed (special case)
@@ -173,14 +173,11 @@ public final class DynamicTagHandler {
                         tags.computeIfAbsent(CustomTags.MINEABLE_WITH_WRENCH.location(),
                                 path -> new ArrayList<>()).addAll(entries);
                         if (!ConfigHolder.INSTANCE.machines.requireGTToolsForBlocks) {
-                            tags.computeIfAbsent(BlockTags.MINEABLE_WITH_AXE.location(),
-                                    path -> new ArrayList<>())
-                                    .addAll(entries);
+                            tags.computeIfAbsent(BlockTags.MINEABLE_WITH_AXE.location(), path -> new ArrayList<>()).addAll(entries);
                         }
                     } else {
                         // Other wood stuff should still get the Axe tag
-                        tags.computeIfAbsent(BlockTags.MINEABLE_WITH_AXE.location(), path -> new ArrayList<>())
-                                .addAll(entries);
+                        tags.computeIfAbsent(BlockTags.MINEABLE_WITH_AXE.location(), path -> new ArrayList<>()).addAll(entries);
                     }
                 } else {
                     for (var tag : entry.tagPrefix().miningToolTag()) {
@@ -195,8 +192,7 @@ public final class DynamicTagHandler {
             }
 
             if (entry.tagPrefix() == TagPrefix.frameGt.value()) {
-                tags.computeIfAbsent(CustomTags.SLOW_WALKABLE_BLOCKS.location(), path -> new ArrayList<>())
-                        .addAll(entries);
+                tags.computeIfAbsent(CustomTags.SLOW_WALKABLE_BLOCKS.location(), path -> new ArrayList<>()).addAll(entries);
             }
         });
 
@@ -244,6 +240,9 @@ public final class DynamicTagHandler {
                     tags.computeIfAbsent(state.getTagKey().location(), path -> new ArrayList<>()).add(entry);
                 }
 
+                if (key == FluidStorageKeys.LIQUID && material.requiresMetalFreezing()) {
+                    tags.computeIfAbsent(CustomTags.FREEZABLE_FLUIDS.location(), path -> new ArrayList<>()).add(entry);
+                }
                 if (key.getExtraTag() != null) {
                     tags.computeIfAbsent(key.getExtraTag().location(), path -> new ArrayList<>()).add(entry);
                 }
