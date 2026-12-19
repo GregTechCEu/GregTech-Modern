@@ -54,6 +54,8 @@ public class SpoilageEventListeners {
 
         BlockEntitySpoilTicker.get(level).tick();
 
+        if (level.getGameTime() % BlockEntitySpoilTicker.UPDATE_FREQUENCY != 0) return;
+
         for (Entity entity : level.getAllEntities()) {
             // process spoilage updates for all loaded entities
             SpoilUtils.updateEntity(entity);

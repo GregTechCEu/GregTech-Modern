@@ -118,8 +118,6 @@ public class SpoilUtils {
                     new SpoilContext(entity.level(), entity.blockPosition(), entity, itemEntity::setItem));
         }
 
-        // technically this updates player's armor/offhand slots 3 times, but I don't think that matters too much.
-        for (Direction side : GTUtil.DIRECTIONS) updateEntity(entity, side);
         updateEntity(entity, null);
     }
 
