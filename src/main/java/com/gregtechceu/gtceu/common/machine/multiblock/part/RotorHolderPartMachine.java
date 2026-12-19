@@ -374,6 +374,6 @@ public class RotorHolderPartMachine extends TieredPartMachine implements IMuiMac
 
     @Override
     public Component getFailReason() {
-        return Component.translatable("gtceu.multiblock.turbine.no_rotor");
+        return Component.translatable("gui.gtceu.machine.large_turbine.missing_rotor");
     }
 }

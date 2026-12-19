@@ -283,8 +283,7 @@ public class ItemBusPartMachine extends TieredIOPartMachine
                     .center()
                     .crossAxisAlignment(Alignment.CrossAxis.CENTER)
                     .child(grid)
-                    .child(GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings,
-                            null)));
+                    .child(GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings)));
         } else {
             mainWidget.child(grid.center());
         }
