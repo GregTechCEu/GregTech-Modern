@@ -662,7 +662,8 @@ public class GTItems {
             .tag(CustomTags.IV_BATTERIES)
             .register();
 
-    public static final ItemEntry<ComponentItem> ENERGY_LAPOTRONIC_ORB_CLUSTER = REGISTRATE.item("lapotronic_energy_orb_cluster", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> ENERGY_LAPOTRONIC_ORB_CLUSTER = REGISTRATE
+            .item("lapotronic_energy_orb_cluster", ComponentItem::create)
             .transform(nameAndTooltip("Lapotronic Energy Orb Cluster", "Reusable Battery"))
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
@@ -1183,7 +1184,8 @@ public class GTItems {
     public static final ItemEntry<ComponentItem> ADVANCED_SYSTEM_ON_CHIP_WAFER = REGISTRATE.item("advanced_soc_wafer", ComponentItem::new)
             .transform(nameAndTooltip("ASoC Wafer", "Raw Advanced Circuit"))
             .register();
-    public static final ItemEntry<ComponentItem> HIGHLY_ADVANCED_SOC_WAFER = REGISTRATE.item("highly_advanced_soc_wafer", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> HIGHLY_ADVANCED_SOC_WAFER = REGISTRATE
+            .item("highly_advanced_soc_wafer", ComponentItem::new)
             .transform(nameAndTooltip("HASoC Wafer", "Raw Highly Advanced Circuit"))
             .register();
     public static final ItemEntry<ComponentItem> NAND_MEMORY_CHIP_WAFER = REGISTRATE.item("nand_memory_wafer", ComponentItem::new)
@@ -1192,7 +1194,8 @@ public class GTItems {
     public static final ItemEntry<ComponentItem> NOR_MEMORY_CHIP_WAFER = REGISTRATE.item("nor_memory_wafer", ComponentItem::new)
             .transform(nameAndTooltip("NOR Memory Wafer", "Raw Logic Gate"))
             .register();
-    public static final ItemEntry<ComponentItem> ULTRA_LOW_POWER_INTEGRATED_CIRCUIT_WAFER = REGISTRATE.item("ulpic_wafer", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> ULTRA_LOW_POWER_INTEGRATED_CIRCUIT_WAFER = REGISTRATE
+            .item("ulpic_wafer", ComponentItem::new)
             .transform(nameAndTooltip("ULPIC Wafer", "Raw Ultra Low Power Circuit"))
             .register();
     public static final ItemEntry<ComponentItem> LOW_POWER_INTEGRATED_CIRCUIT_WAFER = REGISTRATE.item("lpic_wafer", ComponentItem::new)
@@ -1204,7 +1207,8 @@ public class GTItems {
     public static final ItemEntry<ComponentItem> HIGH_POWER_INTEGRATED_CIRCUIT_WAFER = REGISTRATE.item("hpic_wafer", ComponentItem::new)
             .transform(nameAndTooltip("HPIC Wafer", "Raw High Power Circuit"))
             .register();
-    public static final ItemEntry<ComponentItem> ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT_WAFER = REGISTRATE.item("uhpic_wafer", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT_WAFER = REGISTRATE
+            .item("uhpic_wafer", ComponentItem::new)
             .transform(nameAndTooltip("UHPIC Wafer", "Raw Ultra High Power Circuit"))
             .register();
 
@@ -1307,7 +1311,8 @@ public class GTItems {
     public static final ItemEntry<ComponentItem> FIBER_BOARD = REGISTRATE.item("fiber_reinforced_circuit_board", ComponentItem::new)
             .transform(nameAndTooltip("Fiber-Reinforced Circuit Board", "An Extreme Board"))
             .register();
-    public static final ItemEntry<ComponentItem> MULTILAYER_FIBER_BOARD = REGISTRATE.item("multilayer_fiber_reinforced_circuit_board", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> MULTILAYER_FIBER_BOARD = REGISTRATE
+            .item("multilayer_fiber_reinforced_circuit_board", ComponentItem::new)
             .transform(nameAndTooltip("Multi-layer Fiber-Reinforced Circuit Board", "An Elite Board"))
             .register();
     public static final ItemEntry<ComponentItem> WETWARE_BOARD = REGISTRATE.item("wetware_circuit_board", ComponentItem::new)
@@ -1323,7 +1328,8 @@ public class GTItems {
             .transform(nameAndTooltip("Phenolic Printed Circuit Board", "A Good Circuit Board"))
             .register();
 
-    public static final ItemEntry<ComponentItem> PLASTIC_CIRCUIT_BOARD = REGISTRATE.item("plastic_printed_circuit_board", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> PLASTIC_CIRCUIT_BOARD = REGISTRATE
+            .item("plastic_printed_circuit_board", ComponentItem::new)
             .transform(nameAndTooltip("Plastic Printed Circuit Board", "A Good Circuit Board"))
             .register();
 
@@ -1331,16 +1337,19 @@ public class GTItems {
             .transform(nameAndTooltip("Epoxy Printed Circuit Board", "An Advanced Circuit Board"))
             .register();
 
-    public static final ItemEntry<ComponentItem> EXTREME_CIRCUIT_BOARD = REGISTRATE.item("fiber_reinforced_printed_circuit_board", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> EXTREME_CIRCUIT_BOARD = REGISTRATE
+            .item("fiber_reinforced_printed_circuit_board", ComponentItem::new)
             .transform(nameAndTooltip("Fiber-Reinforced Printed Circuit Board", "A More Advanced Circuit Board"))
             .register();
 
-    public static final ItemEntry<ComponentItem> ELITE_CIRCUIT_BOARD = REGISTRATE.item("multilayer_fiber_reinforced_printed_circuit_board", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> ELITE_CIRCUIT_BOARD = REGISTRATE
+            .item("multilayer_fiber_reinforced_printed_circuit_board", ComponentItem::new)
             .transform(nameAndTooltip("Multi-layer Fiber-Reinforced Printed Circuit Board",
                     "An Elite Circuit Board"))
             .register();
 
-    public static final ItemEntry<ComponentItem> WETWARE_CIRCUIT_BOARD = REGISTRATE.item("wetware_printed_circuit_board", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> WETWARE_CIRCUIT_BOARD = REGISTRATE
+            .item("wetware_printed_circuit_board", ComponentItem::new)
             .transform(nameAndTooltip("Wetware Printed Circuit Board", "The Board that keeps life"))
             .register();
 
@@ -1550,11 +1559,13 @@ public class GTItems {
                     "You have a feeling like it's watching you", "§4LuV-Tier Circuit"))
             .tag(CustomTags.LuV_CIRCUITS)
             .register();
-    public static final ItemEntry<ComponentItem> WETWARE_PROCESSOR_ASSEMBLY_ZPM = REGISTRATE.item("wetware_processor_assembly", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> WETWARE_PROCESSOR_ASSEMBLY_ZPM = REGISTRATE
+            .item("wetware_processor_assembly", ComponentItem::new)
             .transform(nameAndTooltip("Wetware Processor Assembly",
                     "Can run Minecraft", "§4ZPM-Tier Circuit"))
             .tag(CustomTags.ZPM_CIRCUITS).register();
-    public static final ItemEntry<ComponentItem> WETWARE_SUPER_COMPUTER_UV = REGISTRATE.item("wetware_processor_computer", ComponentItem::new)
+    public static final ItemEntry<ComponentItem> WETWARE_SUPER_COMPUTER_UV = REGISTRATE
+            .item("wetware_processor_computer", ComponentItem::new)
             .transform(nameAndTooltip("Wetware Processor Supercomputer",
                     "Ultimate fusion of Flesh and Machine", "§4UV-Tier Circuit"))
             .tag(CustomTags.UV_CIRCUITS)
@@ -1664,12 +1675,14 @@ public class GTItems {
                     new CoverPlaceBehavior(GTCovers.ITEM_FILTER)))
             .register();
 
-    public static final ItemEntry<ComponentItem> COVER_WIRELESS_TRANSMITTER = REGISTRATE.item("wireless_transmitter_cover", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> COVER_WIRELESS_TRANSMITTER = REGISTRATE
+            .item("wireless_transmitter_cover", ComponentItem::create)
             .lang("Wireless Transmitter Cover")
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.WIRELESS_TRANSMITTER)))
             .register();
 
-    public static final ItemEntry<ComponentItem> COVER_MACHINE_CONTROLLER = REGISTRATE.item("machine_controller_cover", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> COVER_MACHINE_CONTROLLER = REGISTRATE
+            .item("machine_controller_cover", ComponentItem::create)
             .transform(nameAndTooltip("Machine Controller Cover", "Turns Machines §fON/OFF§r as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.MACHINE_CONTROLLER)))
             .register();
@@ -1679,7 +1692,8 @@ public class GTItems {
                     "Gives out §fActivity Status§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ACTIVITY_DETECTOR)))
             .register();
-    public static final ItemEntry<ComponentItem> COVER_ACTIVITY_DETECTOR_ADVANCED = REGISTRATE.item("advanced_activity_detector_cover", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> COVER_ACTIVITY_DETECTOR_ADVANCED = REGISTRATE
+            .item("advanced_activity_detector_cover", ComponentItem::create)
             .transform(nameAndTooltip("Advanced Activity Detector Cover",
                     "Gives out §fMachine Progress§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ACTIVITY_DETECTOR_ADVANCED)))
@@ -1689,7 +1703,8 @@ public class GTItems {
                     "Gives out §fFluid Amount§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.FLUID_DETECTOR)))
             .register();
-    public static final ItemEntry<ComponentItem> COVER_FLUID_DETECTOR_ADVANCED = REGISTRATE.item("advanced_fluid_detector_cover", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> COVER_FLUID_DETECTOR_ADVANCED = REGISTRATE
+            .item("advanced_fluid_detector_cover", ComponentItem::create)
             .transform(nameAndTooltip("Advanced Fluid Detector Cover",
                     "Gives §fRS-Latch§r controlled §fFluid Storage Status§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.FLUID_DETECTOR_ADVANCED)))
@@ -1698,7 +1713,8 @@ public class GTItems {
             .transform(nameAndTooltip("Item Detector Cover", "Gives out §fItem Amount§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ITEM_DETECTOR)))
             .register();
-    public static final ItemEntry<ComponentItem> COVER_ITEM_DETECTOR_ADVANCED = REGISTRATE.item("advanced_item_detector_cover", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> COVER_ITEM_DETECTOR_ADVANCED = REGISTRATE
+            .item("advanced_item_detector_cover", ComponentItem::create)
             .transform(nameAndTooltip("Advanced Item Detector Cover",
                     "Gives §fRS-Latch§r controlled §fItem Storage Status§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ITEM_DETECTOR_ADVANCED)))
@@ -1708,12 +1724,14 @@ public class GTItems {
                     "Gives out §fEnergy Amount§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ENERGY_DETECTOR)))
             .register();
-    public static final ItemEntry<ComponentItem> COVER_ENERGY_DETECTOR_ADVANCED = REGISTRATE.item("advanced_energy_detector_cover", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> COVER_ENERGY_DETECTOR_ADVANCED = REGISTRATE
+            .item("advanced_energy_detector_cover", ComponentItem::create)
             .transform(nameAndTooltip("Advanced Energy Detector Cover",
                     "Gives §fRS-Latch§r controlled §fEnergy Status§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.ENERGY_DETECTOR_ADVANCED)))
             .register();
-    public static final ItemEntry<ComponentItem> COVER_MAINTENANCE_DETECTOR = REGISTRATE.item("maintenance_detector_cover", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> COVER_MAINTENANCE_DETECTOR = REGISTRATE
+            .item("maintenance_detector_cover", ComponentItem::create)
             .transform(nameAndTooltip("Maintenance Detector Cover",
                     "Gives out §fMaintenance Status§r as Redstone as §fCover§r."))
             .onRegister(attach(new CoverPlaceBehavior(GTCovers.MAINTENANCE_DETECTOR)))
