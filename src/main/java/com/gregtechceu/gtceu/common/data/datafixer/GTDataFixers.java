@@ -180,6 +180,8 @@ public class GTDataFixers {
                 createRenamer("gtceu:palladium_substation", "gtceu:palladium_substation_casing"));
         createBlockItemRenameFix(builder, v3_0, "Rename Assembly Control Casing",
                 createRenamer("gtceu:assembly_line_casing", "gtceu:assembly_control_casing"));
+        createBlockItemRenameFix(builder, v3_0, "Rename Grate",
+                createRenamer("gtceu:assembly_line_grating", "gtceu:grate"));
         createBlockItemRenameFix(builder, v3_0, "Rename Magnalium Turbine Casing",
                 createRenamer("gtceu:steel_turbine_casing", "gtceu:magnalium_turbine_casing"));
         createBlockItemRenameFix(builder, v3_0, "Rename Bricked Bronze Casing",

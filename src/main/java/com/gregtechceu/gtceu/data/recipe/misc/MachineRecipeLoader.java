@@ -944,12 +944,12 @@ public class MachineRecipeLoader {
                 .outputItems(CASING_EXTREME_ENGINE_INTAKE.asStack(ConfigHolder.INSTANCE.recipes.casingsPerCraft))
                 .duration(50).EUt(16).save(provider);
 
-        ASSEMBLER_RECIPES.recipeBuilder("assembly_line_grating")
+        ASSEMBLER_RECIPES.recipeBuilder("grate")
                 .inputItems(Items.IRON_BARS, 6)
                 .inputItems(frameGt, Steel)
                 .inputItems(ELECTRIC_MOTOR_MV)
                 .inputItems(rotor, Steel)
-                .outputItems(GTBlocks.CASING_ASSEMBLY_GRATE, ConfigHolder.INSTANCE.recipes.casingsPerCraft)
+                .outputItems(GTBlocks.CASING_GRATE, ConfigHolder.INSTANCE.recipes.casingsPerCraft)
                 .duration(800)
                 .EUt(VA[IV])
                 .save(provider);

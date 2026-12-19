@@ -281,8 +281,8 @@ public class GTBlocks {
     }
 
     // Assembly Line
-    public static final BlockEntry<Block> CASING_GRATE = createCasingBlock("assembly_line_grating",
-            GTCEu.id("block/casings/pipe/machine_casing_grate"), "Grate Machine Casing");
+    public static final BlockEntry<Block> CASING_GRATE = createCasingBlock("grate",
+            GTCEu.id("block/casings/pipe/machine_casing_grate"), "Grate");
     public static final BlockEntry<Block> CASING_ASSEMBLY_CONTROL = createCasingBlock("assembly_control_casing",
             GTCEu.id("block/casings/mechanic/machine_casing_assembly_control"), "Assembly Control Casing");
     public static final BlockEntry<GlassBlock> CASING_LAMINATED_GLASS = createGlassCasingBlock("laminated_glass",

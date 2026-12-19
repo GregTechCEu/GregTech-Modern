@@ -11,11 +11,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "gtceu:assembly_line_grating"
+          "name": "gtceu:grate"
         }
       ],
       "rolls": 1.0
     }
   ],
-  "random_sequence": "gtceu:blocks/assembly_line_grating"
+  "random_sequence": "gtceu:blocks/grate"
 }
