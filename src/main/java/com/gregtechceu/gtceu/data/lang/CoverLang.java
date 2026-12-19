@@ -9,7 +9,7 @@ public class CoverLang {
     }
 
     private static void generateCoverLang(GTLangProvider provider) {
-        provider.add("cover.gtceu.direction", "Direction: %s");
+        provider.add("gui.gtceu.cover.direction", "Direction: %s");
 
         // todo uses
         provider.add("cover.gtceu.filter.blacklist.disabled", "Whitelist");

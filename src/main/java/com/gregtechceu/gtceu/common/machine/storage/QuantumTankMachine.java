@@ -134,7 +134,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
 
     @Override
     public void setWorkingEnabled(boolean isWorkingAllowed) {
-        autoOutput.setAllowAutoOutputFluids(isWorkingAllowed);
+        autoOutput.setAutoOutputFluids(isWorkingAllowed);
     }
 
     //////////////////////////////////////

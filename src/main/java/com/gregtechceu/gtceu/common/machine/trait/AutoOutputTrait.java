@@ -190,7 +190,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         return allowFluidInputFromOutputSide;
     }
 
-    public void setAllowAutoOutputItems(boolean allow) {
+    public void setAutoOutputItems(boolean allow) {
         if (supportsAutoOutputItems()) {
             this.autoOutputItems = allow;
             syncDataHolder.markClientSyncFieldDirty("autoOutputItems");
@@ -198,7 +198,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         }
     }
 
-    public void setAllowAutoOutputFluids(boolean allow) {
+    public void setAutoOutputFluids(boolean allow) {
         if (supportsAutoOutputFluids()) {
             this.autoOutputFluids = allow;
             syncDataHolder.markClientSyncFieldDirty("autoOutputFluids");
@@ -206,22 +206,28 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
         }
     }
 
+    public boolean isValidFluidOutputDirection(@Nullable Direction direction) {
+        return fluidOutputDirectionValidator.test(direction) &&
+                (!getMachine().hasFrontFacing() || getMachine().getFrontFacing() != direction);
+    }
+
     public void setFluidOutputDirection(@Nullable Direction outputFacing) {
         if (supportsAutoOutputFluids()) {
-            if (!fluidOutputDirectionValidator.test(outputFacing) ||
-                    (getMachine().hasFrontFacing() && getMachine().getFrontFacing() == outputFacing))
-                return;
+            if (!isValidFluidOutputDirection(outputFacing)) return;
             this.fluidOutputDirection = outputFacing;
             syncDataHolder.markClientSyncFieldDirty("fluidOutputDirection");
             updateFluidOutputSubscription();
         }
     }
 
+    public boolean isValidItemOutputDirection(@Nullable Direction direction) {
+        return itemOutputDirectionValidator.test(direction) &&
+                (!getMachine().hasFrontFacing() || getMachine().getFrontFacing() != direction);
+    }
+
     public void setItemOutputDirection(@Nullable Direction outputFacing) {
         if (supportsAutoOutputItems()) {
-            if (!itemOutputDirectionValidator.test(outputFacing) ||
-                    (getMachine().hasFrontFacing() && getMachine().getFrontFacing() == outputFacing))
-                return;
+            if (!isValidItemOutputDirection(outputFacing)) return;
             this.itemOutputDirection = outputFacing;
             syncDataHolder.markClientSyncFieldDirty("itemOutputDirection");
             updateItemOutputSubscription();
@@ -311,9 +317,9 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
             if (!player.isShiftKeyDown()) {
                 if (!getMachine().hasFrontFacing() || side != getMachine().getFrontFacing()) {
                     var canSwitchItemOutputToSide = supportsAutoOutputItems() &&
-                            itemOutputDirectionValidator.test(side) && side != getItemOutputDirection();
+                            isValidItemOutputDirection(side) && side != getItemOutputDirection();
                     var canSwitchFluidOutputToSide = supportsAutoOutputFluids() &&
-                            fluidOutputDirectionValidator.test(side) && side != getFluidOutputDirection();
+                            isValidFluidOutputDirection(side) && side != getFluidOutputDirection();
                     if (canSwitchItemOutputToSide || canSwitchFluidOutputToSide)
                         return GTGuiTextures.TOOL_IO_FACING_ROTATION;
                 }
@@ -352,15 +358,13 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
 
         boolean hasChanged = false;
         if (type.isItem()) {
-            if ((!getMachine().hasFrontFacing() || gridSide != getMachine().getFrontFacing()) &&
-                    itemOutputDirectionValidator.test(gridSide)) {
+            if (isValidItemOutputDirection(gridSide)) {
                 setItemOutputDirection(gridSide);
                 hasChanged = true;
             }
         }
         if (type.isFluid()) {
-            if ((!getMachine().hasFrontFacing() || gridSide != getMachine().getFrontFacing()) &&
-                    fluidOutputDirectionValidator.test(gridSide)) {
+            if (isValidFluidOutputDirection(gridSide)) {
                 setFluidOutputDirection(gridSide);
                 hasChanged = true;
             }
@@ -394,11 +398,11 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
 
         } else {
             if (getItemOutputDirection() == gridSide) {
-                setAllowAutoOutputItems(!isAutoOutputItems());
+                setAutoOutputItems(!isAutoOutputItems());
                 hasChanged = true;
             }
             if (getFluidOutputDirection() == gridSide) {
-                setAllowAutoOutputFluids(!isAutoOutputFluids());
+                setAutoOutputFluids(!isAutoOutputFluids());
                 hasChanged = true;
             }
         }
