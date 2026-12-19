@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.MachineBuilder;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 import com.gregtechceu.gtceu.common.mui.GTSingleblockMachinePanels;
 import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -22,12 +23,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
-import static com.gregtechceu.gtceu.utils.FormattingUtil.toEnglishName;
 
 @Accessors(fluent = true, chain = true)
 public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
 
-    @Setter
     public transient int[] tiers = GTMachineUtils.ELECTRIC_TIERS;
     @Setter
     public transient TieredCreationFunction machine;
@@ -55,6 +54,11 @@ public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
         this.isGenerator = isGenerator;
     }
 
+    public KJSTieredMachineBuilder tiers(int... tiers) {
+        this.tiers = tiers;
+        return this;
+    }
+
     @Override
     public void registerAdditional(GTRegistryInfo.AdditionalObjects additionalObjects) {
         Preconditions.checkNotNull(tiers, "Tiers can't be null!");
@@ -78,7 +82,7 @@ public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
 
             var builder = new MachineBuilderJS<>(childId, internalBuilder);
 
-            builder.langValue("%s %s %s".formatted(VLVH[tier], toEnglishName(this.id.getPath()), VLVT[tier]))
+            builder.langValue("%s %s %s".formatted(VLVH[tier], FormattingUtil.toEnglishName(this.id.getPath()), VLVT[tier]))
                     .tier(tier);
 
             if (this.addDefaultModel) {
@@ -90,7 +94,7 @@ public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
             if (internalBuilder.recipeTypes().length != 0) {
                 if (tankScalingFunction != null && addDefaultTooltips) {
                     internalBuilder.tooltips(
-                            GTMachineUtils.workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64,
+                            GTMachineUtils.workableTiered(tier, GTValues.V[tier] * 64,
                                     Arrays.stream(internalBuilder.recipeTypes()).findFirst().orElseThrow(),
                                     tankScalingFunction.applyAsInt(tier), !isGenerator));
                 }

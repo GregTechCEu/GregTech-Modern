@@ -118,7 +118,7 @@ public class OreProcessingRecipeWidget extends ParentWidget<OreProcessingRecipeW
             itemStackGroup.child(RecipeViewerSlotWidget.create(ItemStack.class)
                     .recipeSlotRole(RecipeSlotRole.INPUT)
                     .pos(ITEM_INPUT_LOCATIONS.getInt(i), ITEM_INPUT_LOCATIONS.getInt(i + 1))
-                    .tooltipBuilder(recipeWrapper.getTooltip(i / 2))
+                    .tooltipDynamic(recipeWrapper.getTooltip(i / 2))
                     .value(itemInputs.get(i / 2))
                     .background(i == 0 ? GuiTextures.SLOT_ITEM : IDrawable.NONE));
         }

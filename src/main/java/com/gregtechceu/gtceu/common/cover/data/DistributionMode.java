@@ -1,6 +1,13 @@
 package com.gregtechceu.gtceu.common.cover.data;
 
-public enum DistributionMode {
+import com.gregtechceu.gtceu.api.mui.DescriptiveEnum;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+
+import lombok.Getter;
+
+public enum DistributionMode implements DescriptiveEnum {
 
     ROUND_ROBIN_GLOBAL("round_robin_global"),
     ROUND_ROBIN_PRIO("round_robin_prio"),
@@ -10,20 +17,19 @@ public enum DistributionMode {
     private static final float OFFSET = 1.0f / VALUES.length;
 
     public final String localeName;
+    @Getter
+    private final Component name;
+    @Getter
+    private final Component description;
 
     DistributionMode(String localeName) {
         this.localeName = localeName;
+        this.name = Component.translatable("cover.gtceu.conveyor.distribution_mode." + localeName);
+        this.description = Component.translatable("cover.gtceu.conveyor.distribution_mode." + localeName + ".description")
+                .withStyle(ChatFormatting.GRAY);
     }
 
-    public static String getTitle() {
-        return "cover.distribution.mode.title";
-    }
-
-    public String getTooltip() {
-        return "cover.distribution.mode." + localeName;
-    }
-
-    public String getDescription() {
-        return "cover.distribution.mode." + localeName + ".description";
+    public Component getTitle() {
+        return Component.translatable("cover.gtceu.conveyor.distribution_mode.title");
     }
 }
