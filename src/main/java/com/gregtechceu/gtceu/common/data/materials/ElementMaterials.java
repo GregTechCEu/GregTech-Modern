@@ -458,7 +458,7 @@ public class ElementMaterials {
                 .ingot().fluid()
                 .ore().oreByproducts(RareEarth)
                 .color(0x6c5863).secondaryColor(0x2c1919).iconSet(METALLIC)
-                .appendFlags(STD_METAL, GENERATE_ROD, GENERATE_BOLT_SCREW)
+                .appendFlags(EXT2_METAL)
                 .element(GTElements.Nd)
                 .rotorStats(100, 115, 2.0f, 512)
                 .blast(1297, GasTier.MID)

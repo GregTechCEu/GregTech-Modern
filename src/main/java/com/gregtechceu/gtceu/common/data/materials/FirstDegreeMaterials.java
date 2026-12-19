@@ -1174,7 +1174,7 @@ public class FirstDegreeMaterials {
         NeodymiumMagnetic = REGISTRATE.material("magnetic_neodymium", builder -> builder
                 .ingot()
                 .color(0x9a8b94).secondaryColor(0x2c2c2c).iconSet(MAGNETIC)
-                .flags(GENERATE_ROD, IS_MAGNETIC)
+                .flags(GENERATE_LONG_ROD, IS_MAGNETIC)
                 .components(Neodymium, 1)
                 .ingotSmeltInto(Neodymium)
                 .arcSmeltInto(Neodymium)
