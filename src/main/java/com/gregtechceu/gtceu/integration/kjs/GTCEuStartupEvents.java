@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.kjs;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.integration.kjs.events.*;
+import com.gregtechceu.gtceu.integration.kjs.events.modification.*;
 
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -32,8 +33,11 @@ public interface GTCEuStartupEvents {
     EventHandler CRAFTING_COMPONENTS = GROUP.startup("craftingComponents", () -> CraftingComponentsEventJS.class);
 
     EventHandler REGISTER_WOODS = GROUP.startup("registerWoods", () -> RegisterWoodsEventJS.class);
-    EventHandler MACHINE_MODIFICATION = GROUP.startup("machineModification", () -> ModifyMachineEventJS.class);
     EventHandler REGISTER_SPOILABLES = GROUP.startup("registerSpoilables", () -> RegisterSpoilablesEventJS.class);
+
+    EventHandler MACHINE_MODIFICATION = GROUP.startup("machineModification", () -> ModifyMachineEventJS.class);
+    EventHandler TAG_PREFIX_MODIFICATION = GROUP.startup("tagPrefixModification", () -> ModifyTagPrefixEventJS.class);
+    EventHandler RECIPE_TYPE_MODIFICATION = GROUP.startup("recipeTypeModification", () -> ModifyRecipeTypeEventJS.class);
 
     @SuppressWarnings("rawtypes")
     private static ResourceKey<? extends Registry<?>> toRegistryKeyAssumeGTNamespace(Object object) {

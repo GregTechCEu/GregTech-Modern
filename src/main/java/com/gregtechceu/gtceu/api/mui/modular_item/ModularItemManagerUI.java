@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.IPanelHandler;
@@ -73,7 +74,7 @@ public class ModularItemManagerUI implements IUIHolder<PlayerInventoryGuiData<?>
                 .horizontalCenter()
                 .coverChildren()
                 .padding(6)
-                .child(GTMuiWidgets.createTitleBar(null, "Modules", 250,
+                .child(GTMuiWidgets.createTitleBar(Component.translatable("gui.gtceu.modules"), 250,
                         GTGuiTextures.BACKGROUND))
                 .child(moduleList);
     }
@@ -101,13 +102,12 @@ public class ModularItemManagerUI implements IUIHolder<PlayerInventoryGuiData<?>
                         .margin(4)
                         .coverChildren()
                         .crossAxisAlignment(Alignment.CrossAxis.START)
-                        .childIf(moduleItem == null || moduleItem.isEmpty(),
+                        .childIf(moduleItem.isEmpty(),
                                 () -> new TextWidget<>(Text.dynamic(() -> module.getDisplayName(appliedModule)))
                                         .scale(0.75f)
                                         .horizontalCenter()
                                         .paddingBottom(2))
-                        .childIf(moduleItem != null && !moduleItem.isEmpty(), () -> {
-                            assert moduleItem != null;
+                        .childIf(!moduleItem.isEmpty(), () -> {
                             return Flow.row()
                                     .coverChildren()
                                     .padding(4)

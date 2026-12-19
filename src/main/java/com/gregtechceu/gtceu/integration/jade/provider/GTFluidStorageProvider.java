@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.misc.LockableFluidTank;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.storage.CreativeTankMachine;
 import com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine;
@@ -57,11 +58,15 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<CompoundT
     public @Nullable List<ViewGroup<CompoundTag>> getGroups(Accessor<?> accessor) {
         if (accessor.getTarget() instanceof QuantumTankMachine qtm) {
             FluidStack stored = qtm.getStored();
-            if (stored.isEmpty() && qtm instanceof CreativeTankMachine) return Collections.emptyList();
-            if (stored.isEmpty() && qtm.isLocked()) stored = qtm.getLockedFluid();
-            CompoundTag tag = FluidView.writeDefault(JadeForgeUtils.fromFluidStack(stored.copyWithAmount(1000)),
-                    qtm.getMaxAmount());
-            tag.putBoolean("special", true);
+            boolean empty = stored.isEmpty();
+            boolean creative = qtm instanceof CreativeTankMachine;
+            if (empty) {
+                if (creative) return Collections.emptyList();
+                if (qtm.isLocked()) stored = qtm.getLockedFluid();
+            }
+            CompoundTag tag = FluidView.writeDefault(JadeForgeUtils.fromFluidStack(stored), qtm.getMaxAmount());
+            if (creative) tag.putBoolean("creative", true);
+            if (empty) tag.putBoolean("zero", true);
             return List.of(new ViewGroup<>(List.of(tag)));
         } else if (GTCEu.Mods.isAE2Loaded() && accessor.getTarget() instanceof MEPatternBufferPartMachine buffer) {
             var tank = buffer.getShareTank();
@@ -104,22 +109,27 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<CompoundT
                 }
             }
             return list.isEmpty() ? Collections.emptyList() : List.of(new ViewGroup<>(list));
-        } else if (accessor.getTarget() instanceof FluidHatchPartMachine hatch) {
-            if (hatch.tank.getTanks() == 1 && hatch.tank.getFluidInTank(0).isEmpty() && hatch.tank.isLocked()) {
-                FluidStack stored = hatch.tank.getLockedFluid().getFluid();
-                CompoundTag tag = FluidView.writeDefault(JadeForgeUtils.fromFluidStack(stored.copyWithAmount(1000)),
-                        hatch.tank.getTankCapacity(0));
-                tag.putBoolean("special", true);
-                return List.of(new ViewGroup<>(List.of(tag)));
-            }
-        }
+        } else if (accessor.getTarget() instanceof FluidHatchPartMachine hatch &&
+                hatch.tank instanceof LockableFluidTank lockableFluidTank) {
+                    if (hatch.tank.getTanks() == 1 && hatch.tank.getFluidInTank(0).isEmpty() &&
+                            lockableFluidTank.isLocked()) {
+                        FluidStack stored = lockableFluidTank.getLockedFluid().getFluid();
+                        CompoundTag tag = FluidView.writeDefault(
+                                JadeForgeUtils.fromFluidStack(stored.copyWithAmount(1000)),
+                                hatch.tank.getTankCapacity(0));
+                        tag.putBoolean("zero", true);
+                        return List.of(new ViewGroup<>(List.of(tag)));
+                    }
+                }
 
         return FluidStorageProvider.Extension.INSTANCE.getGroups(accessor);
     }
 
     // FluidView#readDefault can't handle amount = 0
     private static FluidView readFluid(CompoundTag tag) {
-        if (!tag.contains("special")) return FluidView.readDefault(tag);
+        boolean creative = tag.contains("creative");
+        boolean zero = tag.contains("zero");
+        if (!zero && !creative) return FluidView.readDefault(tag);
 
         long capacity = tag.getLong("capacity");
         if (capacity <= 0) return null;
@@ -127,8 +137,11 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<CompoundT
         FluidView fluidView = FluidView.readDefault(tag);
         if (fluidView == null) return null;
 
-        fluidView.current = FluidTextHelper.getUnicodeMillibuckets(0, true);
-        fluidView.ratio = (float) (0d / (double) capacity);
+        if (zero) {
+            fluidView.current = FluidTextHelper.getUnicodeMillibuckets(0, true);
+            fluidView.ratio = (float) (0d / (double) capacity);
+        }
+        if (creative) fluidView.max = "∞";
 
         return fluidView;
     }
