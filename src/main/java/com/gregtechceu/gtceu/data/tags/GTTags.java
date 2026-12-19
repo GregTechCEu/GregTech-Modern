@@ -104,11 +104,16 @@ public class GTTags {
         public static final TagKey<Item> PISTONS = TagUtil.createItemTag("pistons");
 
         public static final TagKey<Item> PPE_ARMOR = TagUtil.createModItemTag("ppe_armor");
+        public static final TagKey<Item> FIRE_IMMUNE_WEARABLES = TagUtil.createModItemTag("fire_immune_wearables");
+        public static final TagKey<Item> FALL_IMMUNE_WEARABLES = TagUtil.createModItemTag("fall_immune_wearables");
 
         public static final TagKey<Item> CHEM_BATH_WASHABLE = TagUtil.createModItemTag("chemical_bath_washable");
         public static final TagKey<Item> SKIP_ITEM_DETECTOR = TagUtil.createModItemTag("skip_item_detector");
 
         public static final TagKey<Item> FLUID_CELLS = TagUtil.createModItemTag("fluid_cells");
+
+        public static final TagKey<Item> HIDDEN_FROM_RECIPE_VIEWERS = TagKey.create(Registries.ITEM,
+                ResourceLocation.fromNamespaceAndPath("c", "hidden_from_recipe_viewers"));
         // endregion misc
 
         // region common/mod compat tags
