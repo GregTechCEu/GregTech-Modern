@@ -79,7 +79,7 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -91,7 +91,7 @@ import static com.gregtechceu.gtceu.common.data.models.GTModels.overrideModel;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 import static com.gregtechceu.gtceu.utils.FormattingUtil.toEnglishName;
 
-@SuppressWarnings("unused")
+@SuppressWarnings({ "unused", "DataFlowIssue" })
 public class GTItems {
 
     //////////////////////////////////////
@@ -724,7 +724,7 @@ public class GTItems {
 
     private static ItemEntry<ComponentItem> registerElectricMotor(int tier) {
         var builder = REGISTRATE
-                .item("%s_electric_motor".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+                .item("%s_electric_motor".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Electric Motor".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
         if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_MOTORS);
@@ -760,7 +760,7 @@ public class GTItems {
 
     private static ItemEntry<ComponentItem> registerElectricPump(int tier) {
         var builder = REGISTRATE
-                .item("%s_electric_pump".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+                .item("%s_electric_pump".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Electric Pump".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)))
                 .onRegister(attach(new CoverPlaceBehavior(GTCovers.PUMPS[tier])))
@@ -801,7 +801,7 @@ public class GTItems {
 
     private static ItemEntry<ComponentItem> registerFluidRegulator(int tier) {
         var builder = REGISTRATE
-                .item("%s_fluid_regulator".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+                .item("%s_fluid_regulator".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Fluid Regulator".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new CoverPlaceBehavior(GTCovers.FLUID_REGULATORS[tier])))
                 .onRegister(attach(new TooltipBehavior(lines -> {
@@ -841,7 +841,7 @@ public class GTItems {
 
     private static ItemEntry<ComponentItem> registerConveyorModule(int tier) {
         var builder = REGISTRATE
-                .item("%s_conveyor_module".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+                .item("%s_conveyor_module".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Conveyor Module".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)))
                 .onRegister(attach(new CoverPlaceBehavior(GTCovers.CONVEYORS[tier])))
@@ -882,7 +882,7 @@ public class GTItems {
 
     private static ItemEntry<ComponentItem> registerElectricPiston(int tier) {
         var builder = REGISTRATE
-                .item("%s_electric_piston".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+                .item("%s_electric_piston".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Electric Piston".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
         if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_PISTONS);
@@ -917,7 +917,7 @@ public class GTItems {
             null;
 
     private static ItemEntry<ComponentItem> registerRobotArm(int tier) {
-        var builder = REGISTRATE.item("%s_robot_arm".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+        var builder = REGISTRATE.item("%s_robot_arm".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Robot Arm".formatted(GTValues.VN[tier]))
                 .onRegister(
                         attach(new CoverPlaceBehavior(GTCovers.ROBOT_ARMS[tier]), new TieredBehaviour(tier)))
@@ -956,7 +956,7 @@ public class GTItems {
 
     private static ItemEntry<ComponentItem> registerFieldGenerator(int tier) {
         var builder = REGISTRATE
-                .item("%s_field_generator".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+                .item("%s_field_generator".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Field Generator".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
         if (tier <= GTValues.UV) builder.tag(CustomTags.FIELD_GENERATORS);
@@ -986,7 +986,7 @@ public class GTItems {
     public static ItemEntry<ComponentItem> EMITTER_OpV = GTCEuAPI.isHighTier() ? registerEmitter(GTValues.OpV) : null;
 
     private static ItemEntry<ComponentItem> registerEmitter(int tier) {
-        var builder = REGISTRATE.item("%s_emitter".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+        var builder = REGISTRATE.item("%s_emitter".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Emitter".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
         if (tier <= GTValues.UV) builder.tag(CustomTags.EMITTERS);
@@ -1014,7 +1014,7 @@ public class GTItems {
     public static ItemEntry<ComponentItem> SENSOR_OpV = GTCEuAPI.isHighTier() ? registerSensor(GTValues.OpV) : null;
 
     private static ItemEntry<ComponentItem> registerSensor(int tier) {
-        var builder = REGISTRATE.item("%s_sensor".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
+        var builder = REGISTRATE.item("%s_sensor".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Sensor".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
         if (tier <= GTValues.UV) builder.tag(CustomTags.SENSORS);
@@ -1643,12 +1643,6 @@ public class GTItems {
             }))).onRegister(attach(new CoverPlaceBehavior(GTCovers.SOLAR_PANEL[8])))
             .register();
 
-    // Plugin
-    public static ItemEntry<Item> PLUGIN_TEXT;
-    public static ItemEntry<Item> PLUGIN_ONLINE_PIC;
-    public static ItemEntry<Item> PLUGIN_FAKE_GUI;
-    public static ItemEntry<Item> PLUGIN_ADVANCED_MONITOR;
-
     public static ItemEntry<ComponentItem> PROGRAMMED_CIRCUIT = REGISTRATE
             .item("programmed_circuit", ComponentItem::new)
             .lang("Programmed Circuit")
@@ -1798,8 +1792,6 @@ public class GTItems {
             .onRegister(attach(ElectricStats.createElectricItem(1_600_000L, GTValues.HV), new ItemMagnetBehavior(32)))
             .register();
 
-    public static ItemEntry<Item> WIRELESS;
-    public static ItemEntry<Item> CAMERA;
     public static ItemEntry<ComponentItem> TERMINAL = REGISTRATE.item("terminal", ComponentItem::new)
             .lang("Terminal")
             .properties(p -> p.stacksTo(1))
@@ -1900,8 +1892,6 @@ public class GTItems {
                             new MaterialStack(GTMaterials.SamariumMagnetic, GTValues.M / 2))))
             .register();
 
-    public static ItemEntry<Item> CLIPBOARD;
-
     public static ItemEntry<ArmorComponentItem> NIGHTVISION_GOGGLES = REGISTRATE
             .item("nightvision_goggles",
                     (p) -> new ArmorComponentItem(GTArmorMaterials.GOGGLES, ArmorItem.Type.HELMET, p)
@@ -1974,7 +1964,7 @@ public class GTItems {
             .lang("Nano-Fiber Suit Boots")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .transform(addArmorClientExtensions())
-            .tag(ItemTags.FOOT_ARMOR)
+            .tag(ItemTags.FOOT_ARMOR, CustomTags.FALL_IMMUNE_WEARABLES)
             .onRegister(attach(new ModularItemComponent(4, GTValues.EV)))
             .register();
     public static ItemEntry<NanoMuscleArmorItem> NANO_HELMET = REGISTRATE
@@ -2061,8 +2051,7 @@ public class GTItems {
             .properties(p -> p.rarity(Rarity.RARE))
             .transform(addArmorClientExtensions())
             .tag(ItemTags.CHEST_ARMOR)
-            .tag(ItemTags.FREEZE_IMMUNE_WEARABLES)
-            .tag(CustomTags.PPE_ARMOR)
+            .tag(ItemTags.FREEZE_IMMUNE_WEARABLES, CustomTags.FIRE_IMMUNE_WEARABLES, CustomTags.PPE_ARMOR)
             .onRegister(attach(new ModularItemComponent(8, GTValues.MAX)))
             .register();
     public static ItemEntry<QuarkTechArmorItem> QUANTUM_LEGGINGS = REGISTRATE
@@ -2082,7 +2071,7 @@ public class GTItems {
             .properties(p -> p.rarity(Rarity.RARE))
             .transform(addArmorClientExtensions())
             .tag(ItemTags.FOOT_ARMOR)
-            .tag(CustomTags.PPE_ARMOR)
+            .tag(CustomTags.PPE_ARMOR, CustomTags.FALL_IMMUNE_WEARABLES)
             .onRegister(attach(new ModularItemComponent(8, GTValues.MAX)))
             .register();
     public static ItemEntry<QuarkTechArmorItem> QUANTUM_HELMET = REGISTRATE
@@ -2154,12 +2143,12 @@ public class GTItems {
             .onRegister(attach(new GuiModuleBehaviour()))
             .register();
 
-    public static ItemEntry<Item> SPOILABLE_1;
-    public static ItemEntry<Item> SPOILABLE_2;
-    public static ItemEntry<Item> SPOILABLE_3;
-    public static ItemEntry<Item> SPOILABLE_4;
-    public static ItemEntry<Item> SPOILABLE_5;
-    public static ItemEntry<Item> ENTITY_SPOILABLE;
+    public static @Nullable ItemEntry<Item> SPOILABLE_1;
+    public static @Nullable ItemEntry<Item> SPOILABLE_2;
+    public static @Nullable ItemEntry<Item> SPOILABLE_3;
+    public static @Nullable ItemEntry<Item> SPOILABLE_4;
+    public static @Nullable ItemEntry<Item> SPOILABLE_5;
+    public static @Nullable ItemEntry<Item> ENTITY_SPOILABLE;
 
     static {
         if (GTCEu.isDev()) {
@@ -2196,19 +2185,15 @@ public class GTItems {
                     .build())))
             .register();
 
-    public static void init() {
-        // GTMaterialItems.generateMaterialItems();
-        // GTMaterialItems.generateTools();
-        // GTMaterialItems.generateArmors();
-    }
+    public static void init() {}
 
     public static <T extends ItemLike> NonNullConsumer<T> materialInfo(Supplier<ItemMaterialInfo> materialInfo) {
         return item -> ItemMaterialData.registerMaterialInfo(item, materialInfo.get());
     }
 
     public static <P, T extends Item,
-            S2 extends ItemBuilder<T, P>> NonNullFunction<S2, S2> unificationItem(@NotNull TagPrefix tagPrefix,
-                                                                                  @NotNull Material mat) {
+            S2 extends ItemBuilder<T, P>> NonNullFunction<S2, S2> unificationItem(TagPrefix tagPrefix,
+                                                                                  Material mat) {
         return builder -> {
             builder.onRegister(item -> {
                 Supplier<ItemLike> supplier = GTMemoizer.memoize(() -> item);

@@ -58,6 +58,7 @@ public class GTBedrockOreEmiCategory extends EmiRecipeCategory {
             super(Objects.requireNonNull(bedrockOre.getKey()).location().withPrefix("/bedrock_ore_diagram/"),
                     () -> new OreVeinRecipeWidget(bedrockOre.value()));
             this.bedrockOre = bedrockOre;
+            calculateSize();
         }
 
         @Override
