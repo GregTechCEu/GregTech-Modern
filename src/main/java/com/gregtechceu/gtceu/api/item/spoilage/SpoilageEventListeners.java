@@ -38,7 +38,6 @@ public class SpoilageEventListeners {
         Player player = event.getEntity();
         List<Component> tooltips = event.getToolTip();
         TooltipFlag flag = event.getFlags();
-        if (!SpoilUtils.spoilageEnabled()) return;
 
         ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(stack);
         if (spoilable instanceof IAddInformation withTooltip) {
@@ -50,13 +49,11 @@ public class SpoilageEventListeners {
     public static void levelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.START) return;
         if (!(event.level instanceof ServerLevel level)) return;
-        if (!SpoilUtils.spoilageEnabled()) return;
 
         BlockEntitySpoilTicker.get(level).tick();
 
-        if (level.getGameTime() % BlockEntitySpoilTicker.UPDATE_FREQUENCY != 0) return;
-
         for (Entity entity : level.getAllEntities()) {
+            if (entity.tickCount % BlockEntitySpoilTicker.UPDATE_FREQUENCY != 0) continue;
             // process spoilage updates for all loaded entities
             SpoilUtils.updateEntity(entity);
         }
@@ -73,7 +70,6 @@ public class SpoilageEventListeners {
             return;
         }
         if (!(chunk.getLevel() instanceof ServerLevel level)) return;
-        if (!SpoilUtils.spoilageEnabled()) return;
 
         BlockEntitySpoilTicker.get(level).chunkLoaded(chunk);
     }
@@ -82,7 +78,6 @@ public class SpoilageEventListeners {
     public static void chunkUnloaded(ChunkEvent.Unload event) {
         if (!(event.getChunk() instanceof LevelChunk chunk)) return;
         if (!(chunk.getLevel() instanceof ServerLevel level)) return;
-        if (!SpoilUtils.spoilageEnabled()) return;
 
         BlockEntitySpoilTicker.get(level).chunkUnloaded(chunk);
     }

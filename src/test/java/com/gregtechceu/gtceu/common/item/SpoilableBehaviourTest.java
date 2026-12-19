@@ -218,7 +218,7 @@ public class SpoilableBehaviourTest {
         helper.startSequence()
                 .thenExecute(() -> crate.inventory.insertItem(0,
                         GTItems.ENTITY_SPOILABLE.get().getDefaultInstance().copyWithCount(2), false))
-                .thenIdle(20)
+                .thenIdle(40)
                 .thenExecute(() -> {
                     TestUtils.assertEqual(helper, crate.inventory.getStackInSlot(0),
                             Items.DRAGON_EGG.getDefaultInstance().copyWithCount(6));
@@ -291,7 +291,7 @@ public class SpoilableBehaviourTest {
         SpoilUtils.update(item.getItem(), SpoilContext.EMPTY);
 
         helper.startSequence()
-                .thenIdle(12)
+                .thenIdle(22)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         item.getItem(),
                         GTItems.SPOILABLE_5.get().getDefaultInstance()), "item didn't spoil when dropped"))
