@@ -214,6 +214,6 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
             entry.getValue().forEach(v -> newPrefix.setIgnored(entry.getKey(), v));
         }
 
-        return newPrefix;
+        return value = newPrefix;
     }
 }

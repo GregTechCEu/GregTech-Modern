@@ -13,6 +13,6 @@ public class MaterialIconTypeBuilderJS extends BuilderBase<MaterialIconType> {
 
     @Override
     public MaterialIconType register() {
-        return new MaterialIconType(this.id.getPath());
+        return value = new MaterialIconType(this.id.getPath());
     }
 }
