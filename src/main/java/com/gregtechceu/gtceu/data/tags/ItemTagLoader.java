@@ -20,7 +20,7 @@ public class ItemTagLoader {
     @SuppressWarnings("unchecked")
     public static void init(RegistrateItemTagsProvider provider) {
         provider.addTag(GTTags.Items.DOUGHS).addTag(GTTags.Items.DOUGHS_WHEAT);
-        provider.addTag(GTTags.Items.GRAINS_WHEAT).addOptional(ChemicalHelper.getItemOrThrow(dust, Wheat));
+        provider.addTag(GTTags.Items.GRAINS_WHEAT).add(ChemicalHelper.getItemOrThrow(dust, Wheat));
         provider.addTag(GTTags.Items.GRAINS).addTag(GTTags.Items.GRAINS_WHEAT);
 
         provider.copy(GTTags.Blocks.CONCRETES, GTTags.Items.CONCRETES);
@@ -38,7 +38,7 @@ public class ItemTagLoader {
 
         // the coral plants (the V-shaped pointy ones)
         provider.addTag(GTTags.Items.CORAL_PLANTS_ALIVE)
-                        .add(Items.BRAIN_CORAL, Items.BUBBLE_CORAL, Items.FIRE_CORAL, Items.TUBE_CORAL, Items.HORN_CORAL);
+                .add(Items.BRAIN_CORAL, Items.BUBBLE_CORAL, Items.FIRE_CORAL, Items.TUBE_CORAL, Items.HORN_CORAL);
         provider.addTag(GTTags.Items.CORAL_PLANTS_DEAD)
                 .add(Items.DEAD_BRAIN_CORAL, Items.DEAD_BUBBLE_CORAL, Items.DEAD_FIRE_CORAL, Items.DEAD_TUBE_CORAL, Items.DEAD_HORN_CORAL);
         provider.addTag(GTTags.Items.CORAL_PLANTS)
@@ -66,33 +66,33 @@ public class ItemTagLoader {
                 .addTag(GTTags.Items.CORALS_DEAD);
         // spotless:on
 
-        provider.addTag(GTTags.Items.LENSES).addTags(GTTags.Items.LENSES_BY_COLOR.values())
+        provider.addTag(GTTags.Items.LENSES).addTags(GTTags.Items.LENSES_BY_COLOR.values().toArray(TagKey[]::new))
                 .addTag(GTTags.Items.LENSES_GLASS);
 
         provider.addTag(GTTags.Items.LENSES_WHITE)
-                .addOptional(ChemicalHelper.getItemOrThrow(lens, Glass))
-                .addOptional(ChemicalHelper.getItemOrThrow(lens, NetherStar));
+                .add(ChemicalHelper.getItemOrThrow(lens, Glass))
+                .add(ChemicalHelper.getItemOrThrow(lens, NetherStar));
         provider.addTag(GTTags.Items.LENSES_LIGHT_BLUE)
-                .addOptional(ChemicalHelper.getItemOrThrow(lens, Diamond));
+                .add(ChemicalHelper.getItemOrThrow(lens, Diamond));
         provider.addTag(GTTags.Items.LENSES_RED)
-                .addOptional(ChemicalHelper.getItemOrThrow(lens, Ruby));
+                .add(ChemicalHelper.getItemOrThrow(lens, Ruby));
         provider.addTag(GTTags.Items.LENSES_GREEN)
-                .addOptional(ChemicalHelper.getItemOrThrow(lens, Emerald));
+                .add(ChemicalHelper.getItemOrThrow(lens, Emerald));
         provider.addTag(GTTags.Items.LENSES_BLUE)
-                .addOptional(ChemicalHelper.getItemOrThrow(lens, Sapphire));
+                .add(ChemicalHelper.getItemOrThrow(lens, Sapphire));
         provider.addTag(GTTags.Items.LENSES_PURPLE)
-                .addOptional(ChemicalHelper.getItemOrThrow(lens, Amethyst));
+                .add(ChemicalHelper.getItemOrThrow(lens, Amethyst));
 
         provider.addTag(GTTags.Items.PISTONS).add(Items.PISTON, Items.STICKY_PISTON);
 
         // add treated wood stick to vanilla sticks tag
         provider.addTag(Tags.Items.RODS_WOODEN)
-                .addOptional(ChemicalHelper.getItemOrThrow(rod, TreatedWood));
+                .add(ChemicalHelper.getItemOrThrow(rod, TreatedWood));
 
         // add treated and untreated wood plates to vanilla planks tag
         provider.addTag(ItemTags.PLANKS)
-                .addOptional(ChemicalHelper.getItemOrThrow(plate, TreatedWood))
-                .addOptional(ChemicalHelper.getItemOrThrow(plate, Wood));
+                .add(ChemicalHelper.getItemOrThrow(plate, TreatedWood))
+                .add(ChemicalHelper.getItemOrThrow(plate, Wood));
 
         // add (likely empty) tags for the high tier circuits so we can add them to the `gtceu:circuits` tag easily
         provider.addTag(GTTags.Items.CIRCUITS_UEV);
@@ -106,67 +106,67 @@ public class ItemTagLoader {
 
         // Add highTierContent items as optional entries so it doesn't error
         provider.addTag(GTTags.Items.ELECTRIC_MOTORS)
-                .addOptional(GTItems.ELECTRIC_MOTOR_UHV)
-                .addOptional(GTItems.ELECTRIC_MOTOR_UEV)
-                .addOptional(GTItems.ELECTRIC_MOTOR_UIV)
-                .addOptional(GTItems.ELECTRIC_MOTOR_UXV)
-                .addOptional(GTItems.ELECTRIC_MOTOR_OpV);
+                .addOptional(GTItems.ELECTRIC_MOTOR_UHV.getId())
+                .addOptional(GTItems.ELECTRIC_MOTOR_UEV.getId())
+                .addOptional(GTItems.ELECTRIC_MOTOR_UIV.getId())
+                .addOptional(GTItems.ELECTRIC_MOTOR_UXV.getId())
+                .addOptional(GTItems.ELECTRIC_MOTOR_OpV.getId());
 
         provider.addTag(GTTags.Items.ELECTRIC_PUMPS)
-                .addOptional(GTItems.ELECTRIC_PUMP_UHV)
-                .addOptional(GTItems.ELECTRIC_PUMP_UEV)
-                .addOptional(GTItems.ELECTRIC_PUMP_UIV)
-                .addOptional(GTItems.ELECTRIC_PUMP_UXV)
-                .addOptional(GTItems.ELECTRIC_PUMP_OpV);
+                .addOptional(GTItems.ELECTRIC_PUMP_UHV.getId())
+                .addOptional(GTItems.ELECTRIC_PUMP_UEV.getId())
+                .addOptional(GTItems.ELECTRIC_PUMP_UIV.getId())
+                .addOptional(GTItems.ELECTRIC_PUMP_UXV.getId())
+                .addOptional(GTItems.ELECTRIC_PUMP_OpV.getId());
 
         provider.addTag(GTTags.Items.FLUID_REGULATORS)
-                .addOptional(GTItems.FLUID_REGULATOR_UHV)
-                .addOptional(GTItems.FLUID_REGULATOR_UEV)
-                .addOptional(GTItems.FLUID_REGULATOR_UIV)
-                .addOptional(GTItems.FLUID_REGULATOR_UXV)
-                .addOptional(GTItems.FLUID_REGULATOR_OpV);
+                .addOptional(GTItems.FLUID_REGULATOR_UHV.getId())
+                .addOptional(GTItems.FLUID_REGULATOR_UEV.getId())
+                .addOptional(GTItems.FLUID_REGULATOR_UIV.getId())
+                .addOptional(GTItems.FLUID_REGULATOR_UXV.getId())
+                .addOptional(GTItems.FLUID_REGULATOR_OpV.getId());
 
         provider.addTag(GTTags.Items.CONVEYOR_MODULES)
-                .addOptional(GTItems.CONVEYOR_MODULE_UHV)
-                .addOptional(GTItems.CONVEYOR_MODULE_UEV)
-                .addOptional(GTItems.CONVEYOR_MODULE_UIV)
-                .addOptional(GTItems.CONVEYOR_MODULE_UXV)
-                .addOptional(GTItems.CONVEYOR_MODULE_OpV);
+                .addOptional(GTItems.CONVEYOR_MODULE_UHV.getId())
+                .addOptional(GTItems.CONVEYOR_MODULE_UEV.getId())
+                .addOptional(GTItems.CONVEYOR_MODULE_UIV.getId())
+                .addOptional(GTItems.CONVEYOR_MODULE_UXV.getId())
+                .addOptional(GTItems.CONVEYOR_MODULE_OpV.getId());
 
         provider.addTag(GTTags.Items.ELECTRIC_PISTONS)
-                .addOptional(GTItems.ELECTRIC_PISTON_UHV)
-                .addOptional(GTItems.ELECTRIC_PISTON_UEV)
-                .addOptional(GTItems.ELECTRIC_PISTON_UIV)
-                .addOptional(GTItems.ELECTRIC_PISTON_UXV)
-                .addOptional(GTItems.ELECTRIC_PISTON_OpV);
+                .addOptional(GTItems.ELECTRIC_PISTON_UHV.getId())
+                .addOptional(GTItems.ELECTRIC_PISTON_UEV.getId())
+                .addOptional(GTItems.ELECTRIC_PISTON_UIV.getId())
+                .addOptional(GTItems.ELECTRIC_PISTON_UXV.getId())
+                .addOptional(GTItems.ELECTRIC_PISTON_OpV.getId());
 
         provider.addTag(GTTags.Items.ROBOT_ARMS)
-                .addOptional(GTItems.ROBOT_ARM_UHV)
-                .addOptional(GTItems.ROBOT_ARM_UEV)
-                .addOptional(GTItems.ROBOT_ARM_UIV)
-                .addOptional(GTItems.ROBOT_ARM_UXV)
-                .addOptional(GTItems.ROBOT_ARM_OpV);
+                .addOptional(GTItems.ROBOT_ARM_UHV.getId())
+                .addOptional(GTItems.ROBOT_ARM_UEV.getId())
+                .addOptional(GTItems.ROBOT_ARM_UIV.getId())
+                .addOptional(GTItems.ROBOT_ARM_UXV.getId())
+                .addOptional(GTItems.ROBOT_ARM_OpV.getId());
 
         provider.addTag(GTTags.Items.FIELD_GENERATORS)
-                .addOptional(GTItems.FIELD_GENERATOR_UHV)
-                .addOptional(GTItems.FIELD_GENERATOR_UEV)
-                .addOptional(GTItems.FIELD_GENERATOR_UIV)
-                .addOptional(GTItems.FIELD_GENERATOR_UXV)
-                .addOptional(GTItems.FIELD_GENERATOR_OpV);
+                .addOptional(GTItems.FIELD_GENERATOR_UHV.getId())
+                .addOptional(GTItems.FIELD_GENERATOR_UEV.getId())
+                .addOptional(GTItems.FIELD_GENERATOR_UIV.getId())
+                .addOptional(GTItems.FIELD_GENERATOR_UXV.getId())
+                .addOptional(GTItems.FIELD_GENERATOR_OpV.getId());
 
         provider.addTag(GTTags.Items.EMITTERS)
-                .addOptional(GTItems.EMITTER_UHV)
-                .addOptional(GTItems.EMITTER_UEV)
-                .addOptional(GTItems.EMITTER_UIV)
-                .addOptional(GTItems.EMITTER_UXV)
-                .addOptional(GTItems.EMITTER_OpV);
+                .addOptional(GTItems.EMITTER_UHV.getId())
+                .addOptional(GTItems.EMITTER_UEV.getId())
+                .addOptional(GTItems.EMITTER_UIV.getId())
+                .addOptional(GTItems.EMITTER_UXV.getId())
+                .addOptional(GTItems.EMITTER_OpV.getId());
 
         provider.addTag(GTTags.Items.SENSORS)
-                .addOptional(GTItems.SENSOR_UHV)
-                .addOptional(GTItems.SENSOR_UEV)
-                .addOptional(GTItems.SENSOR_UIV)
-                .addOptional(GTItems.SENSOR_UXV)
-                .addOptional(GTItems.SENSOR_OpV);
+                .addOptional(GTItems.SENSOR_UHV.getId())
+                .addOptional(GTItems.SENSOR_UEV.getId())
+                .addOptional(GTItems.SENSOR_UIV.getId())
+                .addOptional(GTItems.SENSOR_UXV.getId())
+                .addOptional(GTItems.SENSOR_OpV.getId());
 
         provider.addTag(GTTags.Items.TOOLS_IGNITER)
                 .addTag(ItemTags.CREEPER_IGNITERS);
@@ -203,8 +203,8 @@ public class ItemTagLoader {
 
         // Add sodalite and lazurite as enchanting fuels
         provider.addTag(Tags.Items.ENCHANTING_FUELS)
-                .addOptional(ChemicalHelper.getItemOrThrow(gem, Lazurite))
-                .addOptional(ChemicalHelper.getItemOrThrow(gem, Sodalite));
+                .add(ChemicalHelper.getItemOrThrow(gem, Lazurite))
+                .add(ChemicalHelper.getItemOrThrow(gem, Sodalite));
 
         // Curios
         provider.addTag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("curios", "gtceu_magnet")))
