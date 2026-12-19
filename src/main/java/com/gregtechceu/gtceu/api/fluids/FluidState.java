@@ -1,6 +1,6 @@
 package com.gregtechceu.gtceu.api.fluids;
 
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.data.tags.GTTags;
 
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
@@ -11,9 +11,9 @@ import org.jetbrains.annotations.NotNull;
 
 public enum FluidState {
 
-    LIQUID("material.gtceu.fluid_state.liquid", CustomTags.LIQUID_FLUIDS),
+    LIQUID("material.gtceu.fluid_state.liquid", GTTags.Fluids.LIQUID),
     GAS("material.gtceu.fluid_state.gas", Tags.Fluids.GASEOUS),
-    PLASMA("material.gtceu.fluid_state.plasma", CustomTags.PLASMA_FLUIDS),
+    PLASMA("material.gtceu.fluid_state.plasma", GTTags.Fluids.PLASMATIC),
     ;
 
     @Getter

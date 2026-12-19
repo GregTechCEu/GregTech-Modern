@@ -57,7 +57,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.loader.BedrockFluidLoader;
 import com.gregtechceu.gtceu.data.loader.BedrockOreLoader;
 import com.gregtechceu.gtceu.data.loader.GTOreLoader;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.data.tags.GTTags;
 import com.gregtechceu.gtceu.integration.map.ClientCacheManager;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
@@ -341,7 +341,7 @@ public class CommonEventListener {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onEntityLivingFallEvent(LivingFallEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.getItemBySlot(EquipmentSlot.FEET).is(CustomTags.FALL_IMMUNE_WEARABLES)) {
+        if (entity.getItemBySlot(EquipmentSlot.FEET).is(GTTags.Items.FALL_IMMUNE_WEARABLES)) {
             entity.fallDistance = 0;
             event.setCanceled(true);
             return;
@@ -368,7 +368,7 @@ public class CommonEventListener {
     public static void onLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
 
-        if (entity.getItemBySlot(EquipmentSlot.CHEST).is(CustomTags.FIRE_IMMUNE_WEARABLES)) {
+        if (entity.getItemBySlot(EquipmentSlot.CHEST).is(GTTags.Items.FIRE_IMMUNE_WEARABLES)) {
             entity.clearFire();
         }
 
@@ -408,11 +408,11 @@ public class CommonEventListener {
                 speedBoost = 0.0f;
             } else {
                 var state = player.level().getBlockState(player.getOnPos());
-                if (state.is(CustomTags.VERY_FAST_WALKABLE_BLOCKS)) {
+                if (state.is(GTTags.Blocks.VERY_FAST_WALKABLE_BLOCKS)) {
                     speedBoost = 0.6f; // value that is added to the base MC speed
-                } else if (state.is(CustomTags.FAST_WALKABLE_BLOCKS)) {
+                } else if (state.is(GTTags.Blocks.FAST_WALKABLE_BLOCKS)) {
                     speedBoost = 0.25f; // slower to walk on studs
-                } else if (state.is(CustomTags.SLOW_WALKABLE_BLOCKS)) {
+                } else if (state.is(GTTags.Blocks.SLOW_WALKABLE_BLOCKS)) {
                     speedBoost = -0.20f; // slower on frames
                 }
             }
@@ -444,11 +444,11 @@ public class CommonEventListener {
         if (IModularItem.isSameItemSameModules(old, current)) return;
 
         if (entity instanceof Player player) {
-            if (!event.getFrom().isEmpty() && event.getFrom().getItem() instanceof ArmorComponentItem armor &&
+            if (!old.isEmpty() && old.getItem() instanceof ArmorComponentItem armor &&
                     armor.getArmorLogic() != null) {
                 armor.getArmorLogic().onUnequip(player);
             }
-            if (!event.getTo().isEmpty() && event.getTo().getItem() instanceof ArmorComponentItem armor &&
+            if (!current.isEmpty() && current.getItem() instanceof ArmorComponentItem armor &&
                     armor.getArmorLogic() != null) {
                 armor.getArmorLogic().onEquip(player);
             }
@@ -529,7 +529,7 @@ public class CommonEventListener {
         final DamageSource source = event.getSource();
         // GT heat also has the fire tag; hot ingots use a separate insulation multiplier.
         if (source.is(DamageTypeTags.IS_FIRE) && !source.is(GTDamageTypes.HEAT.key) &&
-                entity.getItemBySlot(EquipmentSlot.CHEST).is(CustomTags.FIRE_IMMUNE_WEARABLES)) {
+                entity.getItemBySlot(EquipmentSlot.CHEST).is(GTTags.Items.FIRE_IMMUNE_WEARABLES)) {
             entity.clearFire();
             event.setCanceled(true);
             return;

@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.core.IBreathingEntity;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.data.tags.GTTags;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -35,7 +35,7 @@ public abstract class EntityMixin implements IBreathingEntity {
     private boolean gtceu$changeFireImmune(boolean original) {
         Entity entity = (Entity) (Object) this;
         return original || (entity instanceof LivingEntity living &&
-                living.getItemBySlot(EquipmentSlot.CHEST).is(CustomTags.FIRE_IMMUNE_WEARABLES));
+                living.getItemBySlot(EquipmentSlot.CHEST).is(GTTags.Items.FIRE_IMMUNE_WEARABLES));
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
