@@ -673,6 +673,12 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     @SuppressWarnings({ "NullableProblems", "unchecked" })
     protected @NonNull DEFINITION createEntry() {
+        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
+        ModLoader.postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.machineModification(event);
+        }
+
         properties.recipeTypes(unresolvedRecipeTypes);
         createAdditionalObjects();
         return (DEFINITION) new MachineDefinition(getOwner().makeResourceLocation(getName()), properties);
@@ -684,12 +690,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
      */
     @HideFromJS
     public MachineEntry<DEFINITION> register() {
-        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
-        ModLoader.postEvent(event);
-        if (GTCEu.Mods.isKubeJSLoaded()) {
-            GTKubeJSEventHooks.machineModification(event);
-        }
-
         return (MachineEntry<DEFINITION>) super.register();
     }
 
