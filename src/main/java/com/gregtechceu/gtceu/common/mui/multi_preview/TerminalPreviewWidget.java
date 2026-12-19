@@ -214,8 +214,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                         .name("selected_block")
                                         .background(GTGuiTextures.BACKGROUND)
                                         .heightRel(1)
-                                        .coverChildrenWidth()
-                                        .setEnabledIf(w -> !Objects.equals(selectionInfo, SelectionInfo.empty()))
+                                        .coverChildrenWidth(24)
                                         .clientOnlyHandler(this.selectedBlockHandler))
                                 .child(new ParentWidget<>()
                                         .coverChildren()
@@ -346,7 +345,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 .size(18)
                                 .tooltip(r -> r.add(basePredicate.getTypeName()))
                                 .overlay(new ItemDrawable(
-                                        candidates.get(0).getItemStackForm()))
+                                        candidates.get(0).getItemStackForm()).asIcon().size(16))
                                 .requiresClick()
                                 .openRightDown()
                                 .menuList(l1 -> l1
@@ -356,26 +355,26 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                         .children(candidates, blockInfo -> {
                                             Component stackName = blockInfo
                                                     .getItemStackForm().getHoverName();
-                                            return new ToggleButton()
-                                                    .value(new BoolValue.Dynamic(
-                                                            () -> false,
-                                                            (b) -> setUserDefinedBlockInfo(
-                                                                    this.selectionInfo.pos(),
-                                                                    blockInfo)))
-                                                    .size(16)
+                                            return new ButtonWidget<>()
+                                                    .size(18)
+                                                    .onMousePressed((c, i) -> {
+                                                        setUserDefinedBlockInfo(this.selectionInfo.pos(), blockInfo);
+                                                        return true;
+                                                    })
                                                     .tooltip(r -> r.add(stackName))
                                                     .overlay(new ItemDrawable(
-                                                            blockInfo.getItemStackForm()));
+                                                            blockInfo.getItemStackForm()).asIcon().size(16));
                                         }));
                     } else {
-                        return new ToggleButton()
-                                .value(new BoolValue.Dynamic(() -> false,
-                                        (b) -> setUserDefinedBlockInfo(this.selectionInfo.pos(),
-                                                candidates.get(0))))
+                        return new ButtonWidget<>()
+                                .onMousePressed((c, i) -> {
+                                    setUserDefinedBlockInfo(this.selectionInfo.pos(), candidates.get(0));
+                                    return true;
+                                })
                                 .size(18)
                                 .tooltip(r -> r.add(
                                         basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
-                                .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
+                                .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()).asIcon().size(16));
                     }
                 });
     }

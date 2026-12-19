@@ -180,10 +180,11 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
         this.coverChildrenWidth()
                 .height(200)
-                .padding(7)
+                .padding(4)
                 .child(Flow.col()
                         .name("main")
                         .coverChildrenWidth()
+                        .child(Text.of(definition.getBlock().getName()).asWidget().marginBottom(2))
                         .child(Flow.row()
                                 .widthRel(1f)
                                 .marginBottom(2)
