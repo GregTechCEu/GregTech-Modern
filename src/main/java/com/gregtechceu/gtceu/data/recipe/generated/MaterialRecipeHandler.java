@@ -579,7 +579,9 @@ public final class MaterialRecipeHandler {
     }
 
     private static void processBlock(@NotNull RecipeOutput provider, @NotNull Material material) {
-        if (!material.shouldGenerateRecipesFor(block) || !material.hasProperty(PropertyKey.DUST)) {
+        // VanillaStandardRecipes handles glass casting and cutting.
+        if (material == Glass.value() || !material.shouldGenerateRecipesFor(block) ||
+                !material.hasProperty(PropertyKey.DUST)) {
             return;
         }
 

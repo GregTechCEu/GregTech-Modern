@@ -488,12 +488,6 @@ public class VanillaStandardRecipes {
             VanillaRecipeHelper.addShapedRecipe(provider, "soul_lantern_from_lantern",
                     new ItemStack(Blocks.SOUL_LANTERN, 1), "WB",
                     'W', ItemTags.SOUL_FIRE_BASE_BLOCKS, 'B', new ItemStack(Blocks.LANTERN));
-
-            ASSEMBLER_RECIPES.recipeBuilder("soul_lantern_from_lantern")
-                    .inputItems(new ItemStack(Blocks.LANTERN))
-                    .inputItems(ItemTags.SOUL_FIRE_BASE_BLOCKS)
-                    .outputItems(new ItemStack(Blocks.SOUL_LANTERN))
-                    .duration(100).EUt(1).save(provider);
         }
 
         ASSEMBLER_RECIPES.recipeBuilder("redstone_torch").EUt(4).inputItems(dust, Redstone)
