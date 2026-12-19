@@ -57,21 +57,19 @@ public class MachineLang {
         provider.add("gui.gtceu.fluid_locking.disabled", "Fluid Locking Disabled");
         provider.add("gui.gtceu.fluid_locking.info", "Locks this tank to a specific fluid.");
         provider.add("gui.gtceu.fluid_locking.selected_fluid", "Locked Fluid");
-        provider.add("gui.gtceu.fluid_locking.selected_fluid_info", "The fluid this tank is locked to.");
 
         provider.add("gui.gtceu.fluid_voiding.enabled", "Fluid Voiding Enabled");
         provider.add("gui.gtceu.fluid_voiding.disabled", "Fluid Voiding Disabled");
-        provider.add("gui.gtceu.fluid_voiding.info", "Voids excess fluid when this tank is at capacity.");
+        provider.add("gui.gtceu.fluid_voiding.info", "Voids excess fluid when this tank is full.");
 
         provider.add("gui.gtceu.item_locking.enabled", "Item Locking Enabled");
         provider.add("gui.gtceu.item_locking.disabled", "Item Locking Disabled");
-        provider.add("gui.gtceu.item_locking.info", "Locks this tank to a specific item.");
+        provider.add("gui.gtceu.item_locking.info", "Locks this storage to a specific item.");
         provider.add("gui.gtceu.item_locking.selected_item", "Locked Item");
-        provider.add("gui.gtceu.item_locking.selected_item_info", "The item this tank is locked to.");
 
         provider.add("gui.gtceu.item_voiding.enabled", "Item Voiding Enabled");
         provider.add("gui.gtceu.item_voiding.disabled", "Item Voiding Disabled");
-        provider.add("gui.gtceu.item_voiding.info", "Voids excess items when this storage is at capacity.");
+        provider.add("gui.gtceu.item_voiding.info", "Voids excess items when this storage is full.");
 
         // EIO style gui
 
@@ -170,7 +168,7 @@ public class MachineLang {
         provider.add("machine.gtceu.item_collector.gui.collect_range",
                 "Collect within an area of %sx%s blocks");
         provider.add("gui.gtceu.machine.item_collector.range", "Range:");
-        provider.add("gui.gtceu.machine.item_collector.filter_slot", "Filters the items which are picked up.");
+        provider.add("gui.gtceu.machine.item_collector.filter_slot", "Cannot switch mode while running.");
 
         // Fisher
         provider.add("machine.gtceu.fisher.tooltip", "Costs string to fish. Consumes one string each time.");
@@ -278,7 +276,7 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.creative_energy.sink", "Sink");
         provider.add("gui.gtceu.machine.creative_energy.source", "Source");
         provider.add("gui.gtceu.machine.creative_computation.average", "Average Requested CWUt: %s");
-        provider.add("gui.gtceu.machine.creative_computation.max_usage", "Max CWU/tick");
+        provider.add("gui.gtceu.machine.creative_computation.max_usage", "Max CWU/t");
         provider.add("gui.gtceu.machine.creative.activity.on", "Active");
         provider.add("gui.gtceu.machine.creative.activity.off", "Not active");
 
@@ -600,7 +598,7 @@ public class MachineLang {
                 "Has infinite capacity before connecting to ME network.");
 
         provider.add("gui.gtceu.machine.me_hatch.request_slot", "Request Slot");
-        provider.add("gui.gtceu.machine.me_hatch.slot_controls", "Left-click to modify amount, right-click to clear.");
+        provider.add("gui.gtceu.machine.me_hatch.slot_controls", "L-CLICK to modify amount, R-CLICK to clear.");
 
         // ME Stocking
         provider.addMultiLang("machine.gtceu.me.stocking_item.tooltip", "Retrieves items directly from the ME network",
@@ -612,7 +610,7 @@ public class MachineLang {
 
         provider.add("gui.gtceu.machine.me_stocking.auto_pull.toggle", "Toggle Auto-Pull");
         provider.add("gui.gtceu.me_stocking.auto_pull.info",
-                "Auto-Pull will automatically stock the first 16 items/fluids in the ME system.");
+                "Auto-Pull will automatically stock the first 16 items or fluids in the ME system.");
         provider.add("gui.gtceu.machine.me_stocking.auto_pull.enabled",
                 "Auto-Pull Enabled");
         provider.add("gui.gtceu.machine.me_stocking.auto_pull.disabled",
@@ -620,11 +618,11 @@ public class MachineLang {
 
         provider.add("gui.gtceu.machine.me.stocking.min_stack_size", "Min Stack Size");
         provider.add("gui.gtceu.machine.me.stocking.min_stack_size_tooltip",
-                "The minimum amount of an item/fluid required for it to be stocked.");
+                "The minimum amount of an item or fluid present for it to be stocked.");
         provider.add("gui.gtceu.machine.me.stocking.ticks_per_cycle",
                 "Ticks Per Cycle");
         provider.add("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip",
-                "How often the stocking hatch will attempt to pull more content.");
+                "How often the stocking hatch will attempt to pull.");
 
         provider.add("gui.gtceu.machine.me.stocking.stocking_settings", "Stocking Settings");
 

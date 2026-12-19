@@ -253,7 +253,6 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
                 .background(GTGuiTextures.FLUID_SLOT)
                 .tooltipDynamic(t -> {
                     t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid"));
-                    t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid_info").withStyle(ChatFormatting.GRAY));
                 });
     }
 

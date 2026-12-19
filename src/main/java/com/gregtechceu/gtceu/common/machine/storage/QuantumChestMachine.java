@@ -305,7 +305,6 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
                 .syncHandler("lock")
                 .tooltipDynamic(t -> {
                     t.addLine(Text.lang("gui.gtceu.item_locking.selected_item"));
-                    t.addLine(Text.lang("gui.gtceu.item_locking.selected_item_info").withStyle(ChatFormatting.GRAY));
                 });
     }
 

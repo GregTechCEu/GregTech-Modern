@@ -286,7 +286,6 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
                     .alwaysShowFull(true)
                     .tooltipDynamic(t -> {
                         t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid"));
-                        t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid_info").withStyle(ChatFormatting.GRAY));
                     });
 
             lockButtonSupplier = () -> new ToggleButton()
