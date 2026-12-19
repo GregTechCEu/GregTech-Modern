@@ -18,6 +18,12 @@ public class RequiredSubstructure extends WorkableElectricMultiblockMachine {
         if (substructureName.equals("mySubstructurePatternName")) {
             substructurePresent = true;
         }
+        if (substructureName.equals(DEFAULT_STRUCTURE) && getPatternState("mySubstructurePatternName").hasErrors()) { // (1)
+            substructurePresent = false;
+            getPatternState(DEFAULT_STRUCTURE).setError(
+                    new PatternStringError(Component.literal("Main pattern failing due to invalid substructure")));
+            invalidateStructure(substructureName);
+        }
     }
 
     @Override
@@ -25,9 +31,9 @@ public class RequiredSubstructure extends WorkableElectricMultiblockMachine {
         super.invalidateStructure(substructureName);
         if (substructureName.equals("mySubstructurePatternName")) {
             substructurePresent = false;
-            getPatternState(DEFAULT_STRUCTURE).setError( // (1)
+            getPatternState(DEFAULT_STRUCTURE).setError( // (2)
                     new PatternStringError(Component.literal("Main pattern failing due to invalid substructure")));
-            invalidateStructure(DEFAULT_STRUCTURE); // (2)
+            invalidateStructure(DEFAULT_STRUCTURE); // (3)
         }
     }
 
@@ -38,9 +44,9 @@ public class RequiredSubstructure extends WorkableElectricMultiblockMachine {
 
         var substructurePresentSyncField = syncManager.getOrCreateSyncHandler("substructurePresent",
                 BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isSubstructurePresent)); // (3)
+                () -> new BooleanSyncValue(this::isSubstructurePresent)); // (4)
         widgets.add(
-                Text.dynamic(() -> Component.literal( // (4)
+                Text.dynamic(() -> Component.literal( // (5)
                         "Substructure present: " + (substructurePresentSyncField.getValue() ? "True" : "False")
                 )).asWidget());
 
@@ -50,11 +56,13 @@ public class RequiredSubstructure extends WorkableElectricMultiblockMachine {
 
 ```
 
-1. Set the main structure to error as well with a custom warning 
+1. Since we don't guarantee the order structures are checked in, add a case for if main is checked after the substructure
 
-2. Invalidate the main structure
+2. Set the main structure to error as well with a custom warning 
 
-3. Sync the value of `isSubstructurePresent` to the client
+3. Invalidate the main structure
 
-4. `dynamic(...)` so the text shows correctly when the sync value updates
+4. Sync the value of `isSubstructurePresent` to the client
+
+5. `dynamic(...)` so the text shows correctly when the sync value updates
 
