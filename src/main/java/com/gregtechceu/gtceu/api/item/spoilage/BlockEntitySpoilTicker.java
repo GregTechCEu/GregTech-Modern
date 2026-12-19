@@ -33,7 +33,7 @@ public class BlockEntitySpoilTicker {
             BlockEntitySpoilTicker::new);
 
     public static final int MAX_TICKS_PER_UPDATE = 128;
-    public static final long UPDATE_FREQUENCY = 10;
+    public static final long UPDATE_FREQUENCY = 20;
     public static final long INITIAL_TICK_DELAY = 5;
 
     private static final Set<Class<? extends BlockEntity>> BLACKLISTED_BLOCK_ENTITIES = ReferenceOpenHashSet
