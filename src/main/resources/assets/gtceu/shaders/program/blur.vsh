@@ -2,8 +2,9 @@
 
 in vec4 Position;
 
+uniform mat4 ProjMat;
+uniform vec2 InSize;
 uniform vec2 OutSize;
-uniform vec2 ScreenSize;
 uniform vec2 BlurDir;
 uniform float SampleStep;
 
@@ -11,10 +12,11 @@ out vec2 texCoord;
 out vec2 sampleStep;
 
 void main() {
-    // Cover the entire output regardless of the main target's projection.
-    texCoord = Position.xy / OutSize;
-    gl_Position = vec4(texCoord * 2.0 - 1.0, 0.2, 1.0);
+    vec4 outPos = ProjMat * vec4(Position.xy, 0.0, 1.0);
+    gl_Position = vec4(outPos.xy, 0.2, 1.0);
 
-    // Keep the configured blur radius in screen pixels, even for the smaller targets.
-    sampleStep = BlurDir * SampleStep / ScreenSize;
+    vec2 oneTexel = 1.0 / InSize;
+    sampleStep = oneTexel * BlurDir * SampleStep;
+
+    texCoord = Position.xy / OutSize;
 }

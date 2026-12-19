@@ -88,8 +88,7 @@ public class BloomShaderManager {
 
         ResourceLocation id = null;
 
-        var type = ConfigHolder.INSTANCE.client.bloom.type;
-        switch (type) {
+        switch (ConfigHolder.INSTANCE.client.bloom.type) {
             case UNITY -> id = GTCEu.id("shaders/post/bloom_unity.json");
             case UNREAL -> id = GTCEu.id("shaders/post/bloom_unreal.json");
             case DISABLED -> {
@@ -98,7 +97,7 @@ public class BloomShaderManager {
             // skip adding a default branch in favor of the if statement below
         }
         if (id == null) {
-            GTCEu.LOGGER.error("Invalid bloom style {}", type);
+            GTCEu.LOGGER.error("Invalid bloom style {}", ConfigHolder.INSTANCE.client.bloom.type);
             ConfigHolder.INSTANCE.client.bloom.type = BloomType.DISABLED;
             return false;
         }
@@ -106,23 +105,22 @@ public class BloomShaderManager {
         try {
             Minecraft mc = Minecraft.getInstance();
 
-            BLOOM_CHAIN = type == BloomType.UNREAL ?
-                    new UnrealBloomChain(mc, id) :
-                    new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getMainRenderTarget(), id);
+            BLOOM_CHAIN = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getMainRenderTarget(), id);
             BLOOM_CHAIN.resize(mc.getWindow().getWidth(), mc.getWindow().getHeight());
             BLOOM_TARGET = BLOOM_CHAIN.getTempTarget("final");
             return true;
         } catch (Exception e) {
             GTCEu.LOGGER.error("Failed to {} shader {}:", e instanceof JsonSyntaxException ? "parse" : "load", id, e);
-            deinitPostShaders();
+            BLOOM_CHAIN = null;
+            BLOOM_TARGET = null;
             return false;
         }
     }
 
     private static void deinitPostShaders() {
         if (BLOOM_CHAIN != null) {
-            // The chain owns all its targets, including the final bloom texture.
             BLOOM_CHAIN.close();
+            BLOOM_TARGET.destroyBuffers();
 
             BLOOM_CHAIN = null;
             BLOOM_TARGET = null;

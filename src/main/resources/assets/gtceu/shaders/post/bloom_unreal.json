@@ -5,8 +5,7 @@
         "swap_b1",
         "swap_b2",
         "swap_b3",
-        "swap_b4",
-        "highlight"
+        "swap_b4"
     ],
     "passes": [
         {
@@ -90,12 +89,18 @@
             ]
         },
         {
+            "__comment": "Copy the original buffer to a temporary one so we can output to the actual one in composite",
+            "name": "blit",
+            "intarget": "final",
+            "outtarget": "swap_b0"
+        },
+        {
             "name": "gtceu:unreal_composite",
             "intarget": "minecraft:main",
             "outtarget": "final",
             "use_linear_filter": true,
             "auxtargets": [
-                { "id": "highlight", "name": "HighlightSampler" },
+                { "id": "swap_b0",  "name": "HighlightSampler" },
                 { "id": "swap_b1", "name": "BlurTexture1" },
                 { "id": "swap_b2", "name": "BlurTexture2" },
                 { "id": "swap_b3", "name": "BlurTexture3" },
