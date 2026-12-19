@@ -210,6 +210,12 @@ public class TagPrefixBuilder extends AbstractBuilder<TagPrefix, TagPrefix, GTRe
 
     @Override
     protected TagPrefix createEntry() {
+        ContentModificationEvent.TagPrefix event = new ContentModificationEvent.TagPrefix(this);
+        ModLoader.postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.tagPrefixModification(event);
+        }
+
         TagPrefix newPrefix = new TagPrefix(getOwner().makeResourceLocation(getName()))
                 .idPattern(idPattern)
                 .materialAmount(materialAmount)
@@ -250,12 +256,6 @@ public class TagPrefixBuilder extends AbstractBuilder<TagPrefix, TagPrefix, GTRe
 
     @Override
     public TagPrefixEntry register() {
-        ContentModificationEvent.TagPrefix event = new ContentModificationEvent.TagPrefix(this);
-        ModLoader.postEvent(event);
-        if (GTCEu.Mods.isKubeJSLoaded()) {
-            GTKubeJSEventHooks.tagPrefixModification(event);
-        }
-
         return (TagPrefixEntry) super.register();
     }
 }
