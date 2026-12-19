@@ -35,7 +35,7 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
             }
         }
         if (coilType != null) {
-            this.coilType = coilType;
+            this.coilType = coilType; // (3)
         }
     }
 
@@ -45,9 +45,9 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
 
         var coilTierSyncField = syncManager.getOrCreateSyncHandler("coilTier",
                 IntSyncValue.class,
-                () -> new IntSyncValue(() -> this.coilType.getTier())); // (3)
+                () -> new IntSyncValue(() -> this.coilType.getTier())); // (4)
         widgets.add(
-                Text.dynamic(() -> Component.literal( // (4)
+                Text.dynamic(() -> Component.literal( // (5)
                         "Coil tier: " + coilTierSyncField.getValue()
                 )).asWidget());
 
@@ -63,6 +63,8 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
 
 2. If the coiltype differs from the one we already found, invalidate the structure, set a custom error and return
 
-3. Sync the value of `coilTier` to the client
+3. Set the field value according to the type of block in the structure
 
-4. `dynamic(...)` so the text shows correctly when the sync value updates
+4. Sync the value of `coilTier` to the client
+
+5. `dynamic(...)` so the text shows correctly when the sync value updates
