@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -14,10 +15,8 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 
-import brachy.modularui.integration.jei.JeiIngredientHandler;
 import brachy.modularui.integration.jei.recipe.ModularUIJeiCategory;
 import mezz.jei.api.constants.RecipeTypes;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -81,32 +80,52 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
             var mapped = ItemRecipeCapability
                     .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
 
-            JeiIngredientHandler.toJeiIngredient(mapped).forEach(
-                    stack -> builder.addSlot(RecipeIngredientRole.INPUT).addIngredient(VanillaTypes.ITEM_STACK, stack));
+            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(mapped.getStacks());
         }
 
         for (var fluidContent : fluidIn) {
             var mapped = FluidRecipeCapability
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
 
-            JeiIngredientHandler.toJeiIngredient(mapped).forEach(
-                    stack -> builder.addSlot(RecipeIngredientRole.INPUT).addIngredient(ForgeTypes.FLUID_STACK, stack));
+            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, mapped.getStacks());
+        }
+
+        for (var entry : recipe.inputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .toList());
+            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .toList());
         }
 
         for (var itemContent : itemOut) {
             var mapped = ItemRecipeCapability
                     .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
 
-            JeiIngredientHandler.toJeiIngredient(mapped).forEach(stack -> builder.addSlot(RecipeIngredientRole.OUTPUT)
-                    .addIngredient(VanillaTypes.ITEM_STACK, stack));
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(mapped.getStacks());
         }
 
         for (var fluidContent : fluidOut) {
             var mapped = FluidRecipeCapability
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
 
-            JeiIngredientHandler.toJeiIngredient(mapped).forEach(
-                    stack -> builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredient(ForgeTypes.FLUID_STACK, stack));
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, mapped.getStacks());
+        }
+
+        for (var entry : recipe.outputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .toList());
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .toList());
         }
     }
 

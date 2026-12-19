@@ -2,12 +2,13 @@ package com.gregtechceu.gtceu.api.data.chemical.material.stack;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.WeakHashMap;
 
 public record MaterialStack(@Nullable Material material, long amount) {
@@ -63,6 +64,10 @@ public record MaterialStack(@Nullable Material material, long amount) {
         cached = new MaterialStack(GTRegistries.MATERIALS.get(copy), count);
         PARSE_CACHE.put(trimmed, cached);
         return cached;
+    }
+
+    public DeferredMaterialStack toDeferred() {
+        return new DeferredMaterialStack(() -> Objects.requireNonNull(material), amount);
     }
 
     public boolean isEmpty() {
