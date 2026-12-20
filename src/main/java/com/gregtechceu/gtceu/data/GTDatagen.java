@@ -20,7 +20,6 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -63,6 +62,8 @@ public class GTDatagen {
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.FLUID_TAGS, FluidTagLoader::init);
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.ENTITY_TAGS, EntityTypeTagLoader::init);
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.TAG_PREFIX_TAGS, TagPrefixTagLoader::init);
+        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.DAMAGE_TYPE_TAGS, DamageTypeTagsLoader::init);
+        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.BIOME_TAGS, BiomeTagsLoader::init);
 
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LANG, p -> LangHandler.init((GTLangProvider) p));
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.DATA_MAP, DataMapsHandler::init);
@@ -72,11 +73,8 @@ public class GTDatagen {
     public static void gatherData(GatherDataEvent event) {
         DataGenerator generator = event.getGenerator();
         PackOutput packOutput = generator.getPackOutput();
-        ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
         var registries = event.getLookupProvider();
         if (event.includeServer()) {
-            generator.addProvider(true, new BiomeTagsLoader(packOutput, registries, existingFileHelper));
-            generator.addProvider(true, new DamageTypeTagsLoader(packOutput, registries, existingFileHelper));
             generator.addProvider(true, new GTLootTables(packOutput, registries));
             generator.addProvider(true, new GTLootModifications(packOutput, registries));
         }
