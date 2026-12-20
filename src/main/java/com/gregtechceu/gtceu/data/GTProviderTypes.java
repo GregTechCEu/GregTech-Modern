@@ -25,6 +25,7 @@ public interface GTProviderTypes {
     // spotless:off
 
     // SERVER DATA
+    ProviderType<GTLootModifierProvider> GLOBAL_LOOT_MODIFIER = registerProvider("global_loot_modifier", c -> new GTLootModifierProvider(c.parent(), c.output(), c.provider()));
     ProviderType<RegistrateTagsProvider.IntrinsicImpl<Material>> MATERIAL_TAGS = registerIntrinsicTag("tags/material", "materials", GTRegistries.Keys.MATERIAL, Material::getKey);
     ProviderType<RegistrateTagsProvider.IntrinsicImpl<TagPrefix>> TAG_PREFIX_TAGS = registerIntrinsicTag("tags/tag_prefix", "tag_prefixes", GTRegistries.Keys.TAG_PREFIX, TagPrefix::getKey);
     ProviderType<RegistrateTagsProvider.Impl<DamageType>> DAMAGE_TYPE_TAGS = registerDynamicTag("tags/damage_type", "damage_types", Registries.DAMAGE_TYPE);
