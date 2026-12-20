@@ -187,7 +187,8 @@ public class ItemMaterialData {
                 .map(Holder::value)
                 .forEach(prefix -> {
                     if (prefix.isItemTagPrefix()) {
-                        prefix.ignoredMaterialItems().forEach((material, item) -> registerItemHolderMaterialEntries(item, prefix, material));
+                        prefix.ignoredMaterialItems()
+                                .forEach((material, item) -> registerItemHolderMaterialEntries(item, prefix, material));
                     } else {
                         prefix.ignoredMaterialBlocks()
                                 .forEach((material, item) -> registerBlockHolderMaterialEntries(item, prefix, material));

@@ -173,10 +173,10 @@ public class GTMaterials {
         block.setIgnored(Lapotron);
         block.setIgnoredBlock(Wax, Blocks.HONEYCOMB_BLOCK);
 
-        rock.setIgnoredBlock(Marble, GTBlocks.MARBLE);
+        rock.setIgnored(Marble);
         rock.setIgnoredBlock(Granite, Blocks.GRANITE);
         rock.setIgnoredBlock(Granite, Blocks.POLISHED_GRANITE);
-        rock.setIgnoredBlock(RedGranite, GTBlocks.RED_GRANITE);
+        rock.setIgnored(RedGranite);
         rock.setIgnoredBlock(Andesite, Blocks.ANDESITE);
         rock.setIgnoredBlock(Andesite, Blocks.POLISHED_ANDESITE);
         rock.setIgnoredBlock(Diorite, Blocks.DIORITE);
@@ -190,8 +190,7 @@ public class GTMaterials {
         rock.setIgnoredBlock(Basalt, Blocks.BASALT);
         rock.setIgnoredBlock(Blackstone, Blocks.BLACKSTONE);
         block.setIgnoredBlock(Sculk, Blocks.SCULK);
-        block.setIgnoredBlock(Concrete, GTBlocks.DARK_CONCRETE);
-        block.setIgnoredBlock(Concrete, GTBlocks.LIGHT_CONCRETE);
+        block.setIgnored(Concrete);
 
         for (TagPrefix prefix : ORES.keySet()) {
             TagPrefix.OreType oreType = ORES.get(prefix);
