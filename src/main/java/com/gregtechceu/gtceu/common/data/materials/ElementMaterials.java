@@ -312,14 +312,14 @@ public class ElementMaterials {
                         .temperature(4)
                         .color(0xFCFF90)
                         .name("liquid_helium")
-                        .translation("gtceu.fluid.liquid_generic"))
+                        .translation("material.gtceu.fluid_type.liquid_generic"))
                 .primaryFluidKey(FluidStorageKeys.GAS)
                 .element(GTElements.He));
 
         Helium3 = REGISTRATE.material("helium_3", builder -> builder
                 .gas(new FluidBuilder()
                         .customStill()
-                        .translation("gtceu.fluid.generic"))
+                        .translation("material.gtceu.fluid_type.liquid_generic"))
                 .element(GTElements.He3));
 
         Indium = REGISTRATE.material("indium", builder -> builder
@@ -366,7 +366,7 @@ public class ElementMaterials {
         Krypton = REGISTRATE.material("krypton", builder -> builder
                 .gas(new FluidBuilder()
                         .customStill()
-                        .translation("gtceu.fluid.generic"))
+                        .translation("material.gtceu.fluid_type.generic"))
                 .color(0x80FF80)
                 .element(GTElements.Kr));
 
@@ -531,7 +531,7 @@ public class ElementMaterials {
                         .temperature(85)
                         .color(0x6688DD)
                         .name("liquid_oxygen")
-                        .translation("gtceu.fluid.liquid_generic"))
+                        .translation("material.gtceu.fluid_type.liquid_generic"))
                 .plasma()
                 .primaryFluidKey(FluidStorageKeys.GAS)
                 .color(0x4CC3FF)

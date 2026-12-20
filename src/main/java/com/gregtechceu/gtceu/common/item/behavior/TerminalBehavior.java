@@ -267,7 +267,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                                 TooltipFlag isAdvanced) {
         var info = stack.get(GTDataComponents.TERMINAL_CONTROLLER_INFO);
         if (info != null) {
-            tooltipComponents.add(Component.translatable("gtceu.terminal.controller_bound",
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
                     info.pos().getX(), info.pos().getY(), info.pos().getZ())
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
@@ -279,8 +279,9 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         }
 
         if (aeBinding != null) {
-            tooltipComponents.add(Component.translatable("gtceu.terminal.network_bound", aeBinding.dimension(),
-                    aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
+            tooltipComponents.add(Component
+                    .translatable("gui.gtceu.terminal.bound_to_me_network", aeBinding.dimension(),
+                            aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
                     .withStyle(ChatFormatting.GOLD));
         }
     }

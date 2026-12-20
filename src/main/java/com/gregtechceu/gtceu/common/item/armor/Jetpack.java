@@ -7,8 +7,8 @@ import com.gregtechceu.gtceu.api.item.armor.ArmorLogicSuite;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
 import com.gregtechceu.gtceu.api.item.datacomponents.GTArmor;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.data.lang.LangUtils;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
+import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.particles.ParticleOptions;
@@ -42,22 +42,22 @@ public class Jetpack extends ArmorLogicSuite implements IJetpack {
         boolean hoverMode = updateHoverMode(player, stack, data.hover(), false);
         boolean jetpackEnabled = IJetpack.isEngineEnabled(stack);
 
-        String messageKey = null;
+        Component messageKey = null;
         if (toggleTimer == 0) {
             if (SyncedKeyMappings.JETPACK_ENABLE.isKeyDown(player)) {
                 jetpackEnabled = !jetpackEnabled;
                 IJetpack.setEngineEnabled(stack, jetpackEnabled);
-                messageKey = LangUtils.enabledBoolean("armor.gtceu.jetpack.flight", jetpackEnabled);
+                messageKey = LangUtil.enabledBooleanKey("armor.gtceu.jetpack.flight", jetpackEnabled);
                 data.enabled(jetpackEnabled);
             } else if (SyncedKeyMappings.ARMOR_HOVER.isKeyDown(player)) {
                 hoverMode = updateHoverMode(player, stack, hoverMode, true);
-                messageKey = LangUtils.enabledBoolean("armor.gtceu.jetpack.hover", hoverMode);
+                messageKey = LangUtil.enabledBooleanKey("armor.gtceu.jetpack.hover", hoverMode);
                 data.hover(hoverMode);
             }
 
             if (messageKey != null) {
                 toggleTimer = 5;
-                if (!world.isClientSide) player.displayClientMessage(Component.translatable(messageKey), true);
+                if (!world.isClientSide) player.displayClientMessage(messageKey, true);
             }
         }
 
@@ -120,15 +120,15 @@ public class Jetpack extends ArmorLogicSuite implements IJetpack {
         GTArmor data = item.get(GTDataComponents.ARMOR_DATA);
         if (data != null) {
             Component status = IJetpack.isEngineEnabled(item) ?
-                    Component.translatable("hud.gtceu.armor.status.enabled") :
-                    Component.translatable("hud.gtceu.armor.status.disabled");
-            Component result = Component.translatable("hud.gtceu.armor.engine_enabled", status);
+                    Component.translatable("armor.gtceu.hud.enabled") :
+                    Component.translatable("armor.gtceu.hud.disabled");
+            Component result = Component.translatable("armor.gtceu.hud.engine", status);
             hud.newLine(result);
 
             status = data.hover() ?
-                    Component.translatable("hud.gtceu.armor.status.enabled") :
-                    Component.translatable("hud.gtceu.armor.status.disabled");
-            result = Component.translatable("hud.gtceu.armor.hover_mode", status);
+                    Component.translatable("armor.gtceu.hud.enabled") :
+                    Component.translatable("armor.gtceu.hud.disabled");
+            result = Component.translatable("armor.gtceu.hud.hover_mode", status);
             hud.newLine(result);
         }
     }
@@ -139,14 +139,14 @@ public class Jetpack extends ArmorLogicSuite implements IJetpack {
         GTArmor data = itemStack.get(GTDataComponents.ARMOR_DATA);
         if (data != null) {
             Component state = IJetpack.isEngineEnabled(itemStack) ?
-                    Component.translatable("hud.gtceu.armor.status.enabled") :
-                    Component.translatable("hud.gtceu.armor.status.disabled");
-            lines.add(Component.translatable("hud.gtceu.armor.engine_enabled", state));
+                    Component.translatable("armor.gtceu.hud.enabled") :
+                    Component.translatable("armor.gtceu.hud.disabled");
+            lines.add(Component.translatable("armor.gtceu.hud.engine", state));
 
-            state = Component.translatable("hud.gtceu.armor.status.disabled");
+            state = Component.translatable("armor.gtceu.hud.disabled");
             if (data.hover())
-                state = Component.translatable("hud.gtceu.armor.status.enabled");
-            lines.add(Component.translatable("hud.gtceu.armor.hover_mode", state));
+                state = Component.translatable("armor.gtceu.hud.enabled");
+            lines.add(Component.translatable("armor.gtceu.hud.hover_mode", state));
         }
     }
 
