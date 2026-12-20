@@ -60,7 +60,7 @@ public class IntCircuitBehaviour implements IAddInformation, IItemUIHolder {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
         int configuration = getCircuitConfiguration(stack);
-        tooltipComponents.add(Component.translatable("metaitem.int_circuit.configuration", configuration));
+        tooltipComponents.add(Component.translatable("item.gtceu.int_circuit.configuration", configuration));
     }
 
     @Override

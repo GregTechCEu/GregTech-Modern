@@ -24,7 +24,7 @@ public class AttackDamageItemModule extends TieredAttributeItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable("module.gtceu.attack_damage.description", getMaxAttributeAmount() * 100,
+        return Component.translatable(getDescriptionLanguageKey(), getMaxAttributeAmount() * 100,
                 getEnergyCost());
     }
 

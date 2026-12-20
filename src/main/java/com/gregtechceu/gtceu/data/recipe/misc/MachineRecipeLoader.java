@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
+import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.CleanroomType;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
@@ -74,7 +75,7 @@ public class MachineRecipeLoader {
                 .duration(80).EUt(4)
                 .save(provider);
 
-        for (ItemEntry<Item> shapeMold : SHAPE_MOLDS) {
+        for (ItemEntry<ComponentItem> shapeMold : SHAPE_MOLDS) {
             FORMING_PRESS_RECIPES.recipeBuilder(shapeMold.getId().withPrefix("copy_mold_"))
                     .duration(120).EUt(22)
                     .notConsumable(shapeMold)
@@ -83,7 +84,7 @@ public class MachineRecipeLoader {
                     .save(provider);
         }
 
-        for (ItemEntry<Item> shapeExtruder : SHAPE_EXTRUDERS) {
+        for (ItemEntry<ComponentItem> shapeExtruder : SHAPE_EXTRUDERS) {
             if (shapeExtruder == null) continue;
             FORMING_PRESS_RECIPES.recipeBuilder(shapeExtruder.getId().withPrefix("copy_shape_"))
                     .duration(120).EUt(22)
