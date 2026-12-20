@@ -1,16 +1,19 @@
 package com.gregtechceu.gtceu.api.sound;
 
+import com.gregtechceu.gtceu.data.providers.SoundEntryProvider;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import net.neoforged.neoforge.common.data.SoundDefinition;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import static com.gregtechceu.gtceu.data.providers.SoundEntryProvider.*;
 
 public class CustomSoundEntry extends SoundEntry {
 
@@ -39,30 +42,22 @@ public class CustomSoundEntry extends SoundEntry {
     }
 
     @Override
-    public void write(JsonObject json) {
-        JsonObject entry = new JsonObject();
-        JsonArray list = new JsonArray();
-
-        JsonObject s = new JsonObject();
-        s.addProperty("name", id.toString());
-        s.addProperty("type", "file");
-        if (attenuationDistance != 0)
-            s.addProperty("attenuation_distance", attenuationDistance);
-        list.add(s);
-
-        for (ResourceLocation variant : variants) {
-            s = new JsonObject();
-            s.addProperty("name", variant.toString());
-            s.addProperty("type", "file");
-            if (attenuationDistance != 0)
-                s.addProperty("attenuation_distance", attenuationDistance);
-            list.add(s);
+    public void createDefinitions(BiConsumer<ResourceLocation, SoundDefinition> provider) {
+        SoundDefinition definition = SoundEntryProvider.definition();
+        {
+            SoundDefinition.Sound mainEntry = sound(this.id);
+            if (this.attenuationDistance != 0) mainEntry.attenuationDistance(this.attenuationDistance);
+            definition.with(mainEntry);
         }
-
-        entry.add("sounds", list);
-        if (hasSubtitle())
-            entry.addProperty("subtitle", getSubtitleKey());
-        json.add(id.getPath(), entry);
+        for (ResourceLocation variantId : variants) {
+            SoundDefinition.Sound entry = sound(variantId);
+            if (this.attenuationDistance != 0) entry.attenuationDistance(this.attenuationDistance);
+            definition.with(entry);
+        }
+        if (this.hasSubtitle()) {
+            definition.subtitle(this.getSubtitleKey());
+        }
+        provider.accept(this.id, definition);
     }
 
     @Override

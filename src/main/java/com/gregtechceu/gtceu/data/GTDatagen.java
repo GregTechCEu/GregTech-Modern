@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.data;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.api.registry.registrate.builder.SoundEntryBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 import com.gregtechceu.gtceu.common.data.*;
@@ -75,9 +74,6 @@ public class GTDatagen {
         PackOutput packOutput = generator.getPackOutput();
         ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
         var registries = event.getLookupProvider();
-        if (event.includeClient()) {
-            generator.addProvider(true, new SoundEntryBuilder.SoundEntryProvider(packOutput, GTCEu.MOD_ID));
-        }
         if (event.includeServer()) {
             generator.addProvider(true, new BiomeTagsLoader(packOutput, registries, existingFileHelper));
             generator.addProvider(true, new DamageTypeTagsLoader(packOutput, registries, existingFileHelper));
