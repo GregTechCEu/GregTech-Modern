@@ -215,15 +215,21 @@ public class SpoilableBehaviourTest {
     public static void entitySpoilage(GameTestHelper helper) {
         CrateMachine crate = (CrateMachine) TestUtils.setMachine(helper, new BlockPos(1, 1, 1), GTMachines.STEEL_CRATE);
 
+        BlockPos absolutePos = helper.absolutePos(new BlockPos(1, 1, 1));
+        AABB entityCheckRange = new AABB(absolutePos.below(5).north(5).east(5),
+                absolutePos.above(5).south(5).west(5));
+
         helper.startSequence()
-                .thenExecute(() -> crate.inventory.insertItem(0,
-                        GTItems.ENTITY_SPOILABLE.get().getDefaultInstance().copyWithCount(2), false))
+                .thenExecute(() -> {
+                    var newStack = GTItems.ENTITY_SPOILABLE.get().getDefaultInstance().copyWithCount(2);
+                    SpoilUtils.update(newStack, SpoilContext.EMPTY);
+                    crate.inventory.insertItem(0, newStack, false);
+                })
                 .thenIdle(40)
                 .thenExecute(() -> {
                     TestUtils.assertEqual(helper, crate.inventory.getStackInSlot(0),
                             Items.DRAGON_EGG.getDefaultInstance().copyWithCount(6));
-                    List<Pig> pigs = helper.getLevel().getEntities(EntityType.PIG,
-                            new AABB(helper.absolutePos(new BlockPos(1, 0, 1))), Entity::isAlive);
+                    List<Pig> pigs = helper.getLevel().getEntities(EntityType.PIG, entityCheckRange, Entity::isAlive);
                     TestUtils.assertEqual(helper, pigs.size(), 6, "incorrect amount of entities spawned");
                 })
                 .thenSucceed();

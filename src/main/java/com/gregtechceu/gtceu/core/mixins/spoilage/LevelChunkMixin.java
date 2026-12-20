@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.core.mixins.spoilage;
 
 import com.gregtechceu.gtceu.api.item.spoilage.BlockEntitySpoilTicker;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +41,7 @@ public abstract class LevelChunkMixin extends ChunkAccess implements ICapability
     private void gtceu$addBlockEntityToSpoilTickers(BlockEntity blockEntity, CallbackInfo ci) {
         if (blockEntity.getLevel() instanceof ServerLevel level) {
             BlockEntitySpoilTicker.get(level).scheduleTickIfValid(blockEntity,
-                    BlockEntitySpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
+                    SpoilUtils.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
         }
     }
 }

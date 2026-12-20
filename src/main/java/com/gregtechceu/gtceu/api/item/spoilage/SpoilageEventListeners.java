@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -56,8 +55,8 @@ public class SpoilageEventListeners {
         BlockEntitySpoilTicker.get(level).tick();
 
         for (Entity entity : level.getAllEntities()) {
-            if (!(entity instanceof ItemEntity)) continue;
-            if (entity.tickCount % BlockEntitySpoilTicker.UPDATE_FREQUENCY != 0) continue;
+            if (!SpoilUtils.shouldTickEntity(entity.getClass())) continue;
+            if (entity.tickCount % SpoilUtils.ENTITY_UPDATE_FREQUENCY != 0) continue;
             // process spoilage updates for all loaded entities
             SpoilUtils.updateEntity(entity);
         }
@@ -69,7 +68,7 @@ public class SpoilageEventListeners {
         if (!(event.player instanceof ServerPlayer player)) return;
         if (!SpoilableBehavior.ANY_SPOILABLE_REGISTERED) return;
 
-        if (player.tickCount % BlockEntitySpoilTicker.UPDATE_FREQUENCY == 0) {
+        if (player.tickCount % SpoilUtils.PLAYER_UPDATE_FREQUENCY == 0) {
             SpoilUtils.updateEntity(player);
         }
     }
