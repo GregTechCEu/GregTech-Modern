@@ -318,6 +318,20 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.clear_multiblock"))));
     }
 
+    private ButtonWidget<?> makeBlockSetterBtn(BlockInfo blockInfo) {
+        Component stackName = blockInfo
+                .getItemStackForm().getHoverName();
+        return new ButtonWidget<>()
+                .size(18)
+                .onMousePressed((c, i) -> {
+                    setUserDefinedBlockInfo(this.selectionInfo.pos(), blockInfo);
+                    return true;
+                })
+                .tooltip(r -> r.add(stackName))
+                .overlay(new ItemDrawable(
+                        blockInfo.getItemStackForm()).asIcon().size(16));
+    }
+
     private ListWidget<IWidget, ?> createSelectedBlockList() {
         ItemStack selected = this.selectionInfo.stack();
         if (selected.isEmpty()) return null;
@@ -327,6 +341,17 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .getPredicateFromPos(pattern, this.selectionInfo.pos(), frontFacing, upFacing, isFlipped);
 
         List<BasePredicate> basePredicates = predicate.expand().stream().filter(f -> !f.getCandidates().isEmpty()).toList();
+
+        if (basePredicates.size() == 1) {
+            return new ListWidget<>()
+                    .maxSizeRel(1f)
+                    .heightRel(1)
+                    .coverChildrenWidth()
+                    .collapseDisabledChildren()
+                    .childSeparator(Icon.EMPTY_2PX)
+                    .padding(3)
+                    .children(basePredicates.get(0).getCandidates(), this::makeBlockSetterBtn);
+        }
 
         return new ListWidget<>()
                 .maxSizeRel(1f)
@@ -356,19 +381,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                         .childSeparator(Icon.EMPTY.asIcon().width(2))
                                         .background(GuiTextures.MENU_BACKGROUND)
                                         .paddingLeft(2)
-                                        .children(candidates, blockInfo -> {
-                                            Component stackName = blockInfo
-                                                    .getItemStackForm().getHoverName();
-                                            return new ButtonWidget<>()
-                                                    .size(18)
-                                                    .onMousePressed((c, i) -> {
-                                                        setUserDefinedBlockInfo(this.selectionInfo.pos(), blockInfo);
-                                                        return true;
-                                                    })
-                                                    .tooltip(r -> r.add(stackName))
-                                                    .overlay(new ItemDrawable(
-                                                            blockInfo.getItemStackForm()).asIcon().size(16));
-                                        }));
+                                        .children(candidates, this::makeBlockSetterBtn));
                     } else {
                         return new ButtonWidget<>()
                                 .onMousePressed((c, i) -> {
@@ -419,29 +432,37 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         if (!Objects.equals(hoveredMultiPredicate, entry.getCharKey())) return;
                         hoveredMultiPredicate = null;
                     })
-                    .menuList(l -> l
-                            .maxSize(80)
-                            .width(22)
-                            .collapseDisabledChildren()
-                            .childSeparator(Icon.EMPTY_2PX)
-                            .children(basePredicates, basePredicate -> {
-                                List<BlockInfo> candidates = basePredicate.getCandidates();
-                                if (candidates.isEmpty()) {
-                                    // This will cause a resizer failure as empty widgets have no size,
-                                    // but this should never happen due to the filtering on the basePredicates variable.
-                                    return new EmptyWidget();
-                                } else if (candidates.size() > 1) {
-                                    return createInnerPredicateMenu(key, basePredicate, candidates);
-                                } else {
-                                    return new ToggleButton()
-                                            .value(new BoolValue.Dynamic(() -> false,
-                                                    (b) -> setPredicateDefaultBlock(key,
-                                                            candidates.get(0))))
-                                            .size(16)
-                                            .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
-                                            .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
-                                }
-                            }));
+                    .menuList(l -> {
+                        l.maxSize(80)
+                                .width(22)
+                                .collapseDisabledChildren()
+                                .childSeparator(Icon.EMPTY_2PX);
+                        if (basePredicates.size() == 1) {
+                            l.children(basePredicates.get(0).getCandidates(), blockInfo -> new ToggleButton()
+                                    .value(new BoolValue.Dynamic(() -> false,
+                                            (b) -> setPredicateDefaultBlock(key, blockInfo)))
+                                    .size(16)
+                                    .tooltip(r -> r.add(blockInfo.getItemStackForm().getHoverName()))
+                                    .overlay(new ItemDrawable(blockInfo.getItemStackForm())));
+                        } else l.children(basePredicates, basePredicate -> {
+                                    List<BlockInfo> candidates = basePredicate.getCandidates();
+                                    if (candidates.isEmpty()) {
+                                        // This will cause a resizer failure as empty widgets have no size,
+                                        // but this should never happen due to the filtering on the basePredicates variable.
+                                        return new EmptyWidget();
+                                    } else if (candidates.size() > 1) {
+                                        return createInnerPredicateMenu(key, basePredicate, candidates);
+                                    } else {
+                                        return new ToggleButton()
+                                                .value(new BoolValue.Dynamic(() -> false,
+                                                        (b) -> setPredicateDefaultBlock(key,
+                                                                candidates.get(0))))
+                                                .size(16)
+                                                .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
+                                                .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
+                                    }
+                                });
+                    });
 
             predicatesRow.child(menu);
         }
