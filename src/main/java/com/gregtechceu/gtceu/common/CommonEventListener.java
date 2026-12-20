@@ -25,7 +25,6 @@ import com.gregtechceu.gtceu.api.item.module.TieredAttributeItemModule;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.client.TooltipsHandler;
 import com.gregtechceu.gtceu.common.capability.EnvironmentalHazardSavedData;
 import com.gregtechceu.gtceu.common.capability.LocalizedHazardSavedData;
 import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
@@ -38,10 +37,8 @@ import com.gregtechceu.gtceu.common.data.GTAttributeModifierIds;
 import com.gregtechceu.gtceu.common.data.GTDamageTypes;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.item.armor.IJetpack;
 import com.gregtechceu.gtceu.common.item.behavior.ToggleEnergyConsumerBehavior;
-import com.gregtechceu.gtceu.common.item.datacomponents.FormatStringList;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.common.module.AttackDamageItemModule;
 import com.gregtechceu.gtceu.common.module.AttackSpeedItemModule;
@@ -59,13 +56,8 @@ import com.gregtechceu.gtceu.data.recipe.misc.alloyblast.CustomAlloyBlastRecipeP
 import com.gregtechceu.gtceu.integration.map.ClientCacheManager;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
-import com.gregtechceu.gtceu.utils.GTStringUtils;
-import com.gregtechceu.gtceu.utils.GlobalPosWithRot;
 import com.gregtechceu.gtceu.utils.TaskHandler;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -85,13 +77,11 @@ import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.client.event.AddAttributeTooltipsEvent;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
@@ -99,7 +89,6 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.*;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -552,11 +541,6 @@ public class CommonEventListener {
     }
 
     @SubscribeEvent
-    public static void onTooltipEvent(ItemTooltipEvent event) {
-        TooltipsHandler.appendTooltips(event.getItemStack(), event.getFlags(), event.getToolTip(), event.getContext());
-    }
-
-    @SubscribeEvent
     public static void modifyBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         for (ItemStack stack : player.getArmorSlots()) {
@@ -591,46 +575,6 @@ public class CommonEventListener {
                     .getModifierValue(Attributes.ATTACK_SPEED, Symptom.SYMPTOM_MINING_FATIGUE_ID);
             // mimic how AttributeInstance handles MULTIPLY_BASE modifiers
             event.setNewSpeed(event.getNewSpeed() + event.getNewSpeed() * miningFatigueModifier);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onAttributeTooltipEvent(AddAttributeTooltipsEvent event) {
-        ItemStack stack = event.getStack();
-
-        stack.addToTooltip(GTDataComponents.BINDING_DATA, event.getContext(),
-                event::addTooltipLines, event.getContext().flag());
-        stack.addToTooltip(GTDataComponents.COMPUTER_MONITOR_CONFIG, event.getContext(),
-                event::addTooltipLines, event.getContext().flag());
-
-        if (stack.has(GTDataComponents.MONITOR_TARGET)) {
-            GlobalPosWithRot target = stack.get(GTDataComponents.MONITOR_TARGET);
-            BlockPos pos = target.pos();
-            event.addTooltipLines(Component.translatable(
-                    "gtceu.tooltip.wireless_transmitter_bind",
-                    Component.literal("" + pos.getX()).withStyle(ChatFormatting.GOLD),
-                    Component.literal("" + pos.getY()).withStyle(ChatFormatting.GOLD),
-                    Component.literal("" + pos.getZ()).withStyle(ChatFormatting.GOLD),
-                    Component.translatable("gtceu.direction.tooltip." + target.side().getName())
-                            .withStyle(ChatFormatting.DARK_PURPLE),
-                    Component.translatable(target.dimension().location().toLanguageKey(Level.TRANSLATION_PREFIX))
-                            .withStyle(ChatFormatting.DARK_PURPLE)));
-        }
-        if (!stack.has(GTDataComponents.RESEARCH_ITEM) && stack.has(GTDataComponents.DATA_COPY_POS)) {
-            BlockPos pos = stack.get(GTDataComponents.DATA_COPY_POS);
-            event.addTooltipLines(Component.translatable("gtceu.tooltip.proxy_bind",
-                    Component.literal("" + pos.getX()).withStyle(ChatFormatting.LIGHT_PURPLE),
-                    Component.literal("" + pos.getY()).withStyle(ChatFormatting.LIGHT_PURPLE),
-                    Component.literal("" + pos.getZ()).withStyle(ChatFormatting.LIGHT_PURPLE)));
-        }
-        if (stack.has(GTDataComponents.COMPUTER_MONITOR_DATA)) {
-            FormatStringList list = stack.getOrDefault(GTDataComponents.COMPUTER_MONITOR_DATA, FormatStringList.EMPTY);
-            event.addTooltipLines(Component.translatable("gtceu.tooltip.computer_monitor_data",
-                    GTStringUtils.toCompactedComponent(list.lines())));
-        }
-        if (!stack.has(GTDataComponents.DATA_COPY_POS)) {
-            stack.addToTooltip(GTDataComponents.RESEARCH_ITEM, event.getContext(),
-                    event::addTooltipLines, event.getContext().flag());
         }
     }
 

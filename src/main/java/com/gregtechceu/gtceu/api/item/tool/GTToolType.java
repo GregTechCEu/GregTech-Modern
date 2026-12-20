@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.data.item.GTItemAbilities;
 import com.gregtechceu.gtceu.common.item.tool.behavior.*;
+import com.gregtechceu.gtceu.common.registry.GTRegistration;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 import net.minecraft.core.Holder;
@@ -31,6 +32,7 @@ import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.neoforge.common.Tags;
 
 import com.google.common.collect.Sets;
+import com.tterrag.registrate.providers.ProviderType;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -42,11 +44,14 @@ import java.util.function.UnaryOperator;
 
 public class GTToolType {
 
+    // TODO this needs to be refactored so that tool types are in a registry, and so that addon tool type don't use the
+    // GT namespace.
     @Getter
     private static final Map<String, GTToolType> types = new HashMap<>();
 
     // FIXME the speed and breakability values are all broken. refer to (vanilla?) for correct-er values.
     public static final GTToolType SWORD = GTToolType.builder("sword")
+            .lang("%s Sword")
             .toolTag(ToolItemTagType.MATCH, ItemTags.SWORDS)
             .definition(b -> b.tool(new Tool(List.of(
                     Tool.Rule.overrideSpeed(BlockTags.SWORD_EFFICIENT, 1.5F),
@@ -58,6 +63,7 @@ public class GTToolType {
             .materialAmount(2 * GTValues.M)
             .build();
     public static final GTToolType PICKAXE = GTToolType.builder("pickaxe")
+            .lang("%s Pickaxe")
             .toolTag(ToolItemTagType.MATCH, ItemTags.PICKAXES)
             .toolTag(ItemTags.CLUSTER_MAX_HARVESTABLES)
             .harvestTag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -68,6 +74,7 @@ public class GTToolType {
             .materialAmount(3 * GTValues.M)
             .build();
     public static final GTToolType SHOVEL = GTToolType.builder("shovel")
+            .lang("%s Shovel")
             .toolTag(ToolItemTagType.MATCH, ItemTags.SHOVELS)
             .harvestTag(BlockTags.MINEABLE_WITH_SHOVEL)
             .definition(b -> b.blockBreaking().attackDamage(1.5F)
@@ -77,6 +84,7 @@ public class GTToolType {
             .defaultAbilities(ItemAbilities.SHOVEL_DIG, ItemAbilities.SHOVEL_DOUSE)
             .build();
     public static final GTToolType AXE = GTToolType.builder("axe")
+            .lang("%s Axe")
             .toolTag(ToolItemTagType.MATCH, ItemTags.AXES)
             .harvestTag(BlockTags.MINEABLE_WITH_AXE)
             .definition(b -> b.blockBreaking()
@@ -88,6 +96,7 @@ public class GTToolType {
             .defaultAbilities(ItemAbilities.AXE_DIG)
             .build();
     public static final GTToolType HOE = GTToolType.builder("hoe")
+            .lang("%s Hoe")
             .toolTag(ToolItemTagType.MATCH, ItemTags.HOES)
             .harvestTag(BlockTags.MINEABLE_WITH_HOE)
             .definition(b -> b.cannotAttack().behaviors(HoeGroundBehavior.INSTANCE))
@@ -97,6 +106,7 @@ public class GTToolType {
             .build();
 
     public static final GTToolType MINING_HAMMER = GTToolType.builder("mining_hammer")
+            .lang("%s Mining Hammer")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_MINING_HAMMER)
             .harvestTag(BlockTags.MINEABLE_WITH_PICKAXE)
             .definition(b -> b.blockBreaking().aoe(1, 1, 0)
@@ -107,6 +117,7 @@ public class GTToolType {
             .materialAmount(6 * GTValues.M)
             .build();
     public static final GTToolType SPADE = GTToolType.builder("spade")
+            .lang("%s Spade")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SPADE)
             .harvestTag(BlockTags.MINEABLE_WITH_SHOVEL)
             .definition(b -> b.blockBreaking().aoe(1, 1, 0)
@@ -118,6 +129,7 @@ public class GTToolType {
             .materialAmount(3 * GTValues.M)
             .build();
     public static final GTToolType SCYTHE = GTToolType.builder("scythe")
+            .lang("%s Scythe")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SCYTHE)
             .harvestTag(BlockTags.MINEABLE_WITH_HOE)
             .definition(b -> b.blockBreaking().attacking()
@@ -132,6 +144,7 @@ public class GTToolType {
             .build();
 
     public static final GTToolType SAW = GTToolType.builder("saw")
+            .lang("%s Saw")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_SAWS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SAW)
             .harvestTag(CustomTags.MINEABLE_WITH_SAW)
@@ -144,6 +157,7 @@ public class GTToolType {
             .materialAmount(2 * GTValues.M)
             .build();
     public static final GTToolType HARD_HAMMER = GTToolType.builder("hammer")
+            .lang("%s Hammer")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_HAMMERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_HAMMER)
             .toolTag(ItemTags.MINING_ENCHANTABLE, ItemTags.MINING_LOOT_ENCHANTABLE)
@@ -160,6 +174,7 @@ public class GTToolType {
             .materialAmount(6 * GTValues.M)
             .build();
     public static final GTToolType SOFT_MALLET = GTToolType.builder("mallet")
+            .lang("%s Soft Mallet")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_MALLETS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_MALLET)
             .definition(b -> b.crafting().cannotAttack().attackSpeed(-2.4F).sneakBypassUse()
@@ -170,6 +185,7 @@ public class GTToolType {
             .materialAmount(6 * GTValues.M)
             .build();
     public static final GTToolType WRENCH = GTToolType.builder("wrench")
+            .lang("%s Wrench")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WRENCHES)
             .toolTag(Tags.Items.TOOLS_WRENCH)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_WRENCH)
@@ -186,6 +202,7 @@ public class GTToolType {
             .materialAmount(4 * GTValues.M)
             .build();
     public static final GTToolType FILE = GTToolType.builder("file")
+            .lang("%s File")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_FILES)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_FILE)
             .definition(b -> b.crafting().cannotAttack()
@@ -195,6 +212,7 @@ public class GTToolType {
             .materialAmount(2 * GTValues.M)
             .build();
     public static final GTToolType CROWBAR = GTToolType.builder("crowbar")
+            .lang("%s Crowbar")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_CROWBARS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_CROWBAR)
             .harvestTag(CustomTags.MINEABLE_WITH_CROWBAR)
@@ -207,6 +225,7 @@ public class GTToolType {
             .materialAmount(3 * GTValues.M / 2)
             .build();
     public static final GTToolType SCREWDRIVER = GTToolType.builder("screwdriver")
+            .lang("%s Screwdriver")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_SCREWDRIVERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SCREWDRIVER)
             .definition(b -> b.crafting().damagePerCraftingAction(4).sneakBypassUse()
@@ -218,6 +237,7 @@ public class GTToolType {
             .materialAmount(GTValues.M)
             .build();
     public static final GTToolType MORTAR = GTToolType.builder("mortar")
+            .lang("%s Mortar")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_MORTARS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_MORTAR)
             .definition(b -> b.crafting().damagePerCraftingAction(2)
@@ -227,6 +247,7 @@ public class GTToolType {
             .materialAmount(2 * GTValues.M)
             .build();
     public static final GTToolType WIRE_CUTTER = GTToolType.builder("wire_cutter")
+            .lang("%s Wire Cutter")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WIRE_CUTTERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_WIRE_CUTTER)
             .harvestTag(CustomTags.MINEABLE_WITH_WIRE_CUTTER)
@@ -238,6 +259,7 @@ public class GTToolType {
             .materialAmount(4 * GTValues.M) // 3 plates + 2 rods
             .build();
     public static final GTToolType KNIFE = GTToolType.builder("knife")
+            .lang("%s Knife")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_KNIVES)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_KNIFE)
             .harvestTag(CustomTags.MINEABLE_WITH_KNIFE)
@@ -248,6 +270,7 @@ public class GTToolType {
             .materialAmount(GTValues.M)
             .build();
     public static final GTToolType BUTCHERY_KNIFE = GTToolType.builder("butchery_knife")
+            .lang("%s Butchery Knife")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_BUTCHERY_KNIFE)
             .definition(b -> b.attacking()
                     .attackDamage(1.5F).attackSpeed(-1.3F)
@@ -255,6 +278,7 @@ public class GTToolType {
             .materialAmount(4 * GTValues.M)
             .build();
     public static final GTToolType PLUNGER = GTToolType.builder("plunger")
+            .lang("%s Plunger")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_PLUNGER)
             .definition(b -> b.cannotAttack().sneakBypassUse()
                     .attackSpeed(-2.4F).attackSpeed(-2.4F)
@@ -262,6 +286,7 @@ public class GTToolType {
             .sound(GTSoundEntries.PLUNGER_TOOL)
             .build();
     public static final GTToolType SHEARS = GTToolType.builder("shears")
+            .lang("%s Shears")
             .toolTag(ToolItemTagType.MATCH, Tags.Items.TOOLS_SHEAR)
             .harvestTag(CustomTags.MINEABLE_WITH_SHEARS)
             .definition(b -> b)
@@ -269,6 +294,7 @@ public class GTToolType {
             .build();
     public static final GTToolType DRILL_LV = GTToolType.builder("lv_drill")
             .idFormat("lv_%s_drill")
+            .lang("%s Drill (LV)")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_DRILL)
             .toolTag(ItemTags.PICKAXES)
             .toolTag(ItemTags.SHOVELS)
@@ -288,6 +314,7 @@ public class GTToolType {
             .build();
     public static final GTToolType DRILL_MV = GTToolType.builder("mv_drill")
             .idFormat("mv_%s_drill")
+            .lang("%s Drill (MV)")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_DRILL)
             .toolTag(ItemTags.PICKAXES)
             .toolTag(ItemTags.SHOVELS)
@@ -307,6 +334,7 @@ public class GTToolType {
             .build();
     public static final GTToolType DRILL_HV = GTToolType.builder("hv_drill")
             .idFormat("hv_%s_drill")
+            .lang("%s Drill (HV)")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_DRILL)
             .toolTag(ItemTags.PICKAXES)
             .toolTag(ItemTags.SHOVELS)
@@ -326,6 +354,7 @@ public class GTToolType {
             .build();
     public static final GTToolType DRILL_EV = GTToolType.builder("ev_drill")
             .idFormat("ev_%s_drill")
+            .lang("%s Drill (EV)")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_DRILL)
             .toolTag(ItemTags.PICKAXES)
             .toolTag(ItemTags.SHOVELS)
@@ -345,6 +374,7 @@ public class GTToolType {
             .build();
     public static final GTToolType DRILL_IV = GTToolType.builder("iv_drill")
             .idFormat("iv_%s_drill")
+            .lang("%s Drill (IV)")
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_DRILL)
             .toolTag(ItemTags.PICKAXES)
             .toolTag(ItemTags.SHOVELS)
@@ -364,6 +394,7 @@ public class GTToolType {
             .build();
     public static final GTToolType CHAINSAW_LV = GTToolType.builder("lv_chainsaw")
             .idFormat("lv_%s_chainsaw")
+            .lang("%s Chainsaw (LV)")
             .toolTag(ToolItemTagType.MATCH, ItemTags.AXES)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_CHAINSAW)
             .harvestTag(BlockTags.MINEABLE_WITH_AXE)
@@ -382,6 +413,7 @@ public class GTToolType {
             .build();
     public static final GTToolType CHAINSAW_HV = GTToolType.builder("hv_chainsaw")
             .idFormat("hv_%s_chainsaw")
+            .lang("%s Chainsaw (HV)")
             .toolTag(ToolItemTagType.MATCH, ItemTags.AXES)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_CHAINSAW)
             .harvestTag(BlockTags.MINEABLE_WITH_AXE)
@@ -401,6 +433,7 @@ public class GTToolType {
             .build();
     public static final GTToolType CHAINSAW_IV = GTToolType.builder("iv_chainsaw")
             .idFormat("iv_%s_chainsaw")
+            .lang("%s Chainsaw (IV)")
             .toolTag(ToolItemTagType.MATCH, ItemTags.AXES)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_CHAINSAW)
             .harvestTag(BlockTags.MINEABLE_WITH_AXE)
@@ -420,6 +453,7 @@ public class GTToolType {
             .build();
     public static final GTToolType WRENCH_LV = GTToolType.builder("lv_wrench")
             .idFormat("lv_%s_wrench")
+            .lang("%s Wrench (LV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WRENCHES)
             .toolTag(ToolItemTagType.MATCH, Tags.Items.TOOLS_WRENCH)
             .harvestTag(CustomTags.MINEABLE_WITH_WRENCH)
@@ -437,6 +471,7 @@ public class GTToolType {
             .build();
     public static final GTToolType WRENCH_HV = GTToolType.builder("hv_wrench")
             .idFormat("hv_%s_wrench")
+            .lang("%s Wrench (HV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WRENCHES)
             .toolTag(ToolItemTagType.MATCH, Tags.Items.TOOLS_WRENCH)
             .harvestTag(CustomTags.MINEABLE_WITH_WRENCH)
@@ -454,6 +489,7 @@ public class GTToolType {
             .build();
     public static final GTToolType WRENCH_IV = GTToolType.builder("iv_wrench")
             .idFormat("iv_%s_wrench")
+            .lang("%s Wrench (IV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WRENCHES)
             .toolTag(ToolItemTagType.MATCH, Tags.Items.TOOLS_WRENCH)
             .harvestTag(CustomTags.MINEABLE_WITH_WRENCH)
@@ -472,6 +508,7 @@ public class GTToolType {
 
     public static final GTToolType WIRE_CUTTER_LV = GTToolType.builder("lv_wirecutter")
             .idFormat("lv_%s_wire_cutter")
+            .lang("%s Wire Cutter (LV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WIRE_CUTTERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_WIRE_CUTTER)
             .harvestTag(CustomTags.MINEABLE_WITH_WIRE_CUTTER)
@@ -486,6 +523,7 @@ public class GTToolType {
 
     public static final GTToolType WIRE_CUTTER_HV = GTToolType.builder("hv_wirecutter")
             .idFormat("hv_%s_wire_cutter")
+            .lang("%s Wire Cutter (HV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WIRE_CUTTERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_WIRE_CUTTER)
             .harvestTag(CustomTags.MINEABLE_WITH_WIRE_CUTTER)
@@ -500,6 +538,7 @@ public class GTToolType {
 
     public static final GTToolType WIRE_CUTTER_IV = GTToolType.builder("iv_wirecutter")
             .idFormat("iv_%s_wire_cutter")
+            .lang("%s Wire Cutter (IV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_WIRE_CUTTERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_WIRE_CUTTER)
             .harvestTag(CustomTags.MINEABLE_WITH_WIRE_CUTTER)
@@ -513,6 +552,7 @@ public class GTToolType {
             .build();
     public static final GTToolType BUZZSAW_LV = GTToolType.builder("lv_buzzsaw")
             .idFormat("lv_%s_buzzsaw")
+            .lang("%s Buzzsaw (LV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_SAWS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SAW)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_BUZZSAW)
@@ -524,6 +564,7 @@ public class GTToolType {
             .build();
     public static final GTToolType SCREWDRIVER_LV = GTToolType.builder("lv_screwdriver")
             .idFormat("lv_%s_screwdriver")
+            .lang("%s Screwdriver (LV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_SCREWDRIVERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SCREWDRIVER)
             .definition(b -> b.crafting().sneakBypassUse()
@@ -537,6 +578,7 @@ public class GTToolType {
             .build();
     public static final GTToolType SCREWDRIVER_HV = GTToolType.builder("hv_screwdriver")
             .idFormat("hv_%s_screwdriver")
+            .lang("%s Screwdriver (HV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_SCREWDRIVERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SCREWDRIVER)
             .definition(b -> b.crafting().sneakBypassUse()
@@ -550,6 +592,7 @@ public class GTToolType {
             .build();
     public static final GTToolType SCREWDRIVER_IV = GTToolType.builder("iv_screwdriver")
             .idFormat("iv_%s_screwdriver")
+            .lang("%s Screwdriver (IV)")
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_SCREWDRIVERS)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_SCREWDRIVER)
             .definition(b -> b.crafting().sneakBypassUse()
@@ -643,6 +686,9 @@ public class GTToolType {
         private final String name;
         @Setter
         private String idFormat;
+
+        @Setter
+        private @Nullable String lang = null;
 
         private final List<TagKey<Item>> itemTags = new ArrayList<>();
         private final List<TagKey<Item>> matchTags = new ArrayList<>();
@@ -757,17 +803,26 @@ public class GTToolType {
             if (toolClassNames.isEmpty()) {
                 toolClassNames.add(name);
             }
-            if (this.symbol == ' ') {
-                return get();
+
+            var toolType = get();
+
+            if (lang != null) {
+                GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LANG, (prov) -> {
+                    prov.add(toolType.getUnlocalizedName(), lang);
+                });
             }
+
+            if (this.symbol == ' ') {
+                return toolType;
+            }
+
             GTToolType existing = ToolHelper.getToolFromSymbol(this.symbol);
             if (existing != null) {
                 throw new IllegalArgumentException(
                         String.format("Symbol %s has been taken by %s already!", symbol, existing));
             }
-            GTToolType supplied = get();
-            ToolHelper.registerToolSymbol(this.symbol, supplied);
-            return supplied;
+            ToolHelper.registerToolSymbol(this.symbol, toolType);
+            return toolType;
         }
     }
 }
