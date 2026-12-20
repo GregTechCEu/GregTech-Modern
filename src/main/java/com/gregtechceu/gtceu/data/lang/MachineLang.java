@@ -168,7 +168,7 @@ public class MachineLang {
         provider.add("machine.gtceu.item_collector.gui.collect_range",
                 "Collect within an area of %sx%s blocks");
         provider.add("gui.gtceu.machine.item_collector.range", "Range:");
-        provider.add("gui.gtceu.machine.item_collector.filter_slot", "Cannot switch mode while running.");
+        provider.add("gui.gtceu.machine.item_collector.filter_slot", "Filters the items which are collected.");
 
         // Fisher
         provider.add("machine.gtceu.fisher.tooltip", "Costs string to fish. Consumes one string each time.");
@@ -203,7 +203,7 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.large_miner.chunk_mode.enabled", "Chunk-Aligned Mode Enabled");
         provider.add("gui.gtceu.machine.large_miner.chunk_mode.disabled", "Chunk-Aligned Mode Disabled");
 
-        provider.add("gui.gtceu.machine.large_miner.requires_idle", "Switching requires an idle machine.");
+        provider.add("gui.gtceu.machine.large_miner.requires_idle", "Cannot switch mode while running.");
 
         provider.add("machine.gtceu.miner.working_area", "§bWorking Area: §f%sx%s");
         provider.add("machine.gtceu.miner.working_area_chunks", "§bWorking Area: §f%sx%s Chunks");
