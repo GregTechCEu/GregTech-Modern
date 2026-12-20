@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.cover;
 
+import brachy.modularui.widgets.TextWidget;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
@@ -375,7 +376,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
                     .coverChildrenHeight()
                     .widthRel(1.0f)
                     .child(GTMuiWidgets.createIOCycleButton(ioSync, false).left(0))
-                    .child(Text.comp(IO.IN.getTitle()).asWidget().verticalCenter().rightRel(0.f)));
+                    .child(new TextWidget<>(IO.getEnumTitle()).rightRel(0.f)));
             column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings,
                     f -> f.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.filter_slot").withStyle(ChatFormatting.GRAY)))));
         }

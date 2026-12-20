@@ -9,8 +9,8 @@ public class MultiblockLang {
                 "Dimensions:",
                 "  §c§lWidth§r: %s, §a§lHeight§r: %s, §9§lDepth§r: %s");
 
-        provider.add("multiblock.gtceu.part_sharing.disabled", "Multiblock Sharing §4Disabled");
-        provider.add("multiblock.gtceu.part_sharing.enabled", "Multiblock Sharing §aEnabled");
+        provider.add("gui.gtceu.multiblock.part_sharing.disabled", "Multiblock Sharing §4Disabled");
+        provider.add("gui.gtceu.multiblock.part_sharing.enabled", "Multiblock Sharing §aEnabled");
 
         // Pattern/Predicate Info
 

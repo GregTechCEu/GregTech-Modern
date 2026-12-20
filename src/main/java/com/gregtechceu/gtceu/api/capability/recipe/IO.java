@@ -27,6 +27,8 @@ public enum IO implements DescriptiveEnum, StringRepresentable {
     public final String lowercaseName;
     private final Component tooltip;
 
+    private static final Component TITLE = Component.translatable("common.gtceu.io.title");
+
     IO(String localeName) {
         this.localeName = localeName;
         this.lowercaseName = name().toLowerCase(Locale.ROOT);
@@ -36,11 +38,15 @@ public enum IO implements DescriptiveEnum, StringRepresentable {
 
     @Override
     public @NotNull String getSerializedName() {
-        return localeName;
+        return lowercaseName;
+    }
+
+    public static Component getEnumTitle() {
+        return TITLE;
     }
 
     public Component getTitle() {
-        return Component.translatable("common.gtceu.io.title");
+        return TITLE;
     }
 
     @Override

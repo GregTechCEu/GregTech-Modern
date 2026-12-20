@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
 
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -810,7 +811,7 @@ public class GTMuiWidgets {
                     if (nameComp.getStyle().getColor() == null) nameComp.withStyle(ChatFormatting.YELLOW);
                     r.addLine(Component.empty()
                             .append(nameComp)
-                            .append(": ")
+                            .append(GTCommonComponents.COLON_SPACE)
                             .append(enumVal.getDescription()));
                 }
             });

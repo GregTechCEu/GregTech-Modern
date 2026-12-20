@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.common.capability.EnvironmentalHazardSavedData;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.CleanroomMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -75,7 +76,7 @@ public class CleanroomLogic extends RecipeLogic implements IWorkable {
                         adjustCleanAmount(true);
                     }
 
-                    setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_in").append(": ")
+                    setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_in").append(GTCommonComponents.COLON_SPACE)
                             .append(EURecipeCapability.CAP.getName()));
                     return;
                 }

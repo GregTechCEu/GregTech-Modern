@@ -751,13 +751,12 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
                     miningSpeedComp).withStyle(ChatFormatting.LIGHT_PURPLE));
 
             int harvestLevel = tool.getTotalHarvestLevel(stack);
-            String harvestName = "tool.gtceu.tooltip.harvest_level_name." + harvestLevel;
-            if (Language.getInstance().has(harvestName)) { // if there's a defined name for the harvest level, use it
+            Component harvestLevelName = Component.translatable("tool.gtceu.tooltip.harvest_level_name." + harvestLevel);
+            if (ComponentUtils.isTranslationResolvable(harvestLevelName)) {
+                // if there's a defined name for the harvest level, use it
                 tooltip.add(Component.empty()
                         .append(Component.translatable("tool.gtceu.tooltip.harvest_level", harvestLevel).withStyle(ChatFormatting.YELLOW))
-                        .append(GTCommonComponents.parenthesize(Component.translatable(harvestName))));
-            } else {
-                tooltip.add(Component.translatable("tool.gtceu.tooltip.harvest_level", harvestLevel).withStyle(ChatFormatting.YELLOW));
+                        .append(GTCommonComponents.parenthesize(harvestLevelName)));
             }
         }
 
