@@ -25,7 +25,7 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
         var pos = context.getClickedPos();
 
         if (player == null || level.isClientSide || !player.isCrouching()) {
-            return InteractionResult.PASS;
+            return InteractionResult.SUCCESS;
         }
 
         if (!(level.getBlockState(pos).getBlock() instanceof FluidPipeBlock)) {
@@ -40,7 +40,7 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
 
         // count available wrappers in inventory
         int available = player.isCreative() ? Integer.MAX_VALUE : player.getInventory().clearOrCountMatchingItems(
-                itemStack -> itemStack.getItem() == GTItems.INSULATION_WRAPPER.get(),
+                itemStack -> itemStack.is(GTItems.INSULATION_WRAPPER.get()),
                 0, player.inventoryMenu.getCraftSlots());
 
         if (!player.isCreative() && available == 0) {
@@ -90,6 +90,6 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
                         Component.literal(String.valueOf(needed)).withStyle(ChatFormatting.AQUA))
                         .withStyle(ChatFormatting.GREEN),
                 true);
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
 }

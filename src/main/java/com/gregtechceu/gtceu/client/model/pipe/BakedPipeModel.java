@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.client.model.IBlockEntityRendererBakedModel;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverableRenderer;
 import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.client.util.quad.transformers.GTQuadTransformers;
-import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.client.Minecraft;
@@ -157,10 +156,6 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
         }
 
         var builder = modelData.derive();
-
-        if (level.getBlockEntity(pos) instanceof FluidPipeBlockEntity pipe) {
-            builder.with(GTModelProperties.PIPE_INSULATED, pipe.isInsulated());
-        }
 
         if (level.getBlockEntity(pos) instanceof IPipeNode<?, ?> pipeNode) {
             Map<Direction, ModelData> coverModelData = new EnumMap<>(Direction.class);
