@@ -96,6 +96,26 @@ public class ItemMaterialData {
         }
     }
 
+    public static void registerHolderMaterialEntries(Collection<Holder<Item>> items,
+                                                     TagPrefix tagPrefix, Material material) {
+        if (!items.isEmpty()) {
+            MaterialEntry entry = new MaterialEntry(tagPrefix, material);
+            for (var holder : items) {
+                registerMaterialEntry(holder::value, entry);
+            }
+        }
+    }
+
+    public static void registerBlockHolderMaterialEntries(Collection<Holder<Block>> blocks,
+                                                          TagPrefix tagPrefix, Material material) {
+        if (!blocks.isEmpty()) {
+            MaterialEntry entry = new MaterialEntry(tagPrefix, material);
+            for (var holder : blocks) {
+                registerMaterialEntry(() -> holder.value().asItem(), entry);
+            }
+        }
+    }
+
     /**
      * @see #registerMaterialEntry(Supplier, MaterialEntry)
      */
@@ -165,8 +185,14 @@ public class ItemMaterialData {
         GTRegistries.TAG_PREFIXES.holders()
                 .filter(h -> h != null && h.isBound())
                 .map(Holder::value)
-                .forEach(prefix -> prefix.getIgnored()
-                        .forEach((material, item) -> registerMaterialEntries(item, prefix, material)));
+                .forEach(prefix -> {
+                    if (prefix.isItemTagPrefix()) {
+                        prefix.ignoredMaterialItems().forEach((material, item) -> registerHolderMaterialEntries(item, prefix, material));
+                    } else {
+                        prefix.ignoredMaterialBlocks()
+                                .forEach((material, item) -> registerBlockHolderMaterialEntries(item, prefix, material));
+                    }
+                });
         GTMaterialItems.toUnify
                 .forEach((materialEntry, supplier) -> registerMaterialEntry(supplier, materialEntry));
         WoodMachineRecipes.registerMaterialInfo();
