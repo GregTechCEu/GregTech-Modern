@@ -69,7 +69,6 @@ public class BlockRendererMixin {
         int normal = quad.getForgeNormal(srcIndex);
         if (normal == 0) normal = quad.getComputedFaceNormal();
 
-        // The red/blue swap is symmetric: Embeddium writes ABGR, but VertexConsumer expects ARGB.
         bloomBuffer.addVertex(out.x, out.y, out.z)
                 .setColor(GradientUtil.argbToAbgr(out.color))
                 .setUv(out.u, out.v)
