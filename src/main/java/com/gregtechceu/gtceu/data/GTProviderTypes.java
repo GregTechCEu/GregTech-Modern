@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.data.providers.SoundEntryProvider;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.level.biome.Biome;
 
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
@@ -19,16 +20,16 @@ import static com.tterrag.registrate.providers.ProviderType.*;
 public interface GTProviderTypes {
 
     // spotless:off
+
+    // SERVER DATA
     ProviderType<RegistrateTagsProvider.IntrinsicImpl<Material>> MATERIAL_TAGS = registerIntrinsicTag("tags/material", "materials", GTRegistries.Keys.MATERIAL, Material::getKey);
-
     ProviderType<RegistrateTagsProvider.IntrinsicImpl<TagPrefix>> TAG_PREFIX_TAGS = registerIntrinsicTag("tags/tag_prefix", "tag_prefixes", GTRegistries.Keys.TAG_PREFIX, TagPrefix::getKey);
-
     ProviderType<RegistrateTagsProvider.Impl<DamageType>> DAMAGE_TYPE_TAGS = registerDynamicTag("tags/damage_type", "damage_types", Registries.DAMAGE_TYPE);
+    ProviderType<RegistrateTagsProvider.Impl<Biome>> BIOME_TAGS = registerDynamicTag("tags/biome", "biomes", Registries.BIOME);
 
-
+    // CLIENT DATA
     // registering the provider makes it generate automatically
-    ProviderType<SoundEntryProvider> SOUND_ENTRY = ProviderType
-            .registerProvider("sound_entry", c -> new SoundEntryProvider(c.parent(), c.output(), c.fileHelper()));
+    ProviderType<SoundEntryProvider> SOUND_ENTRY = registerProvider("sound_entry", c -> new SoundEntryProvider(c.parent(), c.output(), c.fileHelper()));
 
     // spotless:on
 }
