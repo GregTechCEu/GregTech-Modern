@@ -10,7 +10,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.multiblock.PatternPredicate;
+import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderHelper;
@@ -21,13 +21,19 @@ import com.gregtechceu.gtceu.common.machine.GTMachineInstanceFactories;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.DistillationTowerMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.gcym.*;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
-import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.value.sync.BooleanSyncValue;
+import brachy.modularui.value.sync.IntSyncValue;
+
+import java.util.Collections;
 import java.util.Comparator;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -41,7 +47,7 @@ import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.NaquadahAlloy;
 import static com.gregtechceu.gtceu.common.data.GTRecipeModifiers.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
-import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.registerTieredMachines;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.*;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
@@ -68,17 +74,17 @@ public class GCYMMachines {
                             .andThen((ctx, prov, model) -> {
                                 model.addReplaceableTextures("bottom", "top", "side");
                             }))
-                    .tooltips(Component.translatable("gtceu.machine.parallel_hatch_mk" + tier + ".tooltip"),
-                            Component.translatable("gtceu.part_sharing.disabled"))
+                    .tooltips(Component.translatable("machine.gtceu.parallel_hatch.tooltip",
+                            GTCommonComponents.formattedNumber(ParallelHatchPartMachine.getMaxParallel(tier))),
+                            GTCommonComponents.PART_SHARING_DISABLED)
                     .register(),
             IV, LuV, ZPM, UV);
 
     public final static MultiblockMachineDefinition LARGE_MACERATION_TOWER = REGISTRATE
             .multiblock("large_maceration_tower", LargeMacerationTowerMachine::new)
             .langValue("Large Maceration Tower")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.macerator")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(MACERATOR_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(MACERATOR_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -91,8 +97,8 @@ public class GCYMMachines {
                     .slice("XXXXX", "XXXXX", "XXSXX", "XXXXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_SECURE_MACERATION.get()).setMinGlobalLimited(55)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('G', Predicates.blocks(CRUSHING_WHEELS.get()))
                     .where('A', Predicates.air())
                     .build())
@@ -103,9 +109,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_CHEMICAL_BATH = REGISTRATE
             .multiblock("large_chemical_bath", GTMachineInstanceFactories.LARGE_CHEM_BATH)
             .langValue("Large Chemical Bath")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    Component.translatable("gtceu.ore_washer"), Component.translatable("gtceu.chemical_bath")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ORE_WASHER_RECIPES, CHEMICAL_BATH_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(CHEMICAL_BATH_RECIPES, ORE_WASHER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -120,8 +125,8 @@ public class GCYMMachines {
                     .slice("XXXXX", "XXSXX", "XXXXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(55)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where(' ', Predicates.air())
                     .where('T', Predicates.blocks(CASING_TITANIUM_PIPE.get()))
                     .build())
@@ -135,9 +140,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_CENTRIFUGE = REGISTRATE
             .multiblock("large_centrifuge", WorkableElectricMultiblockMachine::new)
             .langValue("Large Centrifugal Unit")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    Component.translatable("gtceu.centrifuge"), Component.translatable("gtceu.thermal_centrifuge")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -150,8 +154,8 @@ public class GCYMMachines {
                     .slice("#XXX#", "XXSXX", "#XXX#")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_VIBRATION_SAFE.get()).setMinGlobalLimited(40)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('P', Predicates.blocks(CASING_STEEL_PIPE.get()))
                     .where('A', Predicates.air())
                     .where('#', Predicates.any())
@@ -163,9 +167,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_MIXER = REGISTRATE
             .multiblock("large_mixer", GTMachineInstanceFactories.LARGE_MIXER)
             .langValue("Large Mixing Vessel")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.mixer")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(MIXER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(MIXER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -178,8 +181,8 @@ public class GCYMMachines {
                     .slice("#XXX#", "#XSX#", "#XXX#", "#XXX#", "#XXX#", "##F##")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_REACTION_SAFE.get()).setMinGlobalLimited(50)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('F', frames(GTMaterials.HastelloyX))
                     .where('G', blocks(CASING_STAINLESS_STEEL_GEARBOX.get()))
                     .where('P', blocks(CASING_TITANIUM_PIPE.get()))
@@ -196,9 +199,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_ELECTROLYZER = REGISTRATE
             .multiblock("large_electrolyzer", WorkableElectricMultiblockMachine::new)
             .langValue("Large Electrolysis Chamber")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.electrolyzer")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ELECTROLYZER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(ELECTROLYZER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -210,8 +212,8 @@ public class GCYMMachines {
                     .slice("XXXXX", "XXSXX", "XXXXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_NONCONDUCTING.get()).setMinGlobalLimited(30)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('C', blocks(ELECTROLYTIC_CELL.get()))
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/gcym/nonconducting_casing"),
@@ -221,10 +223,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_ELECTROMAGNET = REGISTRATE
             .multiblock("large_electromagnet", WorkableElectricMultiblockMachine::new)
             .langValue("Large Electromagnet")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    Component.translatable("gtceu.electromagnetic_separator"),
-                    Component.translatable("gtceu.polarizer")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -236,8 +236,8 @@ public class GCYMMachines {
                     .slice("XXXXX", "XXSXX", "XXXXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_NONCONDUCTING.get()).setMinGlobalLimited(35)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('C', blocks(ELECTROLYTIC_CELL.get()))
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/gcym/nonconducting_casing"),
@@ -247,9 +247,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_PACKER = REGISTRATE
             .multiblock("large_packer", WorkableElectricMultiblockMachine::new)
             .langValue("Large Packaging Machine")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.packer")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(PACKER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(GTRecipeTypes.PACKER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -263,8 +262,8 @@ public class GCYMMachines {
                     .slice("XXX", "XSX", "XXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_TUNGSTENSTEEL_ROBUST.get()).setMinGlobalLimited(30)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('A', Predicates.air())
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_robust_tungstensteel"),
@@ -274,12 +273,13 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_ASSEMBLER = REGISTRATE
             .multiblock("large_assembler", WorkableElectricMultiblockMachine::new)
             .langValue("Large Assembling Factory")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.assembler")))
-            .tooltips(Component.translatable("gtceu.multiblock.exact_hatch_1.tooltip"))
-            .conditionalTooltip(GTMachineUtils.defaultEnvironmentRequirement(),
-                    ConfigHolder.INSTANCE.gameplay.environmentalHazards)
+            .tooltip(t -> {
+                t.tooltips(
+                        GTCommonComponents.CAN_PARALLEL,
+                        GTCommonComponents.SINGLE_ENERGY_HATCH_ONLY,
+                        GTMachineUtils.availableRecipeTypesTooltip(ASSEMBLER_RECIPES));
+                t.tooltip(DEFAULT_ENV_REQUIREMENT);
+            })
             .rotationState(RotationState.ALL)
             .recipeType(ASSEMBLER_RECIPES)
             .recipeModifiers(DEFAULT_ENVIRONMENT_REQUIREMENT, GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK,
@@ -291,10 +291,10 @@ public class GCYMMachines {
                     .slice("XXXXXXXXX", "XGGGXXSXX", "XGGGX###X")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_LARGE_SCALE_ASSEMBLING.get()).setMinGlobalLimited(40)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes(), false, false, true, true, true,
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes(), false, false, true, true, true,
                                     true))
-                            .or(Predicates.abilities(INPUT_ENERGY).setExactLimit(1))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.abilities(INPUT_ENERGY).setExactLimit(1))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('G', Predicates.blocks(CASING_TEMPERED_GLASS.get()))
                     .where('A', Predicates.air())
                     .where('#', Predicates.any())
@@ -306,12 +306,13 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_CIRCUIT_ASSEMBLER = REGISTRATE
             .multiblock("large_circuit_assembler", WorkableElectricMultiblockMachine::new)
             .langValue("Large Circuit Assembling Facility")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.circuit_assembler")))
-            .tooltips(Component.translatable("gtceu.multiblock.exact_hatch_1.tooltip"))
-            .conditionalTooltip(GTMachineUtils.defaultEnvironmentRequirement(),
-                    ConfigHolder.INSTANCE.gameplay.environmentalHazards)
+            .tooltip(t -> {
+                t.tooltips(
+                        GTCommonComponents.CAN_PARALLEL,
+                        GTCommonComponents.SINGLE_ENERGY_HATCH_ONLY,
+                        GTMachineUtils.availableRecipeTypesTooltip(CIRCUIT_ASSEMBLER_RECIPES));
+                t.tooltip(DEFAULT_ENV_REQUIREMENT);
+            })
             .rotationState(RotationState.ALL)
             .recipeType(CIRCUIT_ASSEMBLER_RECIPES)
             .recipeModifiers(DEFAULT_ENVIRONMENT_REQUIREMENT, GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK,
@@ -325,10 +326,10 @@ public class GCYMMachines {
                     .slice("#####XX", "#####SX", "#####XX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_LARGE_SCALE_ASSEMBLING.get()).setMinGlobalLimited(55)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes(), false, false, true, true, true,
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes(), false, false, true, true, true,
                                     true))
-                            .or(Predicates.abilities(INPUT_ENERGY).setExactLimit(1))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.abilities(INPUT_ENERGY).setExactLimit(1))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('T', Predicates.blocks(CASING_TEMPERED_GLASS.get()))
                     .where('G', Predicates.blocks(CASING_GRATE.get()))
                     .where('P', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))
@@ -342,9 +343,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_ARC_SMELTER = REGISTRATE
             .multiblock("large_arc_smelter", WorkableElectricMultiblockMachine::new)
             .langValue("Large Arc Smelter")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.arc_furnace")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(ARC_FURNACE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(ARC_FURNACE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -357,8 +357,8 @@ public class GCYMMachines {
                     .slice("#XXX#", "#XSX#", "#XXX#", "#XXX#")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(45)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('C', Predicates.blocks(MOLYBDENUM_DISILICIDE_COIL_BLOCK.get()))
                     .where('M', Predicates.abilities(MUFFLER))
                     .where('A', Predicates.air())
@@ -371,11 +371,13 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_ENGRAVING_LASER = REGISTRATE
             .multiblock("large_engraving_laser", WorkableElectricMultiblockMachine::new)
             .langValue("Large Engraving Laser")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.laser_engraver")))
-            .conditionalTooltip(GTMachineUtils.defaultEnvironmentRequirement(),
-                    ConfigHolder.INSTANCE.gameplay.environmentalHazards)
+            .tooltip(t -> {
+                t.tooltips(
+                        GTCommonComponents.CAN_PARALLEL,
+                        GTCommonComponents.SINGLE_ENERGY_HATCH_ONLY,
+                        GTMachineUtils.availableRecipeTypesTooltip(LASER_ENGRAVER_RECIPES));
+                t.tooltip(DEFAULT_ENV_REQUIREMENT);
+            })
             .rotationState(RotationState.ALL)
             .recipeType(LASER_ENGRAVER_RECIPES)
             .recipeModifiers(DEFAULT_ENVIRONMENT_REQUIREMENT, GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK,
@@ -390,8 +392,8 @@ public class GCYMMachines {
                     .where('S', controller(blocks(definition.get())))
                     .where('C', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))
                     .where('X', blocks(CASING_LASER_SAFE_ENGRAVING.get()).setMinGlobalLimited(50)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('G', blocks(CASING_TEMPERED_GLASS.get()))
                     .where('K', blocks(CASING_GRATE.get()))
                     .where('A', Predicates.air())
@@ -403,9 +405,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_SIFTING_FUNNEL = REGISTRATE
             .multiblock("large_sifting_funnel", WorkableElectricMultiblockMachine::new)
             .langValue("Large Sifting Funnel")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.sifter")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(SIFTER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(SIFTER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -418,8 +419,8 @@ public class GCYMMachines {
                     .slice("#X#X#", "#X#X#", "#XSX#", "XXXXX", "#XXX#")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_VIBRATION_SAFE.get()).setMinGlobalLimited(50)
-                            .or(Predicates.autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(Predicates.autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('K', blocks(CASING_GRATE.get()))
                     .where('A', Predicates.air())
                     .where('#', Predicates.any())
@@ -431,11 +432,13 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition BLAST_ALLOY_SMELTER = REGISTRATE
             .multiblock("alloy_blast_smelter", CoilWorkableElectricMultiblockMachine::new)
             .langValue("Alloy Blast Smelter")
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.alloy_blast_smelter")))
-            .tooltips(Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.0"),
-                    Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.1"),
-                    Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.2"))
+            .tooltip(t -> {
+                t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(ALLOY_BLAST_RECIPES));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+            })
             .rotationState(RotationState.ALL)
             .recipeType(ALLOY_BLAST_RECIPES)
             .recipeModifiers(GTRecipeModifiers::ebfOverclock)
@@ -448,8 +451,8 @@ public class GCYMMachines {
                     .slice("#XSX#", "#CCC#", "#GGG#", "#CCC#", "#XXX#")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(30)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, false)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, false)))
                     .where('C', heatingCoils())
                     .where('M', abilities(PartAbility.MUFFLER))
                     .where('G', blocks(HEAT_VENT.get()))
@@ -458,26 +461,31 @@ public class GCYMMachines {
                     .build())
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/blast_alloy_smelter"))
-            .additionalDisplay((controller, components) -> {
-                if (controller instanceof CoilWorkableElectricMultiblockMachine coilMachine && controller.isFormed()) {
-                    components.add(Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
-                            Component
-                                    .translatable(
-                                            FormattingUtil
-                                                    .formatNumbers(coilMachine.getCoilType().getCoilTemperature() +
-                                                            100L * Math.max(0, coilMachine.getTier() - GTValues.MV)) +
-                                                    "K")
-                                    .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))));
-                }
+            .additionalDisplay((controller, syncManager) -> {
+                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
+                    return Collections.emptyList();
+                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
+                        () -> new BooleanSyncValue(controller::isFormed));
+                IntSyncValue coilTemperature = syncManager.getOrCreateSyncHandler("coilTemperature", IntSyncValue.class,
+                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
+                IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
+                        () -> new IntSyncValue(() -> coilMachine.getTier()));
+
+                return Collections.singletonList(Text
+                        .dynamic(() -> Component.translatable("gui.gtceu.machine.electric_blast_furnace.max_temp",
+                                Component.literal(
+                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
+                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
+                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
+                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
             })
             .register();
 
     public final static MultiblockMachineDefinition LARGE_AUTOCLAVE = REGISTRATE
             .multiblock("large_autoclave", WorkableElectricMultiblockMachine::new)
             .langValue("Large Crystallization Chamber")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.autoclave")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(AUTOCLAVE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(AUTOCLAVE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -490,8 +498,8 @@ public class GCYMMachines {
                     .slice("XXX", "XSX", "XXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(30)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('T', blocks(CASING_STEEL_PIPE.get()))
                     .where('#', any())
                     .build())
@@ -502,10 +510,9 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_MATERIAL_PRESS = REGISTRATE
             .multiblock("large_material_press", WorkableElectricMultiblockMachine::new)
             .langValue("Large Material Press")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_4.tooltip",
-                    Component.translatable("gtceu.bender"), Component.translatable("gtceu.compressor"),
-                    Component.translatable("gtceu.forge_hammer"), Component.translatable("gtceu.forming_press")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(BENDER_RECIPES, COMPRESSOR_RECIPES,
+                    FORGE_HAMMER_RECIPES, FORMING_PRESS_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(BENDER_RECIPES, COMPRESSOR_RECIPES, FORGE_HAMMER_RECIPES, FORMING_PRESS_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -516,8 +523,8 @@ public class GCYMMachines {
                     .slice("XXXXXXX", "XSXCCCX", "XXXXXXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_STRESS_PROOF.get()).setMinGlobalLimited(40)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('G', blocks(CASING_STEEL_GEARBOX.get()))
                     .where('C', blocks(CASING_TEMPERED_GLASS.get()))
                     .where('A', air())
@@ -529,10 +536,9 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_BREWER = REGISTRATE
             .multiblock("large_brewer", WorkableElectricMultiblockMachine::new)
             .langValue("Large Brewing Vat")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_3.tooltip",
-                    Component.translatable("gtceu.brewery"), Component.translatable("gtceu.fermenter"),
-                    Component.translatable("gtceu.fluid_heater")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(BREWING_RECIPES, FERMENTING_RECIPES,
+                    FLUID_HEATER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(BREWING_RECIPES, FERMENTING_RECIPES, FLUID_HEATER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -545,8 +551,8 @@ public class GCYMMachines {
                     .slice("#XXX#", "#XSX#", "#XXX#", "#XXX#", "#####")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_CORROSION_PROOF.get()).setMinGlobalLimited(50)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('P', blocks(CASING_STEEL_PIPE.get()))
                     .where('C', blocks(MOLYBDENUM_DISILICIDE_COIL_BLOCK.get()))
                     .where('A', air())
@@ -557,11 +563,10 @@ public class GCYMMachines {
             .register();
 
     public final static MultiblockMachineDefinition LARGE_CUTTER = REGISTRATE
-            .multiblock("large_cutter", WorkableElectricMultiblockMachine::new)
+            .multiblock("large_cutter", info -> new WorkableElectricMultiblockMachine(info, new LatheRecipeLogic()))
             .langValue("Large Cutting Saw")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    Component.translatable("gtceu.cutter"), Component.translatable("gtceu.lathe")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(CUTTER_RECIPES, LATHE_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(CUTTER_RECIPES, LATHE_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -573,8 +578,8 @@ public class GCYMMachines {
                     .slice("XXXXXXX", "XSXGGGX", "XXXGGGX", "##XXXXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_SHOCK_PROOF.get()).setMinGlobalLimited(65)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('G', blocks(CASING_TEMPERED_GLASS.get()))
                     .where('C', blocks(SLICING_BLADES.get()))
                     .where('A', air())
@@ -587,31 +592,30 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_DISTILLERY = REGISTRATE
             .multiblock("large_distillery", DistillationTowerMachine::new)
             .langValue("Large Fractionating Distillery")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    Component.translatable("gtceu.distillation_tower"), Component.translatable("gtceu.distillery")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(DISTILLATION_RECIPES, DISTILLERY_RECIPES))
             .rotationState(RotationState.NON_Y_AXIS)
             .recipeTypes(DISTILLATION_RECIPES, DISTILLERY_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
             .appearanceBlock(CASING_WATERTIGHT)
             .pattern(definition -> {
-                PatternPredicate casingPredicate = blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(40);
-                PatternPredicate exportPredicate = abilities(PartAbility.EXPORT_FLUIDS_1X);
+                MultiPredicate casingPredicate = blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(40);
+                MultiPredicate exportPredicate = abilities(PartAbility.EXPORT_FLUIDS_1X);
                 if (GTCEu.Mods.isAE2Loaded())
-                    exportPredicate = exportPredicate.or(blocks(GTAEMachines.FLUID_EXPORT_HATCH_ME.get()));
-                exportPredicate.setMaxLayerLimited(1);
+                    exportPredicate = exportPredicate.xor(blocks(GTAEMachines.FLUID_EXPORT_HATCH_ME.get()));
+                exportPredicate = exportPredicate.setMaxLayerLimited(1);
                 return MultiblockPatternBuilder.start(UP, BACK, RIGHT)
                         .slice("#YYY#", "YYYYY", "YYYYY", "YYYYY", "#YYY#")
                         .slice("#YSY#", "YAAAY", "YAAAY", "YAAAY", "#YYY#")
                         .sliceRepeatable(1, 12, "##X##", "#XAX#", "XAPAX", "#XAX#", "##X##")
                         .slice("#####", "#ZZZ#", "#ZZZ#", "#ZZZ#", "#####")
                         .where('S', controller(blocks(definition.get())))
-                        .where('Y', casingPredicate.or(abilities(IMPORT_ITEMS))
-                                .or(abilities(INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2))
-                                .or(abilities(IMPORT_FLUIDS).setMinGlobalLimited(1))
-                                .or(abilities(EXPORT_ITEMS))
-                                .or(autoAbilities(true, false, true)))
-                        .where('X', casingPredicate.or(exportPredicate))
+                        .where('Y', casingPredicate.and(abilities(IMPORT_ITEMS))
+                                .and(abilities(INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2))
+                                .and(abilities(IMPORT_FLUIDS).setMinGlobalLimited(1))
+                                .and(abilities(EXPORT_ITEMS))
+                                .and(autoAbilities(true, false, true)))
+                        .where('X', casingPredicate.and(exportPredicate))
                         .where('Z', casingPredicate)
                         .where('P', blocks(CASING_STEEL_PIPE.get()))
                         .where('A', air())
@@ -627,9 +631,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_EXTRACTOR = REGISTRATE
             .multiblock("large_extractor", WorkableElectricMultiblockMachine::new)
             .langValue("Large Extraction Machine")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_2.tooltip",
-                    Component.translatable("gtceu.extractor"), Component.translatable("gtceu.canner")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(EXTRACTOR_RECIPES, CANNER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeTypes(EXTRACTOR_RECIPES, CANNER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -640,8 +643,8 @@ public class GCYMMachines {
                     .slice("XXXXX", "XXSXX", "XXXXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(25)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('C', blocks(CASING_STEEL_PIPE.get()))
                     .where('A', air())
                     .build())
@@ -652,9 +655,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_EXTRUDER = REGISTRATE
             .multiblock("large_extruder", WorkableElectricMultiblockMachine::new)
             .langValue("Large Extrusion Machine")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.extruder")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(EXTRUDER_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(EXTRUDER_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -667,8 +669,8 @@ public class GCYMMachines {
                     .slice("##XXX", "##XXX", "##XXX")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_STRESS_PROOF.get()).setMinGlobalLimited(40)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('P', blocks(CASING_TITANIUM_PIPE.get()))
                     .where('G', blocks(CASING_TEMPERED_GLASS.get()))
                     .where('A', air())
@@ -681,9 +683,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_SOLIDIFIER = REGISTRATE
             .multiblock("large_solidifier", WorkableElectricMultiblockMachine::new)
             .langValue("Large Solidification Array")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.fluid_solidifier")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(FLUID_SOLIDFICATION_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(FLUID_SOLIDFICATION_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -696,8 +697,8 @@ public class GCYMMachines {
                     .slice("#XXX#", "#XSX#", "#XXX#", "#XXX#")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(45)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('C', blocks(CASING_STEEL_PIPE.get()))
                     .where('A', air())
                     .where('#', any())
@@ -709,9 +710,8 @@ public class GCYMMachines {
     public final static MultiblockMachineDefinition LARGE_WIREMILL = REGISTRATE
             .multiblock("large_wiremill", WorkableElectricMultiblockMachine::new)
             .langValue("Large Wire Factory")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.wiremill")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(WIREMILL_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(WIREMILL_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -722,8 +722,8 @@ public class GCYMMachines {
                     .slice("XXXXX", "XSXXX", "XXX##")
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_STRESS_PROOF.get()).setMinGlobalLimited(25)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
                     .where('C', blocks(CASING_TITANIUM_GEARBOX.get()))
                     .where('#', any())
                     .build())
@@ -731,22 +731,80 @@ public class GCYMMachines {
                     GTCEu.id("block/multiblock/gcym/large_wiremill"))
             .register();
 
+    public static final MultiblockMachineDefinition LARGE_WELDER = REGISTRATE
+            .multiblock("large_welder", WorkableElectricMultiblockMachine::new)
+            .langValue("Large Welder")
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(availableRecipeTypesTooltip(WELDER_RECIPES))
+            .rotationState(RotationState.ALL)
+            .recipeType(WELDER_RECIPES)
+            .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
+            .appearanceBlock(CASING_CORROSION_PROOF)
+            .pattern(definition -> MultiblockPatternBuilder.start(BACK, UP, LEFT)
+                    .slice("#AADAA#", "#ACCCA#", "#AAAAA#", "#A###A#")
+                    .slice("AAAAAAA", "A     A", "AB   BA", "#AAAAA#")
+                    .slice("AAAAAAA", "A     A", "A     A", "#ACCCA#")
+                    .slice("AAAAAAA", "A     A", "AB   BA", "#AAAAA#")
+                    .slice("#AAAAA#", "#ACCCA#", "#AAAAA#", "#A###A#")
+                    .where('D', controller(definition))
+                    .where('A', blocks(CASING_CORROSION_PROOF.get()).setMinGlobalLimited(55)
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
+                    .where('B', blocks(MOLYBDENUM_DISILICIDE_COIL_BLOCK.get()))
+                    .where('C', blocks(CASING_LAMINATED_GLASS.get()))
+                    .where('#', any())
+                    .where(' ', air())
+                    .build())
+            .workableCasingModel(GTCEu.id("block/casings/gcym/corrosion_proof_casing"),
+                    GTCEu.id("block/multiblock/gcym/large_welder"))
+            .register();
+
+    public static final MultiblockMachineDefinition LARGE_SPOOLER = REGISTRATE
+            .multiblock("large_spooler", WorkableElectricMultiblockMachine::new)
+            .langValue("Large Spooler")
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(availableRecipeTypesTooltip(SPOOLING_RECIPES))
+            .rotationState(RotationState.ALL)
+            .recipeType(SPOOLING_RECIPES)
+            .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
+            .appearanceBlock(CASING_HSSE_STURDY)
+            .pattern(definition -> MultiblockPatternBuilder.start(BACK, UP, LEFT)
+                    .slice("##AAA", "##ABA", "##AAA", "#####", "#####", "#####")
+                    .slice("##AAA", "##A A", "##AAA", "#####", "#####", "#####")
+                    .slice("AAAAA", "ACA A", "ACAAA", "ACA##", "ACA##", "AAA##")
+                    .slice("AAAAA", "CDA A", "CDAAA", "CDC##", "CDC##", "AAA##")
+                    .slice("AAAAA", "AAAAA", "AAAAA", "AAA##", "AAA##", "AAA##")
+                    .where('B', controller(definition))
+                    .where('A', blocks(CASING_HSSE_STURDY.get()).setMinGlobalLimited(50)
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(autoAbilities(true, false, true)))
+                    .where('C', blocks(CASING_LAMINATED_GLASS.get()))
+                    .where('D', blocks(CASING_STEEL_GEARBOX.get()))
+                    .where('#', any())
+                    .where(' ', air())
+                    .build())
+            .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_sturdy_hsse"),
+                    GTCEu.id("block/multiblock/gcym/large_spooler"))
+            .register();
+
     // spotless:off
     public final static MultiblockMachineDefinition MEGA_BLAST_FURNACE = REGISTRATE
             .multiblock("mega_blast_furnace", CoilWorkableElectricMultiblockMachine::new)
             .langValue("Rotary Hearth Furnace")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.electric_blast_furnace")))
-            .tooltips(Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.0"),
-                    Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.1"),
-                    Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.2"))
+            .tooltip(t -> {
+                t.tooltip(GTCommonComponents.CAN_PARALLEL);
+                t.tooltip(GTMachineUtils.availableRecipeTypesTooltip(BLAST_RECIPES));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.0"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.1"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.2"));
+                t.tooltip(Text.lang("machine.gtceu.electric_blast_furnace.tooltip.3"));
+            })
             .rotationState(RotationState.ALL)
             .recipeType(BLAST_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, GTRecipeModifiers::ebfOverclock, BATCH_MODE)
             .appearanceBlock(CASING_HIGH_TEMPERATURE_SMELTING)
             .pattern(definition -> {
-                PatternPredicate casing = blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(360);
+                MultiPredicate casing = blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(360);
                 return MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                         // spotless:off
                         .slice("##XXXXXXXXX##", "##XXXXXXXXX##", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############")
@@ -764,8 +822,8 @@ public class GCYMMachines {
                         .slice("##XXXXXXXXX##", "##XXXXSXXXX##", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############")
                         // spotless:on
                         .where('S', controller(blocks(definition.get())))
-                        .where('X', casing.or(autoAbilities(definition.getRecipeTypes()))
-                                .or(Predicates.autoAbilities(true, false, true)))
+                        .where('X', casing.and(autoAbilities(definition.getRecipeTypes()))
+                                .and(Predicates.autoAbilities(true, false, true)))
                         .where('C', heatingCoils())
                         .where('M', abilities(PartAbility.MUFFLER))
                         .where('F', frames(NaquadahAlloy))
@@ -781,23 +839,31 @@ public class GCYMMachines {
             })
             .workableCasingModel(GTCEu.id("block/casings/gcym/high_temperature_smelting_casing"),
                     GTCEu.id("block/multiblock/gcym/mega_blast_furnace"))
-            .additionalDisplay((controller, components) -> {
-                if (controller instanceof CoilWorkableElectricMultiblockMachine coilMachine && controller.isFormed()) {
-                    components.add(Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
-                            Component.translatable(
-                                    FormattingUtil.formatNumbers(coilMachine.getCoilType().getCoilTemperature() +
-                                            100L * Math.max(0, coilMachine.getTier() - GTValues.MV)) + "K")
-                                    .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))));
-                }
+            .additionalDisplay((controller, syncManager) -> {
+                if (!(controller instanceof CoilWorkableElectricMultiblockMachine coilMachine))
+                    return Collections.emptyList();
+                BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
+                        () -> new BooleanSyncValue(controller::isFormed));
+                IntSyncValue coilTemperature = syncManager.getOrCreateSyncHandler("coilTemperature", IntSyncValue.class,
+                        () -> new IntSyncValue(() -> coilMachine.getCoilType().getCoilTemperature()));
+                IntSyncValue machineTier = syncManager.getOrCreateSyncHandler("machineTier", IntSyncValue.class,
+                        () -> new IntSyncValue(() -> coilMachine.getTier()));
+
+                return Collections.singletonList(Text
+                        .dynamic(() -> Component.translatable("gui.gtceu.machine.electric_blast_furnace.max_temp",
+                                Component.literal(
+                                        FormattingUtil.formatNumbers(coilTemperature.getIntValue() +
+                                                100L * Math.max(0, machineTier.getIntValue() - GTValues.MV)) + "K")
+                                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))))
+                        .asWidget().setEnabledIf(w -> isFormed.getBoolValue()));
             })
             .register();
 
     public final static MultiblockMachineDefinition MEGA_VACUUM_FREEZER = REGISTRATE
             .multiblock("mega_vacuum_freezer", WorkableElectricMultiblockMachine::new)
             .langValue("Bulk Blast Chiller")
-            .tooltips(Component.translatable("gtceu.multiblock.parallelizable.tooltip"))
-            .tooltips(Component.translatable("gtceu.machine.available_recipe_map_1.tooltip",
-                    Component.translatable("gtceu.vacuum_freezer")))
+            .tooltips(GTCommonComponents.CAN_PARALLEL)
+            .tooltips(GTMachineUtils.availableRecipeTypesTooltip(VACUUM_RECIPES))
             .rotationState(RotationState.ALL)
             .recipeType(VACUUM_RECIPES)
             .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH, OC_NON_PERFECT_SUBTICK, BATCH_MODE)
@@ -813,8 +879,8 @@ public class GCYMMachines {
                     // spotless:on
                     .where('S', controller(blocks(definition.get())))
                     .where('X', blocks(CASING_ALUMINIUM_FROSTPROOF.get()).setMinGlobalLimited(140)
-                            .or(autoAbilities(definition.getRecipeTypes()))
-                            .or(Predicates.autoAbilities(true, false, true)))
+                            .and(autoAbilities(definition.getRecipeTypes()))
+                            .and(Predicates.autoAbilities(true, false, true)))
                     .where('G', blocks(CASING_TEMPERED_GLASS.get()))
                     .where('K', blocks(CASING_STAINLESS_CLEAN.get()))
                     .where('P', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))

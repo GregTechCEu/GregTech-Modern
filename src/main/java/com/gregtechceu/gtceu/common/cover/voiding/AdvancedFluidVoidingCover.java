@@ -2,17 +2,17 @@ package com.gregtechceu.gtceu.common.cover.voiding;
 
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.filter.FluidFilter;
-import com.gregtechceu.gtceu.api.cover.filter.SimpleFluidFilter;
+import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.cover.data.VoidingMode;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTMath;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -21,12 +21,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import lombok.Getter;
@@ -95,17 +95,13 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
         if (!filterHandler.isFilterPresent())
             return globalTransferSizeMillibuckets;
 
-        FluidFilter filter = filterHandler.getFilter();
-        return filter.isBlackList() ? globalTransferSizeMillibuckets : filter.testFluidAmount(fluidStack);
+        Filter<FluidStack> filter = filterHandler.getFilter();
+        return filter.supportsAmounts() ? filter.testAmount(fluidStack) : globalTransferSizeMillibuckets;
     }
 
     public void setVoidingMode(VoidingMode voidingMode) {
         this.voidingMode = voidingMode;
         syncDataHolder.markClientSyncFieldDirty("voidingMode");
-
-        if (!this.isRemote()) {
-            configureFilter();
-        }
     }
 
     private void setTransferBucketMode(BucketMode transferBucketMode) {
@@ -121,44 +117,24 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
                                   UISettings settings) {
         super.createCoverUIRows(column, data, syncManager, settings);
 
-        EnumSyncValue<VoidingMode> voidingMode = new EnumSyncValue<>(VoidingMode.class,
-                this::getVoidingMode, this::setVoidingMode);
-        IntSyncValue voidingLimit = new IntSyncValue(this::getGlobalTransferSizeMillibuckets,
-                this::setGlobalTransferSizeMillibuckets);
-        EnumSyncValue<BucketMode> bucketModeSync = new EnumSyncValue<>(BucketMode.class, this::getBucketMode,
-                this::setBucketMode);
+        EnumSyncValue<VoidingMode> voidingMode = new EnumSyncValue<>(VoidingMode.class, this::getVoidingMode, this::setVoidingMode)
+                .allowC2S();
+        IntSyncValue voidingLimit = new IntSyncValue(this::getGlobalTransferSizeMillibuckets, this::setGlobalTransferSizeMillibuckets)
+                .allowC2S();
+        EnumSyncValue<BucketMode> bucketModeSync = new EnumSyncValue<>(BucketMode.class, this::getBucketMode, this::setBucketMode)
+                .allowC2S();
 
         syncManager.syncValue("voidingMode", voidingMode);
         syncManager.syncValue("voidingLimit", voidingLimit);
 
-        column.child(new GTMuiWidgets.EnumRowBuilder<>(VoidingMode.class)
-                .value(voidingMode)
-                .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
-                .overlay(16, GTGuiTextures.VOIDING_MODES)
-                .lang(Text.dynamic(() -> Component.translatable(getVoidingMode().tooltip)))
-                .build()
-                .marginTop(2));
+        GTMuiCoverUtil.addVoidingModeRow(column, voidingMode);
 
-        column.child(
-                GTMuiWidgets
-                        .createIntInputWithBucketMode(voidingLimit, bucketModeSync, () -> getVoidingMode().maxStackSize)
-                        .setEnabledIf($ -> shouldShowStackSize()));
-    }
+        ParentWidget<?> intInput = GTMuiWidgets.createIntInputWithBucketMode(voidingLimit, bucketModeSync, () -> Integer.MAX_VALUE,
+                (b, r) -> r.addLine(Component.translatable("cover.gtceu.fluid_voiding.amount_select",
+                        Component.translatable(b.tooltip)).withStyle(ChatFormatting.GRAY)))
+                .setEnabledIf($ -> shouldShowStackSize());
 
-    private int getCurrentBucketModeTransferSize() {
-        return this.globalTransferSizeMillibuckets / this.transferBucketMode.multiplier;
-    }
-
-    private void setCurrentBucketModeTransferSize(int transferSize) {
-        this.globalTransferSizeMillibuckets = Math.max(transferSize * this.transferBucketMode.multiplier, 0);
-        syncDataHolder.markClientSyncFieldDirty("globalTransferSizeMillibuckets");
-    }
-
-    @Override
-    protected void configureFilter() {
-        if (filterHandler.getFilter() instanceof SimpleFluidFilter filter) {
-            filter.setMaxStackSize(voidingMode == VoidingMode.VOID_ANY ? 1 : Integer.MAX_VALUE);
-        }
+        column.child(intInput);
     }
 
     private boolean shouldShowStackSize() {
@@ -168,7 +144,7 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
         if (!this.filterHandler.isFilterPresent())
             return true;
 
-        return this.filterHandler.getFilter().isBlackList();
+        return !this.filterHandler.getFilter().supportsAmounts();
     }
 
     @Override
@@ -182,7 +158,7 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
     public void pasteConfig(ServerPlayer player, CompoundTag tag) {
         setVoidingMode(VoidingMode.values()[tag.getInt("voidingMode")]);
         setTransferBucketMode(BucketMode.values()[tag.getInt("voidBucketMode")]);
-        setCurrentBucketModeTransferSize(tag.getInt("voidSize"));
+        setGlobalTransferSizeMillibuckets(tag.getInt("voidSize"));
         super.pasteConfig(player, tag);
     }
 }

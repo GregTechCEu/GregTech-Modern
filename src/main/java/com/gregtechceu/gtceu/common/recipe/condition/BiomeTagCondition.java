@@ -30,7 +30,7 @@ public class BiomeTagCondition extends RecipeCondition<BiomeTagCondition> {
 
     public final static BiomeTagCondition INSTANCE = new BiomeTagCondition();
     @Getter
-    private TagKey<Biome> biome = TagKey.create(Registries.BIOME, new ResourceLocation("dummy"));
+    private TagKey<Biome> biome = TagKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("dummy"));
 
     public BiomeTagCondition(boolean isReverse, TagKey<Biome> biome) {
         super(isReverse);
@@ -53,7 +53,7 @@ public class BiomeTagCondition extends RecipeCondition<BiomeTagCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe.condition.biome.tooltip",
+        return Component.translatable("recipe_condition.gtceu.biome",
                 Component.translatableWithFallback(biome.location().toLanguageKey("biome"),
                         biome.location().toString()));
     }

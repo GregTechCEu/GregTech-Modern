@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.content.IContentSerializer;
 import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.data.lang.LangGenerationHandler;
 import com.gregtechceu.gtceu.utils.codec.DispatchedMapCodec;
 
 import net.minecraft.nbt.Tag;
@@ -16,6 +17,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.Unpooled;
@@ -25,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.function.Function;
 
 /**
  * Used to detect whether a machine has a certain capability.
@@ -35,6 +39,9 @@ public abstract class RecipeCapability<T> {
     public static final Codec<Map<RecipeCapability<?>, List<Content>>> CODEC = new DispatchedMapCodec<>(
             RecipeCapability.DIRECT_CODEC,
             RecipeCapability::contentCodec);
+    public static final Codec<Map<RecipeCapability<?>, List<?>>> INGREDIENT_CODEC = new DispatchedMapCodec<>(
+            RecipeCapability.DIRECT_CODEC,
+            RecipeCapability::ingredientCodec);
     public static final Comparator<RecipeCapability<?>> COMPARATOR = Comparator.comparingInt(o -> o.sortIndex);
 
     public final ResourceLocation id;
@@ -52,6 +59,17 @@ public abstract class RecipeCapability<T> {
         this.serializer = serializer;
     }
 
+    protected RecipeCapability(ResourceLocation id, String name, int color, boolean doRenderSlot, int sortIndex,
+                               IContentSerializer<T> serializer) {
+        this.id = id;
+        this.color = color;
+        this.doRenderSlot = doRenderSlot;
+        this.sortIndex = sortIndex;
+        this.serializer = serializer;
+
+        LangGenerationHandler.forNamespace(id.getNamespace()).add(p -> p.add(getLanguageKey(), name));
+    }
+
     /**
      * @deprecated Use {@link #RecipeCapability(ResourceLocation, int, boolean, int, IContentSerializer)}
      */
@@ -62,7 +80,11 @@ public abstract class RecipeCapability<T> {
     }
 
     public static Codec<List<Content>> contentCodec(RecipeCapability<?> capability) {
-        return Content.codec(capability).listOf();
+        return Content.codec(capability).listOf().xmap(ArrayList::new, Function.identity());
+    }
+
+    public static <T> Codec<List<T>> ingredientCodec(RecipeCapability<T> capability) {
+        return Content.ingredientCodec(capability).listOf().xmap(ArrayList::new, Function.identity());
     }
 
     public Tag contentToNbt(Object value) {
@@ -102,16 +124,12 @@ public abstract class RecipeCapability<T> {
         return serializer.of(o);
     }
 
-    public String slotName(IO io) {
-        return "%s_%s".formatted(id, io.name().toLowerCase(Locale.ROOT));
-    }
-
-    public String slotName(IO io, int index) {
-        return "%s_%s_%s".formatted(id, io.name().toLowerCase(Locale.ROOT), index);
+    public String getLanguageKey() {
+        return id.toLanguageKey("recipe_capability");
     }
 
     public MutableComponent getName() {
-        return Component.translatable("recipe.capability.%s.name".formatted(id.getPath()));
+        return Component.translatable(getLanguageKey());
     }
 
     public MutableComponent getColoredName() {
@@ -219,5 +237,24 @@ public abstract class RecipeCapability<T> {
     public List<? extends NotifiableRecipeHandlerTrait<T>> getCapabilityHandlers(MetaMachine machine, IO io) {
         return getCapabilityHandlers(machine).stream()
                 .filter(v -> v.getHandlerIO() == io).toList();
+    }
+
+    /**
+     * @return a list of stacks to be treated as inputs/outputs in place of this ingredient by recipe viewers
+     */
+    protected List<ItemStack> getRecipeViewerStacks(T content) {
+        return List.of();
+    }
+
+    protected List<FluidStack> getRecipeViewerFluidStacks(T content) {
+        return List.of();
+    }
+
+    public final List<ItemStack> getRecipeViewerStacks(Content content) {
+        return getRecipeViewerStacks(of(content));
+    }
+
+    public final List<FluidStack> getRecipeViewerFluidStacks(Content content) {
+        return getRecipeViewerFluidStacks(of(content));
     }
 }

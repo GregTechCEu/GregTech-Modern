@@ -1,12 +1,16 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
+import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IOverclockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.recipe.ConsumedInputsData;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
@@ -22,6 +26,8 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -40,7 +46,7 @@ public class GTRecipeModifiers {
                 if (!(machine instanceof IOverclockMachine overclockMachine)) return ModifierFunction.IDENTITY;
                 if (RecipeHelper.getRecipeEUtTier(recipe) > overclockMachine.getMaxOverclockTier()) {
                     return ModifierFunction
-                            .cancel(Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
+                            .cancel(Component.translatable("gui.gtceu.recipe_modifier.insufficient_voltage"));
                 }
                 return logic.getModifier(machine, recipe, overclockMachine.getOverclockVoltage());
             });
@@ -50,6 +56,34 @@ public class GTRecipeModifiers {
     public static final RecipeModifier OC_NON_PERFECT = ELECTRIC_OVERCLOCK.apply(NON_PERFECT_OVERCLOCK);
     public static final RecipeModifier OC_PERFECT_SUBTICK = ELECTRIC_OVERCLOCK.apply(PERFECT_OVERCLOCK_SUBTICK);
     public static final RecipeModifier OC_NON_PERFECT_SUBTICK = ELECTRIC_OVERCLOCK.apply(NON_PERFECT_OVERCLOCK_SUBTICK);
+    public static final RecipeModifier SPOILAGE_TRANSFER = (machine, recipe) -> ModifierFunction.builder()
+            .modifyItemOutputs((r, stackObject) -> {
+                if (!(stackObject instanceof ItemStack stack)) return;
+                ISpoilableItem outputSpoilable = GTCapabilityHelper.getSpoilable(stack);
+                if (outputSpoilable == null) return;
+
+                if (!r.keepSpoilingProgress) return;
+                double spoilProgress = 0;
+                int spoilableCount = 0;
+                ConsumedInputsData inputs = machine.getTraitOptional(RecipeLogic.class)
+                        .map(RecipeLogic::getConsumedInputs).orElse(null);
+                if (inputs == null) return;
+                for (Object inObject : inputs.getConsumedInputs(GTRecipeCapabilities.ITEM)) {
+                    if (!(inObject instanceof Ingredient ingredient)) continue;
+                    if (ingredient.getItems().length == 0) continue;
+                    ItemStack in = ingredient.getItems()[0];
+                    ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(in);
+                    if (spoilable != null && spoilable.shouldSpoil()) {
+                        spoilableCount += in.getCount();
+                        spoilProgress += in.getCount() * (double) spoilable.getTicksUntilSpoiled() /
+                                spoilable.getSpoilTicks();
+                    }
+                }
+                if (outputSpoilable.shouldSpoil() && spoilableCount > 0) {
+                    double spoiled = spoilProgress / spoilableCount;
+                    outputSpoilable.setTicksUntilSpoiled((long) (spoiled * outputSpoilable.getSpoilTicks()));
+                }
+            }).build();
 
     public static final BiFunction<MedicalCondition, Integer, RecipeModifier> ENVIRONMENT_REQUIREMENT = Util
             .memoize((condition, maxAllowedStrength) -> (machine, recipe) -> {
@@ -177,11 +211,12 @@ public class GTRecipeModifiers {
                 (100 * Math.max(0, coilMachine.getTier() - GTValues.MV));
         int recipeTemp = recipe.data.getInt("ebf_temp");
         if (!recipe.data.contains("ebf_temp") || recipeTemp > blastFurnaceTemperature) {
-            return ModifierFunction.cancel(Component.translatable("gtceu.recipe_modifier.coil_temperature_too_low"));
+            return ModifierFunction
+                    .cancel(Component.translatable("gui.gtceu.recipe_modifier.coil_temperature_too_low"));
         }
 
         if (RecipeHelper.getRecipeEUtTier(recipe) > coilMachine.getTier()) {
-            return ModifierFunction.cancel(Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
+            return ModifierFunction.cancel(Component.translatable("gui.gtceu.recipe_modifier.insufficient_voltage"));
         }
 
         var discount = ModifierFunction.builder()
@@ -197,9 +232,9 @@ public class GTRecipeModifiers {
     /**
      * Recipe Modifier for <b>Pyrolyse Oven Multiblocks</b> - can be used as a valid {@link RecipeModifier}
      * <p>
-     * Recipe is OC'd via {@link OverclockingLogic#NON_PERFECT_OVERCLOCK_SUBTICK}.<br>
-     * Then, duration is multiplied by {@code 1.333×} for Cupronickel Coils
-     * or {@code 2 / (tier + 1)} for higher tiercoils.
+     * Recipe duration is multiplied by {@code 1.333×} for Cupronickel Coils
+     * or {@code 2 / (tier + 1)} for higher tiercoils.<br>
+     * Then, Recipe is OC'd via {@link OverclockingLogic#NON_PERFECT_OVERCLOCK_SUBTICK}.
      * </p>
      *
      * @param machine a {@link CoilWorkableElectricMultiblockMachine} used for Pyrolysis
@@ -220,7 +255,7 @@ public class GTRecipeModifiers {
                 .build();
 
         var oc = NON_PERFECT_OVERCLOCK_SUBTICK.getModifier(machine, recipe, coilMachine.getOverclockVoltage());
-        return oc.andThen(durationModifier);
+        return durationModifier.andThen(oc);
     }
 
     /**

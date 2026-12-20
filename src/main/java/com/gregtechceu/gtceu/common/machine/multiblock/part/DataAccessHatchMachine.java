@@ -88,7 +88,8 @@ public class DataAccessHatchMachine extends TieredPartMachine
     @Override
     public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
                             UISettings settings) {
-        var grid = GTMuiMachineUtil.createSlotGroupFromInventory(importItems, "data_inventory", getInventorySize(), 'I',
+        var grid = GTMuiMachineUtil.createSlotGroupFromInventory(importItems.storage, "data_inventory",
+                getInventorySize(), 'I',
                 i -> i.background(GTGuiTextures.SLOT, GTGuiTextures.DATA_ORB_OVERLAY), syncManager,
                 GTMuiMachineUtil.createSquareMatrix(importItems.getSlots(), 'I'));
 
@@ -140,7 +141,7 @@ public class DataAccessHatchMachine extends TieredPartMachine
                 return Collections.emptyList();
             List<Component> list = new ArrayList<>();
 
-            list.add(Component.translatable("behavior.data_item.title",
+            list.add(Component.translatable("item.gtceu.behavior.data_item.title",
                     Component.translatable(GTRecipeTypes.ASSEMBLY_LINE_RECIPES.registryName.toLanguageKey())));
             list.add(Component.empty());
             Collection<ItemStack> itemsAdded = new ObjectOpenCustomHashSet<>(ItemStackHashStrategy.comparingAll());
@@ -149,7 +150,7 @@ public class DataAccessHatchMachine extends TieredPartMachine
                         .of(recipe.getOutputContents(ItemRecipeCapability.CAP).get(0).content()).getItems()[0];
                 if (!itemsAdded.contains(stack)) {
                     itemsAdded.add(stack);
-                    list.add(Component.translatable("behavior.data_item.data", stack.getDisplayName()));
+                    list.add(Component.translatable("item.gtceu.behavior.data_item.data", stack.getDisplayName()));
                 }
             }
             return list;
@@ -181,5 +182,10 @@ public class DataAccessHatchMachine extends TieredPartMachine
     @Override
     public IItemHandler getDataItems() {
         return importItems.storage;
+    }
+
+    @Override
+    public Component getFailReason() {
+        return Component.translatable("gui.gtceu.machine.data_access_hatch.missing_research");
     }
 }

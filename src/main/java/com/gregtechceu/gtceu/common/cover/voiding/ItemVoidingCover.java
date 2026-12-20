@@ -3,13 +3,14 @@ package com.gregtechceu.gtceu.common.cover.voiding;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.filter.ItemFilter;
+import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.common.cover.ConveyorCover;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +25,7 @@ import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.ToggleButton;
 import brachy.modularui.widgets.layout.Flow;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,7 +69,7 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable {
     }
 
     void voidAny(IItemHandler handler) {
-        ItemFilter filter = filterHandler.getFilter();
+        Filter<ItemStack> filter = filterHandler.getFilter();
 
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack sourceStack = handler.extractItem(slot, Integer.MAX_VALUE, true);
@@ -85,11 +87,18 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable {
     @Override
     public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,
                                   UISettings settings) {
-        column.child(GTMuiWidgets.createFilterRow(
-                coverUIRow().child(
-                        GTMuiWidgets.createPowerButton(this)),
-                filterHandler, data, syncManager,
-                settings));
+        ToggleButton toggleVoiding = GTMuiWidgets.createToggleButton(
+                this::isWorkingEnabled,
+                this::setWorkingEnabled,
+                GTGuiTextures.BUTTON_POWER[0],
+                GTGuiTextures.BUTTON_POWER[1],
+                "gui.gtceu.item_voiding");
+
+        Flow row = coverUIRow().child(toggleVoiding);
+
+        GTMuiWidgets.createFilterRow(row, filterHandler, data, syncManager, settings, s -> s.tooltip(r -> r
+                .add(Component.translatable("cover.gtceu.item_voiding.filter_slot").withStyle(ChatFormatting.GRAY))));
+        column.child(row);
     }
 
     @Override
@@ -97,7 +106,7 @@ public class ItemVoidingCover extends ConveyorCover implements IControllable {
         if (!isRemote()) {
             setWorkingEnabled(!isWorkingEnabled);
             context.getPlayer().sendSystemMessage(Component.translatable(isWorkingEnabled() ?
-                    "cover.voiding.message.enabled" : "cover.voiding.message.disabled"));
+                    "cover.gtceu.voiding.message.enabled" : "cover.gtceu.voiding.message.disabled"));
         }
         return InteractionResult.sidedSuccess(isRemote());
     }

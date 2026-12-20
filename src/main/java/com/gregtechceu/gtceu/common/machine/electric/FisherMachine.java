@@ -16,8 +16,8 @@ import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
-import com.gregtechceu.gtceu.data.lang.LangHandler;
 import com.gregtechceu.gtceu.utils.ISubscription;
+import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -257,15 +257,9 @@ public class FisherMachine extends TieredEnergyMachine
                 .rightConfigurators(configuratorFlow -> configuratorFlow
                         .child(new ToggleButton()
                                 .value(new BoolValue.Dynamic(this::isJunkEnabled, this::setJunkEnabled))
-                                .overlay(new ItemDrawable(Items.NAME_TAG))
+                                .overlay(new ItemDrawable(Items.NAME_TAG).asIcon().size(16))
                                 .tooltipAutoUpdate(true)
-                                .tooltipDynamic((r) -> {
-                                    var lines = LangHandler.getMultiLang("gtceu.gui.fisher_mode.tooltip",
-                                            GTValues.VNF[getTier()], GTValues.VNF[getTier()]);
-                                    for (var line : lines) {
-                                        r.addLine(line);
-                                    }
-                                })));
+                                .tooltip((r) -> LangUtil.getListMultiLang("gui.gtceu.machine.fisher.toggle_junk").forEach(r::addLine))));
     }
 
     @Override
@@ -287,13 +281,17 @@ public class FisherMachine extends TieredEnergyMachine
                         .margin(2, 3)
                         .childPadding(4)
                         .child(new ItemSlot()
-                                .slot(new ModularSlot(baitHandler, 0).singletonSlotGroup(0).accessibility(true, true))
+                                .slot(new ModularSlot(baitHandler.storage, 0).singletonSlotGroup(0).accessibility(true,
+                                        true))
                                 .background(GTGuiTextures.SLOT, GTGuiTextures.STRING_SLOT_OVERLAY))
                         .child(new ProgressWidget()
                                 .texture(GTGuiTextures.PROGRESS_ARROW.main(), ProgressDrawable.Direction.RIGHT)
                                 .value(progressPercent))
-                        .child(GTMuiMachineUtil.createSlotGroupFromInventory(cache,
-                                "output_item_inv", cache.getSize(), 'i',
+                        .child(GTMuiMachineUtil.createSlotGroupFromInventory(cache.storage,
+                                "output_item_inv", cache.getSize(), 'i', slot -> {
+                                    slot.getSlot().accessibility(false, true);
+                                    return slot;
+                                },
                                 syncManager, outputItemGrid))
                         .padding(4, 0));
     }

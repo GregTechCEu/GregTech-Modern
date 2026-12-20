@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderFluidIngredient;
@@ -46,7 +45,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, CompoundTag> {
 
     public RecipeOutputProvider() {
-        super(GTCEu.id("recipe_output_info"), RecipeLogic.TYPE);
+        super(GTCEu.id("recipe_output_info"), RecipeLogic.class);
     }
 
     @Override
@@ -54,10 +53,8 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
         CompoundTag data = new CompoundTag();
         if (recipeLogic.isWorking()) {
             data.putBoolean("Working", recipeLogic.isWorking());
-            var recipe = recipeLogic.getLastRecipe();
+            var recipe = recipeLogic.getLastUnrolledRecipe();
             if (recipe != null) {
-                int recipeTier = RecipeHelper.getPreOCRecipeEuTier(recipe);
-                int chanceTier = recipeTier + recipe.ocLevel;
                 var itemContents = recipe.getOutputContents(ItemRecipeCapability.CAP);
                 var fluidContents = recipe.getOutputContents(FluidRecipeCapability.CAP);
                 int runs = recipe.getTotalRuns();
@@ -66,7 +63,6 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                 for (var item : itemContents) {
                     CompoundTag itemTag;
                     if (item.content() instanceof IntProviderIngredient provider) {
-                        // don't roll for output but do copy for chance and batch
                         IntProviderIngredient chanced = provider;
                         if (item.chance() < item.maxChance()) {
                             double countD = ((double) runs * item.chance()) / item.maxChance();
@@ -174,7 +170,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                 }
             }
             if (!outputItems.isEmpty() || !outputFluids.isEmpty()) {
-                tooltip.add(Component.translatable("gtceu.top.recipe_output"));
+                tooltip.add(Component.translatable("integration.gtceu.jade.recipe_output"));
             }
             addItemTooltips(tooltip, outputItems);
             addFluidTooltips(tooltip, outputFluids);
@@ -189,7 +185,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                 MutableComponent text = CommonComponents.space();
                 if (itemOutput instanceof IntProviderIngredient provider) {
                     item = provider.getInner().getItems()[0];
-                    text = text.append(Component.translatable("gtceu.gui.content.range",
+                    text = text.append(Component.translatable("gui.gtceu.recipe_content.range",
                             String.valueOf(provider.getCountProvider().getMinValue()),
                             String.valueOf(provider.getCountProvider().getMaxValue())));
                 } else {
@@ -197,7 +193,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                     text.append(String.valueOf(item.getCount()));
                     item.setCount(1);
                 }
-                text.append(Component.translatable("gtceu.gui.content.times_item",
+                text.append(Component.translatable("gui.gtceu.recipe_content.times_item",
                         getItemName(item))
                         .withStyle(ChatFormatting.WHITE));
 
@@ -214,7 +210,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                 MutableComponent text = CommonComponents.space();
                 if (fluidOutput instanceof IntProviderFluidIngredient provider) {
                     stack = provider.getMaxSizeStack();
-                    text.append(Component.translatable("gtceu.gui.content.range",
+                    text.append(Component.translatable("gui.gtceu.recipe_content.range",
                             FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().getMinValue(), true),
                             FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().getMaxValue(), true)));
                 } else {

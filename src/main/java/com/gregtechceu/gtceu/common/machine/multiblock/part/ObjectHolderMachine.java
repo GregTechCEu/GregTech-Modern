@@ -15,10 +15,12 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -35,20 +37,16 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMachine {
 
-    // purposefully not exposed to automation or capabilities
     @SaveField
-    private final ObjectHolderHandler heldItems;
+    private final NotifiableItemStackHandler heldItems;
     @Getter
     @SaveField
     @SyncToClient
     private boolean isLocked;
 
-    @Getter
-    private NotifiableItemStackHandler handler;
-
     public ObjectHolderMachine(BlockEntityCreationInfo info) {
         super(info);
-        heldItems = attachTrait(new ObjectHolderHandler());
+        heldItems = attachTrait(new NotifiableItemStackHandler(2, IO.IN, IO.BOTH, ObjectHolderStorage::new));
     }
 
     public void setLocked(boolean locked) {
@@ -90,8 +88,12 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
                 .center()
                 .coverChildren()
                 .child(new ItemSlot()
-                        .slot(new ModularSlot(heldItems, 1).slotGroup(orbGroup))
+                        .slot(new ModularSlot(heldItems.storage, 1).slotGroup(orbGroup))
                         .background(GTGuiTextures.SLOT, GTGuiTextures.DATA_ORB_OVERLAY)
+                        .tooltip(r -> {
+                            r.addLine(Text.lang("gui.gtceu.machine.object_holder.holder_slot.0"));
+                            r.addLine(Text.lang("gui.gtceu.machine.object_holder.holder_slot.1").withStyle(ChatFormatting.GRAY));
+                        })
                         .marginLeft(30)
                         .marginRight(30)
                         .verticalCenter())
@@ -101,7 +103,7 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
                         .pos(75, 0))
 
                 .child(new ItemSlot()
-                        .slot(new ModularSlot(heldItems, 0).slotGroup(objectGroup))
+                        .slot(new ModularSlot(heldItems.storage, 0).slotGroup(objectGroup))
                         .background(GTGuiTextures.SLOT, GTGuiTextures.RESEARCH_STATION_OVERLAY)
                         .marginLeft(30)
                         .marginRight(30)
@@ -122,16 +124,10 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
         }
     }
 
-    private class ObjectHolderHandler extends NotifiableItemStackHandler {
+    private class ObjectHolderStorage extends CustomItemStackHandler {
 
-        public ObjectHolderHandler() {
-            super(2, IO.IN, IO.BOTH, size -> new CustomItemStackHandler(size) {
-
-                @Override
-                public int getSlotLimit(int slot) {
-                    return 1;
-                }
-            });
+        public ObjectHolderStorage(int size) {
+            super(size);
         }
 
         // only allow a single item, no stack size
@@ -143,15 +139,18 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
         // prevent extracting the item while running
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (!isLocked()) {
-                return super.extractItem(slot, amount, simulate);
+            if (isLocked()) {
+                return ItemStack.EMPTY;
             }
-            return ItemStack.EMPTY;
+            return super.extractItem(slot, amount, simulate);
         }
 
-        // only allow data items in the second slot
+        // only allow data items in the second slot, and nothing at all while running
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
+            if (isLocked()) {
+                return false;
+            }
             if (stack.isEmpty()) {
                 return true;
             }

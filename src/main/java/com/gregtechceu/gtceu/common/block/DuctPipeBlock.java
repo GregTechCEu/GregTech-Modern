@@ -89,8 +89,8 @@ public class DuctPipeBlock extends PipeBlock<DuctPipeType, DuctPipeProperties, L
         return tile != null &&
                 (tile.getCapability(GTCapability.CAPABILITY_HAZARD_CONTAINER, side.getOpposite()).isPresent() ||
                         tile instanceof MetaMachine metaMachine &&
-                                (metaMachine.getTrait(EnvironmentalHazardCleanerTrait.TYPE) != null ||
-                                        metaMachine.getTrait(EnvironmentalHazardEmitterTrait.TYPE) !=
+                                (metaMachine.getTrait(EnvironmentalHazardCleanerTrait.class) != null ||
+                                        metaMachine.getTrait(EnvironmentalHazardEmitterTrait.class) !=
                                                 null));
     }
 
@@ -98,7 +98,7 @@ public class DuctPipeBlock extends PipeBlock<DuctPipeType, DuctPipeProperties, L
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip,
                                 TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.translatable("gtceu.duct_pipe.transfer_rate",
+        tooltip.add(Component.translatable("tooltip.gtceu.duct_pipe.transfer_rate",
                 this.pipeType.modifyProperties(this.properties).getTransferRate()));
     }
 }

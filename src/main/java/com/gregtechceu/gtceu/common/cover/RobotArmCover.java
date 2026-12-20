@@ -1,19 +1,19 @@
 package com.gregtechceu.gtceu.common.cover;
 
 import com.gregtechceu.gtceu.api.capability.ICoverable;
-import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
-import com.gregtechceu.gtceu.api.cover.filter.ItemFilter;
-import com.gregtechceu.gtceu.api.cover.filter.SimpleItemFilter;
+import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
-import com.gregtechceu.gtceu.common.pipelike.item.ItemNetHandler;
+import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
@@ -23,7 +23,9 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,6 +38,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class RobotArmCover extends ConveyorCover {
 
+    @Setter
     @SaveField
     @Getter
     protected TransferMode transferMode;
@@ -57,12 +60,6 @@ public class RobotArmCover extends ConveyorCover {
 
     @Override
     protected int doTransferItems(IItemHandler itemHandler, IItemHandler myItemHandler, int maxTransferAmount) {
-        if (io == IO.OUT && itemHandler instanceof ItemNetHandler && transferMode == TransferMode.KEEP_EXACT) {
-            return 0;
-        }
-        if (io == IO.IN && myItemHandler instanceof ItemNetHandler && transferMode == TransferMode.KEEP_EXACT) {
-            return 0;
-        }
         return switch (transferMode) {
             case TRANSFER_ANY -> moveInventoryItems(itemHandler, myItemHandler, maxTransferAmount);
             case TRANSFER_EXACT -> doTransferExact(itemHandler, myItemHandler, maxTransferAmount);
@@ -109,36 +106,18 @@ public class RobotArmCover extends ConveyorCover {
     }
 
     protected int doKeepExact(IItemHandler sourceInventory, IItemHandler targetInventory, int maxTransferAmount) {
-        Map<ItemStack, GroupItemInfo> targetItemAmounts = countInventoryItemsByMatchSlot(targetInventory);
-        Map<ItemStack, GroupItemInfo> sourceItemAmounts = countInventoryItemsByMatchSlot(sourceInventory);
-
-        Iterator<ItemStack> iterator = sourceItemAmounts.keySet().iterator();
-        while (iterator.hasNext()) {
-            ItemStack filteredItem = iterator.next();
-            GroupItemInfo sourceInfo = sourceItemAmounts.get(filteredItem);
-            int itemToKeepAmount = getFilteredItemAmount(sourceInfo.itemStack);
-
-            int itemAmount = 0;
-            if (targetItemAmounts.containsKey(filteredItem)) {
-                GroupItemInfo destItemInfo = targetItemAmounts.get(filteredItem);
-                itemAmount = destItemInfo.totalCount;
-            }
-            if (itemAmount < itemToKeepAmount) {
-                sourceInfo.totalCount = itemToKeepAmount - itemAmount;
-            } else {
-                iterator.remove();
-            }
-        }
-
-        return moveInventoryItems(sourceInventory, targetInventory, sourceItemAmounts, maxTransferAmount);
+        return GTTransferUtils.stockInventoryItems(sourceInventory, targetInventory, maxTransferAmount,
+                this::getFilteredItemAmount);
     }
 
     private int getFilteredItemAmount(ItemStack itemStack) {
         if (!filterHandler.isFilterPresent())
             return globalTransferLimit;
 
-        ItemFilter filter = filterHandler.getFilter();
-        return filter.supportsAmounts() ? filter.testItemCount(itemStack) : globalTransferLimit;
+        Filter<ItemStack> filter = filterHandler.getFilter();
+        if (!filter.test(itemStack))
+            return 0;
+        return filter.supportsAmounts() ? filter.testAmount(itemStack) : globalTransferLimit;
     }
 
     public int getBuffer() {
@@ -170,23 +149,23 @@ public class RobotArmCover extends ConveyorCover {
 
         GTMuiCoverUtil.addTransferModeRow(column, transferMode);
 
-        column.child(GTMuiWidgets.createIntInputWithButtons(transferSize, () -> 1, () -> getTransferMode().maxStackSize)
-                .setEnabledIf($ -> shouldShowStackSize()));
-    }
+        ParentWidget<?> transferAmountInput = GTMuiWidgets
+                .createIntInputWithButtons(transferSize, () -> 1, () -> getTransferMode().maxStackSize)
+                .setEnabledIf($ -> shouldShowStackSize());
+        transferAmountInput.visitChildren(w -> {
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltipAutoUpdate(true).tooltipDynamic(r -> {
+                if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.robot_arm.transfer_exact_input").withStyle(ChatFormatting.GRAY));
+                }
+                if (transferMode.getValue() == TransferMode.KEEP_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.robot_arm.keep_exact_input").withStyle(ChatFormatting.GRAY));
+                }
+            });
+            return true;
+        });
 
-    public void setTransferMode(TransferMode transferMode) {
-        this.transferMode = transferMode;
-
-        if (!this.isRemote()) {
-            configureFilter();
-        }
-    }
-
-    @Override
-    protected void configureFilter() {
-        if (filterHandler.getFilter() instanceof SimpleItemFilter filter) {
-            filter.setMaxStackSize(filter.isBlackList() ? 1 : transferMode.maxStackSize);
-        }
+        column.child(transferAmountInput);
     }
 
     private boolean shouldShowStackSize() {

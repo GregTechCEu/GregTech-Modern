@@ -3,17 +3,19 @@ package com.gregtechceu.gtceu.common.cover.detector;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.IMuiCover;
+import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
-import com.gregtechceu.gtceu.api.cover.filter.FilterHandlers;
-import com.gregtechceu.gtceu.api.cover.filter.FluidFilter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
+import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +56,7 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
     @SaveField
     @SyncToClient
     @Getter
-    protected final FilterHandler<FluidStack, FluidFilter> filterHandler;
+    protected final FilterHandler<FluidStack> filterHandler;
 
     public AdvancedFluidDetectorCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
         super(definition, coverHolder, attachedSide);
@@ -62,7 +64,7 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
         this.minValue = DEFAULT_MIN;
         this.maxValue = DEFAULT_MAX;
 
-        filterHandler = FilterHandlers.fluid(this);
+        filterHandler = new FilterHandler<>(this, FluidStack.class);
     }
 
     public void setLatched(boolean latched) {
@@ -84,7 +86,7 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
         if (this.coverHolder.getOffsetTimer() % 20 != 0)
             return;
 
-        FluidFilter filter = filterHandler.getFilter();
+        Filter<FluidStack> filter = filterHandler.getFilter();
         IFluidHandler fluidHandler = getFluidHandler();
         if (fluidHandler == null)
             return;
@@ -130,22 +132,41 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IM
         syncManager.syncValue("maxValue", maxValueSync);
 
         var buttonRow = coverUIRow()
-                .child(new ToggleButton().value(new BooleanSyncValue(this::isInverted, this::setInverted))
+                .child(new ToggleButton()
+                        .value(new BooleanSyncValue(this::isInverted, this::setInverted).allowC2S())
                         .overlay(false, GTGuiTextures.OVERLAY_REDSTONE_OFF)
                         .overlay(true, GTGuiTextures.OVERLAY_REDSTONE_ON)
-                        .tooltip(false, t -> t.add("cover.advanced_fluid_detector.invert.disabled"))
-                        .tooltip(true, t -> t.add("cover.advanced_fluid_detector.invert.enabled")))
-                .child(new ToggleButton().value(new BooleanSyncValue(this::isLatched, this::setLatched))
+                        .tooltip(false, t -> {
+                            t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.normal"));
+                            LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
+                        })
+                        .tooltip(true, t -> {
+                            t.addLine(Text.lang("cover.gtceu.detector_cover.redstone_output.inverted"));
+                            LangUtil.getListMultiLang("cover.gtceu.detector_cover.redstone_output.info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
+                        }))
+                .child(new ToggleButton()
+                        .value(new BooleanSyncValue(this::isLatched, this::setLatched).allowC2S())
                         .overlay(false, GTGuiTextures.BUTTON_LOCK)
                         .overlay(true, GTGuiTextures.BUTTON_LOCK)
-                        .tooltip(false, t -> t.add("cover.advanced_detector.latch.disabled"))
-                        .tooltip(true, t -> t.add("cover.advanced_detector.latch.enabled")));
+                        .tooltip(false, t -> {
+                            t.addLine(Text.lang("cover.gtceu.advanced_detector.latch.disabled"));
+                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
+                        })
+                        .tooltip(true, t -> {
+                            t.addLine(Text.lang("cover.gtceu.advanced_detector.latch.enabled"));
+                            LangUtil.getListMultiLang("cover.gtceu.advanced_detector.latch_info")
+                                    .forEach(l -> t.addLine(l.withStyle(ChatFormatting.GRAY)));
+                        }));
 
-        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings);
+        GTMuiWidgets.createFilterRow(buttonRow, filterHandler, data, syncManager, settings, w -> w
+                .tooltip(r -> r.addLine(Component.translatable("cover.gtceu.detector_cover.filter_slot").withStyle(ChatFormatting.GRAY))));
 
-        column.child(coverUIRow().child(Text.lang("cover.advanced_fluid_detector.min").asWidget().width(50))
+        column.child(coverUIRow().child(Text.lang("cover.gtceu.advanced_fluid_detector.min").asWidget().width(50))
                 .child(GTMuiWidgets.createIntInputWithButtons(minValueSync, () -> 0, this::getMaxValue).width(110)))
-                .child(coverUIRow().child(Text.lang("cover.advanced_fluid_detector.max").asWidget().width(50))
+                .child(coverUIRow().child(Text.lang("cover.gtceu.advanced_fluid_detector.max").asWidget().width(50))
                         .child(GTMuiWidgets.createIntInputWithButtons(maxValueSync, () -> 0, () -> Integer.MAX_VALUE)
                                 .width(110)))
                 .child(buttonRow);

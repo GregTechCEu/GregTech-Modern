@@ -96,7 +96,7 @@ public class AdjacentBlockCondition extends RecipeCondition<AdjacentBlockConditi
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe.condition.adjacent_block.tooltip");
+        return Component.translatable("recipe_condition.gtceu.adjacent_block");
     }
 
     @Override
@@ -104,7 +104,7 @@ public class AdjacentBlockCondition extends RecipeCondition<AdjacentBlockConditi
         return (recipe, widget) -> {
             var row = Flow.row().coverChildrenHeight().widthRel(1);
 
-            row.child(Text.lang("recipe.condition.adjacent_block.tooltip").asWidget());
+            row.child(Text.lang("recipe_condition.gtceu.adjacent_block").asWidget());
 
             List<ItemStack> stacksToDisplay = new ArrayList<>();
             for (HolderSet<Block> set : resolvedBlocks) {
@@ -114,7 +114,8 @@ public class AdjacentBlockCondition extends RecipeCondition<AdjacentBlockConditi
             }
 
             for (var stack : stacksToDisplay) {
-                row.child(RecipeViewerSlotWidget.create().marginLeft(2).recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
+                row.child(RecipeViewerSlotWidget.create(ItemStack.class).marginLeft(2)
+                        .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
                         .value(stack));
             }
 
@@ -160,11 +161,11 @@ public class AdjacentBlockCondition extends RecipeCondition<AdjacentBlockConditi
         if (recipe != null && recipe.data.contains("blockA") && recipe.data.contains("blockB")) {
             this.resolvedBlocks.clear();
 
-            Block blockA = BuiltInRegistries.BLOCK.get(new ResourceLocation(recipe.data.getString("blockA")));
+            Block blockA = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(recipe.data.getString("blockA")));
             if (!blockA.defaultBlockState().isAir()) {
                 this.resolvedBlocks.add(HolderSet.direct(blockA.builtInRegistryHolder()));
             }
-            Block blockB = BuiltInRegistries.BLOCK.get(new ResourceLocation(recipe.data.getString("blockB")));
+            Block blockB = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(recipe.data.getString("blockB")));
             if (!blockB.defaultBlockState().isAir()) {
                 this.resolvedBlocks.add(HolderSet.direct(blockB.builtInRegistryHolder()));
             }

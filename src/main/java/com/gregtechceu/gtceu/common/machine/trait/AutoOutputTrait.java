@@ -54,8 +54,6 @@ import static com.gregtechceu.gtceu.api.item.tool.ToolHelper.getBehaviorsTag;
 public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, IInteractionTrait, IFrontFacingTrait,
                              IAttachConfiguratorsTrait {
 
-    public static final MachineTraitType<AutoOutputTrait> TYPE = new MachineTraitType<>(AutoOutputTrait.class);
-
     @Getter
     protected final List<IItemHandler> itemHandlers;
     @Getter
@@ -113,11 +111,6 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
 
     public AutoOutputTrait(List<IItemHandler> itemHandlers, List<IFluidHandler> fluidHandlers) {
         this(itemHandlers, fluidHandlers, true);
-    }
-
-    @Override
-    public MachineTraitType<AutoOutputTrait> getTraitType() {
-        return TYPE;
     }
 
     public static AutoOutputTrait ofItems(IItemHandler... itemHandlers) {
@@ -230,7 +223,7 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
                     (getMachine().hasFrontFacing() && getMachine().getFrontFacing() == outputFacing))
                 return;
             this.itemOutputDirection = outputFacing;
-            syncDataHolder.markClientSyncFieldDirty("outputFacingItems");
+            syncDataHolder.markClientSyncFieldDirty("itemOutputDirection");
             updateItemOutputSubscription();
         }
     }
@@ -306,8 +299,8 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
     @Override
     public void attachRightConfigurators(Flow flow, ModularPanel<?> panel, PanelSyncManager syncManager) {
         flow.childIf(supportsAutoOutputItems(), () -> GTMuiWidgets.createAutoOutputItemButton(this))
-                .childIf(supportsAutoOutputFluids(), () -> GTMuiWidgets.createAutoOutputFluidButton(this))
                 .childIf(supportsAutoOutputItems(), () -> GTMuiWidgets.createInputFromOutputItem(this))
+                .childIf(supportsAutoOutputFluids(), () -> GTMuiWidgets.createAutoOutputFluidButton(this))
                 .childIf(supportsAutoOutputFluids(), () -> GTMuiWidgets.createInputFromOutputFluid(this));
     }
 
@@ -384,18 +377,18 @@ public class AutoOutputTrait extends MachineTrait implements IRenderingTrait, II
             if (getItemOutputDirection() == gridSide) {
                 setAllowItemInputFromOutputSide(!allowsItemInputFromOutputSide());
                 player.displayClientMessage(Component
-                        .translatable("gtceu.machine.basic.input_from_output_side." +
+                        .translatable("machine.gtceu.basic.input_from_output_side." +
                                 (allowsItemInputFromOutputSide() ? "allow" : "disallow"))
-                        .append(Component.translatable("gtceu.creative.chest.item")), true);
+                        .append(Component.translatable("gui.gtceu.machine.creative_chest.item")), true);
                 hasChanged = true;
             }
 
             if (getFluidOutputDirection() == gridSide) {
                 setAllowFluidInputFromOutputSide(!allowsFluidInputFromOutputSide());
                 player.displayClientMessage(Component
-                        .translatable("gtceu.machine.basic.input_from_output_side." +
+                        .translatable("machine.gtceu.basic.input_from_output_side." +
                                 (allowsFluidInputFromOutputSide() ? "allow" : "disallow"))
-                        .append(Component.translatable("gtceu.creative.tank.fluid")), true);
+                        .append(Component.translatable("gui.gtceu.machine.creative_tank.fluid")), true);
                 hasChanged = true;
             }
 

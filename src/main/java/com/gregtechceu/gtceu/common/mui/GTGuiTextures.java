@@ -57,6 +57,8 @@ public interface GTGuiTextures {
             "textures/gui/base/indicator_no_steam_steel.png");
     UITexture TANK_ICON = fullImage("textures/gui/base/tank_icon.png");
 
+    UITexture CLOSE_ICON = fullImage("textures/gui/icon/close.png");
+
     // BACKGROUNDS
     UITexture BACKGROUND = UITexture.builder()
             .location(GTCEu.MOD_ID, "textures/gui/base/background.png")
@@ -95,6 +97,20 @@ public interface GTGuiTextures {
             .adaptable(4)
             .name(IDs.STEEL_BACKGROUND)
             .build();
+
+    UITexture BACKGROUND_EQUIPMENT_FOUNDRY = UITexture.builder()
+            .location(GTCEu.MOD_ID, "textures/gui/widget/equipment_foundry/equipment_foundry_background.png")
+            .imageSize(168, 76)
+            .adaptable(4)
+            .build();
+
+    UITexture EQUIPMENT_FOUNDRY_ARMOR_SLOT = fullImage(
+            "textures/gui/widget/equipment_foundry/equipment_foundry_armor_slot.png");
+    UITexture EQUIPMENT_FOUNDRY_MODULE_SLOT = fullImage(
+            "textures/gui/widget/equipment_foundry/equipment_foundry_module_slot.png");
+
+    UITexture EQUIPMENT_FOUNDRY_LOCK = fullImage(
+            "textures/gui/widget/equipment_foundry/equipment_foundry_overlay_lock.png");
 
     UITexture BLANK_TRANSPARENT = fullImage("textures/gui/base/blank_transparent.png");
 
@@ -453,6 +469,10 @@ public interface GTGuiTextures {
     UITexture BUTTON_ITEM_OUTPUT = fullImage("textures/gui/widget/button_item_output_overlay.png");
     UITexture BUTTON_FLUID_OUTPUT = fullImage(
             "textures/gui/widget/button_fluid_output_overlay.png");
+    UITexture BUTTON_ITEM_ALLOW_INPUT_OUTPUT = fullImage(
+            "textures/gui/widget/button_item_allow_input_output_overlay.png");
+    UITexture BUTTON_FLUID_ALLOW_INPUT_OUTPUT = fullImage(
+            "textures/gui/widget/button_fluid_allow_input_output_overlay.png");
     UITexture BUTTON_AUTO_COLLAPSE = fullImage(
             "textures/gui/widget/button_auto_collapse_overlay.png");
     UITexture BUTTON_X = fullImage("textures/gui/widget/button_x_overlay.png", ColorType.DEFAULT);
@@ -470,6 +490,8 @@ public interface GTGuiTextures {
     UITexture BUTTON_MAINTENANCE = fullImage("textures/gui/widget/button_maintenance.png");
 
     UITexture BUTTON_AUTO_PULL = fullImage("textures/gui/widget/button_me_auto_pull.png");
+    UITexture[] BUTTON_CHUNK_ALIGN = slice("textures/gui/widget/button_chunk_align.png", 16, 32, 16, 16,
+            ColorType.DEFAULT);
 
     // PROGRESS BARS
 
@@ -615,6 +637,11 @@ public interface GTGuiTextures {
             "textures/gui/progress_bar/progress_bar_coke_oven.png", 36, 36, ColorType.DEFAULT);
     UITexture PROGRESS_BAR_DISTILLATION_TOWER = progressBar(
             "textures/gui/progress_bar/progress_bar_distillation_tower.png", 66, 116, ColorType.DEFAULT);
+    UITexture PROGRESS_BAR_DISTILLATION_BUBBLES = progressBar(
+            "textures/gui/progress_bar/progress_bar_distillation_tower_bubbles.png", 11, 102, ColorType.DEFAULT);
+    UITexture PROGRESS_BAR_DISTILLATION_COIL = progressBar(
+            "textures/gui/progress_bar/progress_bar_distillation_tower_coil.png", 12, 40, ColorType.DEFAULT);
+
     UITexture PROGRESS_BAR_SOLAR_BRONZE = progressBar(
             "textures/gui/progress_bar/progress_bar_solar_bronze.png", 10, 20);
     UITexture PROGRESS_BAR_SOLAR_STEEL = progressBar(
@@ -684,7 +711,7 @@ public interface GTGuiTextures {
             "textures/gui/widget/hpca/active_cooler_component.png");
     UITexture HPCA_HEAT_SINK_COMPONENT = fullImage(
             "textures/gui/widget/hpca/heat_sink_component.png");
-    UITexture HPCA_EMPTY_COMPONENT = fullImage("textures/gui/widget/hpca/empty.png");
+    UITexture HPCA_EMPTY_COMPONENT = fullImage("textures/gui/widget/hpca/empty_component.png");
     UITexture HPCA_BRIDGE_COMPONENT = fullImage("textures/gui/widget/hpca/bridge_component.png");
     UITexture HPCA_COMPONENT_OUTLINE = fullImage("textures/gui/widget/hpca/component_outline.png");
 

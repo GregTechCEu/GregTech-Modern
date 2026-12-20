@@ -11,14 +11,15 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -35,29 +36,25 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.*;
 
 /**
  * Representing basic information of a machine.
  */
-public class MachineDefinition implements Supplier<MetaMachineBlock> {
+public class MachineDefinition implements Supplier<MetaMachineBlock>, ItemLike {
 
     public static final IdMapper<MachineRenderState> RENDER_STATE_REGISTRY = new IdMapper<>(512);
 
     @Getter
     private final ResourceLocation id;
-    // This is only stored here for KJS use.
-    @Getter
-    @Setter
-    private String langValue;
     @Setter
     private Supplier<? extends Block> blockSupplier;
     @Setter
     private Supplier<? extends MetaMachineItem> itemSupplier;
     @Setter
-    private Supplier<BlockEntityType<? extends BlockEntity>> blockEntityTypeSupplier;
+    private Supplier<BlockEntityType<? extends MetaMachine>> blockEntityTypeSupplier;
     @Getter
     @Setter
     private GTRecipeType[] recipeTypes;
@@ -107,7 +104,7 @@ public class MachineDefinition implements Supplier<MetaMachineBlock> {
     private final Map<Direction, VoxelShape> cache = new EnumMap<>(Direction.class);
     @Getter
     @Setter
-    private BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+    private GTCustomTooltip<ItemStack> tooltip;
     @Getter
     @Setter
     private Supplier<BlockState> appearance;
@@ -152,8 +149,13 @@ public class MachineDefinition implements Supplier<MetaMachineBlock> {
         return itemSupplier.get();
     }
 
-    public BlockEntityType<? extends BlockEntity> getBlockEntityType() {
+    public BlockEntityType<? extends MetaMachine> getBlockEntityType() {
         return blockEntityTypeSupplier.get();
+    }
+
+    @Override
+    public Item asItem() {
+        return getItem();
     }
 
     public ItemStack asStack() {
@@ -184,7 +186,7 @@ public class MachineDefinition implements Supplier<MetaMachineBlock> {
     }
 
     public String getDescriptionId() {
-        return getBlock().getDescriptionId();
+        return id.toLanguageKey("machine");
     }
 
     public BlockState defaultBlockState() {
@@ -206,10 +208,10 @@ public class MachineDefinition implements Supplier<MetaMachineBlock> {
         return id.hashCode();
     }
 
-    static final ThreadLocal<MachineDefinition> STATE = new ThreadLocal<>();
+    static final ThreadLocal<@Nullable MachineDefinition> STATE = new ThreadLocal<>();
 
     public static MachineDefinition getBuilt() {
-        return STATE.get();
+        return Objects.requireNonNull(STATE.get());
     }
 
     public static void setBuilt(MachineDefinition state) {

@@ -13,13 +13,16 @@ import com.gregtechceu.gtceu.integration.ae2.gui.AEStackDisplayWidget;
 import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
 import com.gregtechceu.gtceu.utils.GTMath;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.fluids.FluidStack;
 
 import appeng.api.config.Actionable;
 import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEKey;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
@@ -29,10 +32,11 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.scroll.VerticalScrollData;
 import brachy.modularui.widgets.DynamicSyncedWidget;
-import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
 
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -104,8 +108,8 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         var flow = Flow.col().coverChildren();
 
         flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gtceu.gui.me_network.online") :
-                Component.translatable("gtceu.gui.me_network.offline"))
+                Component.translatable("gui.gtceu.machine.me_part.network.online") :
+                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
                 .asWidget().marginTop(2).marginBottom(4));
 
         var storageSyncHandler = new AEKeyStorageSyncHandler(internalBuffer);
@@ -116,12 +120,26 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                 .widgetProvider((sm, value) -> {
                     var col = Flow.col().leftRel(0.5f).coverChildrenHeight();
                     var list = value.getValue();
-                    if (list.isEmpty()) return col.child(new TextWidget<>(Text.lang("gtceu.gui.waiting_list_empty")));
-                    col.child(new TextWidget<>(Text.lang("gtceu.gui.waiting_list")).margin(0, 2));
+                    if (list.isEmpty())
+                        return col.child(Text.lang("gui.gtceu.machine.me_output.waiting_list_empty").asWidget());
+                    col.child(Text.lang("gui.gtceu.machine.me_output.waiting_list").asWidget().margin(0, 2));
                     col.child(new ScrollPreservingGrid(savedScroll)
-                            .size(167, 80)
+                            .size(167, 67)
                             .scrollable(new VerticalScrollData())
-                            .gridOfSizeWidth(9, 1, (x, y, index) -> new AEStackDisplayWidget(list, index)));
+                            .gridOfSizeWidth(list.size(), 1, (x, y, index) -> {
+                                var widget = new AEStackDisplayWidget(list, index);
+                                var row = Flow.row()
+                                        .coverChildrenHeight()
+                                        .child(widget);
+                                var entry = list.get(index);
+                                return row
+                                        .child(Text.comp(GTCommonComponents.buckets(entry.amount())
+                                                .append(CommonComponents.SPACE)
+                                                .append(entry.what().getDisplayName()))
+                                                .asWidget()
+                                                .width(140)
+                                                .marginLeft(3));
+                            }));
                     return col;
                 });
 
@@ -130,6 +148,12 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                 .size(167, 80));
 
         mainWidget.child(flow);
+    }
+
+    // for Jade Provider
+
+    public Iterator<Object2LongMap.Entry<AEKey>> storageIterator() {
+        return internalBuffer.iterator();
     }
 
     private class InaccessibleInfiniteTank extends NotifiableFluidTank {
@@ -194,15 +218,8 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                 }
 
                 FluidStack[] fluids;
-                if (ingredient instanceof IntProviderFluidIngredient provider) {
-                    provider.setFluidStacks(null);
-                    provider.setSampledCount(-1);
-
-                    if (simulate) {
-                        fluids = new FluidStack[] { provider.getMaxSizeStack() };
-                    } else {
-                        fluids = provider.getStacks();
-                    }
+                if (ingredient instanceof IntProviderFluidIngredient provider && simulate) {
+                    fluids = new FluidStack[] { provider.getMaxSizeStack() };
                 } else {
                     fluids = ingredient.getStacks();
                 }
@@ -214,7 +231,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                 FluidStack output = fluids[0];
                 int filled = storage.fill(output, action);
                 ingredient.shrink(filled);
-                if (filled <= 0) it.remove();
+                if (ingredient.getAmount() == 0 || ingredient.isEmpty()) it.remove();
             }
             return left;
         }

@@ -1,20 +1,27 @@
 package com.gregtechceu.gtceu.common.machine.trait;
 
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
-import com.gregtechceu.gtceu.api.machine.trait.MachineTraitType;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IAttachConfiguratorsTrait;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableEnergyContainer;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
-import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
+import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+
 import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.value.sync.ItemSlotSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.slot.ItemSlot;
+import brachy.modularui.widgets.slot.ModularSlot;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,7 +30,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class BatterySlotTrait extends MachineTrait implements IAttachConfiguratorsTrait {
 
-    public static final MachineTraitType<BatterySlotTrait> TYPE = new MachineTraitType<>(BatterySlotTrait.class);
     @SaveField
     @Getter
     private final CustomItemStackHandler storage;
@@ -46,11 +52,6 @@ public class BatterySlotTrait extends MachineTrait implements IAttachConfigurato
         storage.setFilter(item -> GTCapabilityHelper.getElectricItem(item) != null ||
                 (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE &&
                         GTCapabilityHelper.getForgeEnergyItem(item) != null));
-    }
-
-    @Override
-    public MachineTraitType<BatterySlotTrait> getTraitType() {
-        return TYPE;
     }
 
     @Override
@@ -92,6 +93,18 @@ public class BatterySlotTrait extends MachineTrait implements IAttachConfigurato
 
     @Override
     public void attachRightConfigurators(Flow flow, ModularPanel<?> panel, PanelSyncManager syncManager) {
-        flow.child(GTMuiWidgets.createBatterySlot(this, syncManager));
+        ItemSlotSyncHandler battery = new ItemSlotSyncHandler(new ModularSlot(getStorage(), 0).singletonSlotGroup(10));
+        syncManager.syncValue("battery", battery);
+
+        Component voltage = GTValues.VNC[GTUtil.getTierByVoltage(energyContainer.getInputVoltage())];
+
+        flow.child(new ItemSlot()
+                .syncHandler("battery")
+                .background(GTGuiTextures.SLOT, GTGuiTextures.CHARGER_OVERLAY)
+                .tooltipBuilder(r -> {
+                    r.addLine(Component.translatable("gui.gtceu.machine.battery_slot.0"));
+                    r.addLine(Component.translatable("gui.gtceu.machine.battery_slot.1", voltage).withStyle(ChatFormatting.GRAY));
+                    r.addLine(Component.translatable("gui.gtceu.machine.battery_slot.2", voltage).withStyle(ChatFormatting.GRAY));
+                }));
     }
 }

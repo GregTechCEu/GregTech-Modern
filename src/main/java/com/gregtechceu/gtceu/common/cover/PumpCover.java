@@ -6,8 +6,6 @@ import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.*;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
-import com.gregtechceu.gtceu.api.cover.filter.FilterHandlers;
-import com.gregtechceu.gtceu.api.cover.filter.FluidFilter;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -21,6 +19,7 @@ import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,7 +37,9 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
@@ -55,7 +56,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, IControllable {
 
     // .5b 2b 8b
-    public static final Int2IntFunction PUMP_SCALING = tier -> 64 * (int) Math.pow(4, Math.min(tier - 1, GTValues.IV));
+    public static final Int2IntFunction PUMP_SCALING = tier -> 64 * (int) Math.pow(4, Math.min(tier, GTValues.LuV) - 1);
 
     public final int tier;
     public final int maxFluidTransferRate;
@@ -85,7 +86,7 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
 
     @SaveField
     @SyncToClient
-    protected final FilterHandler<FluidStack, FluidFilter> filterHandler;
+    protected final FilterHandler<FluidStack> filterHandler;
     protected final ConditionalSubscriptionHandler subscriptionHandler;
 
     public PumpCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide, int tier,
@@ -98,7 +99,7 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
         this.mBLeftToTransferLastSecond = transferRate * 20;
 
         subscriptionHandler = new ConditionalSubscriptionHandler(coverHolder, this::update, this::isSubscriptionActive);
-        filterHandler = FilterHandlers.fluid(this)
+        filterHandler = new FilterHandler<>(this, FluidStack.class)
                 .onFilterLoaded(f -> configureFilter())
                 .onFilterUpdated(f -> configureFilter())
                 .onFilterRemoved(this::configureFilter);
@@ -270,15 +271,27 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
         syncManager.syncValue("transferRate", transferRateSync);
         syncManager.syncValue("manualIO", manualIOModeSync);
 
-        column.child(GTMuiWidgets.createIntInputWithBucketMode(transferRateSync, bucketModeSync,
-                () -> maxFluidTransferRate));
+        ParentWidget<?> throughputInput = GTMuiWidgets.createIntInputWithBucketMode(transferRateSync, bucketModeSync,
+                () -> maxFluidTransferRate);
+
+        throughputInput.visitChildren(w -> {
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltipDynamic(r -> r.addLine(
+                    Component.translatable("gui.gtceu.pump.transfer_rate", Component.translatable(bucketModeSync.getValue().tooltip))
+                            .withStyle(ChatFormatting.GRAY)));
+            return true;
+        });
+
+        column.child(throughputInput);
 
         column.child(Flow.row()
                 .coverChildrenHeight()
                 .widthRel(1.0f)
                 .child(GTMuiWidgets.createIOCycleButton(ioSync, false)).left(0)
                 .child(Text.comp(Component.translatable(IO.getTitle())).asWidget().verticalCenter().rightRel(0.f)));
-        column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings));
+
+        column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings,
+                f -> f.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.filter_slot").withStyle(ChatFormatting.GRAY)))));
 
         GTMuiCoverUtil.addManualIORow(column, manualIOModeSync);
     }

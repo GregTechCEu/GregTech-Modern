@@ -75,7 +75,7 @@ public class CleanroomLogic extends RecipeLogic implements IWorkable {
                         adjustCleanAmount(true);
                     }
 
-                    setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in").append(": ")
+                    setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_in").append(": ")
                             .append(EURecipeCapability.CAP.getName()));
                     return;
                 }
@@ -119,7 +119,7 @@ public class CleanroomLogic extends RecipeLogic implements IWorkable {
     }
 
     protected boolean consumeEnergy() {
-        var cleanroomTrait = getMachine().getTrait(CleanroomProviderTrait.TYPE);
+        var cleanroomTrait = getMachine().getTrait(CleanroomProviderTrait.class);
         if (cleanroomTrait == null) return false;
         // clamp to max for VA indexing
         var tier = Mth.clamp(getMachine().getTier(), GTValues.ULV, GTValues.MAX);

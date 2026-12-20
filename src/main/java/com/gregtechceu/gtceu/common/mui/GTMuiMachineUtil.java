@@ -1,8 +1,10 @@
 package com.gregtechceu.gtceu.common.mui;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
+import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 
-import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
 
 import brachy.modularui.value.sync.ItemSlotSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -13,21 +15,30 @@ import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import brachy.modularui.widgets.slot.SlotGroup;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.UnaryOperator;
 
 public class GTMuiMachineUtil {
 
-    public static SlotGroupWidget createSlotGroupFromInventory(IItemHandler itemHandler, String slotGroupName,
+    private static AtomicBoolean currentLogSpam = new AtomicBoolean(false);
+
+    public static SlotGroupWidget createSlotGroupFromInventory(IItemHandlerModifiable itemHandler,
+                                                               String slotGroupName,
                                                                int maxSlots, char key, PanelSyncManager syncManager,
                                                                String... matrix) {
         return createSlotGroupFromInventory(itemHandler, slotGroupName, maxSlots, key, i -> i, syncManager, matrix);
     }
 
-    public static SlotGroupWidget createSlotGroupFromInventory(IItemHandler itemHandler,
+    public static SlotGroupWidget createSlotGroupFromInventory(IItemHandlerModifiable itemHandler,
                                                                String slotGroupName, int maxSlots, char key,
                                                                UnaryOperator<ItemSlot> slotModifier,
                                                                PanelSyncManager syncManager,
                                                                String... matrix) {
+        // Error ONCE upon NotifiableItemStackHandler occurrence
+        if (itemHandler instanceof NotifiableItemStackHandler && !currentLogSpam.getAndSet(true))
+            GTCEu.LOGGER.error("createSlotGroupFromInventory called with a NotifiableItemStackHandler directly",
+                    new Throwable());
+
         SlotGroup slotGroup = new SlotGroup(slotGroupName, maxSlots);
 
         return SlotGroupWidget.builder()
@@ -36,8 +47,7 @@ public class GTMuiMachineUtil {
                     ModularSlot slot = new ModularSlot(itemHandler, i);
                     ItemSlotSyncHandler syncHandler = new ItemSlotSyncHandler(slot.slotGroup(slotGroup));
                     syncManager.syncValue(slotGroupName, i, syncHandler);
-                    return slotModifier.apply(new ItemSlot()
-                            .syncHandler(slotGroupName, i));
+                    return slotModifier.apply(new ItemSlot().syncHandler(syncHandler));
                 })
                 .build();
     }
@@ -51,10 +61,26 @@ public class GTMuiMachineUtil {
         return matrix;
     }
 
-    public static SlotGroupWidget createSquareSlotGroupFromInventory(IItemHandler itemHandler,
+    public static SlotGroupWidget createSquareSlotGroupFromInventory(IItemHandlerModifiable itemHandler,
                                                                      String slotGroupName,
                                                                      PanelSyncManager syncManager) {
-        return createSlotGroupFromInventory(itemHandler, slotGroupName, itemHandler.getSlots(), 'I', syncManager,
+        return createSquareSlotGroupFromInventory(itemHandler, slotGroupName, i -> i, syncManager);
+    }
+
+    public static SlotGroupWidget createSquareSlotGroupFromInventory(IItemHandlerModifiable itemHandler,
+                                                                     String slotGroupName,
+                                                                     UnaryOperator<ItemSlot> slotModifier,
+                                                                     PanelSyncManager syncManager) {
+        return createSlotGroupFromInventory(itemHandler, slotGroupName, itemHandler.getSlots(), 'I', slotModifier,
+                syncManager, createSquareMatrix(itemHandler.getSlots(), 'I'));
+    }
+
+    public static SlotGroupWidget createSquareSlotGroupFromInventory(IItemHandlerModifiable itemHandler,
+                                                                     String slotGroupName,
+                                                                     PanelSyncManager syncManager,
+                                                                     UnaryOperator<ItemSlot> slotModifier) {
+        return createSlotGroupFromInventory(itemHandler, slotGroupName, itemHandler.getSlots(), 'I', slotModifier,
+                syncManager,
                 createSquareMatrix(itemHandler.getSlots(), 'I'));
     }
 

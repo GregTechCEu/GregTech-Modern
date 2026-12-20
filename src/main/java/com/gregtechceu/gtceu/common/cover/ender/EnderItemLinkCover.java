@@ -3,8 +3,6 @@ package com.gregtechceu.gtceu.common.cover.ender;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
-import com.gregtechceu.gtceu.api.cover.filter.FilterHandlers;
-import com.gregtechceu.gtceu.api.cover.filter.ItemFilter;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.EntryTypes;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.VirtualEntry;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.entries.VirtualItemStorage;
@@ -13,12 +11,14 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
@@ -41,12 +41,12 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
     @Getter
     @SaveField
     @SyncToClient
-    protected FilterHandler<ItemStack, ItemFilter> filterHandler;
+    protected FilterHandler<ItemStack> filterHandler;
 
     public EnderItemLinkCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
         super(definition, coverHolder, attachedSide);
         itemsLeftToTransferLastSecond = TRANSFER_RATE * 20;
-        filterHandler = FilterHandlers.item(this);
+        filterHandler = new FilterHandler<>(this, ItemStack.class);
     }
 
     @Override
@@ -98,7 +98,10 @@ public class EnderItemLinkCover extends AbstractEnderLinkCover<VirtualItemStorag
                 () -> new ModularSlot(itemStorage.getHandler(), 0));
         return new ItemSlot()
                 .syncHandler("ender_item_link_cover_" + index)
-                .marginLeft(3)
+                .tooltip(r -> {
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot"));
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot.item").withStyle(ChatFormatting.GRAY));
+                })
                 .size(w, h);
     }
 

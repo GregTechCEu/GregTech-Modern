@@ -54,9 +54,9 @@ public class MachineModeProvider extends MachineInfoProvider<MetaMachine, Compou
             int currentRecipeTypeIndex = data.getInt("CurrentRecipeType");
             ListTag recipeTypesTagList = data.getList("RecipeTypes", StringTag.TAG_STRING);
             if (block.showDetails()) {
-                tooltip.add(Component.translatable("gtceu.top.machine_mode"));
+                tooltip.add(Component.translatable("integration.gtceu.jade.machine_mode"));
                 for (int i = 0; i < recipeTypesTagList.size(); i++) {
-                    ResourceLocation recipeType = new ResourceLocation(recipeTypesTagList.getString(i));
+                    ResourceLocation recipeType = ResourceLocation.parse(recipeTypesTagList.getString(i));
                     MutableComponent text;
                     if (currentRecipeTypeIndex == i) {
                         text = Component.literal(" > ").withStyle(ChatFormatting.BLUE);
@@ -68,9 +68,9 @@ public class MachineModeProvider extends MachineInfoProvider<MetaMachine, Compou
                     tooltip.add(text);
                 }
             } else {
-                ResourceLocation recipeType = new ResourceLocation(
+                ResourceLocation recipeType = ResourceLocation.parse(
                         recipeTypesTagList.getString(currentRecipeTypeIndex));
-                tooltip.add(Component.translatable("gtceu.top.machine_mode").append(
+                tooltip.add(Component.translatable("integration.gtceu.jade.machine_mode").append(
                         Component.translatable("%s.%s".formatted(recipeType.getNamespace(), recipeType.getPath()))));
             }
 

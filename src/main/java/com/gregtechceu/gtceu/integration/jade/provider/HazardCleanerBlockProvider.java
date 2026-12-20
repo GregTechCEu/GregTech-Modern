@@ -15,7 +15,7 @@ import snownee.jade.api.config.IPluginConfig;
 public class HazardCleanerBlockProvider extends MachineTraitProvider<EnvironmentalHazardCleanerTrait, FloatTag> {
 
     public HazardCleanerBlockProvider() {
-        super(GTCEu.id("hazard_cleaner_provider"), EnvironmentalHazardCleanerTrait.TYPE);
+        super(GTCEu.id("hazard_cleaner_provider"), EnvironmentalHazardCleanerTrait.class);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class HazardCleanerBlockProvider extends MachineTraitProvider<Environment
                               BlockEntity blockEntity, IPluginConfig config) {
         float cleaned = capData.getAsFloat();
         if (cleaned > 0) {
-            tooltip.add(Component.translatable("gtceu.jade.cleaned_this_second", cleaned));
+            tooltip.add(Component.translatable("integration.gtceu.jade.cleaned_this_second", cleaned));
         }
     }
 }

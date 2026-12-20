@@ -20,7 +20,7 @@ import snownee.jade.api.config.IPluginConfig;
 public class ExhaustVentBlockProvider extends MachineTraitProvider<ExhaustVentMachineTrait, CompoundTag> {
 
     public ExhaustVentBlockProvider() {
-        super(GTCEu.id("exhaust_vent_info"), ExhaustVentMachineTrait.TYPE);
+        super(GTCEu.id("exhaust_vent_info"), ExhaustVentMachineTrait.class);
     }
 
     @Override
@@ -41,19 +41,20 @@ public class ExhaustVentBlockProvider extends MachineTraitProvider<ExhaustVentMa
                               BlockEntity blockEntity, IPluginConfig iPluginConfig) {
         var direction = Direction.byName(compoundTag.getString("ventDirection"));
         if (direction != null) {
-            iTooltip.add(Component.translatable("gtceu.top.exhaust_vent_direction",
+            iTooltip.add(Component.translatable("integration.gtceu.jade.exhaust_vent_direction",
                     StringUtils.capitalize(direction.getName())));
             if (!compoundTag.getBoolean("ventBlocked")) return;
 
             if (blockAccessor.showDetails()) {
-                var block = BuiltInRegistries.BLOCK.get(new ResourceLocation(compoundTag.getString("ventBlock")))
+                var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(compoundTag.getString("ventBlock")))
                         .asItem().getDefaultInstance();
                 iTooltip.append(iTooltip.getElementHelper().smallItem(block));
             }
 
             if (compoundTag.getBoolean("needsVenting")) {
                 iTooltip.append(Component.literal(" ("));
-                iTooltip.append(Component.translatable("gtceu.top.exhaust_vent_blocked").withStyle(ChatFormatting.RED)
+                iTooltip.append(Component.translatable("integration.gtceu.jade.exhaust_vent_blocked")
+                        .withStyle(ChatFormatting.RED)
                         .append(Component.literal(")").withStyle(ChatFormatting.GRAY)));
             }
         }

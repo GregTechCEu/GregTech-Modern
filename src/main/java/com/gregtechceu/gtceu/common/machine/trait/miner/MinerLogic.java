@@ -61,7 +61,9 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
     private final int maximumRadius;
     @Getter
     public ItemStack pickaxeTool;
+    @SaveField
     private final LinkedList<BlockPos> blocksToMine = new LinkedList<>();
+    @SaveField
     private int blocksToMineOriginalCount = 0;
     @Getter
     @SaveField
@@ -160,9 +162,9 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         super.onMachineLoad();
 
         this.inputItemHandler = new ItemRecipeHandler(IO.IN,
-                getRLMachine().getRecipeType().getMaxInputs(ItemRecipeCapability.CAP));
+                getRLMachine().getRecipeType().getMaxInputs(ItemRecipeCapability.CAP), getMachine());
         this.outputItemHandler = new ItemRecipeHandler(IO.OUT,
-                getRLMachine().getRecipeType().getMaxOutputs(ItemRecipeCapability.CAP));
+                getRLMachine().getRecipeType().getMaxOutputs(ItemRecipeCapability.CAP), getMachine());
 
         RecipeHandlerList inHandlers = RecipeHandlerList.of(IO.IN, inputItemHandler, new IgnoreEnergyRecipeHandler());
         RecipeHandlerList outHandlers = RecipeHandlerList.of(IO.OUT, outputItemHandler);
@@ -205,6 +207,16 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
+    @Override
+    public int getProgress() {
+        return blocksToMineOriginalCount - blocksToMine.size();
+    }
+
+    @Override
+    public int getMaxProgress() {
+        return blocksToMineOriginalCount;
+    }
+
     /**
      * Performs the actual mining in world
      * Call this method every tick in update
@@ -221,7 +233,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
             } else {
                 // the miner cannot drain, therefore it is inactive
                 if (this.isWorking()) {
-                    setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_out").append(": ")
+                    setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_out").append(": ")
                             .append(ItemRecipeCapability.CAP.getName()));
                 }
             }
@@ -394,23 +406,25 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
             break;
         }
 
-        if (recipe != null) {
-            long eut = recipe.getInputEUt().getTotalEU();
-            if (GTUtil.getTierByVoltage(eut) <= getVoltageTier()) {
-                if (RecipeHelper.handleRecipeIO(this, recipe, IO.OUT, this.chanceCaches).isSuccess()) {
-                    blockDrops.clear();
-                    var result = new ArrayList<ItemStack>();
-                    for (int i = 0; i < outputItemHandler.storage.getSlots(); ++i) {
-                        var stack = outputItemHandler.storage.getStackInSlot(i);
-                        if (stack.isEmpty()) continue;
-                        result.add(stack);
-                    }
-                    dropPostProcessing(blockDrops, result, blockState, builder);
-                    return true;
-                }
-            }
+        if (recipe == null) {
+            return false;
         }
-        return false;
+        long eut = recipe.getInputEUt().getTotalEU();
+        if (GTUtil.getTierByVoltage(eut) > getVoltageTier()) {
+            return false;
+        }
+        if (!RecipeHelper.handleRecipeIO(this, recipe, IO.OUT, this.chanceCaches).isSuccess()) {
+            return false;
+        }
+        blockDrops.clear();
+        var result = new ArrayList<ItemStack>();
+        for (int i = 0; i < outputItemHandler.storage.getSlots(); ++i) {
+            var stack = outputItemHandler.storage.getStackInSlot(i);
+            if (stack.isEmpty()) continue;
+            result.add(stack);
+        }
+        dropPostProcessing(blockDrops, result, blockState, builder);
+        return true;
     }
 
     protected void dropPostProcessing(NonNullList<ItemStack> blockDrops, List<ItemStack> outputs, BlockState blockState,
@@ -517,7 +531,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
      *
      * @return {@code true} if the coordinates are invalid, else false
      */
-    private boolean checkCoordinatesInvalid() {
+    public boolean checkCoordinatesInvalid() {
         return x == Integer.MAX_VALUE && y == Integer.MAX_VALUE && z == Integer.MAX_VALUE;
     }
 
@@ -674,15 +688,11 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
-    @Override
-    public boolean hasCustomProgressLine() {
-        return true;
+    public BlockPos getStartPos() {
+        return new BlockPos(startX, startY, startZ);
     }
 
-    @Nullable
-    @Override
-    public Component getCustomProgressLine() {
-        return Component.translatable("gtceu.machine.miner.progress", blocksToMineOriginalCount - blocksToMine.size(),
-                blocksToMineOriginalCount);
+    public BlockPos getCurrentPos() {
+        return new BlockPos(x, y, z);
     }
 }

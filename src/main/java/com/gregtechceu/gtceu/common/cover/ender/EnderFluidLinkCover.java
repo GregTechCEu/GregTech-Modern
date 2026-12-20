@@ -3,8 +3,6 @@ package com.gregtechceu.gtceu.common.cover.ender;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
-import com.gregtechceu.gtceu.api.cover.filter.FilterHandlers;
-import com.gregtechceu.gtceu.api.cover.filter.FluidFilter;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.EntryTypes;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.VirtualEntry;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.entries.VirtualTank;
@@ -13,6 +11,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.FluidSlotSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -43,13 +43,13 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
     @Getter
     @SaveField
     @SyncToClient
-    protected final FilterHandler<FluidStack, FluidFilter> filterHandler;
+    protected final FilterHandler<FluidStack> filterHandler;
     protected int mBLeftToTransferLastSecond;
 
     public EnderFluidLinkCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
         super(definition, coverHolder, attachedSide);
         this.mBLeftToTransferLastSecond = TRANSFER_RATE * 20;
-        filterHandler = FilterHandlers.fluid(this);
+        filterHandler = new FilterHandler<>(this, FluidStack.class);
     }
 
     @Override
@@ -99,7 +99,10 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
 
         return new FluidSlot()
                 .syncHandler("ender_link_cover_fluid_slot", index)
-                .marginLeft(3)
+                .tooltipDynamic(r -> {
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot"));
+                    r.addLine(Text.lang("gui.gtceu.cover.ender_link.storage_slot.fluid").withStyle(ChatFormatting.GRAY));
+                })
                 .size(w, h);
     }
 

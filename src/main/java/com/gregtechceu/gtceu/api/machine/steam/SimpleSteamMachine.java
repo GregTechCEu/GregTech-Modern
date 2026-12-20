@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.machine.trait.ExhaustVentMachineTrait;
 import com.gregtechceu.gtceu.common.recipe.condition.VentCondition;
 
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 
 import lombok.Getter;
 
@@ -49,28 +50,28 @@ public class SimpleSteamMachine extends SteamWorkableMachine {
     public SimpleSteamMachine(BlockEntityCreationInfo info, RecipeLogic recipeLogic, boolean isHighPressure,
                               int importSlots, int exportSlots) {
         super(info, isHighPressure, recipeLogic);
-        this.importItems = attachTrait(new NotifiableItemStackHandler(importSlots, IO.IN, IO.BOTH));
+        this.importItems = attachTrait(new NotifiableItemStackHandler(importSlots, IO.IN));
         this.exportItems = attachTrait(new NotifiableItemStackHandler(exportSlots, IO.OUT));
-        this.exhaustVentTrait = attachTrait(new ExhaustVentMachineTrait());
-    }
 
-    public SimpleSteamMachine(BlockEntityCreationInfo info, boolean isHighPressure) {
-        super(info, isHighPressure);
-        this.importItems = attachTrait(
-                new NotifiableItemStackHandler(getDefinition().getInputSize(ItemRecipeCapability.CAP, getRecipeTypes()),
-                        IO.IN, IO.BOTH));
-        this.exportItems = attachTrait(
-                new NotifiableItemStackHandler(
-                        getDefinition().getOutputSize(ItemRecipeCapability.CAP, getRecipeTypes()),
-                        IO.OUT));
-
-        this.exhaustVentTrait = attachTrait(new ExhaustVentMachineTrait());
+        this.exhaustVentTrait = new ExhaustVentMachineTrait();
+        attachPersistentTrait("exhaustVent", this.exhaustVentTrait);
         exhaustVentTrait.setVentingDamageAmount(isHighPressure() ? 12F : 6F);
         MachineRenderState renderState = getRenderState();
         if (renderState.hasProperty(GTMachineModelProperties.VENT_DIRECTION)) {
             // outputFacing will always be opposite the front facing on init
             setRenderState(renderState.setValue(GTMachineModelProperties.VENT_DIRECTION, RelativeDirection.BACK));
         }
+    }
+
+    /**
+     * Creates a {@link SimpleSteamMachine} with item slot counts derived from the machine definition's recipe types.
+     *
+     * @param info {@link BlockEntityCreationInfo}
+     */
+    public SimpleSteamMachine(BlockEntityCreationInfo info, boolean isHighPressure) {
+        this(info, new RecipeLogic(), isHighPressure,
+                definitionOf(info).getInputSize(ItemRecipeCapability.CAP, definitionOf(info).getRecipeTypes()),
+                definitionOf(info).getOutputSize(ItemRecipeCapability.CAP, definitionOf(info).getRecipeTypes()));
     }
 
     @Override
@@ -150,8 +151,11 @@ public class SimpleSteamMachine extends SteamWorkableMachine {
         if (!(machine instanceof SimpleSteamMachine steamMachine)) {
             return RecipeModifier.nullWrongType(SimpleSteamMachine.class, machine);
         }
-        if (RecipeHelper.getRecipeEUtTier(recipe) > GTValues.LV || !steamMachine.exhaustVentTrait.checkVenting()) {
-            return ModifierFunction.NULL;
+        if (RecipeHelper.getRecipeEUtTier(recipe) > GTValues.LV) {
+            return ModifierFunction.cancel(Component.translatable("gui.gtceu.recipe_modifier.insufficient_voltage"));
+        }
+        if (!steamMachine.exhaustVentTrait.checkVenting()) {
+            return ModifierFunction.cancel(Component.translatable("gui.gtceu.machine.steam.venting_blocked"));
         }
 
         var builder = ModifierFunction.builder().conditions(VentCondition.INSTANCE);

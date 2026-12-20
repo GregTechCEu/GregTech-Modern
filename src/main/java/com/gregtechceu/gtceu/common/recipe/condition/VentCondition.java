@@ -30,12 +30,12 @@ public class VentCondition extends RecipeCondition<VentCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe.condition.steam_vent.tooltip");
+        return Component.translatable("recipe_condition.gtceu.steam_vent");
     }
 
     @Override
     public boolean testCondition(@NotNull GTRecipe recipe, @NotNull RecipeLogic recipeLogic) {
-        var ventTrait = recipeLogic.getMachine().getTrait(ExhaustVentMachineTrait.TYPE);
+        var ventTrait = recipeLogic.getMachine().getTrait(ExhaustVentMachineTrait.class);
         if (recipeLogic.getProgress() % 10 == 0 && ventTrait != null) {
             return !(ventTrait.isNeedsVenting() && ventTrait.isVentingBlocked());
         }

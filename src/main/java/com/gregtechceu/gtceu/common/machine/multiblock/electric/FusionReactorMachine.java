@@ -24,14 +24,18 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.client.bloom.BloomRenderTicket;
 import com.gregtechceu.gtceu.common.block.FusionCasingBlock;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.LongSyncValue;
+import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.TextWidget;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -83,15 +87,24 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
     private int color = 0xFFFFFFFF;
     public float delta = 0;
     public int lastColor = -1;
-    @Getter
+
     @Setter
-    protected BloomRenderTicket registeredBloomTicket = BloomRenderTicket.INVALID;
+    @Nullable
+    protected BloomRenderTicket registeredBloomTicket = null;
 
     public FusionReactorMachine(BlockEntityCreationInfo info, int tier) {
         super(info);
         this.tier = tier;
         this.energyContainer = attachTrait(new NotifiableEnergyContainer(0, 0, 0, 0, 0));
         energyContainer.setCapabilityValidator(Objects::isNull);
+    }
+
+    // lazy to prevent loading on server
+    public BloomRenderTicket getRegisteredBloomTicket() {
+        if (registeredBloomTicket == null) {
+            registeredBloomTicket = BloomRenderTicket.INVALID;
+        }
+        return registeredBloomTicket;
     }
 
     //////////////////////////////////////
@@ -177,7 +190,7 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
                 !recipe.data.contains("eu_to_start") ||
                 recipe.data.getLong("eu_to_start") > fusionReactorMachine.energyContainer.getEnergyCapacity()) {
             return ModifierFunction
-                    .cancel(Component.translatable("gtceu.recipe_modifier.insufficient_eu_to_start_fusion"));
+                    .cancel(Component.translatable("gui.gtceu.recipe_modifier.insufficient_eu_to_start_fusion"));
         }
 
         long heatDiff = recipe.data.getLong("eu_to_start") - fusionReactorMachine.heat;
@@ -189,7 +202,7 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
         // if the remaining energy needed is more than stored, do not run
         if (fusionReactorMachine.energyContainer.getEnergyStored() < heatDiff)
             return ModifierFunction
-                    .cancel(Component.translatable("gtceu.recipe_modifier.insufficient_eu_to_start_fusion"));
+                    .cancel(Component.translatable("gui.gtceu.recipe_modifier.insufficient_eu_to_start_fusion"));
 
         // remove the energy needed
         fusionReactorMachine.energyContainer.removeEnergy(heatDiff);
@@ -201,13 +214,13 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
 
     @Override
     public boolean onWorking() {
-        GTRecipe recipe = recipeLogic.getLastRecipe();
+        GTRecipe recipe = recipeLogic.getLastUnrolledRecipe();
         assert recipe != null;
         if (recipe.data.contains("eu_to_start")) {
             long heatDiff = recipe.data.getLong("eu_to_start") - this.heat;
             // if the remaining energy needed is more than stored, do not run
             if (heatDiff > 0) {
-                recipeLogic.setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_fuel"));
+                recipeLogic.setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_fuel"));
 
                 // if the remaining energy needed is more than stored, do not run
                 if (this.energyContainer.getEnergyStored() < heatDiff)
@@ -283,8 +296,41 @@ public class FusionReactorMachine extends WorkableElectricMultiblockMachine impl
         int fusionTier = findCeilingTier(euToStart);
         int tier = Math.max(MINIMUM_TIER, Math.max(recipeTier, fusionTier));
         widget.textComponents.child(new TextWidget<>(
-                Text.lang("gtceu.recipe.eu_to_start", FormattingUtil.formatNumberReadable2F(euToStart, false),
+                Text.lang("recipe_condition.gtceu.eu_to_start", FormattingUtil.formatNumberReadable2F(euToStart, false),
                         FUSION_NAMES.get(tier))));
+    }
+
+    @Override
+    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
+        var widgets = super.getWidgetsForDisplay(syncManager);
+
+        LongSyncValue euStored = new LongSyncValue(energyContainer::getEnergyStored);
+        LongSyncValue euCapacity = new LongSyncValue(energyContainer::getEnergyCapacity);
+        LongSyncValue heatValue = new LongSyncValue(() -> heat);
+
+        syncManager.syncValue("euStored", euStored);
+        syncManager.syncValue("euCapacity", euCapacity);
+        syncManager.syncValue("heatValue", heatValue);
+
+        widgets.add(Text.dynamic(() -> {
+            var storedComponent = Component.literal(FormattingUtil.formatNumbers(heatValue.getValue()));
+            return Component.translatable("gui.gtceu.machine.fusion_reactor.heat",
+                    storedComponent.withStyle(ChatFormatting.GOLD));
+        }).asWidget());
+
+        widgets.add(Text.dynamic(() -> {
+            var storedComponent = Component.literal(FormattingUtil.formatNumbers(euStored.getValue()));
+            return Component.translatable("gui.gtceu.machine.fusion_reactor.stored",
+                    storedComponent.withStyle(ChatFormatting.GOLD));
+        }).asWidget());
+
+        widgets.add(Text.dynamic(() -> {
+            var capacityComponent = Component.literal(FormattingUtil.formatNumbers(euCapacity.getValue()));
+            return Component.translatable("gui.gtceu.machine.fusion_reactor.capacity",
+                    capacityComponent.withStyle(ChatFormatting.GOLD));
+        }).asWidget());
+
+        return widgets;
     }
 
     //////////////////////////////////////

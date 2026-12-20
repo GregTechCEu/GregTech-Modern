@@ -1,13 +1,13 @@
 package com.gregtechceu.gtceu.common.mui.widgets.textfield;
 
 import brachy.modularui.api.value.IStringValue;
+import brachy.modularui.api.value.ISyncOrValue;
+import brachy.modularui.api.widget.Interactable;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.StringValue;
 import brachy.modularui.widgets.textfield.BaseTextFieldWidget;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Arrays;
 
 /**
  * A syncable, multiline text input widget. Meant to edit large amounts of text.
@@ -19,6 +19,19 @@ public class TextEditorWidget<W extends TextEditorWidget<W>> extends BaseTextFie
     public TextEditorWidget() {
         this.handler.setMaxLines(10000);
         this.setTextAlignment(Alignment.TopLeft);
+    }
+
+    @Override
+    public boolean isValidSyncOrValue(@NotNull ISyncOrValue syncOrValue) {
+        return syncOrValue.isTypeOrEmpty(IStringValue.class);
+    }
+
+    @Override
+    public Interactable.@NotNull Result onMousePressed(int button) {
+        if (button == 1) {
+            return Result.IGNORE;
+        }
+        return super.onMousePressed(button);
     }
 
     @Override
@@ -54,11 +67,11 @@ public class TextEditorWidget<W extends TextEditorWidget<W>> extends BaseTextFie
                 int startY = this.handler.getStartCursor().y;
                 int endY = this.handler.getEndCursor().y;
                 for (int y = startY; y < endY; y++) {
-                    this.handler.getText().set(y, "    " + this.handler.getText().get(y));
+                    this.handler.setLine(y, "    " + this.handler.getText().get(y));
                 }
             } else {
                 int y = this.handler.getMainCursor().y;
-                this.handler.getText().set(y, "    " + this.handler.getText().get(y));
+                this.handler.setLine(y, "    " + this.handler.getText().get(y));
             }
         }
         return super.onCharTyped(codePoint, modifiers);
@@ -70,8 +83,7 @@ public class TextEditorWidget<W extends TextEditorWidget<W>> extends BaseTextFie
     }
 
     public void setText(@NotNull String text) {
-        this.handler.getText().clear();
-        this.handler.getText().addAll(Arrays.stream(text.split("\n")).toList());
+        this.handler.setText(text);
     }
 
     public W value(IStringValue<?> stringValue) {

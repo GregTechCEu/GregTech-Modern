@@ -3,7 +3,7 @@ title: Custom Machine Behavior
 ---
 
 !!! Warning
-    Custom Machine Behavior is currently only supported in Java.
+    Custom Machine Behavior is only supported in Java.
 
 Sometimes, you want to do something in a machine that's not possible via Recipe Conditions or Recipe Modifiers. For this, Custom Machine Behavior might be the correct tool.
 
@@ -11,22 +11,26 @@ It works by registering a custom TickableSubscription, which gets called every t
 Here, we want to make a greenhouse that, while running, also turns all the dirt above it into grass.
 ```java
 
-public class Greenhouse extends WorkableElectricMultiblockMachine {
+public class GreenhouseMachine extends WorkableElectricMultiblockMachine {
 
     private TickableSubscription tickSubscription;
 
+    public GreenhouseMachine(BlockEntityCreationInfo info) {
+        super(info);
+    }
+
     @Override
-    public void onStructureFormed() {
-        super.onStructureFormed();
-        if (!isRemote()) {
-            tickSubscription = this.subscribeServerTick(this::turnGreenery);
+    public void formStructure(String substructureName) {
+        super.formStructure(substructureName);
+        if (!isRemote() && isFormed()) {
+            tickSubscription = this.subscribeServerTick(tickSubscription, this::turnGreenery);
         }
     }
 
     @Override
-    public void onStructureInvalid() {
-        super.onStructureInvalid();
-        if (!isRemote()) {
+    public void invalidateStructure(String substructureName) {
+        super.invalidateStructure(substructureName);
+        if (!isRemote() && tickSubscription != null) {
             tickSubscription.unsubscribe();
             tickSubscription = null;
         }
@@ -34,10 +38,10 @@ public class Greenhouse extends WorkableElectricMultiblockMachine {
     
     private void turnGreenery(){
         if(!getRecipeLogic().isActive()) return;
-        BlockPos currentPosition = getRecipeLogic().getMachine().getHolder().getCurrentPos();
+        BlockPos currentPosition = getBlockPos();
         BlockPos abovePosition = currentPosition.above();
         if(this.getLevel().getBlockState(abovePosition).equals(Blocks.DIRT.defaultBlockState())){
-            this.getLevel().setBlock(abovePosition, Blocks.GRASS.defaultBlockState(), 3);
+            this.getLevel().setBlock(abovePosition, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
         }
     }
 }
@@ -49,7 +53,7 @@ In there, we simply check if the recipe logic is active, and if so, we turn the 
 To use it, you would do:
 ```java
     public static final MultiblockMachineDefinition GREENHOUSE = REGISTRATE
-        .multiblock("green_house", Greenhouse::new)
+        .multiblock("green_house", GreenhouseMachine::new)
         .rotationState(RotationState.ALL)
         .recipeType(MyRecipeTypes.GREENHOUSE)
         .recipeModifiers(OC_PERFECT_SUBTICK, BATCH_MODE)
@@ -57,12 +61,12 @@ To use it, you would do:
         .pattern(definition -> {
             var casing = blocks(CASING_PTFE_INERT.get()).setMinGlobalLimited(10);
             var abilities = Predicates.autoAbilities(definition.getRecipeTypes())
-                    .or(Predicates.autoAbilities(true, false, false));
-            return FactoryBlockPattern.start()
-                    .aisle("XSX", "XXX", "XXX")
-                    .aisle("XXX", "XXX", "XXX")
+                    .and(Predicates.autoAbilities(true, false, false));
+            return MultiblockPatternBuilder.start()
+                    .slice("XSX", "XXX", "XXX")
+                    .slice("XXX", "XXX", "XXX")
                     .where('S', Predicates.controller(blocks(definition.getBlock())))
-                    .where('X', casing.or(abilities))
+                    .where('X', casing.and(abilities))
                     .build();
         })
         .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_inert_ptfe"),

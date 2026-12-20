@@ -46,7 +46,8 @@ public class CleanroomCondition extends RecipeCondition<CleanroomCondition> {
     @Override
     public Component getTooltips() {
         return cleanroom == null ? null :
-                Component.translatable("gtceu.recipe.cleanroom", Component.translatable(cleanroom.getTranslationKey()));
+                Component.translatable("recipe_condition.gtceu.cleanroom",
+                        Component.translatable(cleanroom.getTranslationKey()));
     }
 
     @Override
@@ -57,7 +58,7 @@ public class CleanroomCondition extends RecipeCondition<CleanroomCondition> {
         if (ConfigHolder.INSTANCE.machines.cleanMultiblocks && machine instanceof MultiblockControllerMachine)
             return true;
 
-        CleanroomReceiverTrait receiverTrait = machine.getTrait(CleanroomReceiverTrait.TYPE);
+        CleanroomReceiverTrait receiverTrait = machine.getTrait(CleanroomReceiverTrait.class);
 
         if (receiverTrait != null && this.cleanroom != null) return receiverTrait.hasActiveCleanroom(cleanroom);
         return true;

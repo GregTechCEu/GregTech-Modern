@@ -30,7 +30,8 @@ public class BiomeCondition extends RecipeCondition<BiomeCondition> {
     // spotless:on
 
     @Getter
-    private ResourceKey<Biome> biome = ResourceKey.create(Registries.BIOME, new ResourceLocation("dummy"));
+    private ResourceKey<Biome> biome = ResourceKey.create(Registries.BIOME,
+            ResourceLocation.withDefaultNamespace("dummy"));
 
     public BiomeCondition(boolean isReverse, ResourceKey<Biome> biome) {
         super(isReverse);
@@ -53,7 +54,7 @@ public class BiomeCondition extends RecipeCondition<BiomeCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe.condition.biome.tooltip",
+        return Component.translatable("recipe_condition.gtceu.biome",
                 Component.translatableWithFallback(biome.location().toLanguageKey("biome"),
                         biome.location().toString()));
     }
