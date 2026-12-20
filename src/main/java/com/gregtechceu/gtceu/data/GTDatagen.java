@@ -10,17 +10,13 @@ import com.gregtechceu.gtceu.common.registry.GTRegistration;
 import com.gregtechceu.gtceu.core.mixins.registrate.RegistrateDataProviderAccessor;
 import com.gregtechceu.gtceu.data.datamap.DataMapsHandler;
 import com.gregtechceu.gtceu.data.lang.LangHandler;
-import com.gregtechceu.gtceu.data.loot.GTLootModifications;
-import com.gregtechceu.gtceu.data.loot.GTLootTables;
+import com.gregtechceu.gtceu.data.loot.*;
 import com.gregtechceu.gtceu.data.model.BlockstateModelLoader;
 import com.gregtechceu.gtceu.data.tags.*;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import com.tterrag.registrate.providers.DataProviderInitializer;
@@ -65,18 +61,12 @@ public class GTDatagen {
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.DAMAGE_TYPE_TAGS, DamageTypeTagsLoader::init);
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.BIOME_TAGS, BiomeTagsLoader::init);
 
+        GTRegistration.REGISTRATE.getDataProvider(ProviderType.LOOT).ifPresent(lootTableProvider -> {
+            lootTableProvider.addLootAction(LootContextParamSets.CHEST, GTChestLoot::generate);
+        });
+        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.GLOBAL_LOOT_MODIFIER, GTLootModifications::init);
+
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LANG, p -> LangHandler.init((GTLangProvider) p));
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.DATA_MAP, DataMapsHandler::init);
-    }
-
-    @SubscribeEvent
-    public static void gatherData(GatherDataEvent event) {
-        DataGenerator generator = event.getGenerator();
-        PackOutput packOutput = generator.getPackOutput();
-        var registries = event.getLookupProvider();
-        if (event.includeServer()) {
-            generator.addProvider(true, new GTLootTables(packOutput, registries));
-            generator.addProvider(true, new GTLootModifications(packOutput, registries));
-        }
     }
 }

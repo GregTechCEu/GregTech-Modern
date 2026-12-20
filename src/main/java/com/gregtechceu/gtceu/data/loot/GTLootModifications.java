@@ -1,48 +1,28 @@
 package com.gregtechceu.gtceu.data.loot;
 
-import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.data.conditions.ConfigEnabledCondition;
+import com.gregtechceu.gtceu.data.providers.GTLootModifierProvider;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.data.GlobalLootModifierProvider;
-import net.neoforged.neoforge.common.loot.AddTableLootModifier;
-import net.neoforged.neoforge.common.loot.LootTableIdCondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
-import org.apache.commons.lang3.ArrayUtils;
+import static com.gregtechceu.gtceu.common.loot.condition.GTConfigValueCondition.addLootConfigEnabled;
+import static com.gregtechceu.gtceu.data.loot.GTChestLoot.*;
+import static net.minecraft.world.level.storage.loot.BuiltInLootTables.*;
 
-import java.util.concurrent.CompletableFuture;
+public class GTLootModifications {
 
-import static com.gregtechceu.gtceu.common.loot.condition.GTConfigValueCondition.*;
+    private static final LootItemCondition[] LOOT_CONFIG_ENABLED = { addLootConfigEnabled().build() };
 
-public class GTLootModifications extends GlobalLootModifierProvider {
-
-    private static final LootItemCondition[] LOOT_CONFIG_ENABLED_CONDITION = { addLootConfigEnabled().build() };
-
-    public GTLootModifications(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, GTCEu.MOD_ID);
-    }
-
-    @Override
-    protected void start() {
-        addAddTableModifier(BuiltInLootTables.SPAWN_BONUS_CHEST, GTLootTables.SPAWN_BONUS_CHEST_EXTRA);
-        addAddTableModifier(BuiltInLootTables.SIMPLE_DUNGEON, GTLootTables.SIMPLE_DUNGEON_EXTRA);
-        addAddTableModifier(BuiltInLootTables.DESERT_PYRAMID, GTLootTables.DESERT_PYRAMID_EXTRA);
-        addAddTableModifier(BuiltInLootTables.JUNGLE_TEMPLE, GTLootTables.JUNGLE_TEMPLE_EXTRA);
-        addAddTableModifier(BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER, GTLootTables.JUNGLE_TEMPLE_DISPENSER_EXTRA);
-        addAddTableModifier(BuiltInLootTables.ABANDONED_MINESHAFT, GTLootTables.ABANDONED_MINESHAFT_EXTRA);
-        addAddTableModifier(BuiltInLootTables.VILLAGE_WEAPONSMITH, GTLootTables.VILLAGE_WEAPONSMITH_EXTRA);
-        addAddTableModifier(BuiltInLootTables.STRONGHOLD_CROSSING, GTLootTables.STRONGHOLD_CROSSING_EXTRA);
-        addAddTableModifier(BuiltInLootTables.STRONGHOLD_CORRIDOR, GTLootTables.STRONGHOLD_CORRIDOR_EXTRA);
-    }
-
-    protected void addAddTableModifier(ResourceKey<LootTable> targetLootTableId,
-                                       ResourceKey<LootTable> addedLootTableId) {
-        final LootItemCondition[] conditions = ArrayUtils.add(LOOT_CONFIG_ENABLED_CONDITION,
-                LootTableIdCondition.builder(targetLootTableId.location()).build());
-        add(addedLootTableId.location().getPath(), new AddTableLootModifier(conditions, addedLootTableId));
+    public static void init(GTLootModifierProvider provider) {
+        provider.addAddTableModifier(SPAWN_BONUS_CHEST, SPAWN_BONUS_CHEST_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(SIMPLE_DUNGEON, SIMPLE_DUNGEON_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(DESERT_PYRAMID, DESERT_PYRAMID_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(JUNGLE_TEMPLE, JUNGLE_TEMPLE_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(JUNGLE_TEMPLE_DISPENSER, JUNGLE_TEMPLE_DISPENSER_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(ABANDONED_MINESHAFT, ABANDONED_MINESHAFT_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(VILLAGE_WEAPONSMITH, VILLAGE_WEAPONSMITH_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(STRONGHOLD_CROSSING, STRONGHOLD_CROSSING_EXTRA, LOOT_CONFIG_ENABLED);
+        provider.addAddTableModifier(STRONGHOLD_CORRIDOR, STRONGHOLD_CORRIDOR_EXTRA, LOOT_CONFIG_ENABLED);
     }
 }
