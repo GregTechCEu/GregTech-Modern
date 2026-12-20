@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.registry.registrate.builder;
 
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -11,10 +13,12 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.fml.ModLoader;
 
 import com.tterrag.registrate.builders.BuilderCallback;
 import lombok.experimental.Accessors;
@@ -122,6 +126,12 @@ public class MultiblockMachineBuilder<MACHINE extends MultiblockControllerMachin
     @Override
     @SuppressWarnings("NullableProblems")
     protected @NonNull MultiblockMachineDefinition createEntry() {
+        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
+        ModLoader.postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.machineModification(event);
+        }
+
         getProperties().recipeTypes(unresolvedRecipeTypes);
         createAdditionalObjects();
         return new MultiblockMachineDefinition(getOwner().makeResourceLocation(getName()), getProperties());
