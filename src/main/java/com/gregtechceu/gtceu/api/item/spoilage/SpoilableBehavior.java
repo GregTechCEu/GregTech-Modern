@@ -31,6 +31,8 @@ import java.util.function.ToLongFunction;
  */
 public class SpoilableBehavior {
 
+    public static boolean ANY_SPOILABLE_REGISTERED = false;
+
     private final ToLongFunction<ItemStack> ticks;
     private final SpoilResultProvider spoilResult;
     private final Function<ItemStack, Component> spoilsIntoTooltip;
@@ -69,6 +71,7 @@ public class SpoilableBehavior {
             MinecraftForge.EVENT_BUS.register(this);
         }
         attachedTo.add(item);
+        ANY_SPOILABLE_REGISTERED = true;
         return this;
     }
 
