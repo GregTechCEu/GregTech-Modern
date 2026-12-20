@@ -3,6 +3,8 @@ package com.gregtechceu.gtceu.data;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
+import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 import com.gregtechceu.gtceu.data.providers.GTLootModifierProvider;
 import com.gregtechceu.gtceu.data.providers.SoundEntryProvider;
 
@@ -32,6 +34,12 @@ public interface GTProviderTypes {
     // CLIENT DATA
     // registering the provider makes it generate automatically
     ProviderType<SoundEntryProvider> SOUND_ENTRY = registerProvider("sound_entry", c -> new SoundEntryProvider(c.parent(), c.output(), c.fileHelper()));
+
+    // we only register these so the class gets loaded. the key gets overwritten in #initPre.
+    @ApiStatus.Internal
+    ProviderType<GTBlockstateProvider> EX_BLOCKSTATE_PROVIDER = registerProvider("ex_blockstate", GTBlockstateProvider::new);
+    @ApiStatus.Internal
+    ProviderType<GTLangProvider> EX_LANG_PROVIDER = registerProvider("ex_lang", GTLangProvider::new);
 
     // spotless:on
 }
