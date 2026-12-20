@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.data.recipe.misc.RecyclingRecipes;
 import com.gregtechceu.gtceu.data.recipe.misc.StoneMachineRecipes;
 import com.gregtechceu.gtceu.data.recipe.misc.WoodMachineRecipes;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
+import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 import com.gregtechceu.gtceu.utils.memoization.MemoizedBlockSupplier;
 
 import net.minecraft.core.Holder;
@@ -111,7 +112,7 @@ public class ItemMaterialData {
         if (!blocks.isEmpty()) {
             MaterialEntry entry = new MaterialEntry(tagPrefix, material);
             for (var holder : blocks) {
-                registerMaterialEntry(() -> holder.value().asItem(), entry);
+                registerMaterialEntry(GTMemoizer.memoizeBlockSupplier(holder::value), entry);
             }
         }
     }
