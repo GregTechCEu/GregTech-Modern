@@ -13,8 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.ticks.*;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -122,23 +120,6 @@ public class BlockEntitySpoilTicker {
     private @Nullable IItemHandlerModifiable resolveHandler(BlockEntity be, @Nullable Direction side) {
         return be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve()
                 .map(v -> v instanceof IItemHandlerModifiable m ? m : null).orElse(null);
-    }
-
-    private boolean hasModifiableItemHandler(BlockEntity blockEntity) {
-        LazyOptional<IItemHandler> value;
-        boolean hasModifiable = false;
-        for (Direction side : GTUtil.DIRECTIONS) {
-            value = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side);
-            if (value.isPresent() && value.resolve().orElse(null) instanceof IItemHandlerModifiable) {
-                hasModifiable = true;
-            }
-        }
-
-        value = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, null);
-        if (value.isPresent() && value.resolve().orElse(null) instanceof IItemHandlerModifiable) {
-            hasModifiable = true;
-        }
-        return hasModifiable;
     }
 
     @ApiStatus.Internal

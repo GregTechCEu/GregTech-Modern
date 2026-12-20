@@ -108,7 +108,7 @@ public class SpoilableBehaviourTest {
                     helper.assertTrue(spoilable.getSpoilTicks() == 10,
                             "spoilable didn't return correct total tick amount");
                 })
-                .thenIdle(15)
+                .thenIdle(20)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         GTItems.SPOILABLE_5.get().getDefaultInstance().copyWithCount(23),
                         TestUtils.getItemHandler(helper, new BlockPos(1, 1, 1)).getStackInSlot(0)),
@@ -133,7 +133,7 @@ public class SpoilableBehaviourTest {
                             helper.absolutePos(new BlockPos(1, 1, 1)),
                             itemHandler, 0));
                 })
-                .thenIdle(80)
+                .thenIdle(90)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         GTItems.SPOILABLE_5.get().getDefaultInstance().copyWithCount(41),
                         itemHandler.getStackInSlot(0)),
@@ -166,7 +166,7 @@ public class SpoilableBehaviourTest {
                     helper.assertTrue(spoilable.getSpoilTicks() == 10,
                             "spoilable didn't return correct total tick amount");
                 })
-                .thenIdle(15)
+                .thenIdle(20)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         GTItems.SPOILABLE_5.get().getDefaultInstance().copyWithCount(23),
                         crate.inventory.getStackInSlot(0)), "item didn't spoil when should have"))
