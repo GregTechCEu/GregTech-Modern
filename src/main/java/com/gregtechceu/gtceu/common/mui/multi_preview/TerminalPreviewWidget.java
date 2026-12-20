@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
+import brachy.modularui.api.GuiAxis;
 import brachy.modularui.api.widget.IWidget;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -349,7 +350,12 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 .requiresClick()
                                 .openRightDown()
                                 .menuList(l1 -> l1
-                                        .maxSize(80)
+                                        .maxSize(200)
+                                        .scrollDirection(GuiAxis.X)
+                                        .coverChildrenHeight()
+                                        .childSeparator(Icon.EMPTY.asIcon().width(2))
+                                        .background(GuiTextures.MENU_BACKGROUND)
+                                        .paddingLeft(2)
                                         .coverChildrenWidth()
                                         .childSeparator(Icon.EMPTY_2PX)
                                         .children(candidates, blockInfo -> {
