@@ -789,7 +789,7 @@ public class GTBlocks {
             .tag(BlockTags.SAPLINGS)
             .item()
             .model(GTModels::rubberTreeSaplingModel)
-            .dataMap(NeoForgeDataMaps.COMPOSTABLES, new Compostable(0.3f))
+            .compostable(0.3f)
             .tag(ItemTags.SAPLINGS)
             .build()
             .register();
