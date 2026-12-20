@@ -155,7 +155,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .childPadding(2)
                 .excludeAreaInRecipeViewer()
                 .background(themeBackground.getSubArea(0f, 0f, 0.75f, 1.0f))
-                .setEnabledIf(f -> !f.getChildren().isEmpty() || f.getChildren().stream().noneMatch(IWidget::isEnabled))
+                .setEnabledIf(f -> !f.getChildren().isEmpty() && f.getChildren().stream().anyMatch(IWidget::isEnabled))
                 .decoration();
     }
 
@@ -171,7 +171,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .childPadding(2)
                 .excludeAreaInRecipeViewer()
                 .background(themeBackground.getSubArea(0.25f, 0f, 1.0f, 1.0f))
-                .setEnabledIf(f -> !f.getChildren().isEmpty() || f.getChildren().stream().noneMatch(IWidget::isEnabled))
+                .setEnabledIf(f -> !f.getChildren().isEmpty() && f.getChildren().stream().anyMatch(IWidget::isEnabled))
                 .decoration();
     }
 
