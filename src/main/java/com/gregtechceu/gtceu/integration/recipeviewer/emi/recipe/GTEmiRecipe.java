@@ -91,7 +91,7 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
             var mapped = ItemRecipeCapability
                     .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
 
-            outputs.add(EmiStack.of(mapped.getStacks().get(0)).setChance(chance));
+            outputs.add(EmiStack.of(mapped.getStacks().getFirst()).setChance(chance));
         }
 
         for (var fluidContent : fluids) {
@@ -99,7 +99,7 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
 
             var mapped = FluidRecipeCapability
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
-            outputs.add(NeoForgeEmiStack.of(mapped.getStacks().get(0)).setChance(chance));
+            outputs.add(NeoForgeEmiStack.of(mapped.getStacks().getFirst()).setChance(chance));
         }
 
         for (var entry : recipe.outputs.entrySet()) {
