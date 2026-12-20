@@ -14,7 +14,7 @@ public class MaterialLang {
     }
 
     private static void generateCustomMaterialNames(GTLangProvider provider) {
-        provider.add("item.gtceu.netherrack_nether_quartz", "Nether Quartz Ore");
+        provider.add("item.gtceu.nether_quartz_netherrack", "Nether Quartz Ore");
     }
 
     private static void generateFluidKeys(GTLangProvider provider) {
