@@ -3,16 +3,14 @@ package com.gregtechceu.gtceu.data.loot;
 import com.gregtechceu.gtceu.data.conditions.ConfigEnabledCondition;
 import com.gregtechceu.gtceu.data.providers.GTLootModifierProvider;
 
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
-import static com.gregtechceu.gtceu.common.loot.condition.GTConfigValueCondition.addLootConfigEnabled;
 import static com.gregtechceu.gtceu.data.loot.GTChestLoot.*;
 import static net.minecraft.world.level.storage.loot.BuiltInLootTables.*;
 
 public class GTLootModifications {
 
-    private static final LootItemCondition[] LOOT_CONFIG_ENABLED = { addLootConfigEnabled().build() };
+    private static final ICondition LOOT_CONFIG_ENABLED = new ConfigEnabledCondition("worldgen.addLoot");
 
     public static void init(GTLootModifierProvider provider) {
         provider.addAddTableModifier(SPAWN_BONUS_CHEST, SPAWN_BONUS_CHEST_EXTRA, LOOT_CONFIG_ENABLED);
