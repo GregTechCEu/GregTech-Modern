@@ -6249,7 +6249,7 @@
     "gtceu.autobuild.missing_blocks": "Отсутствуют следующие блоки:",
     "gtceu.autobuild.placed_blocks": "Установлены следующие блоки:",
     "gtceu.autobuild.unplaced_blocks": "Не удалось установить некоторые блоки. Препятствия подсвечены в мире.",
-    "gtceu.fluid.requires_metal_freezing": "Требуется охлаждение металла",
+    "gtceu.material.fluid_requires_metal_freezing": "Требуется охлаждение металла",
     "gtceu.key.enable_night_vision": "Включить ночное зрение",
     "gtceu.key.modular_item_gui": "Настройка брони",
     "gtceu.multiblock.general.amp_volt": "%s §cA§a @ %s §r",

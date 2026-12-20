@@ -2379,7 +2379,7 @@
   "gtceu.fluid.generic": "%s",
   "gtceu.fluid.liquid_generic": "液化%s",
   "gtceu.fluid.molten": "熔融%s",
-  "gtceu.fluid.requires_metal_freezing": "金属の凍結が必要",
+  "gtceu.material.fluid_requires_metal_freezing": "金属の凍結が必要",
   "gtceu.fluid.plasma": "%sプラズマ",
   "gtceu.fluid.state_gas": "§a状態: 気体",
   "gtceu.fluid.state_liquid": "§a状態: 液体",

@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.utils.lang;
 
-import brachy.modularui.api.drawable.Text;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
@@ -13,6 +12,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
+
+import brachy.modularui.api.drawable.Text;
 
 public final class GTCommonComponents {
 
