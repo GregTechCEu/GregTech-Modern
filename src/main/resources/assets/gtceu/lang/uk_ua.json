@@ -4806,7 +4806,7 @@
   "gtceu.material.fluid_property.acid": "Кислотна небезпека! Тримайте обережно!",
   "gtceu.material.fluid_property.cryogenic": "Кріогенна небезпека! Тримайте обережно!",
   "gtceu.material.fluid_property.temperature": "Температура: %s",
-  "material.gtceu.fluid_requires_metal_freezing": "Потребує заморожування металу",
+  "gtceu.material.fluid_requires_metal_freezing": "Потребує заморожування металу",
   "gtceu.material.fluid_state.gas": "Стан: газоподібний",
   "gtceu.material.fluid_state.liquid": "Стан: рідкий",
   "gtceu.material.fluid_state.plasma": "Стан: плазма",

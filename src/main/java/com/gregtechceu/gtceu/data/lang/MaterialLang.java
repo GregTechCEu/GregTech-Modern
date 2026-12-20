@@ -25,7 +25,7 @@ public class MaterialLang {
         provider.add("gtceu.material.fluid_property.temperature", "Temperature: %s");
         provider.add("gtceu.material.fluid_property.cryogenic", "Cryogenic! Handle with care!");
         provider.add("gtceu.material.fluid_property.acid", "Acidic! Handle with care!");
-        provider.add("material.gtceu.fluid_requires_metal_freezing", "Requires metal freezing");
+        provider.add("gtceu.material.fluid_requires_metal_freezing", "Requires metal freezing");
 
         // Fluid Types
         provider.add("material.gtceu.fluid_type.liquid_generic", "Liquid %s");

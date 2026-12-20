@@ -4826,7 +4826,7 @@
   "material.gtceu.fish_oil": "Fish Oil",
   "material.gtceu.flerovium": "Flerovium",
   "material.gtceu.flint": "Flint",
-  "material.gtceu.fluid_requires_metal_freezing": "Requires metal freezing",
+  "gtceu.material.fluid_requires_metal_freezing": "Requires metal freezing",
   "material.gtceu.fluid_type.gas_generic": "%s Gas",
   "material.gtceu.fluid_type.gas_vapor": "%s Vapor",
   "material.gtceu.fluid_type.generic": "%s",

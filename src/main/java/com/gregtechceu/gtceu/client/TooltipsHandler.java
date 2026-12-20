@@ -100,7 +100,7 @@ public class TooltipsHandler {
         var material = ChemicalHelper.getMaterial(fluid);
         if (material != null) {
             if (material.requiresMetalFreezing() && fluid.isSame(material.getFluid(FluidStorageKeys.LIQUID))) {
-                tooltips.accept(Component.translatable("material.gtceu.fluid_requires_metal_freezing")
+                tooltips.accept(Component.translatable("gtceu.material.fluid_requires_metal_freezing")
                         .withStyle(ChatFormatting.GOLD));
             }
             var formula = material.getChemicalFormula();
