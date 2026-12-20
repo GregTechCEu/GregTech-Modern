@@ -8,16 +8,8 @@
     },
     "elements": [
         {
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "down": {
                     "texture": "#bottom",
@@ -52,24 +44,11 @@
             }
         },
         {
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "north": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_pipe",
                     "cullface": "north",
                     "gtceu:face_layer": "machine_face"
@@ -88,36 +67,18 @@
             }
         },
         {
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "west": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side",
                     "rotation": 90,
                     "cullface": "west",
                     "gtceu:face_layer": "machine_face"
                 },
                 "east": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side",
                     "rotation": 270,
                     "cullface": "east",
@@ -126,36 +87,18 @@
             }
         },
         {
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "up": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side",
                     "rotation": 180,
                     "cullface": "up",
                     "gtceu:face_layer": "machine_face"
                 },
                 "down": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side",
                     "rotation": 0,
                     "cullface": "down",
@@ -164,36 +107,18 @@
             }
         },
         {
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "north": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_hatch_in",
                     "rotation": 0,
                     "cullface": "north",
                     "gtceu:face_layer": "machine_face"
                 },
                 "south": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_hatch_out",
                     "rotation": 0,
                     "cullface": "south",
@@ -207,24 +132,11 @@
                 "sky_light": 15
             },
             "shade": false,
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "west": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side_emissive",
                     "rotation": 90,
                     "cullface": "west",
@@ -232,12 +144,7 @@
                     "gtceu:face_layer": "emissive"
                 },
                 "east": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side_emissive",
                     "rotation": 270,
                     "cullface": "east",
@@ -252,24 +159,11 @@
                 "sky_light": 15
             },
             "shade": false,
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "up": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side_emissive",
                     "rotation": 180,
                     "cullface": "up",
@@ -277,12 +171,7 @@
                     "gtceu:face_layer": "emissive"
                 },
                 "down": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_side_emissive",
                     "rotation": 0,
                     "cullface": "down",
@@ -297,36 +186,18 @@
                 "sky_light": 15
             },
             "shade": false,
-            "from": [
-                0,
-                0,
-                0
-            ],
-            "to": [
-                16,
-                16,
-                16
-            ],
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
             "faces": {
                 "north": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_front_emissive",
                     "cullface": "north",
                     "tintindex": -101,
                     "gtceu:face_layer": "emissive"
                 },
                 "south": {
-                    "uv": [
-                        0,
-                        0,
-                        16,
-                        16
-                    ],
+                    "uv": [0, 0, 16, 16],
                     "texture": "#overlay_back_emissive",
                     "cullface": "south",
                     "tintindex": -101,
