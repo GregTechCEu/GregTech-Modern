@@ -24,7 +24,10 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
         var level = context.getLevel();
         var pos = context.getClickedPos();
 
-        if (player == null || level.isClientSide || !player.isCrouching()) {
+        if (player == null || !player.isCrouching()) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
 
@@ -81,7 +84,7 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
         // clear needed amount from inventory
         if (!player.isCreative()) {
             player.getInventory().clearOrCountMatchingItems(
-                    itemStack -> itemStack.getItem() == GTItems.INSULATION_WRAPPER.get(),
+                    itemStack -> itemStack.is(GTItems.INSULATION_WRAPPER.get()),
                     needed, player.inventoryMenu.getCraftSlots());
         }
 
