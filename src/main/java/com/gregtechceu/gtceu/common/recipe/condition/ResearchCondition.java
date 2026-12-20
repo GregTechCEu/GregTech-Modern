@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.api.recipe.ResearchData;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
-import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeUIModifiers;
 
 import net.minecraft.network.chat.Component;
 
@@ -45,7 +44,7 @@ public class ResearchCondition extends RecipeCondition<ResearchCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("gtceu.recipe.research");
+        return Component.translatable("recipe_condition.gtceu.research");
     }
 
     @Override
@@ -60,6 +59,6 @@ public class ResearchCondition extends RecipeCondition<ResearchCondition> {
 
     @Override
     public RecipeUIModifier modifyUI() {
-        return GTRecipeUIModifiers.RESEARCH_INFO;
+        return (a, b) -> {};
     }
 }

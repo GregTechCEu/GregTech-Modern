@@ -20,28 +20,25 @@ import com.gregtechceu.gtceu.common.block.BatteryBlock;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraftforge.common.util.INBTSerializable;
 
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BigIntegerSyncValue;
-import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.LongSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
@@ -93,7 +90,15 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
     }
 
     @Override
-    public void formStructure(@NotNull String substructureName) {
+    public void load(CompoundTag tag) {
+        if (tag.contains("energyBank", Tag.TAG_COMPOUND)) {
+            PowerStationEnergyBank.fixLegacyTag(tag.getCompound("energyBank"));
+        }
+        super.load(tag);
+    }
+
+    @Override
+    public void formStructure(String substructureName) {
         super.formStructure(substructureName);
         var pState = patternStates.get(substructureName);
         List<IEnergyContainer> inputs = new ArrayList<>();
@@ -153,7 +158,7 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
         if (batteries.isEmpty()) {
             // only empty batteries found in the structure
             pState.setError(new PatternStringError(
-                    Component.translatable("gtceu.predicate_error.power_substation.missing_batteries")));
+                    Component.translatable("multiblock.gtceu.pattern_error.power_substation.missing_batteries")));
             invalidateStructure();
             return;
         }
@@ -218,21 +223,21 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
         long fillTime;
         if (duration.getSeconds() <= 180) {
             fillTime = duration.getSeconds();
-            key = "gtceu.multiblock.power_substation.time_seconds";
+            key = "common.gtceu.seconds";
         } else if (duration.toMinutes() <= 180) {
             fillTime = duration.toMinutes();
-            key = "gtceu.multiblock.power_substation.time_minutes";
+            key = "gui.minutes";
         } else if (duration.toHours() <= 72) {
             fillTime = duration.toHours();
-            key = "gtceu.multiblock.power_substation.time_hours";
+            key = "gui.hours";
         } else if (duration.toDays() <= 730) { // 2 years
             fillTime = duration.toDays();
-            key = "gtceu.multiblock.power_substation.time_days";
+            key = "gui.days";
         } else if (duration.toDays() / 365 < 1_000_000) {
             fillTime = duration.toDays() / 365;
-            key = "gtceu.multiblock.power_substation.time_years";
+            key = "common.gtceu.years";
         } else {
-            return Component.translatable("gtceu.multiblock.power_substation.time_forever");
+            return Component.translatable("gui.gtceu.machine.power_substation.time_forever");
         }
 
         return Component.translatable(key, FormattingUtil.formatNumbers(fillTime));
@@ -283,25 +288,14 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         List<IWidget> widgets = new ArrayList<>();
-        BooleanSyncValue power = syncManager.getOrCreateSyncHandler("workingEnabled", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isWorkingEnabled, this.recipeLogic::setWorkingEnabled));
-        BooleanSyncValue active = syncManager.getOrCreateSyncHandler("isActive", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isActive));
-        BooleanSyncValue waiting = syncManager.getOrCreateSyncHandler("isWaiting", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this.recipeLogic::isWaiting));
 
-        BooleanSyncValue energyBankExists = new BooleanSyncValue(() -> energyBank != null);
-        syncManager.syncValue("energyBankExists", energyBankExists);
-
-        BigIntegerSyncValue energyStored = new BigIntegerSyncValue(
-                energyBank::getStored, $ -> {});
+        BigIntegerSyncValue energyStored = new BigIntegerSyncValue(energyBank::getStored, null);
         syncManager.syncValue("energyStored", energyStored);
 
-        BigIntegerSyncValue capacity = new BigIntegerSyncValue(
-                energyBank::getCapacity, $ -> {});
+        BigIntegerSyncValue capacity = new BigIntegerSyncValue(energyBank::getCapacity, null);
         syncManager.syncValue("capacity", capacity);
 
-        LongSyncValue passiveDrain = new LongSyncValue(null, null, this::getPassiveDrain, null);
+        LongSyncValue passiveDrain = new LongSyncValue(this::getPassiveDrain);
         syncManager.syncValue("passiveDrain", passiveDrain);
 
         LongSyncValue inputPerSec = new LongSyncValue(() -> this.inputPerSec);
@@ -310,115 +304,80 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
         LongSyncValue outputPerSec = new LongSyncValue(() -> this.outputPerSec);
         syncManager.syncValue("outputPerSec", outputPerSec);
 
-        widgets.add(GTMultiblockTextUtil.addUnformedWarning(this, syncManager));
-
-        // Generic machine lines
-        widgets.add(Text.lang("gtceu.multiblock.work_paused")
-                .asWidget()
-                .setEnabledIf((widget) -> !power.getBoolValue()));
-        widgets.add(Text.lang("gtceu.multiblock.running")
-                .asWidget()
-                .setEnabledIf((widget) -> active.getBoolValue()));
-        widgets.add(Text.lang("gtceu.multiblock.idling")
-                .asWidget()
-                .setEnabledIf((widget) -> !active.getBoolValue() && power.getBoolValue()));
-        widgets.add(Text
-                .of(Component.translatable("gtceu.multiblock.waiting")
-                        .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)))
-                .asWidget()
-                .setEnabledIf((widget) -> waiting.getBoolValue()));
-
-        var STYLE_GOLD = Style.EMPTY.withColor(ChatFormatting.GOLD);
-        var STYLE_DARK_RED = Style.EMPTY.withColor(ChatFormatting.DARK_RED);
-        var STYLE_GREEN = Style.EMPTY.withColor(ChatFormatting.GREEN);
-        var STYLE_RED = Style.EMPTY.withColor(ChatFormatting.RED);
+        widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager,
+                () -> Component.translatable("gui.gtceu.machine.running").withStyle(ChatFormatting.GREEN),
+                () -> Component.translatable("gui.gtceu.machine.waiting").withStyle(ChatFormatting.RED)));
 
         widgets.add(Text.dynamic(() -> {
-            if (!energyBankExists.getBoolValue()) return Component.empty();
             var storedComponent = Component.literal(FormattingUtil.formatNumbers(energyStored.getValue()));
-            return Component.translatable("gtceu.multiblock.power_substation.stored",
-                    storedComponent.setStyle(STYLE_GOLD));
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> energyBankExists.getBoolValue()));
+            return Component.translatable("gui.gtceu.machine.power_substation.stored",
+                    storedComponent.withStyle(ChatFormatting.GOLD));
+        }).asWidget());
 
         widgets.add(Text.dynamic(() -> {
-            if (!energyBankExists.getBoolValue()) return Component.empty();
             var capacityComponent = Component.literal(FormattingUtil.formatNumbers(capacity.getValue()));
-            return Component.translatable("gtceu.multiblock.power_substation.capacity",
-                    capacityComponent.setStyle(STYLE_GOLD));
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> energyBankExists.getBoolValue()));
+            return Component.translatable("gui.gtceu.machine.power_substation.capacity",
+                    capacityComponent.withStyle(ChatFormatting.GOLD));
+        }).asWidget());
 
         widgets.add(Text.dynamic(() -> {
-            if (!energyBankExists.getBoolValue()) return Component.empty();
             var passiveDrainComponent = Component.literal(FormattingUtil.formatNumbers(passiveDrain.getLongValue()));
-            return Component.translatable("gtceu.multiblock.power_substation.passive_drain",
-                    passiveDrainComponent.setStyle(STYLE_DARK_RED));
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> energyBankExists.getBoolValue()));
+            return Component.translatable("gui.gtceu.machine.power_substation.passive_drain",
+                    passiveDrainComponent.withStyle(ChatFormatting.DARK_RED));
+        }).asWidget());
 
         widgets.add(Text.dynamic(() -> {
-            if (!energyBankExists.getBoolValue()) return Component.empty();
             var avgInComponent = Component.literal(FormattingUtil.formatNumbers(inputPerSec.getLongValue() / 20));
-            return Component
-                    .translatable("gtceu.multiblock.power_substation.average_in",
-                            avgInComponent.setStyle(STYLE_GREEN))
-                    .withStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                            Component.translatable("gtceu.multiblock.power_substation.average_in_hover"))));
+            return Component.translatable("gui.gtceu.machine.power_substation.average_in",
+                    avgInComponent.withStyle(ChatFormatting.GREEN));
         })
                 .asWidget()
-                .setEnabledIf((widget) -> energyBankExists.getBoolValue()));
+                .tooltip(t -> t.addLine(Component.translatable("gui.gtceu.machine.power_substation.average_in_hover"))));
 
         widgets.add(Text.dynamic(() -> {
-            if (!energyBankExists.getBoolValue()) return Component.empty();
             var avgOutComponent = Component
                     .literal(FormattingUtil.formatNumbers(Math.abs(outputPerSec.getLongValue() / 20)));
             return Component
-                    .translatable("gtceu.multiblock.power_substation.average_out",
-                            avgOutComponent.setStyle(STYLE_RED))
-                    .withStyle(Style.EMPTY.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                            Component.translatable("gtceu.multiblock.power_substation.average_out_hover"))));
-        })
-                .asWidget()
-                .setEnabledIf((widget) -> energyBankExists.getBoolValue()));
+                    .translatable("gui.gtceu.machine.power_substation.average_out",
+                            avgOutComponent.withStyle(ChatFormatting.RED));
+        }).asWidget()
+                .tooltip(t -> t.addLine(Component.translatable("gui.gtceu.machine.power_substation.average_out_hover"))));
 
         widgets.add(Text.dynamic(() -> {
-            if (!energyBankExists.getBoolValue() || inputPerSec.getLongValue() <= outputPerSec.getLongValue())
+            if (inputPerSec.getLongValue() <= outputPerSec.getLongValue())
                 return Component.empty();
             BigInteger timeToFillSeconds = capacity.getValue().subtract(energyStored.getValue())
                     .divide(BigInteger.valueOf(inputPerSec.getLongValue() - outputPerSec.getLongValue()));
-            return Component.translatable("gtceu.multiblock.power_substation.time_to_fill",
-                    getTimeToFillDrainText(timeToFillSeconds).setStyle(STYLE_GREEN));
+            return Component.translatable("gui.gtceu.machine.power_substation.time_to_fill",
+                    getTimeToFillDrainText(timeToFillSeconds).withStyle(ChatFormatting.GREEN));
         })
                 .asWidget()
-                .setEnabledIf((widget) -> energyBankExists.getBoolValue() &&
-                        inputPerSec.getLongValue() > outputPerSec.getLongValue()));
+                .setEnabledIf((widget) -> inputPerSec.getLongValue() > outputPerSec.getLongValue()));
 
         widgets.add(Text.dynamic(() -> {
-            if (!energyBankExists.getBoolValue() || inputPerSec.getLongValue() >= outputPerSec.getLongValue())
+            if (inputPerSec.getLongValue() >= outputPerSec.getLongValue())
                 return Component.empty();
             BigInteger timeToDrainSeconds = energyStored.getValue()
                     .divide(BigInteger.valueOf(outputPerSec.getLongValue() - inputPerSec.getLongValue()));
-            return Component.translatable("gtceu.multiblock.power_substation.time_to_drain",
-                    getTimeToFillDrainText(timeToDrainSeconds).setStyle(STYLE_RED));
+            return Component.translatable("gui.gtceu.machine.power_substation.time_to_drain",
+                    getTimeToFillDrainText(timeToDrainSeconds).withStyle(ChatFormatting.RED));
         })
                 .asWidget()
-                .setEnabledIf((widget) -> energyBankExists.getBoolValue() &&
-                        inputPerSec.getLongValue() < outputPerSec.getLongValue()));
+                .setEnabledIf((widget) -> inputPerSec.getLongValue() < outputPerSec.getLongValue()));
 
         return widgets;
     }
 
-    public static class PowerStationEnergyBank extends MachineTrait implements INBTSerializable<CompoundTag> {
+    public static class PowerStationEnergyBank extends MachineTrait {
 
+        // Legacy keys for compat
         private static final String NBT_SIZE = "Size";
         private static final String NBT_STORED = "Stored";
         private static final String NBT_MAX = "Max";
 
+        @SaveField
         private long[] storage;
+        @SaveField
         private long[] maximums;
         @Getter
         private BigInteger capacity;
@@ -439,36 +398,31 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
             index = 0;
         }
 
-        public void deserializeNBT(CompoundTag storageTag) {
-            int size = storageTag.getInt(NBT_SIZE);
-            storage = new long[size];
-            maximums = new long[size];
-            for (int i = 0; i < size; i++) {
-                CompoundTag subtag = storageTag.getCompound(String.valueOf(i));
-                if (subtag.contains(NBT_STORED)) {
-                    storage[i] = subtag.getLong(NBT_STORED);
-                }
-                maximums[i] = subtag.getLong(NBT_MAX);
-            }
+        @Override
+        public void onMachineLoad() {
+            super.onMachineLoad();
             capacity = summarize(maximums);
             index = 0;
-            for (int i = 0; i < size; i++) {
+            for (int i = 0; i < storage.length; i++) {
                 if (storage[i] > 0) index = i;
             }
         }
 
-        public CompoundTag serializeNBT() {
-            var compound = new CompoundTag();
-            compound.putInt(NBT_SIZE, storage.length);
-            for (int i = 0; i < storage.length; i++) {
-                CompoundTag subtag = new CompoundTag();
-                if (storage[i] > 0) {
-                    subtag.putLong(NBT_STORED, storage[i]);
-                }
-                subtag.putLong(NBT_MAX, maximums[i]);
-                compound.put(String.valueOf(i), subtag);
+        private static void fixLegacyTag(CompoundTag bankTag) {
+            if (!bankTag.contains(NBT_SIZE)) return;
+
+            int size = bankTag.getInt(NBT_SIZE);
+            long[] storage = new long[size];
+            long[] maximums = new long[size];
+            for (int i = 0; i < size; i++) {
+                CompoundTag subtag = bankTag.getCompound(String.valueOf(i));
+                storage[i] = subtag.getLong(NBT_STORED);
+                maximums[i] = subtag.getLong(NBT_MAX);
+                bankTag.remove(String.valueOf(i));
             }
-            return compound;
+            bankTag.remove(NBT_SIZE);
+            bankTag.put("storage", new LongArrayTag(storage));
+            bankTag.put("maximums", new LongArrayTag(maximums));
         }
 
         /**

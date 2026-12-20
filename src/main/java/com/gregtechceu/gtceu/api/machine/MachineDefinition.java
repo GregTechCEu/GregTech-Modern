@@ -11,10 +11,10 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,8 +36,8 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.*;
 
 /**
@@ -49,10 +49,6 @@ public class MachineDefinition implements Supplier<MetaMachineBlock>, ItemLike {
 
     @Getter
     private final ResourceLocation id;
-    // This is only stored here for KJS use.
-    @Getter
-    @Setter
-    private String langValue;
     @Setter
     private Supplier<? extends Block> blockSupplier;
     @Setter
@@ -108,7 +104,7 @@ public class MachineDefinition implements Supplier<MetaMachineBlock>, ItemLike {
     private final Map<Direction, VoxelShape> cache = new EnumMap<>(Direction.class);
     @Getter
     @Setter
-    private BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+    private GTCustomTooltip<ItemStack> tooltip;
     @Getter
     @Setter
     private Supplier<BlockState> appearance;
@@ -190,7 +186,7 @@ public class MachineDefinition implements Supplier<MetaMachineBlock>, ItemLike {
     }
 
     public String getDescriptionId() {
-        return getBlock().getDescriptionId();
+        return id.toLanguageKey("machine");
     }
 
     public BlockState defaultBlockState() {
@@ -212,10 +208,10 @@ public class MachineDefinition implements Supplier<MetaMachineBlock>, ItemLike {
         return id.hashCode();
     }
 
-    static final ThreadLocal<MachineDefinition> STATE = new ThreadLocal<>();
+    static final ThreadLocal<@Nullable MachineDefinition> STATE = new ThreadLocal<>();
 
     public static MachineDefinition getBuilt() {
-        return STATE.get();
+        return Objects.requireNonNull(STATE.get());
     }
 
     public static void setBuilt(MachineDefinition state) {

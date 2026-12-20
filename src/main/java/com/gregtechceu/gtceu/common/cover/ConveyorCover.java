@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.*;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -19,15 +20,16 @@ import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
-import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.items.IItemHandler;
@@ -38,7 +40,9 @@ import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.*;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -135,9 +139,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
     }
 
     public void setTransferRate(int transferRate) {
-        if (transferRate <= maxItemTransferRate) {
-            this.transferRate = transferRate;
-        }
+        this.transferRate = Mth.clamp(transferRate, 1, maxItemTransferRate);
     }
 
     public void setIo(IO io) {
@@ -258,7 +260,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
             int slotIndex = itemInfo.slots.getInt(i);
             ItemStack extractedStack = sourceInventory.extractItem(slotIndex, itemsLeftToExtract, true);
             if (!extractedStack.isEmpty() &&
-                    GTUtil.isSameItemSameTags(resultStack, extractedStack)) {
+                    SpoilUtils.isSameItemSameTagsSpoilable(resultStack, extractedStack)) {
                 totalExtractedCount += extractedStack.getCount();
                 itemsLeftToExtract -= extractedStack.getCount();
             }
@@ -290,7 +292,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
             int slotIndex = itemInfo.slots.getInt(i);
             ItemStack extractedStack = sourceInventory.extractItem(slotIndex, itemsLeftToExtract, false);
             if (!extractedStack.isEmpty() &&
-                    GTUtil.isSameItemSameTags(resultStack, extractedStack)) {
+                    SpoilUtils.isSameItemSameTagsSpoilable(resultStack, extractedStack)) {
                 itemsLeftToExtract -= extractedStack.getCount();
             }
             if (itemsLeftToExtract == 0) {
@@ -357,7 +359,15 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
         syncManager.syncValue("throughput", transferRate);
 
         if (createThroughputRow()) {
-            column.child(GTMuiWidgets.createIntInputWithButtons(transferRate, () -> 1, () -> maxItemTransferRate));
+            ParentWidget<?> throughputInput = GTMuiWidgets.createIntInputWithButtons(transferRate, () -> 1, () -> maxItemTransferRate);
+            throughputInput.visitChildren(w -> {
+                if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+                textFieldWidget
+                        .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.conveyor.transfer_rate").withStyle(ChatFormatting.GRAY)));
+                return true;
+            });
+
+            column.child(throughputInput);
         }
 
         if (createFilterRow()) {
@@ -365,8 +375,9 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
                     .coverChildrenHeight()
                     .widthRel(1.0f)
                     .child(GTMuiWidgets.createIOCycleButton(ioSync, false).left(0))
-                    .child(Text.comp(Component.translatable(IO.getTitle())).asWidget().verticalCenter().rightRel(0.f)));
-            column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings));
+                    .child(Text.lang(IO.getTitle()).asWidget().verticalCenter().rightRel(0.f)));
+            column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings,
+                    f -> f.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.filter_slot").withStyle(ChatFormatting.GRAY)))));
         }
 
         if (createDistributionModeRow()) {
@@ -390,7 +401,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
     }
 
     protected boolean createDistributionModeRow() {
-        return true;
+        return shouldRespectDistributionMode();
     }
 
     protected boolean createManualIOModeRow() {

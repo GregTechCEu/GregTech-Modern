@@ -31,13 +31,14 @@ public class ProgrammedCircuitEmiCategory extends EmiRecipeCategory {
 
     @Override
     public Component getName() {
-        return Component.translatable("gtceu.jei.programmed_circuit");
+        return Component.translatable("recipeviewer.gtceu.category.programmed_circuit");
     }
 
     public static class GTProgrammedCircuitWrapper extends ModularUIEmiRecipe {
 
         public GTProgrammedCircuitWrapper() {
             super(GTCEu.id("/programmed_circuit"), ProgrammedCircuitRecipeWidget::new);
+            calculateSize();
         }
 
         @Override

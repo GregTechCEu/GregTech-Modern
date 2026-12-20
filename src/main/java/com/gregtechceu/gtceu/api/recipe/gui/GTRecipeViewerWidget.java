@@ -11,7 +11,7 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
     public final Flow inputColumn = Flow.col().coverChildren().crossAxisAlignment(Alignment.CrossAxis.START);
     public final Flow outputColumn = Flow.col().coverChildren().crossAxisAlignment(Alignment.CrossAxis.START);
 
-    public final Flow recipeContentRow;
+    public final ParentWidget<?> recipeContentRow;
     public final ParentWidget<?> additionalRecipeContent = new ParentWidget<>()
             .coverChildrenHeight().widthRel(1f);
 
@@ -74,22 +74,21 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
         Flow mainColumn = Flow.col().widthRel(1f).coverChildrenHeight();
 
         child(mainColumn);
-        margin(3);
+        margin(2, 2, 2, 1);
         coverChildrenWidth(150);
         coverChildrenHeight(60);
 
         // Attach duration here so it is always the first text row
         textComponents.child(Text
-                .dynamic(() -> Component.translatable("gtceu.recipe.duration",
+                .dynamic(() -> Component.translatable("gui.gtceu.recipe.duration",
                         FormattingUtil.formatNumbers((double) modifiedRecipe.duration / 20)))
                 .asWidget()
                 .setEnabledIf(v -> !modifiedRecipe.data.getBoolean("hide_duration")));
 
         recipeContentRow = uiLayout.getCustomUIBuilder() == null ? buildDefaultLayout() :
-                uiLayout.getCustomUIBuilder().apply(recipe);
+                uiLayout.getCustomUIBuilder().buildMainRow(this, uiLayout, recipe);
 
-        mainColumn.child(recipeContentRow.coverChildrenWidth().marginTop(5).marginBottom(3)
-                .paddingLeft(2).paddingRight(2));
+        mainColumn.child(recipeContentRow.marginTop(2).marginBottom(3));
         mainColumn.child(additionalRecipeContent.child(textComponents));
 
         loadContentIntoSlots();
@@ -105,7 +104,7 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
         var row = Flow.row()
                 .horizontalCenter()
                 .coverChildrenHeight()
-                .widthRel(1.f)
+                .coverChildrenWidth()
                 .childPadding((recipeType.getUiLayout().getProgressBar().progressSize() / 3) + 2)
                 .child(inputColumn)
                 .child(uiLayout.getProgressWidgetSupplier()
@@ -184,7 +183,7 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
         childIf(!FMLLoader.isProduction(), () -> new ButtonWidget<>()
                 .overlay(Text.str("ID"))
                 .decoration()
-                .bottom(3).right(3)
+                .bottom(12).right(3)
                 .size(15, 15)
                 .tooltip(r -> r.addLine("Click to copy recipe ID: " + baseRecipe.id))
                 .onMousePressed((ctx, b) -> {
@@ -198,13 +197,13 @@ public class GTRecipeViewerWidget extends ParentWidget<GTRecipeViewerWidget> {
                 .hoverBackground(IDrawable.NONE)
                 .size(22, 12)
                 .rightRel(0.0f)
-                .overlay(Text.dynamic(() -> Component.literal(GTValues.VNF[tier])))
+                .overlay(Text.dynamic(() -> GTValues.VNC[tier]))
                 .tooltipBuilder(tooltip -> {
-                    tooltip.addLine(Text.lang("gtceu.oc.tooltip.0", GTValues.VNF[minTier]));
-                    tooltip.addLine(Text.lang("gtceu.oc.tooltip.1"));
-                    tooltip.addLine(Text.lang("gtceu.oc.tooltip.2"));
-                    tooltip.addLine(Text.lang("gtceu.oc.tooltip.3"));
-                    tooltip.addLine(Text.lang("gtceu.oc.tooltip.4"));
+                    tooltip.addLine(Text.lang("gui.gtceu.recipe.oc.0", GTValues.VNC[minTier]));
+                    tooltip.addLine(Text.lang("gui.gtceu.recipe.oc.1"));
+                    tooltip.addLine(Text.lang("gui.gtceu.recipe.oc.2"));
+                    tooltip.addLine(Text.lang("gui.gtceu.recipe.oc.3"));
+                    tooltip.addLine(Text.lang("gui.gtceu.recipe.oc.4"));
                 })
                 .onMousePressed((ctx, b) -> {
                     var mouse = MouseData.create(b);
