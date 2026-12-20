@@ -96,8 +96,8 @@ public class ItemMaterialData {
         }
     }
 
-    public static void registerHolderMaterialEntries(Collection<Holder<Item>> items,
-                                                     TagPrefix tagPrefix, Material material) {
+    public static void registerItemHolderMaterialEntries(Collection<Holder<Item>> items,
+                                                         TagPrefix tagPrefix, Material material) {
         if (!items.isEmpty()) {
             MaterialEntry entry = new MaterialEntry(tagPrefix, material);
             for (var holder : items) {
@@ -187,7 +187,7 @@ public class ItemMaterialData {
                 .map(Holder::value)
                 .forEach(prefix -> {
                     if (prefix.isItemTagPrefix()) {
-                        prefix.ignoredMaterialItems().forEach((material, item) -> registerHolderMaterialEntries(item, prefix, material));
+                        prefix.ignoredMaterialItems().forEach((material, item) -> registerItemHolderMaterialEntries(item, prefix, material));
                     } else {
                         prefix.ignoredMaterialBlocks()
                                 .forEach((material, item) -> registerBlockHolderMaterialEntries(item, prefix, material));

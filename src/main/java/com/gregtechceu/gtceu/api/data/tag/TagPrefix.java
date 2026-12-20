@@ -1296,7 +1296,7 @@ public class TagPrefix {
         }
         List<Holder<Item>> itemList = List.of(items);
         ignoredMaterialItems.computeIfAbsent(material, $ -> new ObjectOpenHashSet<>()).addAll(itemList);
-        ItemMaterialData.registerHolderMaterialEntries(itemList, this, material);
+        ItemMaterialData.registerItemHolderMaterialEntries(itemList, this, material);
     }
 
     @SafeVarargs
@@ -1318,6 +1318,7 @@ public class TagPrefix {
         setIgnored(material, itemHolders);
     }
 
+    @HideFromJS
     @SafeVarargs
     public final void setIgnoredBlock(Material material, Holder<Block>... blocks) {
         if (isItemTagPrefix()) {
