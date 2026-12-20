@@ -2,12 +2,13 @@ package com.gregtechceu.gtceu.api.machine.mui;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
+import net.minecraft.network.chat.Component;
+
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
-import net.minecraft.network.chat.Component;
 
 public record MachineUIPage(IDrawable tabButtonIcon, Component pageName, PageFactory pageSupplier) {
 

@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
-import brachy.modularui.api.drawable.IDrawable;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
@@ -15,7 +14,9 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 
+import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.factory.PosGuiData;
@@ -26,7 +27,6 @@ import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -95,7 +95,8 @@ public class MachineUIPanelBuilder {
 
     public MachineUIPanel build(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
         if (hasPreviewWidget) {
-            pages.add(0, new MachineUIPage(GuiTextures.GEAR, Component.translatable("gui.gtceu.machine.in_world_preview"), MachineInWorldPreview::new));
+            pages.add(0, new MachineUIPage(GuiTextures.GEAR, Component.translatable("gui.gtceu.machine.in_world_preview"),
+                    MachineInWorldPreview::new));
         }
 
         var panel = new MachineUIPanel(machine, data, syncManager, settings, attachInventory, addTitleBar,

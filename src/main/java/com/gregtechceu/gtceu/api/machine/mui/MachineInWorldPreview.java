@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
-import brachy.modularui.api.widget.Interactable;
 import com.gregtechceu.gtceu.api.cover.CoverInventoryItemHandler;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -16,7 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.fml.relauncher.Side;
 
-import brachy.modularui.api.widget.IGuiAction;
+import brachy.modularui.api.widget.Interactable;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.SchemaRenderer;
 import brachy.modularui.drawable.schema.*;
@@ -52,7 +51,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         this.psm = syncManager;
 
         if (machine.getLevel().isClientSide()) {
-           createSchemaWidget();
+            createSchemaWidget();
         }
         MachineCoverContainer coverContainer = machine.getCoverContainer();
         CoverInventoryItemHandler coverHandler = new CoverInventoryItemHandler(coverContainer, data.getPlayer());
@@ -125,7 +124,6 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                 selectedHighlight.renderHighlight(pose, machine.getBlockPos(), selectedSide, schemaRenderer.camera().pos());
         });
 
-
         AtomicReference<Direction> currentItemSide = new AtomicReference<>();
         AtomicReference<Direction> currentFluidSide = new AtomicReference<>();
         AtomicBoolean itemOutputEnabled = new AtomicBoolean(false);
@@ -134,30 +132,31 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         AtomicBoolean fluidInputEnabled = new AtomicBoolean(false);
 
         var schemaWidget = new SchemaWidget(schemaRenderer) {
+
             @Override
             public @NotNull Result onMouseTapped(int button) {
                 return schemaClick(button);
             }
         };
         schemaWidget.onUpdateListener(s -> {
-                    var autoOutput = machine.getTrait(AutoOutputTrait.class);
-                    if (autoOutput == null) return;
+            var autoOutput = machine.getTrait(AutoOutputTrait.class);
+            if (autoOutput == null) return;
 
-                    if (currentItemSide.get() != autoOutput.getItemOutputDirection()
-                            || currentFluidSide.get() != autoOutput.getFluidOutputDirection()
-                            || itemOutputEnabled.get() != autoOutput.isAutoOutputItems()
-                            || fluidOutputEnabled.get() != autoOutput.isAutoOutputFluids()
-                            || itemInputEnabled.get() != autoOutput.allowsItemInputFromOutputSide()
-                            || fluidInputEnabled.get() != autoOutput.allowsFluidInputFromOutputSide()) {
-                        schemaRenderer.notifyRecompile();
-                        currentItemSide.set(autoOutput.getItemOutputDirection());
-                        currentFluidSide.set(autoOutput.getFluidOutputDirection());
-                        itemOutputEnabled.set(autoOutput.isAutoOutputItems());
-                        fluidOutputEnabled.set(autoOutput.isAutoOutputFluids());
-                        itemInputEnabled.set(autoOutput.allowsItemInputFromOutputSide());
-                        fluidInputEnabled.set(autoOutput.allowsFluidInputFromOutputSide());
-                    }
-                });
+            if (currentItemSide.get() != autoOutput.getItemOutputDirection() ||
+                    currentFluidSide.get() != autoOutput.getFluidOutputDirection() ||
+                    itemOutputEnabled.get() != autoOutput.isAutoOutputItems() ||
+                    fluidOutputEnabled.get() != autoOutput.isAutoOutputFluids() ||
+                    itemInputEnabled.get() != autoOutput.allowsItemInputFromOutputSide() ||
+                    fluidInputEnabled.get() != autoOutput.allowsFluidInputFromOutputSide()) {
+                schemaRenderer.notifyRecompile();
+                currentItemSide.set(autoOutput.getItemOutputDirection());
+                currentFluidSide.set(autoOutput.getFluidOutputDirection());
+                itemOutputEnabled.set(autoOutput.isAutoOutputItems());
+                fluidOutputEnabled.set(autoOutput.isAutoOutputFluids());
+                itemInputEnabled.set(autoOutput.allowsItemInputFromOutputSide());
+                fluidInputEnabled.set(autoOutput.allowsFluidInputFromOutputSide());
+            }
+        });
 
         child(schemaWidget.sizeRel(1));
     }
@@ -165,47 +164,46 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
     private Interactable.Result schemaClick(int button) {
         BlockHitResult lastTraceHit = schemaRenderer.lastRayTrace();
 
-            if (lastTraceHit == null) return Interactable.Result.IGNORE;
+        if (lastTraceHit == null) return Interactable.Result.IGNORE;
 
-            if (lastTraceHit.getType() == HitResult.Type.MISS) {
-                selectedSide = null;
-                leftClickCount = 0;
-                rightClickCount = 0;
-                return Interactable.Result.STOP;
+        if (lastTraceHit.getType() == HitResult.Type.MISS) {
+            selectedSide = null;
+            leftClickCount = 0;
+            rightClickCount = 0;
+            return Interactable.Result.STOP;
+        }
+
+        if (lastTraceHit.getType() == HitResult.Type.BLOCK && lastTraceHit.getDirection() != selectedSide) {
+            selectedSide = lastTraceHit.getDirection();
+            leftClickCount = 0;
+            rightClickCount = 0;
+            return Interactable.Result.STOP;
+        }
+
+        var autoOutput = machine.getTrait(AutoOutputTrait.class);
+        if (autoOutput == null) return Interactable.Result.IGNORE;
+
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+            if (!autoOutput.isValidItemOutputDirection(selectedSide)) return Interactable.Result.STOP;
+            leftClickCount += 1;
+
+            if (leftClickCount == 1) {
+                sendUpdatePacket(false, selectedSide, false);
+            } else if (leftClickCount >= 2) {
+                sendUpdatePacket(false, null, true);
             }
 
-            if (lastTraceHit.getType() == HitResult.Type.BLOCK && lastTraceHit.getDirection() != selectedSide) {
-                selectedSide = lastTraceHit.getDirection();
-                leftClickCount = 0;
-                rightClickCount = 0;
-                return Interactable.Result.STOP;
+        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+            if (!autoOutput.isValidFluidOutputDirection(selectedSide)) return Interactable.Result.STOP;
+            rightClickCount += 1;
+
+            if (rightClickCount == 1) {
+                sendUpdatePacket(true, selectedSide, false);
+            } else if (rightClickCount >= 2) {
+                sendUpdatePacket(true, null, true);
             }
+        }
 
-
-            var autoOutput = machine.getTrait(AutoOutputTrait.class);
-            if (autoOutput == null) return Interactable.Result.IGNORE;
-
-            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-                if (!autoOutput.isValidItemOutputDirection(selectedSide)) return Interactable.Result.STOP;
-                leftClickCount += 1;
-
-                if (leftClickCount == 1) {
-                    sendUpdatePacket(false, selectedSide, false);
-                } else if (leftClickCount >= 2) {
-                    sendUpdatePacket(false, null, true);
-                }
-
-            } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
-                if (!autoOutput.isValidFluidOutputDirection(selectedSide)) return Interactable.Result.STOP;
-                rightClickCount += 1;
-
-                if (rightClickCount == 1) {
-                    sendUpdatePacket(true, selectedSide, false);
-                } else if (rightClickCount >= 2) {
-                    sendUpdatePacket(true, null, true);
-                }
-            }
-
-            return Interactable.Result.ACCEPT;
+        return Interactable.Result.ACCEPT;
     }
 }
