@@ -193,8 +193,10 @@ public class BakedPipeModel extends BaseBakedModel implements ICoverableRenderer
         return ChunkRenderTypeSet.union(renderTypes, coverRenderTypes);
     }
 
-    private void renderInsulationOverlay(List<BakedQuad> quads, @Nullable Integer connectionMask, @Nullable BlockState state,
-                                         @Nullable Direction side, RandomSource rand, ModelData modelData, @Nullable RenderType renderType) {
+    private void renderInsulationOverlay(List<BakedQuad> quads, @Nullable Integer connectionMask,
+                                         @Nullable BlockState state,
+                                         @Nullable Direction side, RandomSource rand, ModelData modelData,
+                                         @Nullable RenderType renderType) {
         BakedModel overlayCenter = insulation.get(null);
         if (overlayCenter != null && (renderType == null ||
                 (state != null && overlayCenter.getRenderTypes(state, rand, modelData).contains(renderType)))) {

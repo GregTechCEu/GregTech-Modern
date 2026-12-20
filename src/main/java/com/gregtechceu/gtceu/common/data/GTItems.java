@@ -2096,7 +2096,8 @@ public class GTItems {
                     .build())))
             .register();
 
-    public static ItemEntry<ComponentItem> INSULATION_WRAPPER = REGISTRATE.item("insulation_wrapper",  ComponentItem::create)
+    public static ItemEntry<ComponentItem> INSULATION_WRAPPER = REGISTRATE
+            .item("insulation_wrapper", ComponentItem::create)
             .lang("Insulation Wrapper")
             .onRegister(attach(new TooltipBehavior(lines -> {
                 lines.add(Component.translatable("item.gtceu.insulation_wrapper.desc"));

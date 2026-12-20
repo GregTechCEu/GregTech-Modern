@@ -14,6 +14,8 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.managed.ManagedSyncBlockEntity;
+import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -367,10 +369,12 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
             }
             return Pair.of(getPipeTuneTool(), InteractionResult.sidedSuccess(isRemote()));
         } else if (toolType.contains(GTToolType.CROWBAR)) {
-            if (this instanceof FluidPipeBlockEntity pipe && pipe.isInsulated() && !pipe.getNodeData().isInsulatedByDefault()) {
+            if (this instanceof FluidPipeBlockEntity pipe && pipe.isInsulated() &&
+                    !pipe.getNodeData().isInsulatedByDefault()) {
                 if (!isRemote()) {
                     pipe.setInsulated(false);
-                    player.displayClientMessage(Component.translatable("item.gtceu.insulation_wrapper.message.removed"), true);
+                    player.displayClientMessage(Component.translatable("item.gtceu.insulation_wrapper.message.removed"),
+                            true);
                     Block.popResource(context.getLevel(), this.getBlockPos(),
                             new ItemStack(GTItems.INSULATION_WRAPPER.get()));
                 }

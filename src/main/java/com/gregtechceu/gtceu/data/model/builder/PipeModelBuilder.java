@@ -287,7 +287,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
     }
 
     public PipeModelBuilder<T> insulationTextures(@Nullable ResourceLocation side) {
-        if ( side != null) {
+        if (side != null) {
             this.insulationSideTexture = side;
         }
         return this;
@@ -337,12 +337,13 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
             for (int i = 0; i < GTUtil.DIRECTIONS.length; i++) {
                 Direction dir = GTUtil.DIRECTIONS[i];
                 insulation.add(dir.getName(), configuredModelToJSON(ConfiguredModel.builder()
-                                .modelFile(new ModelFile.UncheckedModelFile(this.insulation[i].getLocation()))
-                                .buildLast(), false));
+                        .modelFile(new ModelFile.UncheckedModelFile(this.insulation[i].getLocation()))
+                        .buildLast(), false));
             }
             insulation.add(PipeModelLoader.PRIMARY_CENTER_KEY, configuredModelToJSON(ConfiguredModel.builder()
-                                .modelFile(new ModelFile.UncheckedModelFile(this.insulation[GTUtil.DIRECTIONS.length].getLocation()))
-                                .buildLast(), false));
+                    .modelFile(
+                            new ModelFile.UncheckedModelFile(this.insulation[GTUtil.DIRECTIONS.length].getLocation()))
+                    .buildLast(), false));
             json.add("insulation", insulation);
         }
 
@@ -360,7 +361,8 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
     // multiply the offset by 16 because JSON model elements are in the range of [-32,16] instead of [-1,1]
     private static final float RESTRICTOR_OFFSET = 0.003f * 16.0f;
 
-    private static BlockModelBuilder[] makeInsulationModels(BlockModelProvider provider, float thickness, ResourceLocation sideTexture) {
+    private static BlockModelBuilder[] makeInsulationModels(BlockModelProvider provider, float thickness,
+                                                            ResourceLocation sideTexture) {
         BlockModelBuilder[] models = new BlockModelBuilder[GTUtil.DIRECTIONS.length + 1];
 
         float min = (16.0f - thickness) / 2.0f - 0.003f;
@@ -382,7 +384,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
 
             BlockModelBuilder model = provider.getBuilder(modelPath);
             model.texture("insulation_side", sideTexture)
-                    .renderType(new ResourceLocation("translucent"))
+                    .renderType("translucent")
                     .element()
                     .from(minPos.x, minPos.y, minPos.z)
                     .to(maxPos.x, maxPos.y, maxPos.z)
@@ -403,7 +405,7 @@ public class PipeModelBuilder<T extends ModelBuilder<T>> extends CustomLoaderBui
         } else {
             BlockModelBuilder center = provider.getBuilder(centerPath);
             center.texture("insulation_side", sideTexture)
-                    .renderType(new ResourceLocation("translucent"))
+                    .renderType("translucent")
                     .element()
                     .from(min, min, min)
                     .to(max, max, max)
