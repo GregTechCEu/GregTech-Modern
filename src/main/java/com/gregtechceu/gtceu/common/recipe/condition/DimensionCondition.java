@@ -62,7 +62,7 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatableEscape("recipe.condition.dimension.tooltip", getDimensionName(this.dimension));
+        return Component.translatableEscape("recipe_condition.gtceu.dimension", getDimensionName(this.dimension));
     }
 
     @Override
@@ -75,7 +75,7 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
 
             Flow dimConditionRow = Flow.row().coverChildrenHeight().widthRel(1f);
 
-            dimConditionRow.child(Text.lang("recipe.condition.dimension.tooltip", "").asWidget());
+            dimConditionRow.child(Text.lang("recipe_condition.gtceu.dimension", "").asWidget());
 
             RecipeViewerSlotWidget<ItemStack, ?> displayWidget = RecipeViewerSlotWidget.create(ItemStack.class)
                     .value(icon)

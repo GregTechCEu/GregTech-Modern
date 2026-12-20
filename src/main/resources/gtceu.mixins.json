@@ -78,6 +78,8 @@
         "mui.ModularUIEmiRecipeAccessor",
         "mui.ModularUIJeiRecipeAccessor",
         "registrate.AbstractRegistrateAccessor",
+        "registrate.AbstractRegistrateMixin",
+        "registrate.LanguageProviderAccessor",
         "registrate.RegistrateDataProviderAccessor",
         "spoilage.AbstractContainerMenuMixin",
         "spoilage.ItemEntityMixin",

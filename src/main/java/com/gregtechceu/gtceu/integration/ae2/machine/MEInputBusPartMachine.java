@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEItemSlot;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAESlot;
 import com.gregtechceu.gtceu.utils.GTMath;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -133,8 +134,8 @@ public class MEInputBusPartMachine extends MEBusPartMachine
         var flow = Flow.col().coverChildren();
 
         flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gtceu.gui.me_network.online") :
-                Component.translatable("gtceu.gui.me_network.offline"))
+                Component.translatable("gui.gtceu.machine.me_part.network.online") :
+                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
                 .asWidget().marginTop(2).marginBottom(4));
         flow.child(new AEConfigWidget(aeItemHandler, CONFIG_SIZE, false)
                 .syncManager(syncManager)
@@ -212,8 +213,9 @@ public class MEInputBusPartMachine extends MEBusPartMachine
             tag.put("MEInputBus", writeConfigToTag(player.registryAccess()));
             dataStick.set(GTDataComponents.DATA_COPY_TAG, CustomData.of(tag));
             dataStick.set(DataComponents.CUSTOM_NAME,
-                    Component.translatable("gtceu.machine.me.item_import.data_stick.name"));
-            player.sendSystemMessage(Component.translatable("gtceu.machine.me.import_copy_settings"));
+                    Component.translatable("machine.gtceu.me.item_import.data_stick.name")
+                            .withStyle(ChatFormatting.ITALIC));
+            player.sendSystemMessage(Component.translatable("machine.gtceu.me.import_copy_settings"));
         }
         return InteractionResult.SUCCESS;
     }
@@ -228,7 +230,7 @@ public class MEInputBusPartMachine extends MEBusPartMachine
         if (!isRemote()) {
             readConfigFromTag(player.registryAccess(), tag.copyTag().getCompound("MEInputBus"));
             this.updateInventorySubscription();
-            player.sendSystemMessage(Component.translatable("gtceu.machine.me.import_paste_settings"));
+            player.sendSystemMessage(Component.translatable("machine.gtceu.me.import_paste_settings"));
         }
         return InteractionResult.sidedSuccess(isRemote());
     }

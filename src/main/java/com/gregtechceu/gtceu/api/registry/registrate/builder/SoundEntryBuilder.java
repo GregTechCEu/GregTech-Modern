@@ -62,8 +62,8 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
         }
     }
 
-    @Nullable
-    protected String subtitle = "unregistered";
+    protected @Nullable String subtitleKey;
+    protected @Nullable String subtitleLang = null;
     protected SoundSource category = SoundSource.BLOCKS;
     protected List<ConfiguredSoundEvent> wrappedEvents;
     protected List<ResourceLocation> variants;
@@ -73,10 +73,12 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
         super(owner, parent, name, callback, GTRegistries.Keys.SOUND);
         wrappedEvents = new ArrayList<>();
         variants = new ArrayList<>();
+        this.subtitleKey = ResourceLocation.fromNamespaceAndPath(owner.getModid(), name)
+                .toLanguageKey("subtitle");
     }
 
-    public SoundEntryBuilder<P> subtitle(String subtitle) {
-        this.subtitle = subtitle;
+    public SoundEntryBuilder<P> subtitleKey(String subtitle) {
+        this.subtitleKey = subtitle;
         return this;
     }
 
@@ -86,12 +88,18 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
     }
 
     public SoundEntryBuilder<P> noSubtitle() {
-        this.subtitle = null;
+        this.subtitleKey = null;
         return this;
     }
 
     public SoundEntryBuilder<P> category(SoundSource category) {
         this.category = category;
+        return this;
+    }
+
+    public SoundEntryBuilder<P> subtitleLang(String lang) {
+        lang(e -> Objects.requireNonNull(e.getSubtitleKey(), "Cannot generate subtitle lang for subtitle without a subtitle lang key"),
+                lang);
         return this;
     }
 
@@ -121,8 +129,8 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
     protected SoundEntry createEntry() {
         SoundEntry entry = wrappedEvents.isEmpty() ?
                 new CustomSoundEntry(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()), variants,
-                        subtitle, category, attenuationDistance) :
-                new WrappedSoundEntry(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()), subtitle,
+                        subtitleKey, category, attenuationDistance) :
+                new WrappedSoundEntry(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()), subtitleKey,
                         wrappedEvents, category, attenuationDistance);
         entry.prepare();
         entry.register(

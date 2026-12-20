@@ -59,7 +59,7 @@ public class TreeFellingBehavior implements IToolBehavior<TreeFellingBehavior> {
     @Override
     public void addInformation(@NotNull ItemStack stack, Item.TooltipContext context, @NotNull List<Component> tooltip,
                                @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.gtceu.tool.behavior.tree_felling"));
+        tooltip.add(Component.translatable("tool_behavior.gtceu.tree_felling"));
     }
 
     @Override
@@ -73,8 +73,8 @@ public class TreeFellingBehavior implements IToolBehavior<TreeFellingBehavior> {
                 component -> component.withBehavior(new TreeFellingBehavior(!this.enabled)));
 
         if (level.isClientSide) {
-            player.displayClientMessage(Component.translatable("item.gtceu.tool.behavior.tree_felling").append(" - ")
-                    .append(Component.translatable("cover.voiding.label." + (!enabled ? "enabled" : "disabled"))),
+            player.displayClientMessage(Component.translatable("tool_behavior.tree_felling").append(" - ")
+                    .append(Component.translatable("common.gtceu." + (!enabled ? "enabled" : "disabled"))),
                     true);
         }
         return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
