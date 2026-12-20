@@ -207,6 +207,16 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
+    @Override
+    public int getProgress() {
+        return blocksToMineOriginalCount - blocksToMine.size();
+    }
+
+    @Override
+    public int getMaxProgress() {
+        return blocksToMineOriginalCount;
+    }
+
     /**
      * Performs the actual mining in world
      * Call this method every tick in update
@@ -521,7 +531,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
      *
      * @return {@code true} if the coordinates are invalid, else false
      */
-    private boolean checkCoordinatesInvalid() {
+    public boolean checkCoordinatesInvalid() {
         return x == Integer.MAX_VALUE && y == Integer.MAX_VALUE && z == Integer.MAX_VALUE;
     }
 
@@ -678,16 +688,11 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
-    @Override
-    public boolean hasCustomProgressLine() {
-        return true;
+    public BlockPos getStartPos() {
+        return new BlockPos(startX, startY, startZ);
     }
 
-    @Nullable
-    @Override
-    public Component getCustomProgressLine() {
-        return Component.translatable("gui.gtceu.machine.miner.progress",
-                blocksToMineOriginalCount - blocksToMine.size(),
-                blocksToMineOriginalCount);
+    public BlockPos getCurrentPos() {
+        return new BlockPos(x, y, z);
     }
 }

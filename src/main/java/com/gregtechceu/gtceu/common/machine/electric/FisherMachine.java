@@ -257,14 +257,9 @@ public class FisherMachine extends TieredEnergyMachine
                 .rightConfigurators(configuratorFlow -> configuratorFlow
                         .child(new ToggleButton()
                                 .value(new BoolValue.Dynamic(this::isJunkEnabled, this::setJunkEnabled))
-                                .overlay(new ItemDrawable(Items.NAME_TAG))
+                                .overlay(new ItemDrawable(Items.NAME_TAG).asIcon().size(16))
                                 .tooltipAutoUpdate(true)
-                                .tooltipDynamic((r) -> {
-                                    var lines = LangUtil.getMultiLang("gui.gtceu.machine.fisher.fisher_mode");
-                                    for (var line : lines) {
-                                        r.addLine(line);
-                                    }
-                                })));
+                                .tooltip((r) -> LangUtil.getListMultiLang("gui.gtceu.machine.fisher.toggle_junk").forEach(r::addLine))));
     }
 
     @Override

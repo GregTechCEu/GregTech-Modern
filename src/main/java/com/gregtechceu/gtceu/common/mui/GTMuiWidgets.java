@@ -204,7 +204,10 @@ public class GTMuiWidgets {
                 .overlay(new DynamicDrawable(() -> GTGuiTextures.BUTTON_VOID_MULTIBLOCK[value.getIntValue()]))
                 .value(value)
                 .tooltipBuilder(
-                        r -> r.addLine(Text.dynamic(() -> Component.translatable(value.getValue().getTooltip()))));
+                        r -> {
+                            r.addLine(Text.dynamic(() -> Component.translatable(value.getValue().getTooltip())));
+                            r.addLine(Text.lang("common.gtceu.voiding_mode.info").withStyle(ChatFormatting.GRAY));
+                        });
     }
 
     public static ToggleButton createDistinctnessButton(IDistinctPart distinct) {
