@@ -5,10 +5,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import com.google.gson.JsonObject;
+import net.neoforged.neoforge.common.data.SoundDefinition;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class ExistingSoundEntry extends SoundEntry {
@@ -28,7 +28,7 @@ public class ExistingSoundEntry extends SoundEntry {
 
     @Override
     public void register(Consumer<SoundEvent> registry) {
-        throw new RuntimeException();
+        throw new UnsupportedOperationException();
     }
 
     @Override
@@ -37,9 +37,7 @@ public class ExistingSoundEntry extends SoundEntry {
     }
 
     @Override
-    public void write(JsonObject json) {
-        throw new RuntimeException();
-    }
+    public void createDefinitions(BiConsumer<ResourceLocation, SoundDefinition> provider) {}
 
     @Override
     public void play(Level world, Player entity, double x, double y, double z, float volume, float pitch) {
