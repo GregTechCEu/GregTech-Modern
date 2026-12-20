@@ -1369,7 +1369,6 @@ public class GTBlocks {
         rock.setIgnoredBlock(GTMaterials.Marble, MARBLE);
         rock.setIgnoredBlock(GTMaterials.RedGranite, RED_GRANITE);
         rock.setIgnoredBlock(GTMaterials.Concrete, LIGHT_CONCRETE, DARK_CONCRETE);
-
     }
 
     public static final BlockEntry<FoamBlock> FOAM = REGISTRATE
