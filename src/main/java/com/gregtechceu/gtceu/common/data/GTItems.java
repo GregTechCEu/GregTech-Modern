@@ -2435,11 +2435,8 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> INSULATION_WRAPPER = REGISTRATE
             .item("insulation_wrapper", ComponentItem::create)
-            .lang("Insulation Wrapper")
-            .onRegister(attach(new TooltipBehavior(lines -> {
-                lines.add(Component.translatable("item.gtceu.insulation_wrapper.desc"));
-                lines.add(Component.translatable("item.gtceu.insulation_wrapper.usage"));
-            })))
+            .transform(nameAndTooltip("Insulation Wrapper",
+                    "SHIFT + R-CLICK on fluid pipe network to nullify damage from thermogenics/cryogenics"))
             .onRegister(attach(new InsulationWrapperBehaviour()))
             .register();
 

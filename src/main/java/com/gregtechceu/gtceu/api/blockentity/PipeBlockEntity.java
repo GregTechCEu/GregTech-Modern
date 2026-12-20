@@ -25,7 +25,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -373,8 +372,6 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
                     !pipe.getNodeData().isInsulatedByDefault()) {
                 if (!isRemote()) {
                     pipe.setInsulated(false);
-                    player.displayClientMessage(Component.translatable("item.gtceu.insulation_wrapper.message.removed"),
-                            true);
                     Block.popResource(context.getLevel(), this.getBlockPos(),
                             new ItemStack(GTItems.INSULATION_WRAPPER.get()));
                 }

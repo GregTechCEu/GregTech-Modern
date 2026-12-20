@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.utils.BreadthFirstBlockSearch;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -28,7 +29,9 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
         }
 
         if (!(level.getBlockState(pos).getBlock() instanceof FluidPipeBlock)) {
-            player.displayClientMessage(Component.translatable("item.gtceu.insulation_wrapper.message.invalid_pipe"),
+            player.displayClientMessage(
+                    Component.translatable("item.gtceu.insulation_wrapper.message.invalid_pipe")
+                            .withStyle(ChatFormatting.RED),
                     true);
             return InteractionResult.FAIL;
         }
@@ -60,7 +63,9 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
 
         if (toInsulate.isEmpty()) {
             player.displayClientMessage(
-                    Component.translatable("item.gtceu.insulation_wrapper.message.already_insulated"), true);
+                    Component.translatable("item.gtceu.insulation_wrapper.message.already_insulated")
+                            .withStyle(ChatFormatting.RED),
+                    true);
             return InteractionResult.FAIL;
         }
 
@@ -80,15 +85,11 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
                     needed, player.inventoryMenu.getCraftSlots());
         }
 
-        // inform if its fully insulated or partially insulated; if partial, return uninsulated amount
-        int remaining = toInsulate.size() - needed;
-        if (remaining > 0) {
-            player.displayClientMessage(
-                    Component.translatable("item.gtceu.insulation_wrapper.message.partial", needed, remaining), true);
-        } else {
-            player.displayClientMessage(Component.translatable("item.gtceu.insulation_wrapper.message.success", needed),
-                    true);
-        }
+        player.displayClientMessage(
+                Component.translatable("item.gtceu.insulation_wrapper.message.success",
+                        Component.literal(String.valueOf(needed)).withStyle(ChatFormatting.AQUA))
+                        .withStyle(ChatFormatting.GREEN),
+                true);
         return InteractionResult.SUCCESS;
     }
 }

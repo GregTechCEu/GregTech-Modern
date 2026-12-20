@@ -120,6 +120,9 @@ public class IntegrationLang {
         // Color Provider
         provider.add("integration.gtceu.jade.stained", "Colored: %s");
 
+        // Fluid Pipe Provider
+        provider.add("integration.gtceu.fluid_pipe.insulated", "Insulated");
+
         // Proxy/Buffers
         provider.add("integration.gtceu.jade.pattern_buffer.not_bound", "Buffer Not Currently Bound");
         provider.add("integration.gtceu.jade.pattern_buffer.bound_to_pos", "Bound To - X: %s, Y: %s, Z: %s");
@@ -168,6 +171,7 @@ public class IntegrationLang {
         provider.add("config.jade.plugin_gtceu.ldp_endpoint", "[GTCEu] Long Distance Pipeline Endpoint Info");
         provider.add("config.jade.plugin_gtceu.diode_provider", "[GTCEu] Diode Info");
         provider.add("config.jade.plugin_gtceu.programmed_circuit_info", "[GTCEu] Programmed Circuit Info");
+        provider.add("config.jade.plugin_gtceu.fluid_pipe_info", "[GTCEu] Fluid Pipe Info");
     }
 
     private static void initMinimapLang(GTLangProvider provider) {

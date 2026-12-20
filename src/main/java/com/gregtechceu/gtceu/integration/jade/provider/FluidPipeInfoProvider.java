@@ -23,7 +23,7 @@ public class FluidPipeInfoProvider implements IBlockComponentProvider, IServerDa
         if (be != null) {
             CompoundTag data = blockAccessor.getServerData().getCompound(getUid().toString());
             if (data.contains("insulated") && data.getBoolean("insulated")) {
-                tooltip.add(Component.translatable("gtceu.fluid_pipe.insulated"));
+                tooltip.add(Component.translatable("integration.gtceu.fluid_pipe.insulated"));
             }
         }
     }
