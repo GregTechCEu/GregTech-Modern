@@ -190,7 +190,7 @@ public class ItemMaterialData {
                     if (prefix.isItemTagPrefix()) {
                         prefix.ignoredMaterialItems()
                                 .forEach((material, item) -> registerItemHolderMaterialEntries(item, prefix, material));
-                    } else {
+                    } else if (prefix.isBlockTagPrefix()) {
                         prefix.ignoredMaterialBlocks()
                                 .forEach((material, item) -> registerBlockHolderMaterialEntries(item, prefix, material));
                     }
