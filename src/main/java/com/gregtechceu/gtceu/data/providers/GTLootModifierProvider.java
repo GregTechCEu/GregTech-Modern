@@ -15,7 +15,6 @@ import net.neoforged.neoforge.common.loot.LootTableIdCondition;
 
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.providers.RegistrateProvider;
-import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -39,8 +38,8 @@ public class GTLootModifierProvider extends GlobalLootModifierProvider implement
     }
 
     public void addAddTableModifier(ResourceKey<LootTable> targetLootTableId, ResourceKey<LootTable> addedLootTableId,
-                                    LootItemCondition... conditions) {
-        conditions = ArrayUtils.add(conditions, LootTableIdCondition.builder(targetLootTableId.location()).build());
-        add(addedLootTableId.location().getPath(), new AddTableLootModifier(conditions, addedLootTableId));
+                                    ICondition... loadConditions) {
+        LootItemCondition[] conditions = new LootItemCondition[]{ LootTableIdCondition.builder(targetLootTableId.location()).build() };
+        add(addedLootTableId.location().getPath(), new AddTableLootModifier(conditions, addedLootTableId), loadConditions);
     }
 }

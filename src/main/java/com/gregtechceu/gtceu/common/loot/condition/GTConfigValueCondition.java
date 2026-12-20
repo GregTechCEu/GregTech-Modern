@@ -53,13 +53,6 @@ public class GTConfigValueCondition implements LootItemCondition {
     }
 
     /**
-     * {@return Config value condition that checks the {@code worldgen.addLoot} config}
-     */
-    public static LootItemCondition.Builder addLootConfigEnabled() {
-        return configEnabled("worldgen.addLoot");
-    }
-
-    /**
      * {@return Config value condition that checks the {@code worldgen.increaseDungeonLoot} config}
      */
     public static LootItemCondition.Builder increaseDungeonLootConfigEnabled() {
