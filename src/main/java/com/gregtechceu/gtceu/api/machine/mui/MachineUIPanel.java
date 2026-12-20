@@ -43,11 +43,12 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
 
     protected final ParentWidget<?>[] pages;
     protected final IDrawable[] pageButtonTextures;
+    protected final Component[] pageTooltips;
     protected int selectedPage = -1;
 
     public MachineUIPanel(MetaMachine machine, PosGuiData data, PanelSyncManager syncManager, UISettings settings,
                           boolean attachPlayerInventory,
-                          boolean addTitleBar, boolean drawGTLogo, UITexture gtLogoTexture, List<MachineUIPage> pages) {
+                          boolean addTitleBar, List<MachineUIPage> pages) {
         super(machine.getDefinition().getId().getPath());
         this.machine = machine;
 
@@ -69,6 +70,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         rightConfiguratorPanel = createRightConfiguratorBackground(themeBackground);
 
         this.pageButtonTextures = pages.stream().map(MachineUIPage::tabButtonIcon).toArray(IDrawable[]::new);
+        this.pageTooltips = pages.stream().map(MachineUIPage::pageName).toArray(Component[]::new);
         this.pages = pages.stream().map(v -> v.pageSupplier().buildPage(this, machine, data, syncManager, settings))
                 .toArray(ParentWidget[]::new);
 
@@ -105,11 +107,6 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
             child(GTMuiWidgets.createTitleBar(machine.getDefinition(), 172).decoration());
         }
 
-        if (drawGTLogo) {
-            mainContents.child(new IDrawable.DrawableWidget(gtLogoTexture)
-                    .right(4).bottom(3).decoration());
-        }
-
         coverChildren();
         child(leftConfiguratorPanel);
         if (tabTogglePanel != null) child(tabTogglePanel);
@@ -140,6 +137,7 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                                 else selectedPage = -1;
                             }))
                     .size(16)
+                    .tooltip(r -> r.addLine(pageTooltips[finalI]))
                     .overlay(pageButtonTextures[i]));
         }
         return tabs;

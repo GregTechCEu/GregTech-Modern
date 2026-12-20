@@ -7,8 +7,9 @@ import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
+import net.minecraft.network.chat.Component;
 
-public record MachineUIPage(IDrawable tabButtonIcon, PageFactory pageSupplier) {
+public record MachineUIPage(IDrawable tabButtonIcon, Component pageName, PageFactory pageSupplier) {
 
     @FunctionalInterface
     public interface PageFactory {

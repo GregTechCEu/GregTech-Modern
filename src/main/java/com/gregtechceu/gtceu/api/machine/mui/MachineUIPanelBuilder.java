@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
+import brachy.modularui.api.drawable.IDrawable;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
@@ -25,6 +26,7 @@ import brachy.modularui.widgets.layout.Flow;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -93,11 +95,11 @@ public class MachineUIPanelBuilder {
 
     public MachineUIPanel build(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
         if (hasPreviewWidget) {
-            pages.add(0, new MachineUIPage(GuiTextures.GEAR, MachineInWorldPreview::new));
+            pages.add(0, new MachineUIPage(GuiTextures.GEAR, Component.translatable("gui.gtceu.machine.in_world_preview"), MachineInWorldPreview::new));
         }
 
-        var panel = new MachineUIPanel(machine, data, syncManager, settings, attachInventory, addTitleBar, drawGTLogo,
-                gtLogoTexture, pages);
+        var panel = new MachineUIPanel(machine, data, syncManager, settings, attachInventory, addTitleBar,
+                pages);
 
         var attachLeft = panel.getLeftConfiguratorPanel();
         var attachRight = panel.getRightConfiguratorPanel();
@@ -150,6 +152,11 @@ public class MachineUIPanelBuilder {
             for (Direction direction : GTUtil.DIRECTIONS) {
                 panel.getLeftConfiguratorPanel().child(GTMuiWidgets.createCoverSideButton(panel, direction, data, syncManager, settings));
             }
+        }
+
+        if (drawGTLogo) {
+            panel.getMainContents().child(new IDrawable.DrawableWidget(gtLogoTexture)
+                    .right(4).bottom(3).decoration());
         }
 
         return panel;

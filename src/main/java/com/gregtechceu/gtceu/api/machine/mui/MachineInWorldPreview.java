@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.machine.mui;
 
+import brachy.modularui.api.widget.Interactable;
 import com.gregtechceu.gtceu.api.cover.CoverInventoryItemHandler;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -28,7 +29,11 @@ import brachy.modularui.widgets.SchemaWidget;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import com.mojang.blaze3d.platform.InputConstants;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
 
@@ -47,7 +52,7 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
         this.psm = syncManager;
 
         if (machine.getLevel().isClientSide()) {
-            createSchemaWidget();
+           createSchemaWidget();
         }
         MachineCoverContainer coverContainer = machine.getCoverContainer();
         CoverInventoryItemHandler coverHandler = new CoverInventoryItemHandler(coverContainer, data.getPlayer());
@@ -68,8 +73,8 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                     .setEnabledIf($ -> selectedSide == direction));
         }
 
-        coverChildren();
         padding(2);
+        size(MachineUIPanel.DEFAULT_CONTENT_WIDTH - 4, MachineUIPanel.DEFAULT_CONTENT_HEIGHT - 4);
         background(GuiTextures.DISPLAY);
 
         syncManager.registerSyncedAction("preview_modify_auto_output", Side.SERVER, packet -> {
@@ -120,61 +125,87 @@ public class MachineInWorldPreview extends ParentWidget<MachineInWorldPreview> {
                 selectedHighlight.renderHighlight(pose, machine.getBlockPos(), selectedSide, schemaRenderer.camera().pos());
         });
 
-        IGuiAction.MouseReleased selectSide = getAutoOutputHandler();
 
-        var schemaWidget = new SchemaWidget(schemaRenderer)
-                .listenGuiAction(selectSide)
-                .size(MachineUIPanel.DEFAULT_CONTENT_WIDTH - 2, MachineUIPanel.DEFAULT_CONTENT_HEIGHT - 2);
+        AtomicReference<Direction> currentItemSide = new AtomicReference<>();
+        AtomicReference<Direction> currentFluidSide = new AtomicReference<>();
+        AtomicBoolean itemOutputEnabled = new AtomicBoolean(false);
+        AtomicBoolean fluidOutputEnabled = new AtomicBoolean(false);
+        AtomicBoolean itemInputEnabled = new AtomicBoolean(false);
+        AtomicBoolean fluidInputEnabled = new AtomicBoolean(false);
 
-        child(schemaWidget.size(MachineUIPanel.DEFAULT_CONTENT_WIDTH - 4, MachineUIPanel.DEFAULT_CONTENT_HEIGHT - 4));
+        var schemaWidget = new SchemaWidget(schemaRenderer) {
+            @Override
+            public @NotNull Result onMouseTapped(int button) {
+                return schemaClick(button);
+            }
+        };
+        schemaWidget.onUpdateListener(s -> {
+                    var autoOutput = machine.getTrait(AutoOutputTrait.class);
+                    if (autoOutput == null) return;
+
+                    if (currentItemSide.get() != autoOutput.getItemOutputDirection()
+                            || currentFluidSide.get() != autoOutput.getFluidOutputDirection()
+                            || itemOutputEnabled.get() != autoOutput.isAutoOutputItems()
+                            || fluidOutputEnabled.get() != autoOutput.isAutoOutputFluids()
+                            || itemInputEnabled.get() != autoOutput.allowsItemInputFromOutputSide()
+                            || fluidInputEnabled.get() != autoOutput.allowsFluidInputFromOutputSide()) {
+                        schemaRenderer.notifyRecompile();
+                        currentItemSide.set(autoOutput.getItemOutputDirection());
+                        currentFluidSide.set(autoOutput.getFluidOutputDirection());
+                        itemOutputEnabled.set(autoOutput.isAutoOutputItems());
+                        fluidOutputEnabled.set(autoOutput.isAutoOutputFluids());
+                        itemInputEnabled.set(autoOutput.allowsItemInputFromOutputSide());
+                        fluidInputEnabled.set(autoOutput.allowsFluidInputFromOutputSide());
+                    }
+                });
+
+        child(schemaWidget.sizeRel(1));
     }
 
-    private IGuiAction.MouseReleased getAutoOutputHandler() {
-        return (ctx, m) -> {
+    private Interactable.Result schemaClick(int button) {
+        BlockHitResult lastTraceHit = schemaRenderer.lastRayTrace();
 
-            BlockHitResult lastTraceHit = schemaRenderer.lastRayTrace();
-            if (lastTraceHit != null && lastTraceHit.getType() == HitResult.Type.BLOCK && lastTraceHit.getDirection() != selectedSide) {
+            if (lastTraceHit == null) return Interactable.Result.IGNORE;
+
+            if (lastTraceHit.getType() == HitResult.Type.MISS) {
+                selectedSide = null;
+                leftClickCount = 0;
+                rightClickCount = 0;
+                return Interactable.Result.STOP;
+            }
+
+            if (lastTraceHit.getType() == HitResult.Type.BLOCK && lastTraceHit.getDirection() != selectedSide) {
                 selectedSide = lastTraceHit.getDirection();
                 leftClickCount = 0;
                 rightClickCount = 0;
-                return false;
+                return Interactable.Result.STOP;
             }
 
-            if (lastTraceHit == null || lastTraceHit.getType() != HitResult.Type.BLOCK) return false;
 
             var autoOutput = machine.getTrait(AutoOutputTrait.class);
-            if (autoOutput == null) return false;
+            if (autoOutput == null) return Interactable.Result.IGNORE;
 
-            if (m == InputConstants.MOUSE_BUTTON_LEFT) {
-                if (!autoOutput.isValidItemOutputDirection(selectedSide)) return false;
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+                if (!autoOutput.isValidItemOutputDirection(selectedSide)) return Interactable.Result.STOP;
                 leftClickCount += 1;
 
                 if (leftClickCount == 1) {
                     sendUpdatePacket(false, selectedSide, false);
-                    autoOutput.setItemOutputDirection(selectedSide);
-                    schemaRenderer.notifyRecompile();
                 } else if (leftClickCount >= 2) {
                     sendUpdatePacket(false, null, true);
-                    autoOutput.setAutoOutputItems(!autoOutput.isAutoOutputItems());
-                    schemaRenderer.notifyRecompile();
                 }
 
-            } else if (m == InputConstants.MOUSE_BUTTON_RIGHT) {
-                if (!autoOutput.isValidFluidOutputDirection(selectedSide)) return false;
+            } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+                if (!autoOutput.isValidFluidOutputDirection(selectedSide)) return Interactable.Result.STOP;
                 rightClickCount += 1;
 
                 if (rightClickCount == 1) {
                     sendUpdatePacket(true, selectedSide, false);
-                    autoOutput.setFluidOutputDirection(selectedSide);
-                    schemaRenderer.notifyRecompile();
                 } else if (rightClickCount >= 2) {
                     sendUpdatePacket(true, null, true);
-                    autoOutput.setAutoOutputFluids(!autoOutput.isAutoOutputFluids());
-                    schemaRenderer.notifyRecompile();
                 }
             }
 
-            return false;
-        };
+            return Interactable.Result.ACCEPT;
     }
 }

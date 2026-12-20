@@ -1159,6 +1159,7 @@
   "gui.gtceu.machine.hpca.warning_temperature": "Temperature above 50C, components may be damaged at 100C!",
   "gui.gtceu.machine.hpca.warning_temperature_active_cool": "Fully utilizing active coolers",
   "gui.gtceu.machine.idling": "Idling.",
+  "gui.gtceu.machine.in_world_preview": "Machine Preview",
   "gui.gtceu.machine.invalid_structure": "Invalid structure.",
   "gui.gtceu.machine.invalid_structure.tooltip": "This block is a controller of the multiblock structure. For building help, see structure template in JEI.",
   "gui.gtceu.machine.item_collector.range": "Range:",
