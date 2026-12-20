@@ -120,7 +120,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         this.renderer = new SchemaRenderer(this.multiblockSchemaInfo.getMapSchema())
                 .highlightRenderer(new BlockHighlight(Color.withAlpha(Color.GREEN.brighter(1), 0.9f), 1 / 32f))
-                .renderAdditional(this::highlightHoveredKey);
+                .renderAdditional(this::additionalRender);
         this.renderer.updateRenderFilter((pos, state) -> {
             if (yLevel == Integer.MAX_VALUE) {
                 return true;
@@ -502,6 +502,19 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         this.multiblockSchemaInfo.getUserGlobalBlockPreferences().put(pos, blockInfo);
         refreshSchema();
         notifyWidgetHandlers();
+    }
+
+    private void additionalRender(PoseStack stack) {
+        highlightSelectedBlock(stack);
+        highlightHoveredKey(stack);
+    }
+
+    private void highlightSelectedBlock(PoseStack stack) {
+        if (selectionInfo.info() == BlockInfo.EMPTY) return;
+
+        BlockHighlight highlight = new BlockHighlight(Color.RED.main, true, 0.1f);
+
+        highlight.renderHighlight(stack, selectionInfo.pos, Direction.UP, renderer.camera().pos());
     }
 
     private void highlightHoveredKey(PoseStack stack) {
