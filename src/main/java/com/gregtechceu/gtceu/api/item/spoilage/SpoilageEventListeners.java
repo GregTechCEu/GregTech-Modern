@@ -8,6 +8,8 @@ import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -52,6 +54,13 @@ public class SpoilageEventListeners {
         if (!SpoilableBehavior.ANY_SPOILABLE_REGISTERED) return;
 
         BlockEntitySpoilTicker.get(level).tick();
+
+        for (Entity entity : level.getAllEntities()) {
+            if (!(entity instanceof ItemEntity)) continue;
+            if (entity.tickCount % BlockEntitySpoilTicker.UPDATE_FREQUENCY != 0) continue;
+            // process spoilage updates for all loaded entities
+            SpoilUtils.updateEntity(entity);
+        }
     }
 
     @SubscribeEvent
