@@ -14,9 +14,10 @@ import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
@@ -208,7 +209,7 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
                         .background(GTGuiTextures.DISPLAY)
                         .size(90, 63)
                         .center()
-                        .child(Text.lang("gtceu.gui.fluid_amount").asWidget()
+                        .child(Text.of(GTCommonComponents.FLUID_AMOUNT).asWidget()
                                 .color(0xffffff)
                                 .margin(8, 0, 8, 0))
                         .child(Text.dynamic(
@@ -222,9 +223,15 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
                                 .coverChildren()
                                 .child(GTMuiWidgets.createAutoOutputFluidButton(autoOutput))
                                 .child(GTMuiWidgets.createToggleButton(this::isLocked, this::setLocked,
-                                        GTGuiTextures.BUTTON_LOCK, "gtceu.gui.fluid_lock.tooltip"))
+                                        GTGuiTextures.BUTTON_LOCK, "gui.gtceu.fluid_locking")
+                                        .tooltipDynamic(r -> {
+                                            r.addLine(Text.lang("gui.gtceu.fluid_locking.info").withStyle(ChatFormatting.GRAY));
+                                        }))
                                 .child(GTMuiWidgets.createToggleButton(this::isVoiding, this::setVoiding,
-                                        GTGuiTextures.BUTTON_VOID, "gtceu.gui.fluid_voiding_partial.tooltip")))
+                                        GTGuiTextures.BUTTON_VOID, "gui.gtceu.fluid_voiding")
+                                        .tooltipDynamic(r -> {
+                                            r.addLine(Text.lang("gui.gtceu.fluid_voiding.info").withStyle(ChatFormatting.GRAY));
+                                        })))
                         .child(Flow.column()
                                 .margin(68, 0, 23, 0)
                                 .coverChildren()
@@ -241,7 +248,12 @@ public class QuantumTankMachine extends TieredMachine implements IControllable,
     protected IWidget createPhantomLockedFluidSlot(PanelSyncManager syncManager) {
         syncManager.syncValue("locked_fluid_slot",
                 new FluidSlotSyncHandler(lockedFluid).controlsAmount(false).phantom(true));
-        return new FluidSlot().syncHandler("locked_fluid_slot", 0).background(GTGuiTextures.FLUID_SLOT);
+        return new FluidSlot()
+                .syncHandler("locked_fluid_slot", 0)
+                .background(GTGuiTextures.FLUID_SLOT)
+                .tooltipDynamic(t -> {
+                    t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid"));
+                });
     }
 
     protected class FluidCache extends MachineTrait implements IFluidHandler {
