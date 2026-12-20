@@ -78,6 +78,6 @@ public class MultiblockLang {
         provider.add("gui.gtceu.autobuild.placed_blocks", "The following blocks were placed:");
         provider.add("gui.gtceu.autobuild.missing_blocks", "The following blocks are missing:");
         provider.add("gui.gtceu.autobuild.unplaced_blocks",
-                "Could not place some blocks. Obstructions are highlighted in-world.");
+                "Could not place some blocks. Obstructions are highlighted in the world.");
     }
 }

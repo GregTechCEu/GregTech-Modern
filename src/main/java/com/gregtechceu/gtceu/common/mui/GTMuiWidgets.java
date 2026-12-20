@@ -414,8 +414,7 @@ public class GTMuiWidgets {
                 .stateOverlay(IO.IN, IO.IN.getUiTexture())
                 .stateOverlay(IO.OUT, IO.OUT.getUiTexture())
                 .value(syncVal)
-                .tooltipDynamic(
-                        r -> r.addLine(Text.dynamic(() -> Component.translatable(syncValue.getValue().getTooltip()))));
+                .tooltipDynamic(r -> r.addLine(Text.dynamic(() -> syncValue.getValue().getName())));
 
         if (allowExtendedIO) {
             cycleButton.stateOverlay(IO.BOTH, IO.BOTH.getUiTexture());

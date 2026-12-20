@@ -375,7 +375,7 @@ public class ConveyorCover extends CoverBehavior implements IIOCover, IMuiCover,
                     .coverChildrenHeight()
                     .widthRel(1.0f)
                     .child(GTMuiWidgets.createIOCycleButton(ioSync, false).left(0))
-                    .child(Text.lang(IO.getTitle()).asWidget().verticalCenter().rightRel(0.f)));
+                    .child(Text.comp(IO.IN.getTitle()).asWidget().verticalCenter().rightRel(0.f)));
             column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings,
                     f -> f.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.filter_slot").withStyle(ChatFormatting.GRAY)))));
         }

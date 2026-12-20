@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.client.util.RenderUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.ftbchunks.FTBChunksOptions;
 import com.gregtechceu.gtceu.integration.map.layer.builtin.OreRenderLayer;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -91,7 +92,7 @@ public class OreVeinIcon implements MapIcon {
     private void openContextMenu(LargeMapScreen screen) {
         MutableComponent title = getName().copy();
         if (veinMetadata.depleted()) {
-            title.append(" (").append(Component.translatable("minimap.gtceu.ore_vein.depleted")).append(")");
+            title.append(GTCommonComponents.parenthesize(Component.translatable("minimap.gtceu.ore_vein.depleted")));
         }
         ContextMenuItem markDepleted = new ContextMenuItem(
                 Component.translatable("map.gtceu.button.mark_as_depleted.name"),

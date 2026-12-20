@@ -124,7 +124,7 @@ public class RecipeRunner {
             return ActionResult.fail(
                     Component.translatable("gui.gtceu.recipe.no_capabilities")
                             .append(Component.literal(": "))
-                            .append(Component.translatable(io.getTooltip())),
+                            .append(io.getName()),
                     null, io);
         }
 

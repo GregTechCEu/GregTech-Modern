@@ -89,7 +89,7 @@ public class ParallelLogic {
         if (minimum == Integer.MAX_VALUE) {
             Component reason = Component.translatable("gui.gtceu.recipe.no_capabilities")
                     .append(Component.literal(": "))
-                    .append(Component.translatable(IO.IN.getTooltip()));
+                    .append(IO.IN.getName());
             RecipeLogic.putFailureReason(holder, recipe, reason);
             return 0;
         }

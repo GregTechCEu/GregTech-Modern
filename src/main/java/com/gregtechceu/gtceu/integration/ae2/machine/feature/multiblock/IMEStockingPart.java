@@ -94,8 +94,7 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
                                         .size(120, 18)
                                         .value(SyncHandlers.intNumber(this::getTicksPerCycle, this::setTicksPerCycle)
                                                 .allowC2S())
-                                        .tooltip(t -> t.addLine(
-                                                Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip")))
+                                        .tooltip(t -> t.addLine(Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip")))
                                         .setNumbers(1, 200))
                                 .margin(5)));
 
@@ -114,9 +113,7 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
                                     })
                                     .overlay(new ItemDrawable(GTItems.TOOL_DATA_STICK.asItem()).asIcon().size(16))
                                     .tooltip(new RichTooltip()
-                                            .addLine(
-                                                    Text.lang("gui.gtceu.machine.me.stocking.stocking_settings"))));
-
+                                            .addLine(Text.lang("gui.gtceu.machine.me.stocking.stocking_settings"))));
                 });
     }
 }

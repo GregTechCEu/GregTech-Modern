@@ -1174,8 +1174,8 @@ public class MachineLang {
         provider.add("gui.gtceu.machine.maintenance.crowbar", "That doesn't belong there");
 
         // Muffler
-        provider.add("gui.gtceu.machine.muffler_obstructed", "Muffler Hatch is Obstructed!");
-        provider.add("gui.gtceu.machine.muffler_obstructed.tooltip",
+        provider.add("gui.gtceu.machine.muffler.obstructed", "Muffler Hatch is Obstructed!");
+        provider.add("gui.gtceu.machine.muffler.obstructed.tooltip",
                 "Muffler Hatch must have a block of airspace in front of it.");
 
         // Rotor

@@ -233,7 +233,7 @@ public class RecipeHelper {
 
         if (!simulated && ConfigHolder.INSTANCE.dev.debug) {
             GTCEu.LOGGER.warn("IO {} Error while handling recipe {} outputs for {}",
-                    Component.translatable(io.getTooltip()).getString(), recipe, holder);
+                    io.getName().getString(), recipe, holder);
         }
         String key = "gui.gtceu.recipe.insufficient_" + (io == IO.IN ? "in" : "out");
         return ActionResult.fail(Component.translatable(key)
