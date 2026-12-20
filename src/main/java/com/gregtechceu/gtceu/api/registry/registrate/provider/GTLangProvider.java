@@ -31,12 +31,11 @@ public class GTLangProvider extends RegistrateLangProvider implements Registrate
     @Getter
     protected HolderLookup.Provider registries = null;
 
-    public GTLangProvider(AbstractRegistrate<?> owner, GatherDataEvent event,
-                          Map<ProviderType<?>, RegistrateProvider> existing) {
-        super(owner, event.getGenerator().getPackOutput());
-        this.owner = owner;
-        this.registryLookup = event.getLookupProvider();
-        this.output = event.getGenerator().getPackOutput();
+    public GTLangProvider(ProviderType.Context<GTLangProvider> context) {
+        super(context.parent(), context.output());
+        this.owner = context.parent();
+        this.registryLookup = context.provider();
+        this.output = context.output();
     }
 
     @Override
@@ -46,8 +45,8 @@ public class GTLangProvider extends RegistrateLangProvider implements Registrate
 
     @Override
     public @NotNull CompletableFuture<?> run(@NotNull CachedOutput cache) {
-        return registryLookup.thenAccept(v -> {
-            registries = v;
+        return this.registryLookup.thenAccept(v -> {
+            this.registries = v;
             addTranslations();
         }).thenCompose(v -> {
             var translations = ((LanguageProviderAccessor) this).gtceu$getData();

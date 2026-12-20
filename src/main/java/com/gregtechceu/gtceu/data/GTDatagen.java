@@ -25,16 +25,10 @@ import com.tterrag.registrate.providers.ProviderType;
 @EventBusSubscriber(modid = GTCEu.MOD_ID)
 public class GTDatagen {
 
-    // we only register this so the class gets loaded. the key gets overwritten in #initPre.
-    private static final ProviderType<GTBlockstateProvider> BLOCKSTATE_PROVIDER = ProviderType.registerProvider(
-            "ex_blockstate", GTBlockstateProvider::new);
-
-    private static final ProviderType<GTLangProvider> LANG_PROVIDER = ProviderType.register("ex_lang", GTLangProvider::new);
-
     public static void initPre() {
         // replace some default providers with ours
-        RegistrateDataProviderAccessor.gtceu$getTypes().forcePut("blockstate", BLOCKSTATE_PROVIDER);
-        RegistrateDataProviderAccessor.gtceu$getTypes().forcePut("lang", LANG_PROVIDER);
+        RegistrateDataProviderAccessor.gtceu$getTypes().forcePut("blockstate", GTProviderTypes.EX_BLOCKSTATE_PROVIDER);
+        RegistrateDataProviderAccessor.gtceu$getTypes().forcePut("lang", GTProviderTypes.EX_LANG_PROVIDER);
 
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.BLOCKSTATE,
                 p -> BlockstateModelLoader.init((GTBlockstateProvider) p));

@@ -35,5 +35,11 @@ public interface GTProviderTypes {
     // registering the provider makes it generate automatically
     ProviderType<SoundEntryProvider> SOUND_ENTRY = registerProvider("sound_entry", c -> new SoundEntryProvider(c.parent(), c.output(), c.fileHelper()));
 
+    // we only register these so the class gets loaded. the key gets overwritten in #initPre.
+    @ApiStatus.Internal
+    ProviderType<GTBlockstateProvider> EX_BLOCKSTATE_PROVIDER = registerProvider("ex_blockstate", GTBlockstateProvider::new);
+    @ApiStatus.Internal
+    ProviderType<GTLangProvider> EX_LANG_PROVIDER = registerProvider("ex_lang", GTLangProvider::new);
+
     // spotless:on
 }
