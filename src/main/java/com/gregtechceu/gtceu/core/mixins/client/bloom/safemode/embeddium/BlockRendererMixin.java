@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.core.mixins.client.bloom.safemode.embeddium;
 import com.gregtechceu.gtceu.client.bloom.BloomRenderer;
 import com.gregtechceu.gtceu.client.bloom.BloomShaderManager;
 import com.gregtechceu.gtceu.client.util.TextureMetadataHelper;
+import com.gregtechceu.gtceu.utils.GradientUtil;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.SectionPos;
@@ -68,8 +69,9 @@ public class BlockRendererMixin {
         int normal = quad.getForgeNormal(srcIndex);
         if (normal == 0) normal = quad.getComputedFaceNormal();
 
+        // The red/blue swap is symmetric: Embeddium writes ABGR, but VertexConsumer expects ARGB.
         bloomBuffer.addVertex(out.x, out.y, out.z)
-                .setColor(out.color)
+                .setColor(GradientUtil.argbToAbgr(out.color))
                 .setUv(out.u, out.v)
                 .setLight(out.light)
                 .setNormal(NormI8.unpackX(normal), NormI8.unpackY(normal), NormI8.unpackZ(normal));
