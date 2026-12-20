@@ -356,8 +356,6 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                         .childSeparator(Icon.EMPTY.asIcon().width(2))
                                         .background(GuiTextures.MENU_BACKGROUND)
                                         .paddingLeft(2)
-                                        .coverChildrenWidth()
-                                        .childSeparator(Icon.EMPTY_2PX)
                                         .children(candidates, blockInfo -> {
                                             Component stackName = blockInfo
                                                     .getItemStackForm().getHoverName();
