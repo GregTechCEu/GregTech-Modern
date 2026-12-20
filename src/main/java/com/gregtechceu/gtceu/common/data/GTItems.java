@@ -2435,8 +2435,7 @@ public class GTItems {
 
     public static ItemEntry<ComponentItem> INSULATION_WRAPPER = REGISTRATE.item("insulation_wrapper", ComponentItem::create)
             .lang("Insulation Wrapper")
-            .transform(nameAndTooltipWithArgs("Insulation Wrapper",
-                    "[%s] + [%s] on fluid pipe network to nullify damage from thermogenics/cryogenics",
+            .transform(tooltipWithArgs("[%s] + [%s] on fluid pipe network to nullify damage from thermogenics/cryogenics",
                     Component.keybind("key.sneak"), Component.keybind("key.use")))
             .onRegister(attach(new InsulationWrapperBehaviour()))
             .register();
@@ -2488,12 +2487,10 @@ public class GTItems {
      * Tooltips are colored gray by default
      */
     public static <I extends ComponentItem,
-            S extends ItemBuilder<I, GTRegistrate>> NonNullFunction<S, S> nameAndTooltipWithArgs(String name, String tooltip,
-                                                                                                 Object... args) {
+            S extends ItemBuilder<I, GTRegistrate>> NonNullFunction<S, S> tooltipWithArgs(String tooltip, Object... args) {
         return builder -> {
-            builder.setData(ProviderType.LANG, (ctx, prov) -> {
-                prov.add(ctx.getEntry().getDescriptionId(), name);
-                prov.add(ctx.getEntry().getDescriptionId() + ".tooltip", tooltip);
+            builder.addMiscData(ProviderType.LANG, (prov) -> {
+                prov.add(builder.getEntry().getDescriptionId() + ".tooltip", tooltip);
             });
             builder.onRegister(item -> {
                 String baseKey = item.getDescriptionId() + ".tooltip";
