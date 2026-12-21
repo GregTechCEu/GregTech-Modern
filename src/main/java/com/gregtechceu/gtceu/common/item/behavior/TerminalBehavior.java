@@ -1,13 +1,11 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
-import brachy.modularui.screen.ModularScreen;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
 import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
@@ -17,9 +15,9 @@ import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalUIFactory;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -33,7 +31,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,21 +39,14 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-import brachy.modularui.factory.ClientGUI;
-import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.factory.inventory.InventoryTypes;
-import brachy.modularui.screen.ModularPanel;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.*;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
@@ -179,7 +169,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         }
 
         if (level.isClientSide) {
-            player.displayClientMessage(Component.literal("Loaded controller information"), false);
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), false);
         } else {
             itemStack.removeTagKey(CONTROLLER_INFO_TAG);
             itemStack.removeTagKey(SCHEMA_INFO_TAG);
@@ -196,43 +186,22 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Item item, Level level, Player player, InteractionHand usedHand) {
-        if (!shouldOpenUI(player.getItemInHand(usedHand))) {
-            if (level.isClientSide)
-                player.displayClientMessage(Component.literal("No controller information loaded"), false);
-            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+        ItemStack stack = player.getItemInHand(usedHand);
+
+        if (!level.isClientSide) return InteractionResultHolder.consume(stack);
+
+        if (!shouldOpenUI(stack)) {
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), false);
+            return InteractionResultHolder.pass(stack);
         }
 
-        if (level.isClientSide) {
-            PlayerInventoryGuiData<?> guiData = PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null,
-                    usedHand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().selected);
-            Optional<ModularPanel<?>> clientPanel = clientPanel(player.getItemInHand(usedHand), usedHand);
-            if (clientPanel.isEmpty()) {
-                return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), true);
-            }
-            ClientGUI.open(createScreen(clientPanel.get()));
-        }
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), level.isClientSide);
+        TerminalUIFactory.INSTANCE.openFromHandClient(usedHand);
+
+        return InteractionResultHolder.success(player.getItemInHand(usedHand));
     }
 
-    private Optional<ModularPanel<?>> clientPanel(ItemStack item, InteractionHand hand) {
-        var controllerInfo = loadControllerInfo(item);
-        if (controllerInfo == null) return Optional.empty();
 
-        MultiblockSchemaInfo schemaInfo = loadSchemaInfo(item, controllerInfo);
-
-        TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo.definition(), schemaInfo, 200, 200)
-                .setControllerPos(controllerInfo.pos())
-                .setFrontFacing(controllerInfo.facing()).setUpFacing(controllerInfo.upFace())
-                .setFlipped(schemaInfo.isFlipped());
-        previewWidget.refreshSchema();
-
-        return Optional.of(ModularPanel.defaultPanel("terminal")
-                .coverChildren()
-                .child(previewWidget)
-                .onCloseAction(w -> writeMultiblockInfo(controllerInfo.definition(), hand, previewWidget)));
-    }
-
-    private void writeMultiblockInfo(MultiblockMachineDefinition definition, InteractionHand hand,
+    public static void writeMultiblockInfo(MultiblockMachineDefinition definition, InteractionHand hand,
                                      TerminalPreviewWidget previewWidget) {
         MultiblockSchemaInfo schemaInfo = previewWidget.getMultiblockSchemaInfo();
 
@@ -268,7 +237,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         return schemaInfo;
     }
 
-    public MultiblockSchemaInfo loadSchemaInfo(ItemStack stack, ControllerInfo controllerInfo) {
+    public static MultiblockSchemaInfo loadSchemaInfo(ItemStack stack, ControllerInfo controllerInfo) {
         CompoundTag tag = stack.getOrCreateTag();
         if (tag.contains(SCHEMA_INFO_TAG)) {
             try {
@@ -283,19 +252,13 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         }
     }
 
-    public @Nullable ControllerInfo loadControllerInfo(ItemStack stack) {
+    public static @Nullable ControllerInfo loadControllerInfo(ItemStack stack) {
         CompoundTag tag = stack.getOrCreateTag();
         if (!tag.contains(CONTROLLER_INFO_TAG)) return null;
         return ControllerInfo.CODEC
                 .parse(NbtOps.INSTANCE, tag.getCompound(CONTROLLER_INFO_TAG))
                 .getOrThrow(false, GTCEu.LOGGER::error);
     }
-
-    @OnlyIn(Dist.CLIENT)
-    private ModularScreen createScreen(ModularPanel<?> mainPanel) {
-        return new GTGuiScreen(mainPanel);
-    }
-
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
