@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.mui.multi_preview;
 
 import brachy.modularui.api.GuiAxis;
 import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.api.widget.Interactable;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
@@ -31,7 +32,6 @@ import net.minecraft.world.phys.HitResult;
 
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
-import brachy.modularui.api.widget.IGuiAction;
 import brachy.modularui.drawable.*;
 import brachy.modularui.drawable.schema.BlockHighlight;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
@@ -158,7 +158,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         this.schema = new SchemaWidget(renderer) {
             @Override
-            public boolean onMouseReleased(int button) {
+            public Interactable.@NotNull Result onMouseTapped(int button) {
                 if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                     BlockHitResult rayTrace = renderer.lastRayTrace();
                     if (rayTrace != null && rayTrace.getType() == HitResult.Type.BLOCK) {
@@ -166,10 +166,13 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 .getBlockState(rayTrace.getBlockPos());
                         selectionInfo = SelectionInfo.of(rayTrace, state);
                         selectedBlockHandler.notifyUpdate();
-                        return true;
+                    } else {
+                        selectionInfo = SelectionInfo.empty();
+                        selectedBlockHandler.notifyUpdate();
                     }
+                    return Result.ACCEPT;
                 }
-                return false;
+                return Result.IGNORE;
             }
         };
         this.schema.tooltipDynamic(text -> {
@@ -189,7 +192,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 root.resetLogic();
                 BasePredicate predicate = root.getPredicateAtPos(context).match();
                 if (predicate != null) {
-                    predicate.getRecipeViewerTooltips(root).forEach(t -> text.addLine(t));
+                    predicate.getRecipeViewerTooltips(root).forEach(text::addLine);
                 }
             }
         }).tooltipAutoUpdate(true).size(width, height);

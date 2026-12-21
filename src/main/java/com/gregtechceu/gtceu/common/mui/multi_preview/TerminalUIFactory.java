@@ -62,7 +62,7 @@ public class TerminalUIFactory implements UIFactory<PlayerInventoryGuiData<?>> {
                 .child(previewWidget)
                 .onCloseAction(w -> {
                     if (!syncManager.isClient()) return;
-                    TerminalBehavior.writeMultiblockInfo(controllerInfo.definition(), hand, previewWidget);
+                    TerminalBehavior.writeMultiblockInfo(hand, previewWidget);
                 });
     }
 

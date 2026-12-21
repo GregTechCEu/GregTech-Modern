@@ -7,13 +7,8 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
-import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
-import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalUIFactory;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
@@ -27,7 +22,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -37,18 +31,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.ints.*;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 public class TerminalBehavior implements IInteractionItem, IAddInformation {
 
@@ -64,6 +52,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
 
+
         if (player == null || !player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
@@ -75,6 +64,8 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         var info = loadControllerInfo(stack);
         if (info == null) return InteractionResult.PASS;
 
+        MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
+
         if (controller.getDefinition() != info.definition()) {
             // TODO: Log errors in chat
             return InteractionResult.PASS;
@@ -85,72 +76,10 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
             return InteractionResult.PASS;
         }
 
-        Direction frontFacing = controller.getFrontFacing();
-        Direction upFacing = controller.getUpwardsFacing();
-
-        if (!level.isClientSide) {
-            MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
-            boolean flipped = schemaInfo.isFlipped();
-
-            ServerPlayer serverPlayer = (ServerPlayer) player;
-            // Partially copy pasted from MultiblockControllerMachine#onUse.
-            // TODO: Probably extract into helper function
-            Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-            AbstractStructureHelper structureHelper = null;
-            IBlockPattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
-            if (pattern instanceof BlockPattern blockPattern) {
-                Int2IntMap slices = new Int2IntArrayMap();
-                for (int i = 0; i < blockPattern.getSlices().length; i++) {
-                    slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
-                }
-                slices.putAll(schemaInfo.getUserSliceRepeats());
-
-                structureHelper = AbstractStructureHelper.blockPattern(slices);
-            } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                IntList dims = new IntArrayList();
-                if (expandablePattern.getBoundsConstraints() != null) {
-                    IntList userDims = schemaInfo.getUserDimensions();
-                    List<IntIntPair> constraints = expandablePattern.getBoundsConstraints().apply();
-                    for (int i = 0; i < constraints.size(); i++) {
-                        IntIntPair bounds = constraints.get(i);
-                        int dim = i < userDims.size() ? userDims.getInt(i) : bounds.leftInt();
-                        dims.add(Mth.clamp(dim, bounds.leftInt(), bounds.rightInt()));
-                    }
-                }
-                structureHelper = AbstractStructureHelper.expandable(dims);
-            }
-
-            if (structureHelper != null) {
-                structureHelper.populate(schemaInfo, resultStructure, pattern,
-                        schemaInfo.getUserGlobalBlockPreferences(), frontFacing,
-                        upFacing,
-                        flipped);
-            }
-
-            // Extract controller block offset
-            Block controllerBlock = controller.getDefinition().getBlock();
-            BlockPos schemaControllerPos = BlockPos.ZERO;
-            for (var entry : resultStructure.entrySet()) {
-                if (entry.getValue().getBlockState().is(controllerBlock)) {
-                    schemaControllerPos = entry.getKey();
-                    break;
-                }
-            }
-
-            BlockPos controllerOffset = controller.getBlockPos().subtract(schemaControllerPos);
-            if (player.isCreative()) {
-                for (var entry : resultStructure.entrySet()) {
-                    level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
-                }
-            } else if (structureHelper != null) {
-                AutobuildHelper.autobuild(serverPlayer, context.getItemInHand(), controller.getDefinition(), controller,
-                        resultStructure, structureHelper, flipped);
-            }
-
-            // needed to force the multiblock to do a clean check, kinda sus
-            controller.getDefaultPatternState().getCache().clear();
-            controller.checkAndFormStructure();
+        if (player instanceof ServerPlayer serverPlayer) {
+            AutobuildHelper.tryBuildStructure(serverPlayer, context, schemaInfo, controller);
         }
+
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -201,14 +130,11 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
     }
 
 
-    public static void writeMultiblockInfo(MultiblockMachineDefinition definition, InteractionHand hand,
-                                     TerminalPreviewWidget previewWidget) {
+    public static void writeMultiblockInfo(InteractionHand hand,
+                                           TerminalPreviewWidget previewWidget) {
         MultiblockSchemaInfo schemaInfo = previewWidget.getMultiblockSchemaInfo();
 
-        GTNetwork.sendToServer(new CPacketTerminalSettings(hand, definition, schemaInfo.getUserSliceRepeats(),
-                schemaInfo.getUserDimensions(), schemaInfo.getUserGlobalBlockPreferences(),
-                schemaInfo.getBlockPreferences(), previewWidget.isFlipped(), previewWidget.isClearMulti(),
-                previewWidget.isClearPreferences(), schemaInfo.isIgnorePreviewCount()));
+        GTNetwork.sendToServer(new CPacketTerminalSettings(hand, schemaInfo, previewWidget.isClearMulti(), previewWidget.isClearPreferences()));
     }
 
     public static void applyUserPreferences(ItemStack item, MultiblockSchemaInfo schemaInfo,

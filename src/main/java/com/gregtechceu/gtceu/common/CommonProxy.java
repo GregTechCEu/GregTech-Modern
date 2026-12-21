@@ -39,6 +39,7 @@ import com.gregtechceu.gtceu.common.data.worldgen.*;
 import com.gregtechceu.gtceu.common.item.tool.rotation.CustomBlockRotations;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
+import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalUIFactory;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.GregTechDatagen;
@@ -90,6 +91,7 @@ public class CommonProxy {
         GuiManager.registerFactory(CoverUIFactory.INSTANCE);
         GuiManager.registerFactory(ModularItemUIFactory.INSTANCE);
         GuiManager.registerFactory(ModularArmorUIFactory.INSTANCE);
+        GuiManager.registerFactory(TerminalUIFactory.INSTANCE);
 
         // GTGuiTheme.registerThemes();
 

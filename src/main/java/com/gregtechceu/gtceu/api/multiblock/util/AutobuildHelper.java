@@ -4,10 +4,15 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
+import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
 
+import it.unimi.dsi.fastutil.ints.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,10 +21,12 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -42,11 +49,81 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 public class AutobuildHelper {
+
+    public static void tryBuildStructure(ServerPlayer player, UseOnContext context, MultiblockSchemaInfo schemaInfo,
+                                         MultiblockControllerMachine controller) {
+        Level level = context.getLevel();
+
+        boolean flipped = schemaInfo.isFlipped();
+        Direction frontFacing = controller.getFrontFacing();
+        Direction upFacing = controller.getUpwardsFacing();
+
+        // Partially copy pasted from MultiblockControllerMachine#onUse.
+        // TODO: Probably extract into helper function
+        Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
+        AbstractStructureHelper structureHelper = null;
+        IBlockPattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
+        if (pattern instanceof BlockPattern blockPattern) {
+            Int2IntMap slices = new Int2IntArrayMap();
+            for (int i = 0; i < blockPattern.getSlices().length; i++) {
+                slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
+            }
+            slices.putAll(schemaInfo.getUserSliceRepeats());
+
+            structureHelper = AbstractStructureHelper.blockPattern(slices);
+        } else if (pattern instanceof ExpandablePattern expandablePattern) {
+            IntList dims = new IntArrayList();
+            if (expandablePattern.getBoundsConstraints() != null) {
+                IntList userDims = schemaInfo.getUserDimensions();
+                List<IntIntPair> constraints = expandablePattern.getBoundsConstraints().apply();
+                for (int i = 0; i < constraints.size(); i++) {
+                    IntIntPair bounds = constraints.get(i);
+                    int dim = i < userDims.size() ? userDims.getInt(i) : bounds.leftInt();
+                    dims.add(Mth.clamp(dim, bounds.leftInt(), bounds.rightInt()));
+                }
+            }
+            structureHelper = AbstractStructureHelper.expandable(dims);
+        }
+
+        if (structureHelper != null) {
+            structureHelper.populate(schemaInfo, resultStructure, pattern,
+                    schemaInfo.getUserGlobalBlockPreferences(), frontFacing,
+                    upFacing,
+                    flipped);
+        }
+
+        // Extract controller block offset
+        Block controllerBlock = controller.getDefinition().getBlock();
+        BlockPos schemaControllerPos = BlockPos.ZERO;
+        for (var entry : resultStructure.entrySet()) {
+            if (entry.getValue().getBlockState().is(controllerBlock)) {
+                schemaControllerPos = entry.getKey();
+                break;
+            }
+        }
+
+        BlockPos controllerOffset = controller.getBlockPos().subtract(schemaControllerPos);
+        if (player.isCreative()) {
+            for (var entry : resultStructure.entrySet()) {
+                level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
+            }
+        } else if (structureHelper != null) {
+            AutobuildHelper.autobuild(player, context.getItemInHand(), controller.getDefinition(), controller,
+                    resultStructure, structureHelper, flipped);
+        }
+
+        // needed to force the multiblock to do a clean check, kinda sus
+        controller.getDefaultPatternState().getCache().clear();
+        controller.checkAndFormStructure();
+
+    }
 
     /*
      * iterate over every position in the structure
@@ -228,6 +305,8 @@ public class AutobuildHelper {
             player.displayClientMessage(toPrint, false);
         }
     }
+
+    public record AutobuildResult(boolean success) {}
 
     public static class AEWrapper {
 
