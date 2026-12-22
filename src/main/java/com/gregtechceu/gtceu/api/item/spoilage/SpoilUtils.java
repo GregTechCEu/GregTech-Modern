@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
+import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
@@ -17,14 +18,69 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
+
 public class SpoilUtils {
+
+    /**
+     * How often blocks should be checked for spoilage updates.
+     */
+    public static int BLOCK_UPDATE_FREQUENCY = 20;
+    /**
+     * How often entities should be checked for spoilage updates.
+     */
+    public static int ENTITY_UPDATE_FREQUENCY = 20;
+    /**
+     * How often the player should be checked for spoilage updates.
+     */
+    public static int PLAYER_UPDATE_FREQUENCY = 5;
+
+    /**
+     * The maximum number of blocks to be ticked per update, the MC tick scheduler will automatically spread ticks out if over this
+     * limit.
+     */
+    public static int MAX_BLOCK_TICKS_PER_UPDATE = 64;
+    public static final long INITIAL_TICK_DELAY = 5;
+
+    private static final Set<Class<? extends Block>> BLACKLISTED_BLOCKS = ReferenceOpenHashSet.of(MetaMachineBlock.class);
+    private static final Set<Class<? extends Entity>> WHITELISTED_ENTITIES = ReferenceOpenHashSet.of(ItemEntity.class);
+
+    /**
+     * Blacklists a block class (and it's subclasses) from being ticked for spoilage updates.
+     *
+     * @param clazz The block class to blacklist.
+     */
+    public static void blacklistBlockClass(Class<? extends Block> clazz) {
+        BLACKLISTED_BLOCKS.add(clazz);
+    }
+
+    public static boolean shouldTickBlock(Block block) {
+        if (BLACKLISTED_BLOCKS.stream().anyMatch(v -> v.isAssignableFrom(block.getClass()))) return false;
+
+        return GTCapabilityHelper.isBlockRegistered(Capabilities.ItemHandler.BLOCK, block);
+    }
+
+    /**
+     * Whitelists an entity class (and it's subclasses) to be ticked for spoilage updates.
+     *
+     * @param clazz The entity class to whitelist.
+     */
+    public static void whitelistEntityClass(Class<? extends Entity> clazz) {
+        WHITELISTED_ENTITIES.add(clazz);
+    }
+
+    public static boolean shouldTickEntity(Class<? extends Entity> clazz) {
+        return WHITELISTED_ENTITIES.stream().anyMatch(v -> v.isAssignableFrom(clazz));
+    }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean spoilageEnabled() {
