@@ -107,17 +107,7 @@ public class EnergyContainerList implements IEnergyContainer {
     }
 
     private static boolean hasPrimeFactorGreaterThanTwo(long l) {
-        int i = 2;
-        final long max = l / 2;
-        while (i <= max) {
-            if (l % i == 0) {
-                if (i > 2) return true;
-                l /= i;
-            } else {
-                i++;
-            }
-        }
-        return false;
+        return l > 1 && Long.bitCount(l) > 1;
     }
 
     /**
@@ -126,7 +116,7 @@ public class EnergyContainerList implements IEnergyContainer {
     private static boolean isPowerOfFour(long l) {
         if (l == 0) return false;
         if ((l & (l - 1)) != 0) return false;
-        return (l & 0x55555555) != 0;
+        return (l & 0x55555555_55555555L) != 0;
     }
 
     @Override
