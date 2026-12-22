@@ -188,6 +188,7 @@ public class SurfaceIndicatorGenerator extends IndicatorGenerator {
     @AllArgsConstructor
     public enum IndicatorPlacement implements StringRepresentable {
 
+        // spotless:off
         SURFACE((level, access, pos) -> {
             return pos.atY(Math.max(
                     level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, pos.getX(), pos.getZ()),
@@ -200,7 +201,7 @@ public class SurfaceIndicatorGenerator extends IndicatorGenerator {
                     pos -> {
                         return access.getBlockState(pos).isAir() &&
                                 access.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
-                        },
+                    },
                     pos -> pos.move(Direction.UP, 1),
                     level.getMaxBuildHeight() - initialPos.getY()).orElse(initialPos);
             }, block -> getBlockState(block, Direction.DOWN)
@@ -217,9 +218,10 @@ public class SurfaceIndicatorGenerator extends IndicatorGenerator {
                     .orElse(initialPos);
             }, block -> getBlockState(block, Direction.UP)
         );
+        // spotless:on
 
         @SuppressWarnings("deprecation")
-        public static final StringRepresentable.EnumCodec<IndicatorPlacement> CODEC = StringRepresentable.fromEnum(IndicatorPlacement::values);
+        public static final EnumCodec<IndicatorPlacement> CODEC = StringRepresentable.fromEnum(IndicatorPlacement::values);
 
         public final TriFunction<WorldGenLevel, BulkSectionAccess, BlockPos, BlockPos> resolver;
         public final Function<Either<BlockState, Material>, BlockState> stateTransformer;

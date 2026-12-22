@@ -170,7 +170,7 @@ public class GeodeVeinGenerator extends VeinGenerator {
         List<BlockPos> positions = new ArrayList<>();
 
         SectionPos.betweenClosedStream(origin.getX() - minGenOffset, origin.getY() - minGenOffset, origin.getZ() - minGenOffset,
-                        origin.getX() + maxGenOffset, origin.getY() + maxGenOffset, origin.getZ() + maxGenOffset)
+                origin.getX() + maxGenOffset, origin.getY() + maxGenOffset, origin.getZ() + maxGenOffset)
                 .forEach(pos -> {
                     final long randomSeed = random.nextLong(); // Fully deterministic regardless of chunk order
                     generatedSections.put(pos.asLong(), (worldGenLevel, access, section, sectionPos, layerTarget) -> {
