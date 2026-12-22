@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -417,8 +418,7 @@ public class GTMuiWidgets {
                 .stateOverlay(IO.IN, IO.IN.getUiTexture())
                 .stateOverlay(IO.OUT, IO.OUT.getUiTexture())
                 .value(syncVal)
-                .tooltipDynamic(
-                        r -> r.addLine(Text.dynamic(() -> Component.translatable(syncValue.getValue().getTooltip()))));
+                .tooltipDynamic(r -> r.addLine(Text.dynamic(() -> syncValue.getValue().getName())));
 
         if (allowExtendedIO) {
             cycleButton.stateOverlay(IO.BOTH, IO.BOTH.getUiTexture());
@@ -811,7 +811,7 @@ public class GTMuiWidgets {
                     if (nameComp.getStyle().getColor() == null) nameComp.withStyle(ChatFormatting.YELLOW);
                     r.addLine(Component.empty()
                             .append(nameComp)
-                            .append(": ")
+                            .append(GTCommonComponents.COLON_SPACE)
                             .append(enumVal.getDescription()));
                 }
             });

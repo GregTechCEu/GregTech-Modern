@@ -507,22 +507,22 @@ public class GTBlocks {
                 .register();
     }
 
-    public static BlockEntry<Block> createCasingBlock(String name, ResourceLocation texture, String lang) {
+    static BlockEntry<Block> createCasingBlock(String name, ResourceLocation texture, String lang) {
         return createCasingBlock(name, Block::new, texture, lang, () -> Blocks.IRON_BLOCK,
                 () -> RenderType::solid);
     }
 
-    public static BlockEntry<Block> createCasingBlock(String name, ResourceLocation texture) {
+    static BlockEntry<Block> createCasingBlock(String name, ResourceLocation texture) {
         return createCasingBlock(name, Block::new, texture, () -> Blocks.IRON_BLOCK,
                 () -> RenderType::solid);
     }
 
-    public static BlockEntry<Block> createCasingBlock(String name,
-                                                      NonNullFunction<BlockBehaviour.Properties, Block> blockSupplier,
-                                                      ResourceLocation texture,
-                                                      String lang,
-                                                      NonNullSupplier<? extends Block> properties,
-                                                      Supplier<Supplier<RenderType>> type) {
+    static BlockEntry<Block> createCasingBlock(String name,
+                                               NonNullFunction<BlockBehaviour.Properties, Block> blockSupplier,
+                                               ResourceLocation texture,
+                                               String lang,
+                                               NonNullSupplier<? extends Block> properties,
+                                               Supplier<Supplier<RenderType>> type) {
         return REGISTRATE.block(name, blockSupplier)
                 .initialProperties(properties)
                 .lang(lang)
@@ -535,11 +535,11 @@ public class GTBlocks {
                 .register();
     }
 
-    public static BlockEntry<Block> createCasingBlock(String name,
-                                                      NonNullFunction<BlockBehaviour.Properties, Block> blockSupplier,
-                                                      ResourceLocation texture,
-                                                      NonNullSupplier<? extends Block> properties,
-                                                      Supplier<Supplier<RenderType>> type) {
+    static BlockEntry<Block> createCasingBlock(String name,
+                                               NonNullFunction<BlockBehaviour.Properties, Block> blockSupplier,
+                                               ResourceLocation texture,
+                                               NonNullSupplier<? extends Block> properties,
+                                               Supplier<Supplier<RenderType>> type) {
         return REGISTRATE.block(name, blockSupplier)
                 .initialProperties(properties)
                 .properties(p -> p.isValidSpawn((state, level, pos, ent) -> false))
