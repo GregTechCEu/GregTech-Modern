@@ -61,7 +61,7 @@ private ActionResult handleContents() {
     if (!capabilityProxies.containsKey(io)) {
         return ActionResult.fail(
                 Component.translatable("gtceu.recipe_logic.no_capabilities")
-                        .append(Component.literal(": "))
+                        .append(GTCommonComponents.COLON_SPACE)
                         .append(Component.translatable(io.getTooltip())),
                 null, io);
     }

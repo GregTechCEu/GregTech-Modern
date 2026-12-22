@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerGroupColor;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.network.chat.Component;
 
@@ -123,8 +124,8 @@ public class RecipeRunner {
         if (!capabilityProxies.containsKey(io)) {
             return ActionResult.fail(
                     Component.translatable("gui.gtceu.recipe.no_capabilities")
-                            .append(Component.literal(": "))
-                            .append(Component.translatable(io.getTooltip())),
+                            .append(GTCommonComponents.COLON_SPACE)
+                            .append(io.getName()),
                     null, io);
         }
 

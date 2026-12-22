@@ -70,7 +70,7 @@ public class ThermalFluidStats implements IItemComponent, IComponentCapability, 
                                 TooltipFlag isAdvanced) {
         FluidUtil.getFluidContained(stack).ifPresentOrElse(tank -> {
             tooltipComponents.add(GTCommonComponents.Tooltips.fluidStored(tank));
-            TooltipsHandler.appendFluidTooltips(tank, tooltipComponents::add, isAdvanced, context);
+            TooltipsHandler.appendFluidTooltips(tank, tooltipComponents::add, isAdvanced, null);
         }, () -> tooltipComponents.add(GTCommonComponents.Tooltips.fluidStorageCapacity(capacity)));
 
         if (GTUtil.isShiftDown()) {

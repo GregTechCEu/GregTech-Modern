@@ -9,8 +9,8 @@ public class MultiblockLang {
                 "Dimensions:",
                 "  §c§lWidth§r: %s, §a§lHeight§r: %s, §9§lDepth§r: %s");
 
-        provider.add("multiblock.gtceu.part_sharing.disabled", "Multiblock Sharing §4Disabled");
-        provider.add("multiblock.gtceu.part_sharing.enabled", "Multiblock Sharing §aEnabled");
+        provider.add("gui.gtceu.multiblock.part_sharing.disabled", "Multiblock Sharing §4Disabled");
+        provider.add("gui.gtceu.multiblock.part_sharing.enabled", "Multiblock Sharing §aEnabled");
 
         // Pattern/Predicate Info
 
@@ -78,6 +78,6 @@ public class MultiblockLang {
         provider.add("gui.gtceu.autobuild.placed_blocks", "The following blocks were placed:");
         provider.add("gui.gtceu.autobuild.missing_blocks", "The following blocks are missing:");
         provider.add("gui.gtceu.autobuild.unplaced_blocks",
-                "Could not place some blocks. Obstructions are highlighted in-world.");
+                "Could not place some blocks. Obstructions are highlighted in the world.");
     }
 }

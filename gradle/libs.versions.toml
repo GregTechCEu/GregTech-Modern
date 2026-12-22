@@ -19,7 +19,7 @@ testframework           = { module = "net.neoforged:testframework", version.ref 
 jetbrains-annotations   = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 renderNurse             = { module = "net.neoforged:render-nurse", version.ref = "renderNurse" }
 evalEx                  = { module = "com.ezylang:EvalEx", version.ref = "evalEx" }
-mcdev-annotations = { module = "com.demonwav.mcdev:annotations", version.ref = "mcdev-annotations" }
+mcdev-annotations       = { module = "com.demonwav.mcdev:annotations", version.ref = "mcdev-annotations" }
 
 [plugins]
 modDevGradle            = { id = "net.neoforged.moddev", version.ref = "modDevGradle" }

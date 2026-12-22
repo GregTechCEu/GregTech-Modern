@@ -141,7 +141,7 @@ public class OrganicChemistryMaterials {
 
         Sugar = REGISTRATE.material("sugar", builder -> builder
                 .langOverride(TagPrefix.gem, "Sugar Cube")
-                .langOverride(TagPrefix.gemFlawed, "Small Sugar Cubes")
+                .langOverride(TagPrefix.gemFlawed, "Small Sugar Cube")
                 .langOverride(TagPrefix.gemChipped, "Tiny Sugar Cube")
                 .langOverride(TagPrefix.dustSmall, "Small Pile of Sugar")
                 .langOverride(TagPrefix.dustTiny, "Tiny Pile of Sugar")

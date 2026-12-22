@@ -40,6 +40,8 @@ public class ItemLang {
 
         // Hot Ingot tooltip
         provider.add("item.gtceu.hot_ingot.tooltip", "Hot! Handle with care!");
+
+        provider.add("item.gtceu.sus_record.desc", "sussy!");
     }
 
     public static void generateBehaviorKeys(GTLangProvider provider) {
