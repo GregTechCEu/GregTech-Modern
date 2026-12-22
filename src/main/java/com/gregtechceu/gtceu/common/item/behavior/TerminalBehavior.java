@@ -13,6 +13,7 @@ import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalUIFactory;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
+import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -22,6 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -31,6 +33,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SoundType;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -75,11 +78,35 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
             return InteractionResult.PASS;
         }
 
-        if (player instanceof ServerPlayer serverPlayer) {
-            AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.SUCCESS;
         }
 
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        var result = AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
+
+        if (!result.consumedFromAE2().isEmpty()) {
+            AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA),
+                    result.consumedFromAE2(), player);
+        }
+
+        if (!result.missingItems().isEmpty()) {
+            AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.missing_blocks").withStyle(ChatFormatting.RED),
+                    result.missingItems(), player);
+        }
+
+        if (!result.obstructedPositions().isEmpty()) {
+            serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.autobuild.unplaced_blocks").withStyle(ChatFormatting.RED),
+                    false);
+            GTNetwork.sendToPlayer(serverPlayer, new SPacketAutobuildHighlight(result.obstructedPositions().toLongArray()));
+        }
+
+        if (result.success()) {
+            SoundType soundType = controller.getBlockState().getSoundType();
+            level.playSound(null, player.blockPosition(), soundType.getPlaceSound(), SoundSource.BLOCKS,
+                    (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+        }
+
+        return InteractionResult.CONSUME;
     }
 
     @Override
