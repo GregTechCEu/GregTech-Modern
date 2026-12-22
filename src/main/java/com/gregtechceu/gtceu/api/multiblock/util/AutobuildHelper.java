@@ -43,6 +43,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
@@ -118,7 +119,7 @@ public class AutobuildHelper {
                                             MultiblockControllerMachine controller, Map<BlockPos, BlockInfo> blocksToPlace,
                                             AbstractStructureHelper structureHelper, boolean isFlipped, boolean simulate) {
         Long2ObjectMap<BlockState> alreadyValidPlaced = new Long2ObjectOpenHashMap<>();
-        LongSet replaceablePositions = new LongArraySet();
+        Long2ObjectMap<BlockState> positionsToSet = new Long2ObjectOpenHashMap<>();
         LongSet obstructedPositions = new LongArraySet();
 
         AutobuildResult.AutobuildResultBuilder result = AutobuildResult.builder();
@@ -146,7 +147,7 @@ public class AutobuildHelper {
                 alreadyValidPlaced.put(pos.asLong(), blockState);
             } else {
                 if (blockState.canBeReplaced()) {
-                    replaceablePositions.add(pos.asLong());
+                    positionsToSet.put(pos.asLong(), entry.getValue().getBlockState());
                     checkedBlocks++;
                 } else {
                     obstructedPositions.add(pos.asLong());
@@ -162,10 +163,9 @@ public class AutobuildHelper {
 
         // Step 2. Making the "what we want" list
         Map<Item, Integer> whatWeWant = new Reference2IntArrayMap<>();
-        for (long pos : replaceablePositions) {
-            BlockInfo block = blocksToPlace.get(BlockPos.of(pos));
+        for (var block : positionsToSet.values()) {
             if (block.isAir()) continue;
-            whatWeWant.merge(block.getBlockState().getBlock().asItem(), 1, Integer::sum);
+            whatWeWant.merge(block.getBlock().asItem(), 1, Integer::sum);
         }
 
         // Step 3. Try to fetch from inventory
@@ -208,9 +208,9 @@ public class AutobuildHelper {
                 .map(e -> new ItemStack(e.getKey(), e.getValue())).toList());
 
         // Step 4. Place what was fetched
-        for (long packedPos : replaceablePositions) {
-            BlockPos pos = BlockPos.of(packedPos);
-            BlockState toPlace = blocksToPlace.get(pos).getBlockState();
+        for (var entry : positionsToSet.long2ObjectEntrySet()) {
+            BlockPos pos = BlockPos.of(entry.getLongKey());
+            BlockState toPlace = entry.getValue();
 
             if (toPlace.isAir()) {
                 if (!simulate) level.setBlockAndUpdate(pos, toPlace);
