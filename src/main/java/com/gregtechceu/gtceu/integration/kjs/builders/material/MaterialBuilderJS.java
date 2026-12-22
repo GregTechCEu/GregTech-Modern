@@ -13,7 +13,7 @@ import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
@@ -22,10 +22,12 @@ import dev.latvian.mods.kubejs.client.LangKubeEvent;
 import dev.latvian.mods.kubejs.registry.BuilderBase;
 import dev.latvian.mods.kubejs.typings.Info;
 import dev.latvian.mods.kubejs.typings.Param;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 
 @SuppressWarnings("unused")
@@ -33,6 +35,7 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
 
     private final MaterialBuilder internal;
     private @Nullable String langValue = null;
+    private final Map<TagPrefix, String> langOverrides = new Object2ObjectOpenHashMap<>();
 
     public MaterialBuilderJS(ResourceLocation id) {
         super(id);
@@ -689,8 +692,13 @@ public class MaterialBuilderJS extends BuilderBase<Material> {
 
     @Override
     public void generateLang(LangKubeEvent lang) {
-        lang.add(id.toLanguageKey("material"),
-                langValue != null ? langValue : FormattingUtil.toEnglishName(id.getPath()));
+        lang.add(get().getUnlocalizedName(), langValue != null ? langValue : FormattingUtil.toEnglishName(id.getPath()));
+
+        for (var entry : langOverrides.entrySet()) {
+            var key = String.format("item.%s.%s", id.getNamespace(),
+                    entry.getKey().idPattern().formatted(id.getPath()));
+            lang.add(key, entry.getValue());
+        }
     }
 
     @Override

@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.RegistrateMaterialBuilderWrapper;
 import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -26,6 +27,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
+import com.tterrag.registrate.providers.ProviderType;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,6 +42,9 @@ public class MaterialBuilder {
     private final Material.MaterialInfo materialInfo;
     private final MaterialProperties properties;
     private final MaterialFlags flags;
+
+    private String langValue;
+    private final Map<Holder<TagPrefix>, String> langOverrides = new Object2ObjectOpenHashMap<>();
 
     private final @Nullable RegistrateMaterialBuilderWrapper registrateBuilder;
 
@@ -68,6 +74,21 @@ public class MaterialBuilder {
         materialInfo = new Material.MaterialInfo(id);
         properties = new MaterialProperties();
         flags = new MaterialFlags();
+
+        this.langValue = FormattingUtil.toEnglishName(name);
+        if (registrateBuilder != null) {
+            registrateBuilder.setData(ProviderType.LANG, (ctx, prov) -> {
+                ResourceLocation loc = ctx.getId();
+                Material mat = ctx.get();
+                prov.add(mat.getUnlocalizedName(), langValue);
+
+                for (var entry : langOverrides.entrySet()) {
+                    var key = String.format("item.%s.%s", loc.getNamespace(),
+                            entry.getKey().value().idPattern().formatted(loc.getPath()));
+                    prov.add(key, entry.getValue());
+                }
+            });
+        }
     }
 
     public MaterialBuilder(ResourceLocation id) {
@@ -82,7 +103,16 @@ public class MaterialBuilder {
             GTCEu.LOGGER.warn("Cannot set lang value for material if builder is not attached to registrate builder");
             return this;
         }
-        registrateBuilder.lang(Material::getUnlocalizedName, name);
+        this.langValue = name;
+        return this;
+    }
+
+    /**
+     * A custom English lang value which overrides the default tag prefix lang for this material.
+     * Generated during your addon's datagen with key {@code item.<mod_id>.<item_id>}
+     */
+    public MaterialBuilder langOverride(Holder<TagPrefix> prefix, String englishLang) {
+        langOverrides.put(prefix, englishLang);
         return this;
     }
 

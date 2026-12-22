@@ -18,10 +18,10 @@ import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -62,10 +62,8 @@ public class MachineDefinition implements ItemLike {
     @Getter
     private final ResourceLocation id;
     private final DeferredHolder<Block, ? extends MetaMachineBlock> blockHolder;
-    @Setter(onMethod_ = @ApiStatus.Internal)
-    private DeferredHolder<Item, ? extends MetaMachineItem> itemHolder;
-    @Setter
-    private Supplier<BlockEntityType<? extends MetaMachine>> blockEntityTypeSupplier;
+    private final DeferredHolder<Item, ? extends MetaMachineItem> itemHolder;
+    private final Supplier<BlockEntityType<? extends MetaMachine>> blockEntityTypeSupplier;
 
     private GTRecipeType @Nullable [] recipeTypes = null;
     private final List<DeferredHolder<RecipeType<?>, GTRecipeType>> unresolvedRecipeTypes;
@@ -96,7 +94,7 @@ public class MachineDefinition implements ItemLike {
     private final VoxelShape shape;
     private final Map<Direction, VoxelShape> cache = new EnumMap<>(Direction.class);
     @Getter
-    private final BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+    private final GTCustomTooltip<ItemStack> tooltip;
     @Getter
     private final Supplier<BlockState> appearance;
     @Getter
@@ -127,13 +125,7 @@ public class MachineDefinition implements ItemLike {
         this.tier = properties.tier();
         this.recipeOutputLimits = properties.recipeOutputLimits();
         this.blockEntityTypeSupplier = properties.blockEntityTypeSupplier();
-        this.tooltipBuilder = (itemStack, components) -> {
-            properties.tooltips().forEach(t -> {
-                Component c = t.get();
-                if (c != null) components.add(c);
-            });
-            if (properties.tooltipBuilder() != null) properties.tooltipBuilder().accept(itemStack, components);
-        };
+        this.tooltip = properties.tooltip();
         this.recipeModifier = properties.recipeModifier();
         this.alwaysTryModifyRecipe = properties.alwaysTryModifyRecipe();
         this.beforeWorking = properties.beforeWorking();
@@ -220,7 +212,7 @@ public class MachineDefinition implements ItemLike {
     }
 
     public String getDescriptionId() {
-        return getBlock().getDescriptionId();
+        return id.toLanguageKey("machine");
     }
 
     public BlockState defaultBlockState() {
@@ -304,8 +296,7 @@ public class MachineDefinition implements ItemLike {
         private Reference2IntMap<RecipeCapability<?>> recipeOutputLimits = new Reference2IntOpenHashMap<>();
         private IntSupplier paintingColor = () -> ConfigHolder.INSTANCE.client.getDefaultPaintingColor();
         private PartAbility[] abilities = new PartAbility[0];
-        private final List<Supplier<? extends @Nullable Component>> tooltips = new ArrayList<>();
-        private @Nullable BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+        private GTCustomTooltip<ItemStack> tooltip = new GTCustomTooltip<>();
         private RecipeModifier recipeModifier = new RecipeModifierList(GTRecipeModifiers.OC_NON_PERFECT);
         private boolean alwaysTryModifyRecipe;
         private BiPredicate<IRecipeLogicMachine, GTRecipe> beforeWorking = (machine, recipe) -> true;

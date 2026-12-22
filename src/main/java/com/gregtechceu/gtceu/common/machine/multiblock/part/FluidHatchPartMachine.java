@@ -19,9 +19,10 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -246,7 +247,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
 
     private Component getFluidNameText() {
         return this.tank.getFluidInTank(0).isEmpty() ?
-                Component.translatable("gtceu.fluid.empty") :
+                GTCommonComponents.EMPTY :
                 this.tank.getFluidInTank(0).getHoverName();
     }
 
@@ -286,7 +287,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
 
             lockButtonSupplier = () -> new ToggleButton()
                     .syncHandler("locked")
-                    .tooltipDynamic(t -> t.addLine(Component.translatable("gtceu.gui.fluid_lock.tooltip." +
+                    .tooltipDynamic(t -> t.addLine(Component.translatable("gui.gtceu.fluid_locking." +
                             (locked.getBoolValue() ? "enabled" : "disabled"))))
                     .overlay(false, GTGuiTextures.BUTTON_LOCK)
                     .overlay(true, GTGuiTextures.BUTTON_LOCK)
@@ -322,9 +323,9 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
 
         Supplier<IWidget> filterWidgetSupplier = null;
         if (tank instanceof FilteredFluidTank filteredFluidTank) {
-            filterWidgetSupplier = () -> GTMuiWidgets.createFilterRow(
-                    Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2),
-                    filteredFluidTank.getFilterHandler(), guiData, syncManager, settings, null);
+            Flow row = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
+            filterWidgetSupplier = () -> GTMuiWidgets.createFilterRow(row, filteredFluidTank.getFilterHandler(), guiData, syncManager,
+                    settings);
         }
 
         return Flow.col()

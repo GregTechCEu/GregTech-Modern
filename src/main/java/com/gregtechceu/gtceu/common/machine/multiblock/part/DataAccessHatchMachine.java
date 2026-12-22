@@ -141,7 +141,7 @@ public class DataAccessHatchMachine extends TieredPartMachine
                 return Collections.emptyList();
             List<Component> list = new ArrayList<>();
 
-            list.add(Component.translatable("behavior.data_item.title"));
+            list.add(Component.translatable("item.gtceu.behavior.data_item.title"));
             list.add(Component.empty());
             Collection<ItemStack> itemsAdded = new ObjectOpenCustomHashSet<>(ItemStackHashStrategy.comparingAll());
             for (GTRecipe recipe : recipes) {
@@ -149,7 +149,7 @@ public class DataAccessHatchMachine extends TieredPartMachine
                         .of(recipe.getOutputContents(ItemRecipeCapability.CAP).getFirst().content()).getItems()[0];
                 if (!itemsAdded.contains(stack)) {
                     itemsAdded.add(stack);
-                    list.add(Component.translatable("behavior.data_item.data", stack.getDisplayName()));
+                    list.add(Component.translatable("item.gtceu.behavior.data_item.data", stack.getDisplayName()));
                 }
             }
             return list;
@@ -185,6 +185,6 @@ public class DataAccessHatchMachine extends TieredPartMachine
 
     @Override
     public Component getFailReason() {
-        return Component.translatable("gtceu.machine.data_access_hatch.missing_research");
+        return Component.translatable("gui.gtceu.machine.data_access_hatch.missing_research");
     }
 }

@@ -90,6 +90,7 @@ import com.gregtechceu.gtceu.integration.kjs.recipe.GTRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.GTShapedRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.KJSHelpers;
 import com.gregtechceu.gtceu.integration.kjs.recipe.components.*;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -309,6 +310,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
         event.add("GTDynamicRenders", DynamicRenderHelper.class);
         event.add("GTGuiTextures", GTGuiTextures.class);
         event.add("IO", IO.class);
+        event.add("GTCommonComponents", GTCommonComponents.class);
 
         // Hazard Related
         event.add("HazardProperty", HazardProperty.class);

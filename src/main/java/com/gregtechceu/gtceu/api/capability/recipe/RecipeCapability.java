@@ -114,16 +114,12 @@ public abstract class RecipeCapability<T> {
         return serializer.toNbt(of(content), provider);
     }
 
-    public String slotName(IO io) {
-        return "%s_%s".formatted(id, io.name().toLowerCase(Locale.ROOT));
-    }
-
-    public String slotName(IO io, int index) {
-        return "%s_%s_%s".formatted(id, io.name().toLowerCase(Locale.ROOT), index);
+    public String getLanguageKey() {
+        return id.toLanguageKey("recipe_capability");
     }
 
     public MutableComponent getName() {
-        return Component.translatable(id.toLanguageKey("recipe_capability"));
+        return Component.translatable(getLanguageKey());
     }
 
     public MutableComponent getColoredName() {

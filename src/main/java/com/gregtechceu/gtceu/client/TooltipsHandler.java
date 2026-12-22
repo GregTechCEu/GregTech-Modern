@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.client;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -13,21 +12,26 @@ import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.common.data.GTFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.fluid.potion.PotionFluidHelper;
-import com.gregtechceu.gtceu.data.lang.LangHandler;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.common.item.datacomponents.FormatStringList;
+import com.gregtechceu.gtceu.utils.GTStringUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.GlobalPosWithRot;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.locale.Language;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.EmptyFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.AttributeTooltipContext;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
@@ -40,19 +44,32 @@ import java.util.function.UnaryOperator;
 @OnlyIn(Dist.CLIENT)
 public class TooltipsHandler {
 
-    private static final String ITEM_PREFIX = "item." + GTCEu.MOD_ID;
-    private static final String BLOCK_PREFIX = "block." + GTCEu.MOD_ID;
-
     public static void appendTooltips(ItemStack stack, TooltipFlag flag, List<Component> tooltips,
                                       Item.TooltipContext context) {
         // Formula
         var materialEntry = ChemicalHelper.getMaterialEntry(stack.getItem());
         if (materialEntry != null) {
             var formula = materialEntry.material().getChemicalFormula();
-            if (formula != null && !formula.isEmpty()) {
+            if (!formula.isEmpty()) {
                 tooltips.add(1, Component.literal(formula).withStyle(ChatFormatting.YELLOW));
             }
         }
+
+        // Make the advanced tooltips (durability, item registry name, component info) be displayed after the tooltips GT adds
+        Component advancedComponents = null;
+        Component advancedItemRegistryKey = null;
+        Component advancedDurability = null;
+
+        if (flag.isAdvanced()) {
+            if (!stack.getComponents().isEmpty()) {
+                advancedComponents = tooltips.removeLast();
+            }
+            advancedItemRegistryKey = tooltips.removeLast();
+            if (stack.isDamaged()) {
+                advancedDurability = tooltips.removeLast();
+            }
+        }
+
         if (stack.getItem() instanceof BucketItem bucket) {
             var fluid = bucket.content;
             if (!(fluid instanceof EmptyFluid)) {
@@ -62,25 +79,48 @@ public class TooltipsHandler {
             appendFluidTooltips(GTMaterials.Milk.getFluid(FluidType.BUCKET_VOLUME), tooltips::add, flag, context);
         }
 
-        // Block/Item custom tooltips
-        String translationKey = stack.getDescriptionId();
-        if (translationKey.startsWith(ITEM_PREFIX) || translationKey.startsWith(BLOCK_PREFIX)) {
-            String tooltipKey = translationKey + ".tooltip";
-            if (Language.getInstance().has(tooltipKey)) {
-                tooltips.add(1, Component.translatable(tooltipKey));
-            } else {
-                List<MutableComponent> multiLang = LangHandler.getMultiLang(tooltipKey);
-                if (multiLang != null && !multiLang.isEmpty()) {
-                    tooltips.addAll(1, multiLang);
-                }
-            }
+        Either<Material, MaterialEntry> material = HazardProperty.getValidHazardMaterial(stack);
+        if (material != null) {
+            GTUtil.appendHazardTooltips(material.map(UnaryOperator.identity(), MaterialEntry::material), tooltips);
         }
 
-        Either<Material, MaterialEntry> material = HazardProperty.getValidHazardMaterial(stack);
-        if (material == null) {
-            return;
+        if (advancedDurability != null) tooltips.add(advancedDurability);
+        if (advancedItemRegistryKey != null) tooltips.add(advancedItemRegistryKey);
+        if (advancedComponents != null) tooltips.add(advancedComponents);
+    }
+
+    public static void appendAttributeTooltips(ItemStack stack, Consumer<Component> tooltips, AttributeTooltipContext context) {
+        stack.addToTooltip(GTDataComponents.BINDING_DATA, context, tooltips, context.flag());
+        stack.addToTooltip(GTDataComponents.COMPUTER_MONITOR_CONFIG, context, tooltips, context.flag());
+
+        if (stack.has(GTDataComponents.MONITOR_TARGET)) {
+            GlobalPosWithRot target = stack.get(GTDataComponents.MONITOR_TARGET);
+            BlockPos pos = target.pos();
+            tooltips.accept(Component.translatable(
+                    "tooltip.gtceu.wireless_transmitter_bind",
+                    Component.literal("" + pos.getX()).withStyle(ChatFormatting.GOLD),
+                    Component.literal("" + pos.getY()).withStyle(ChatFormatting.GOLD),
+                    Component.literal("" + pos.getZ()).withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gtceu.direction.tooltip." + target.side().getName())
+                            .withStyle(ChatFormatting.DARK_PURPLE),
+                    Component.translatable(target.dimension().location().toLanguageKey(Level.TRANSLATION_PREFIX))
+                            .withStyle(ChatFormatting.DARK_PURPLE)));
         }
-        GTUtil.appendHazardTooltips(material.map(UnaryOperator.identity(), MaterialEntry::material), tooltips);
+        if (!stack.has(GTDataComponents.RESEARCH_ITEM) && stack.has(GTDataComponents.DATA_COPY_POS)) {
+            BlockPos pos = stack.get(GTDataComponents.DATA_COPY_POS);
+            tooltips.accept(Component.translatable("gui.gtceu.machine.pattern_buffer.proxy_bind",
+                    Component.literal("" + pos.getX()).withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.literal("" + pos.getY()).withStyle(ChatFormatting.LIGHT_PURPLE),
+                    Component.literal("" + pos.getZ()).withStyle(ChatFormatting.LIGHT_PURPLE)));
+        }
+        if (stack.has(GTDataComponents.COMPUTER_MONITOR_DATA)) {
+            FormatStringList list = stack.getOrDefault(GTDataComponents.COMPUTER_MONITOR_DATA, FormatStringList.EMPTY);
+            tooltips.accept(Component.translatable("tooltip.gtceu.computer_monitor_data",
+                    GTStringUtils.toCompactedComponent(list.lines())));
+        }
+        if (!stack.has(GTDataComponents.DATA_COPY_POS)) {
+            stack.addToTooltip(GTDataComponents.RESEARCH_ITEM, context, tooltips, context.flag());
+        }
     }
 
     public static void appendFluidTooltips(FluidStack fluidStack, Consumer<Component> tooltips, TooltipFlag flag,
@@ -100,7 +140,7 @@ public class TooltipsHandler {
         var material = ChemicalHelper.getMaterial(fluid);
         if (material != null) {
             if (material.requiresMetalFreezing() && fluid.isSame(material.getFluid(FluidStorageKeys.LIQUID))) {
-                tooltips.accept(Component.translatable("gtceu.fluid.requires_metal_freezing")
+                tooltips.accept(Component.translatable("material.gtceu.fluid_requires_metal_freezing")
                         .withStyle(ChatFormatting.GOLD));
             }
             var formula = material.getChemicalFormula();
@@ -116,7 +156,7 @@ public class TooltipsHandler {
                     if (remainder != 0) {
                         fluidAmount += String.format(" + %d mB", remainder);
                     }
-                    tooltips.accept(Component.translatable("gtceu.gui.fluid_amount").withStyle(ChatFormatting.GRAY)
+                    tooltips.accept(GTCommonComponents.FLUID_AMOUNT.copy().withStyle(ChatFormatting.GRAY)
                             .append(Component.literal(fluidAmount)));
                 }
             }
@@ -124,21 +164,18 @@ public class TooltipsHandler {
 
         if (fluid instanceof GTFluid attributedFluid) {
             MaterialFluidState state = attributedFluid.getState();
-            switch (state) {
-                case LIQUID -> tooltips.accept(Component.translatable("gtceu.fluid.state_liquid"));
-                case GAS -> tooltips.accept(Component.translatable("gtceu.fluid.state_gas"));
-                case PLASMA -> tooltips.accept(Component.translatable("gtceu.fluid.state_plasma"));
-            }
+            tooltips.accept(Component.translatable(state.getTranslationKey()).withStyle(ChatFormatting.GREEN));
             attributedFluid.getAttributes().forEach(a -> a.appendFluidTooltips(tooltips));
         } else {
-            String key = "gtceu.fluid.state_" + (fluidType.isLighterThanAir() ? "gas" : "liquid");
+            String key = "material.gtceu.fluid_state." + (fluidType.isLighterThanAir() ? "gas" : "liquid");
             tooltips.accept(Component.translatable(key));
         }
 
-        tooltips.accept(Component.translatable("gtceu.fluid.temperature",
-                FormattingUtil.formatTemperature(fluidType.getTemperature())));
+        tooltips.accept(Component.translatable("material.gtceu.fluid_property.temperature",
+                FormattingUtil.formatTemperature(fluidType.getTemperature())).withStyle(ChatFormatting.RED));
         if (fluidType.getTemperature() < FluidConstants.CRYOGENIC_FLUID_THRESHOLD) {
-            tooltips.accept(Component.translatable("gtceu.fluid.temperature.cryogenic"));
+            tooltips.accept(
+                    Component.translatable("material.gtceu.fluid_property.cryogenic").withStyle(ChatFormatting.AQUA));
         }
     }
 }

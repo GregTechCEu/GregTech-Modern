@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.ArmorProperty
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.BlastProperty.GasTier;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.ToolProperty;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.api.fluids.attribute.FluidAttributes;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
@@ -51,6 +53,9 @@ public class FirstDegreeMaterials {
                 .components(Magnesium, 3, Silicon, 2, Hydrogen, 4, Oxygen, 9));
 
         Ash = REGISTRATE.material("ash", builder -> builder
+                .langOverride(dust, "Ashes")
+                .langOverride(dustSmall, "Small Pile of Ashes")
+                .langOverride(dustTiny, "Tiny Pile of Ashes")
                 .dust(1)
                 .color(0xd1d1d1).secondaryColor(0x8b8989)
                 .flags(DISABLE_DECOMPOSITION)
@@ -77,6 +82,9 @@ public class FirstDegreeMaterials {
                 .components(Aluminium, 2, Silicon, 1, Oxygen, 4, Fluorine, 2));
 
         Bone = REGISTRATE.material("bone", builder -> builder
+                .langOverride(dust, "Bone Meal")
+                .langOverride(dustSmall, "Small Pile of Bone Meal")
+                .langOverride(dustTiny, "Tiny Pile of Bone Meal")
                 .dust(1)
                 .color(0xfcfbed).secondaryColor(0xa0a38b)
                 .flags(MORTAR_GRINDABLE, EXCLUDE_BLOCK_CRAFTING_BY_HAND_RECIPES, DISABLE_DECOMPOSITION)
@@ -127,6 +135,8 @@ public class FirstDegreeMaterials {
                 .components(Tin, 1, Oxygen, 2));
 
         CassiteriteSand = REGISTRATE.material("cassiterite_sand", builder -> builder
+                .lang("Cassiterite Sand")
+                .langOverride(TagPrefix.dust, "Cassiterite Sand")
                 .dust(1)
                 .ore(2, 1)
                 .oreByproducts(Tin).oreSmeltInto(Tin)
@@ -198,6 +208,9 @@ public class FirstDegreeMaterials {
                 .cableProperties(V[MV], 1, 1));
 
         DarkAsh = REGISTRATE.material("dark_ash", builder -> builder
+                .langOverride(dust, "Dark Ashes")
+                .langOverride(dustSmall, "Small Pile of Dark Ashes")
+                .langOverride(dustTiny, "Tiny Pile of Dark Ashes")
                 .dust(1)
                 .color(0x8b8989).secondaryColor(0x555353)
                 .flags(DISABLE_DECOMPOSITION)
@@ -257,6 +270,9 @@ public class FirstDegreeMaterials {
                 .components(Calcium, 3, Aluminium, 2, Silicon, 3, Oxygen, 12));
 
         Ice = REGISTRATE.material("ice", builder -> builder
+                .langOverride(dust, "Crushed Ice")
+                .langOverride(dustSmall, "Small Pile of Crushed Ice")
+                .langOverride(dustTiny, "Tiny Pile of Crushed Ice")
                 .dust(0)
                 .liquid(new FluidBuilder()
                         .temperature(273)
@@ -389,6 +405,9 @@ public class FirstDegreeMaterials {
                 .components(Phosphorus, 1, Oxygen, 4));
 
         PlatinumRaw = REGISTRATE.material("platinum_raw", builder -> builder
+                .langOverride(dust, "Raw Platinum Powder")
+                .langOverride(dustSmall, "Small Pile of Raw Platinum Powder")
+                .langOverride(dustTiny, "Tiny Pile of Raw Platinum Powder")
                 .dust()
                 .color(0xa09a7b).secondaryColor(0x4e4e45).iconSet(METALLIC)
                 .flags(DISABLE_DECOMPOSITION)
@@ -474,6 +493,11 @@ public class FirstDegreeMaterials {
                 .components(Aluminium, 2, Magnesium, 3, Silicon, 3, Oxygen, 12));
 
         RockSalt = REGISTRATE.material("rock_salt", builder -> builder
+                .langOverride(dust, "Rock Salt")
+                .langOverride(dustSmall, "Small Pile of Rock Salt")
+                .langOverride(dustTiny, "Tiny Pile of Rock Salt")
+                .langOverride(dustImpure, "Impure Pile of Rock Salt")
+                .langOverride(dustPure, "Purified Pile of Rock Salt")
                 .gem(1).ore(2, 1).oreByproducts(Salt, Borax)
                 .color(0xffeae1).secondaryColor(0xF0C8C8).iconSet(FINE)
                 .flags(NO_SMASHING)
@@ -506,6 +530,11 @@ public class FirstDegreeMaterials {
                 .components(Chromium, 1, Aluminium, 2, Oxygen, 3));
 
         Salt = REGISTRATE.material("salt", builder -> builder
+                .langOverride(dust, "Salt")
+                .langOverride(dustSmall, "Small Pile of Salt")
+                .langOverride(dustTiny, "Tiny Pile of Salt")
+                .langOverride(dustImpure, "Impure Pile of Salt")
+                .langOverride(dustPure, "Purified Pile of Salt")
                 .gem(1)
                 .ore(2, 1).oreByproducts(RockSalt, Borax)
                 .color(0xFAFAFA).iconSet(FINE)
@@ -875,6 +904,9 @@ public class FirstDegreeMaterials {
                 .components(Magnesium, 1, Oxygen, 1));
 
         PlatinumGroupSludge = REGISTRATE.material("platinum_group_sludge", builder -> builder
+                .langOverride(dust, "Platinum Group Sludge")
+                .langOverride(dustSmall, "Small Pile of Platinum Group Sludge")
+                .langOverride(dustTiny, "Tiny Pile of Platinum Group Sludge")
                 .dust(1)
                 .color(0x343228).secondaryColor(0x001E00).iconSet(FINE)
                 .flags(DISABLE_DECOMPOSITION));
@@ -977,6 +1009,9 @@ public class FirstDegreeMaterials {
                 .components(Potassium, 1, Lithium, 3, Aluminium, 4, Fluorine, 2, Oxygen, 10));
 
         GlauconiteSand = REGISTRATE.material("glauconite_sand", builder -> builder
+                .langOverride(dust, "Glauconite Sand")
+                .langOverride(dustSmall, "Small Pile of Glauconite Sand")
+                .langOverride(dustTiny, "Tiny Pile of Glauconite Sand")
                 .dust().ore(3, 1)
                 .oreByproducts(Sodium, Aluminium, Iron).separatedInto(Iron)
                 .color(0x1da351).secondaryColor(0x1a6e8f).iconSet(SAND)
@@ -1005,6 +1040,14 @@ public class FirstDegreeMaterials {
                 .components(Potassium, 1, Aluminium, 2, Silicon, 2, Hydrogen, 6, Oxygen, 14));
 
         Talc = REGISTRATE.material("talc", builder -> builder
+                .langOverride(dust, "Talc")
+                .langOverride(dustSmall, "Small Pile of Talc")
+                .langOverride(dustTiny, "Tiny Pile of Talc")
+                .langOverride(dustImpure, "Impure Pile of Talc")
+                .langOverride(dustPure, "Purified Pile of Talc")
+                .langOverride(crushed, "Ground Talc")
+                .langOverride(crushedPurified, "Purified Talc")
+                .langOverride(crushedRefined, "Refined Talc")
                 .dust().ore(2, 1).oreByproducts(Clay, Carbon, Clay)
                 .color(0xebffe9).secondaryColor(0x6fe19b).iconSet(FINE)
                 .components(Magnesium, 3, Silicon, 4, Hydrogen, 2, Oxygen, 12));
@@ -1315,6 +1358,9 @@ public class FirstDegreeMaterials {
                                 .vacuumStats(VA[UHV], 200)));
 
         InertMetalMixture = REGISTRATE.material("inert_metal_mixture", builder -> builder
+                .langOverride(dust, "Inert Metal Mixture")
+                .langOverride(dustSmall, "Small Pile of Inert Metal Mixture")
+                .langOverride(dustTiny, "Tiny Pile of Inert Metal Mixture")
                 .dust()
                 .color(0x2b0645).secondaryColor(0x6a1600).iconSet(METALLIC)
                 .flags(DISABLE_DECOMPOSITION)

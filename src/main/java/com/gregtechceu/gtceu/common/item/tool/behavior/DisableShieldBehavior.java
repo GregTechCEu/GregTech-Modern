@@ -38,6 +38,6 @@ public class DisableShieldBehavior implements IToolBehavior<DisableShieldBehavio
     @Override
     public void addInformation(@NotNull ItemStack stack, Item.TooltipContext context, @NotNull List<Component> tooltip,
                                @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.gtceu.tool.behavior.shield_disable"));
+        tooltip.add(Component.translatable("tool_behavior.gtceu.shield_disable"));
     }
 }
