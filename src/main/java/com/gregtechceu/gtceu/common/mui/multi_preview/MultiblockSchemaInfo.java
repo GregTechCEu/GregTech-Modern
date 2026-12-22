@@ -118,30 +118,7 @@ public class MultiblockSchemaInfo {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
         IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
 
-        if (this.structureHelper == null) {
-            if (pattern instanceof BlockPattern blockPattern) {
-                if (this.userSliceRepeats.isEmpty()) {
-                    for (int i = 0; i < blockPattern.getSlices().length; i++) {
-                        this.userSliceRepeats.put(i, blockPattern.getSlices()[i].getMinRepeats());
-                    }
-                }
-                // reinterpret slider values as slice repeats?
-                this.structureHelper = AbstractStructureHelper.blockPattern(this.userSliceRepeats);
-
-            } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                if (this.userDimensions.isEmpty()) {
-                    expandablePattern.getBoundsConstraints().apply().stream()
-                            .mapToInt(Pair::left)
-                            .forEach(this.userDimensions::add);
-                }
-                // reinterpret slider values as bounds?
-                this.structureHelper = AbstractStructureHelper.expandable(this.userDimensions);
-
-            } else {
-                // throw? log?
-                return;
-            }
-        }
+        this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 
         this.structureHelper.populate(this, resultStructure, pattern, this.userGlobalBlockPreferences,
                 frontFacing, upFacing, isFlipped);

@@ -517,38 +517,22 @@ public class MultiblockControllerMachine extends MetaMachine {
                 context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
             if (isRemote()) {
                 Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-                AbstractStructureHelper structureHelper = null;
                 IBlockPattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
-                if (pattern instanceof BlockPattern blockPattern) {
-                    Int2IntMap slices = new Int2IntArrayMap();
-                    for (int i = 0; i < blockPattern.getSlices().length; i++) {
-                        slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
-                    }
-                    structureHelper = AbstractStructureHelper.blockPattern(slices);
-                } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                    IntList dims = new IntArrayList();
-                    if (expandablePattern.getBoundsConstraints() != null) {
-                        expandablePattern.getBoundsConstraints().apply().stream()
-                                .mapToInt(Pair::left)
-                                .forEach(dims::add);
-                    }
-                    structureHelper = AbstractStructureHelper.expandable(dims);
-                }
 
-                if (structureHelper != null) {
-                    var info = new MultiblockSchemaInfo(this.getDefinition());
-                    info.setIgnorePreviewCount(true);
-                    structureHelper.populate(info, resultStructure, pattern,
-                            null,
-                            getFrontFacing(), getUpwardsFacing(),
-                            isFlipped());
-                    Long2ReferenceMap<BlockState> blocks = new Long2ReferenceOpenHashMap<>();
-                    resultStructure.forEach((pos, state) -> blocks.put(pos.asLong(), state.getBlockState()));
-                    MutableSchema schema = new MutableSchema(blocks);
-                    BlockPos origin = this.getBlockPos().mutable().move(schema.getControllerPos().multiply(-1));
-                    PatternPreviewRenderer.INSTANCE.showPreviewCycleLevel(origin, schema,
-                            ConfigHolder.INSTANCE.client.inWorldPreviewDuration * 20);
-                }
+                AbstractStructureHelper structureHelper = pattern.createStructureHelper();
+
+                var info = new MultiblockSchemaInfo(this.getDefinition());
+                info.setIgnorePreviewCount(true);
+                structureHelper.populate(info, resultStructure, pattern,
+                        null,
+                        getFrontFacing(), getUpwardsFacing(),
+                        isFlipped());
+                Long2ReferenceMap<BlockState> blocks = new Long2ReferenceOpenHashMap<>();
+                resultStructure.forEach((pos, state) -> blocks.put(pos.asLong(), state.getBlockState()));
+                MutableSchema schema = new MutableSchema(blocks);
+                BlockPos origin = this.getBlockPos().mutable().move(schema.getControllerPos().multiply(-1));
+                PatternPreviewRenderer.INSTANCE.showPreviewCycleLevel(origin, schema,
+                        ConfigHolder.INSTANCE.client.inWorldPreviewDuration * 20);
             }
             return InteractionResult.sidedSuccess(isRemote());
         }

@@ -76,7 +76,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
-            AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller);
+            AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);

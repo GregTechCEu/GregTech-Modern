@@ -53,6 +53,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
 
     public MultiblockSchemaWidget(MultiblockSchemaInfo info, Direction frontFacing, Direction upFacing) {
         super(new MultiblockSchemaRenderer(info.getMapSchema()));
+        getSchemaRenderer().setSchema(this);
         this.schemaInfo = info;
         this.frontFace = frontFacing;
         this.upFace = upFacing;

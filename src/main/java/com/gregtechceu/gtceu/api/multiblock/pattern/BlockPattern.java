@@ -4,8 +4,12 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
+import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -245,6 +249,32 @@ public class BlockPattern implements IBlockPattern {
         }
 
         return true;
+    }
+
+    @Override
+    public AbstractStructureHelper createStructureHelper() {
+        Int2IntMap slices = new Int2IntArrayMap();
+        for (int i = 0; i < getSlices().length; i++) {
+            slices.put(i, getSlices()[i].getMinRepeats());
+        }
+        return AbstractStructureHelper.blockPattern(slices);
+    }
+
+    @Override
+    public AbstractStructureHelper createStructureHelperFromSchemaInfo(MultiblockSchemaInfo info) {
+        if (info.getUserSliceRepeats().isEmpty()) {
+            for (int i = 0; i < getSlices().length; i++) {
+                info.getUserSliceRepeats().put(i, getSlices()[i].getMinRepeats());
+            }
+        }
+
+        Int2IntMap slices = new Int2IntArrayMap();
+        for (int i = 0; i < getSlices().length; i++) {
+            slices.put(i, getSlices()[i].getMinRepeats());
+        }
+        slices.putAll(info.getUserSliceRepeats());
+
+        return AbstractStructureHelper.blockPattern(slices);
     }
 
     public int getRepetitionCount(int sliceIndex) {

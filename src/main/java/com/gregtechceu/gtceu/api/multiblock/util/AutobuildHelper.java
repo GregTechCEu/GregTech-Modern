@@ -57,7 +57,7 @@ import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerM
 public class AutobuildHelper {
 
     public static void tryBuildStructure(Level level, ServerPlayer player, ItemStack stack, MultiblockSchemaInfo schemaInfo,
-                                         MultiblockControllerMachine controller) {
+                                         MultiblockControllerMachine controller, boolean simulate) {
         boolean flipped = schemaInfo.isFlipped();
         Direction frontFacing = controller.getFrontFacing();
         Direction upFacing = controller.getUpwardsFacing();
@@ -65,36 +65,12 @@ public class AutobuildHelper {
         // Partially copy pasted from MultiblockControllerMachine#onUse.
         // TODO: Probably extract into helper function
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        AbstractStructureHelper structureHelper = null;
         IBlockPattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
-        if (pattern instanceof BlockPattern blockPattern) {
-            Int2IntMap slices = new Int2IntArrayMap();
-            for (int i = 0; i < blockPattern.getSlices().length; i++) {
-                slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
-            }
-            slices.putAll(schemaInfo.getUserSliceRepeats());
+        AbstractStructureHelper structureHelper = pattern.createStructureHelperFromSchemaInfo(schemaInfo);
 
-            structureHelper = AbstractStructureHelper.blockPattern(slices);
-        } else if (pattern instanceof ExpandablePattern expandablePattern) {
-            IntList dims = new IntArrayList();
-            if (expandablePattern.getBoundsConstraints() != null) {
-                IntList userDims = schemaInfo.getUserDimensions();
-                List<IntIntPair> constraints = expandablePattern.getBoundsConstraints().apply();
-                for (int i = 0; i < constraints.size(); i++) {
-                    IntIntPair bounds = constraints.get(i);
-                    int dim = i < userDims.size() ? userDims.getInt(i) : bounds.leftInt();
-                    dims.add(Mth.clamp(dim, bounds.leftInt(), bounds.rightInt()));
-                }
-            }
-            structureHelper = AbstractStructureHelper.expandable(dims);
-        }
-
-        if (structureHelper != null) {
-            structureHelper.populate(schemaInfo, resultStructure, pattern,
-                    schemaInfo.getUserGlobalBlockPreferences(), frontFacing,
-                    upFacing,
-                    flipped);
-        }
+        structureHelper.populate(schemaInfo, resultStructure, pattern,
+                schemaInfo.getUserGlobalBlockPreferences(), frontFacing,
+                upFacing, flipped);
 
         // Extract controller block offset
         Block controllerBlock = controller.getDefinition().getBlock();
@@ -108,13 +84,15 @@ public class AutobuildHelper {
 
         BlockPos controllerOffset = controller.getBlockPos().subtract(schemaControllerPos);
         if (player.isCreative()) {
+            if (simulate) return;
             for (var entry : resultStructure.entrySet()) {
                 level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
             }
-        } else if (structureHelper != null) {
-            AutobuildHelper.autobuild(player, stack, controller.getDefinition(), controller,
-                    resultStructure, structureHelper, flipped);
+        } else {
+            AutobuildHelper.autobuild(player, stack, controller, resultStructure, structureHelper, flipped, simulate);
         }
+
+        if (simulate) return;
 
         // needed to force the multiblock to do a clean check, kinda sus
         controller.getDefaultPatternState().getCache().clear();
@@ -137,9 +115,9 @@ public class AutobuildHelper {
      * - if the candidate does not exist, add to blocksMissing(for later reporting)
      */
 
-    public static void autobuild(ServerPlayer player, ItemStack item, MultiblockMachineDefinition definition,
+    public static void autobuild(ServerPlayer player, ItemStack item,
                                  MultiblockControllerMachine controller, Map<BlockPos, BlockInfo> blocksToPlace,
-                                 AbstractStructureHelper structureHelper, boolean isFlipped) {
+                                 AbstractStructureHelper structureHelper, boolean isFlipped, boolean simulate) {
         Long2ObjectOpenHashMap<BlockState> alreadyValidPlaced = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<BlockState> replaceableBlocks = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<BlockState> canNotPlaceBlocks = new Long2ObjectOpenHashMap<>();
@@ -165,7 +143,7 @@ public class AutobuildHelper {
             var blockState = level.getBlockState(pos);
 
             var predicate = structureHelper.getPredicateFromPos(
-                    definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get(),
+                    controller.getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get(),
                     entry.getKey(), controller.getFrontFacing(), controller.getUpwardsFacing(), isFlipped);
 
             cxt.updatePos(pos);
@@ -199,9 +177,12 @@ public class AutobuildHelper {
             int desiredAmount = entry.getValue();
             var slotIndex = player.getInventory().findSlotMatchingItem(new ItemStack(desiredItem));
             if (slotIndex == -1) continue;
+
             var playerSlotStack = player.getInventory().getItem(slotIndex);
             int toDeduct = Math.min(playerSlotStack.getCount(), desiredAmount);
-            playerSlotStack.shrink(toDeduct);
+
+            if (!simulate) playerSlotStack.shrink(toDeduct);
+
             whatWeHave.put(desiredItem, toDeduct);
         }
 
@@ -218,12 +199,11 @@ public class AutobuildHelper {
         // Step 2b. Try to fetch from AE
         Map<Item, Integer> whatWeHaveAE = new Object2IntArrayMap<>();
         if (GTCEu.Mods.isAE2Loaded()) {
-            whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player);
+            whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player, simulate);
         }
 
         printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA),
-                whatWeHaveAE,
-                player);
+                whatWeHaveAE, player);
 
         Map<Item, Integer> whatWePlaced = new Object2IntArrayMap<>();
         BlockState lastPlaced = null;
@@ -235,7 +215,7 @@ public class AutobuildHelper {
             var blockState = entry.getValue();
             BlockPos pos = BlockPos.of(entry.getLongKey());
             if (blockState.isAir()) {
-                level.setBlockAndUpdate(pos, blockState);
+                if (!simulate) level.setBlockAndUpdate(pos, blockState);
                 continue;
             }
             int blocksLeft = whatWeHave.merge(blockState.getBlock().asItem(), -1, Integer::sum);
@@ -244,9 +224,11 @@ public class AutobuildHelper {
                 if (blocksLeft < 0) continue;
             }
             ItemStack placedStack = new ItemStack(blockState.getBlock().asItem());
-            if (!placeAsPlayer(player, pos, blockState, placedStack)) {
-                player.getInventory().placeItemBackInInventory(placedStack);
-                continue;
+            if (!simulate) {
+                if (!placeAsPlayer(player, pos, blockState, placedStack)) {
+                    player.getInventory().placeItemBackInInventory(placedStack);
+                    continue;
+                }
             }
             whatWeWant.merge(blockState.getBlock().asItem(), -1, Integer::sum);
             whatWePlaced.merge(blockState.getBlock().asItem(), 1, Integer::sum);
@@ -339,7 +321,7 @@ public class AutobuildHelper {
         }
 
         public static Map<Item, Integer> tryGrid(Map<Item, Integer> itemMap, Level level, ItemStack stack,
-                                                 Player player) {
+                                                 Player player, boolean simulate) {
             Map<Item, Integer> ret = new Object2IntOpenHashMap<>();
 
             var grid = getLinkedGrid(stack, level, player);
@@ -348,7 +330,7 @@ public class AutobuildHelper {
             MEStorage storage = grid.getStorageService().getInventory();
             for (var entry : itemMap.entrySet()) {
                 int value = (int) storage.extract(AEItemKey.of(entry.getKey()), entry.getValue(),
-                        Actionable.MODULATE, IActionSource.ofPlayer(player));
+                        Actionable.ofSimulate(simulate), IActionSource.ofPlayer(player));
                 if (value > 0) {
                     ret.put(entry.getKey(), value);
                 }

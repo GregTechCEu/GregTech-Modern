@@ -488,7 +488,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 return;
             }
 
-            AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info, multiController);
+            AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info, multiController, false);
         });
     }
 

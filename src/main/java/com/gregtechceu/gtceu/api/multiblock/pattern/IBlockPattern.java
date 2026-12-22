@@ -3,8 +3,10 @@ package com.gregtechceu.gtceu.api.multiblock.pattern;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
+import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -49,6 +51,10 @@ public interface IBlockPattern {
     Char2ObjectMap<MultiPredicate> getPredicates();
 
     OriginOffset getOffset();
+
+    AbstractStructureHelper createStructureHelper();
+
+    AbstractStructureHelper createStructureHelperFromSchemaInfo(MultiblockSchemaInfo info);
 
     default void moveOffset(RelativeDirection dir, int amount) {
         getOffset().move(dir, amount);
