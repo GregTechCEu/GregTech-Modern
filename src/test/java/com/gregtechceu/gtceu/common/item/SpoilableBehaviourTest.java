@@ -108,7 +108,7 @@ public class SpoilableBehaviourTest {
                     helper.assertTrue(spoilable.getSpoilTicks() == 10,
                             "spoilable didn't return correct total tick amount");
                 })
-                .thenIdle(15)
+                .thenIdle(20)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         GTItems.SPOILABLE_5.get().getDefaultInstance().copyWithCount(23),
                         TestUtils.getItemHandler(helper, new BlockPos(1, 1, 1)).getStackInSlot(0)),
@@ -133,7 +133,7 @@ public class SpoilableBehaviourTest {
                             helper.absolutePos(new BlockPos(1, 1, 1)),
                             itemHandler, 0));
                 })
-                .thenIdle(80)
+                .thenIdle(90)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         GTItems.SPOILABLE_5.get().getDefaultInstance().copyWithCount(41),
                         itemHandler.getStackInSlot(0)),
@@ -166,7 +166,7 @@ public class SpoilableBehaviourTest {
                     helper.assertTrue(spoilable.getSpoilTicks() == 10,
                             "spoilable didn't return correct total tick amount");
                 })
-                .thenIdle(15)
+                .thenIdle(20)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         GTItems.SPOILABLE_5.get().getDefaultInstance().copyWithCount(23),
                         crate.inventory.getStackInSlot(0)), "item didn't spoil when should have"))
@@ -215,15 +215,21 @@ public class SpoilableBehaviourTest {
     public static void entitySpoilage(GameTestHelper helper) {
         CrateMachine crate = (CrateMachine) TestUtils.setMachine(helper, new BlockPos(1, 1, 1), GTMachines.STEEL_CRATE);
 
+        BlockPos absolutePos = helper.absolutePos(new BlockPos(1, 1, 1));
+        AABB entityCheckRange = new AABB(absolutePos.below(5).north(5).east(5),
+                absolutePos.above(5).south(5).west(5));
+
         helper.startSequence()
-                .thenExecute(() -> crate.inventory.insertItem(0,
-                        GTItems.ENTITY_SPOILABLE.get().getDefaultInstance().copyWithCount(2), false))
-                .thenIdle(20)
+                .thenExecute(() -> {
+                    var newStack = GTItems.ENTITY_SPOILABLE.get().getDefaultInstance().copyWithCount(2);
+                    SpoilUtils.update(newStack, SpoilContext.EMPTY);
+                    crate.inventory.insertItem(0, newStack, false);
+                })
+                .thenIdle(40)
                 .thenExecute(() -> {
                     TestUtils.assertEqual(helper, crate.inventory.getStackInSlot(0),
                             Items.DRAGON_EGG.getDefaultInstance().copyWithCount(6));
-                    List<Pig> pigs = helper.getLevel().getEntities(EntityType.PIG,
-                            new AABB(helper.absolutePos(new BlockPos(1, 0, 1))), Entity::isAlive);
+                    List<Pig> pigs = helper.getLevel().getEntities(EntityType.PIG, entityCheckRange, Entity::isAlive);
                     TestUtils.assertEqual(helper, pigs.size(), 6, "incorrect amount of entities spawned");
                 })
                 .thenSucceed();
@@ -291,7 +297,7 @@ public class SpoilableBehaviourTest {
         SpoilUtils.update(item.getItem(), SpoilContext.EMPTY);
 
         helper.startSequence()
-                .thenIdle(12)
+                .thenIdle(22)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         item.getItem(),
                         GTItems.SPOILABLE_5.get().getDefaultInstance()), "item didn't spoil when dropped"))

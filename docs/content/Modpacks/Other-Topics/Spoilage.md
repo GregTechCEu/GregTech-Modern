@@ -6,16 +6,20 @@ title: Spoilage
 Spoilable items spoil based on the amount of ticks that passed from their creation,
 or, more specifically, from one of these events (due to Minecraft's limitations):
 
-- The item is in a block entity exposing an `IItemHandlerModifiable` capability
-- The item is in an entity exposing an `IItemHandlerModifiable` capability
+- The item is in a block entity exposing an `IItemHandlerModifiable` capability (if the block entity is not blacklisted for spoilage updates)
+- The item is in an entity exposing an `IItemHandlerModifiable` capability (if the entity is whitelisted for spoilage updates)
 - The item was crafted in a GregTech recipe
 - The item was crafted in a crafting table
 - The item was in a player's inventory for at least 1 tick
 - The item was dropped
 - `SpoilUtils.update(ItemStack, SpoilContext)` was called
 
-By default, all block entities with item handlers will be updated by the spoilage handler. To blacklist a block entity from being updated, call `BlockEntitySpoilTicker.blacklistBlockEntityClass(Class)`.
+By default, all block entities with item handlers will be updated by the spoilage handler. 
+To blacklist a block entity class (and it's subclasses) from being updated, call `SpoilUtils.blacklistBlockEntityClass(Class)`.
 By default, all AE2 block entities are blacklisted.
+
+By default, only item entities will be have spoilage updates. 
+To whitelist an entity class (and it's subclasses) for spoilage updates, call `SpoilUtils.whitelistEntityClass(Class)`
 
 The whole spoilage system can be disabled with the `spoilage` option in `config/gtceu-early.properties` (requires a restart).
 You can check whether it is enabled with `SpoilUtils.spoilageEnabled()`.
