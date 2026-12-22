@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -272,7 +273,26 @@ public class AutobuildHelper {
 
     @Builder
     public record AutobuildResult(boolean success, Long2ObjectMap<BlockState> alreadyPlaced, LongSet obstructedPositions,
-                                  List<ItemStack> consumedFromInventory, List<ItemStack> consumedFromAE2, List<ItemStack> missingItems) {}
+                                  List<ItemStack> consumedFromInventory, List<ItemStack> consumedFromAE2, List<ItemStack> missingItems) {
+
+        public void writeToBuffer(FriendlyByteBuf buf) {
+            buf.writeBoolean(success);
+            buf.writeMap(alreadyPlaced, FriendlyByteBuf::writeVarLong, (b, v) -> b.writeId(Block.BLOCK_STATE_REGISTRY, v));
+            buf.writeLongArray(obstructedPositions.toLongArray());
+            buf.writeCollection(consumedFromInventory, FriendlyByteBuf::writeItem);
+            buf.writeCollection(consumedFromAE2, FriendlyByteBuf::writeItem);
+            buf.writeCollection(missingItems, FriendlyByteBuf::writeItem);
+        }
+
+        public AutobuildResult fromBuffer(FriendlyByteBuf buf) {
+            return new AutobuildResult(buf.readBoolean(),
+                    buf.readMap(Long2ObjectOpenHashMap::new, FriendlyByteBuf::readVarLong, b -> b.readById(Block.BLOCK_STATE_REGISTRY)),
+                    LongSet.of(buf.readLongArray()),
+                    buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem),
+                    buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem),
+                    buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem));
+        }
+    }
 
     public static class AEWrapper {
 

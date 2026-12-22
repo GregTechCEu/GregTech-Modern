@@ -1,5 +1,8 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
+import brachy.modularui.api.IPanelHandler;
+import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.value.sync.GenericSyncValue;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -480,6 +483,13 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     }
 
     private void createSyncHandlers() {
+        AutobuildHelper.AutobuildResult currentResult = null;
+        GenericSyncValue<AutobuildHelper.AutobuildResult> autobuildResultSyncValue = GenericSyncValue.builder(AutobuildHelper.AutobuildResult.class)
+                .nullable()
+                .getter(() -> currentResult)
+                .build();
+
+
         syncManager.registerServerSyncedAction("autobuild", buf -> {
             MultiblockSchemaInfo info = MultiblockSchemaInfo.fromBuffer(buf);
             if (!(guiData.getPlayer() instanceof ServerPlayer serverPlayer)) return;
@@ -490,6 +500,10 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
             AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info, multiController, false);
         });
+    }
+
+    private ModularPanel<?> createAutobuildPanel() {
+        return new ModularPanel<>("build_preview");
     }
 
     private void autobuild() {
