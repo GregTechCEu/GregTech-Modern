@@ -100,7 +100,7 @@ public class TooltipsHandler {
         var material = ChemicalHelper.getMaterial(fluid);
         if (material != null) {
             if (material.requiresMetalFreezing() && fluid.isSame(material.getFluid(FluidStorageKeys.LIQUID))) {
-                tooltips.accept(Component.translatable("material.gtceu.fluid_requires_metal_freezing")
+                tooltips.accept(Component.translatable("gtceu.material.fluid_requires_metal_freezing")
                         .withStyle(ChatFormatting.GOLD));
             }
             var formula = material.getChemicalFormula();
@@ -127,15 +127,15 @@ public class TooltipsHandler {
             tooltips.accept(Component.translatable(state.getTranslationKey()).withStyle(ChatFormatting.GREEN));
             attributedFluid.getAttributes().forEach(a -> a.appendFluidTooltips(tooltips));
         } else {
-            String key = "material.gtceu.fluid_state." + (fluidType.isLighterThanAir() ? "gas" : "liquid");
+            String key = "gtceu.material.fluid_state." + (fluidType.isLighterThanAir() ? "gas" : "liquid");
             tooltips.accept(Component.translatable(key));
         }
 
-        tooltips.accept(Component.translatable("material.gtceu.fluid_property.temperature",
+        tooltips.accept(Component.translatable("gtceu.material.fluid_property.temperature",
                 FormattingUtil.formatTemperature(fluidType.getTemperature())).withStyle(ChatFormatting.RED));
         if (fluidType.getTemperature() < FluidConstants.CRYOGENIC_FLUID_THRESHOLD) {
             tooltips.accept(
-                    Component.translatable("material.gtceu.fluid_property.cryogenic").withStyle(ChatFormatting.AQUA));
+                    Component.translatable("gtceu.material.fluid_property.cryogenic").withStyle(ChatFormatting.AQUA));
         }
     }
 }

@@ -24,11 +24,11 @@ public class SecondDegreeMaterials {
 
     public static void register() {
         Glass = new Material.Builder(GTCEu.id("glass"))
-                .langOverride(TagPrefix.gem, "Glass Gem")
-                .langOverride(TagPrefix.gemChipped, "Chipped Glass Gem")
-                .langOverride(TagPrefix.gemFlawed, "Flawed Glass Gem")
-                .langOverride(TagPrefix.gemFlawless, "Flawless Glass Gem")
-                .langOverride(TagPrefix.gemExquisite, "Exquisite Glass Gem")
+                .langOverride(TagPrefix.gem, "Glass Crystal")
+                .langOverride(TagPrefix.gemChipped, "Chipped Glass Crystal")
+                .langOverride(TagPrefix.gemFlawed, "Flawed Glass Crystal")
+                .langOverride(TagPrefix.gemFlawless, "Flawless Glass Crystal")
+                .langOverride(TagPrefix.gemExquisite, "Exquisite Glass Crystal")
                 .langOverride(TagPrefix.plate, "Glass Pane")
                 .langOverride(TagPrefix.lens, "Glass Lens (White)")
                 .gem(0)

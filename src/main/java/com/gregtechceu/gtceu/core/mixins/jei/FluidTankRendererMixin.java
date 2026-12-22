@@ -7,13 +7,12 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import mezz.jei.library.render.FluidTankRenderer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = FluidTankRenderer.class, remap = false)
 public class FluidTankRendererMixin {
@@ -25,10 +24,10 @@ public class FluidTankRendererMixin {
     @Final
     private int height;
 
-    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Ljava/lang/Object;II)V",
-            at = @At("TAIL"),
-            remap = false)
-    private void gtceu$drawFreezingIndicator(GuiGraphics graphics, Object ingredient, int x, int y, CallbackInfo ci) {
+    @WrapMethod(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Ljava/lang/Object;II)V", remap = false)
+    private void gtceu$drawFreezingIndicator(GuiGraphics graphics, Object ingredient, int x, int y,
+                                             Operation<Void> original) {
+        original.call(graphics, ingredient, x, y);
         if (!(ingredient instanceof FluidStack stack) || stack.isEmpty() || width < 6 || height < 6) return;
         var fluid = stack.getFluid();
         var material = ChemicalHelper.getMaterial(fluid);

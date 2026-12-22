@@ -510,7 +510,7 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     @Override
     public InteractionResult onUse(ExtendedUseOnContext context) {
-        var result = super.onUse(context);
+        InteractionResult result = super.onUse(context);
         if (result.consumesAction()) return result;
 
         if (!isFormed() && context.getPlayer().isShiftKeyDown() &&
