@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
-import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
@@ -14,20 +13,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.*;
-import brachy.modularui.drawable.schema.BlockHighlight;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
 import brachy.modularui.utils.Alignment;
-import brachy.modularui.utils.Color;
 import brachy.modularui.value.BoolValue;
 import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widget.ParentWidget;
@@ -36,14 +29,10 @@ import brachy.modularui.widgets.dynamic.DynamicHandler;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.menu.ContextMenuButton;
-import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -58,29 +47,13 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     private final DynamicHandler structureErrorHandler = new DynamicHandler();
 
     @Getter
-    @Setter
-    private MultiblockSchemaInfo multiblockSchemaInfo;
+    private final MultiblockSchemaInfo multiblockSchemaInfo;
 
     @Getter
-    private final SchemaRenderer renderer;
-    @Getter
-    private final SchemaWidget schema;
+    private final MultiblockSchemaWidget schema;
 
-    @Getter
-    @Setter
-    private boolean isFlipped = false;
-
-    @Setter
-    private Direction frontFacing;
-    @Setter
-    private Direction upFacing;
-    private SelectionInfo selectionInfo = SelectionInfo.empty();
-
-    @Getter
-    @Setter
-    private int yLevel = Integer.MAX_VALUE;
-
-    private @Nullable Character hoveredMultiPredicate = null;
+    private final Direction frontFacing;
+    private final Direction upFacing;
 
     public MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo) {
         this.multiblockDefinition = definition;
@@ -93,20 +66,9 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         refreshSchema();
 
         if (!GTCEu.isClientThread()) {
-            this.renderer = null;
             this.schema = null;
             return;
         }
-
-        this.renderer = new SchemaRenderer(this.multiblockSchemaInfo.getMapSchema())
-                .highlightRenderer(new BlockHighlight(Color.withAlpha(Color.GREEN.brighter(1), 0.9f), 1 / 32f))
-                .renderAdditional(this::highlightHoveredKey);
-        this.renderer.updateRenderFilter((pos, state) -> {
-            if (yLevel == Integer.MAX_VALUE) {
-                return true;
-            }
-            return pos.getY() <= yLevel;
-        });
 
         this.partsHandler.widgetProvider(() -> new ListWidget<>()
                 .maxSizeRel(1f)
@@ -130,50 +92,11 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
         IBlockPattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
-        renderer.camera().setPosAndLookAt(0, 0, 0, this.multiblockSchemaInfo.getMapSchema().getCenter());
-        PredicateContext context = new PredicateContext(null);
+        this.schema = new MultiblockSchemaWidget(multiblockSchemaInfo, frontFacing, upFacing);
+        schema.width(150).heightRel(1);
+        this.schema.setOnSelectionChanged(selectedBlockHandler::notifyUpdate);
 
-        this.schema = new SchemaWidget(renderer) {
-
-            @Override
-            public boolean onMouseReleased(int button) {
-                if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-                    BlockHitResult rayTrace = renderer.lastRayTrace();
-                    if (rayTrace != null && rayTrace.getType() == HitResult.Type.BLOCK) {
-                        BlockState state = multiblockSchemaInfo.getMapSchema().getLevel()
-                                .getBlockState(rayTrace.getBlockPos());
-                        selectionInfo = SelectionInfo.of(rayTrace, state);
-                        selectedBlockHandler.notifyUpdate();
-                        return true;
-                    }
-                }
-                return false;
-            }
-        };
-
-        schema.tooltipDynamic(text -> {
-            BlockHitResult hit = renderer.lastRayTrace();
-            if (hit != null && hit.getType() == HitResult.Type.BLOCK) {
-                BlockState state = this.getMultiblockSchemaInfo().getMapSchema().getLevel()
-                        .getBlockState(hit.getBlockPos());
-                ItemStack pickedItem = state.getCloneItemStack(hit,
-                        this.getMultiblockSchemaInfo().getMapSchema().getLevel(), hit.getBlockPos(),
-                        this.getContext().getMC().player);
-                text.addFromItem(pickedItem);
-
-                context.updateLevel(this.multiblockSchemaInfo.getMapSchema().getLevel());
-                context.updatePos(hit.getBlockPos());
-                MultiPredicate root = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
-                        .getPredicateFromPos(mainPattern, hit.getBlockPos(), frontFacing, upFacing, isFlipped);
-                root.resetLogic();
-                BasePredicate predicate = root.getPredicateAtPos(context).match();
-                if (predicate != null) {
-                    predicate.getRecipeViewerTooltips(root).forEach(t -> text.addLine(t));
-                }
-            }
-        }).tooltipAutoUpdate(true)
-                .width(150)
-                .heightRel(1);
+        schema.getSchemaRenderer().camera().setPosAndLookAt(0, 0, 0, this.multiblockSchemaInfo.getMapSchema().getCenter());
 
         this.coverChildrenWidth()
                 .height(200)
@@ -244,22 +167,23 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         .overlay(GTGuiTextures.PROGRESS_MIXER[1].asIcon().size(18))
                         .tooltip(r -> r.addLine(Text.lang("gui.gtceu.multi_preview.flip_structure")))
                         .size(20)
-                        .value(new BoolValue.Dynamic(() -> isFlipped, v -> {
-                            setFlipped(!isFlipped);
+                        .value(new BoolValue.Dynamic(multiblockSchemaInfo::isFlipped, v -> {
+                            multiblockSchemaInfo.setFlipped(!multiblockSchemaInfo.isFlipped());
                             refreshSchema();
                             notifyWidgetHandlers();
                         })))
-                .child(MultiPreviewWidgets.createLayerButtonWidget(this::getYLevel, this::setYLevel, multiblockSchemaInfo,
+                .child(MultiPreviewWidgets.createLayerButtonWidget(schema::getYLevelFilter, schema::setYLevelFilter, multiblockSchemaInfo,
                         this::refreshSchema, this::notifyWidgetHandlers));
     }
 
     private ListWidget<IWidget, ?> createSelectedBlockList() {
-        ItemStack selected = this.selectionInfo.stack();
+        ItemStack selected = this.schema.getSelectionInfo().stack();
         if (selected.isEmpty()) return null;
 
         IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
-                .getPredicateFromPos(pattern, this.selectionInfo.pos(), frontFacing, upFacing, isFlipped);
+                .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), frontFacing, upFacing,
+                        multiblockSchemaInfo.isFlipped());
         List<BasePredicate> basePredicates = predicate.expand().stream().filter(f -> !f.getCandidates().isEmpty()).toList();
 
         return new ListWidget<>()
@@ -295,7 +219,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                                     .value(new BoolValue.Dynamic(
                                                             () -> false,
                                                             (b) -> setUserDefinedBlockInfo(
-                                                                    this.selectionInfo.pos(),
+                                                                    this.schema.getSelectionInfo().pos(),
                                                                     blockInfo)))
                                                     .size(16)
                                                     .tooltip(r -> r.add(stackName))
@@ -305,7 +229,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                     } else {
                         return new ToggleButton()
                                 .value(new BoolValue.Dynamic(() -> false,
-                                        (b) -> setUserDefinedBlockInfo(this.selectionInfo.pos(),
+                                        (b) -> setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(),
                                                 candidates.get(0))))
                                 .size(16)
                                 .tooltip(r -> r.add(
@@ -346,10 +270,10 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                     .overlay(overlay)
                     .size(20)
                     .requiresClick()
-                    .onMouseStartHover(ctx -> hoveredMultiPredicate = entry.getCharKey())
+                    .onMouseStartHover(ctx -> schema.setHighlightPredicate(entry.getCharKey()))
                     .onMouseEndHover((ctx, i) -> {
-                        if (!Objects.equals(hoveredMultiPredicate, entry.getCharKey())) return;
-                        hoveredMultiPredicate = null;
+                        if (!Objects.equals(schema.getHighlightPredicate(), entry.getCharKey())) return;
+                        schema.setHighlightPredicate(null);
                     })
                     .menuList(l -> l
                             .maxSize(80)
@@ -407,7 +331,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     /// ==== Schema setup ====
     @ApiStatus.Internal
     public void refreshSchema() {
-        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, isFlipped, null);
+        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, multiblockSchemaInfo.isFlipped(), null);
     }
 
     private void notifyWidgetHandlers() {
@@ -417,8 +341,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         if (structureErrorHandler != null) {
             structureErrorHandler.notifyUpdate();
         }
-        if (renderer != null) {
-            renderer.notifyRecompile();
+        if (schema != null) {
+            schema.getSchemaRenderer().notifyRecompile();
         }
     }
 
@@ -434,43 +358,5 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         this.multiblockSchemaInfo.getUserGlobalBlockPreferences().put(pos, blockInfo);
         refreshSchema();
         notifyWidgetHandlers();
-    }
-
-    private void highlightHoveredKey(PoseStack stack) {
-        if (hoveredMultiPredicate == null) return;
-        BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.LIME.darker(1), true, 0.1f);
-
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
-
-        multiblockSchemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
-            Character predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateCharFromPos(pattern, pos,
-                    frontFacing, upFacing, isFlipped);
-            if (Objects.equals(hoveredMultiPredicate, predicate)) {
-                multiPredicateHighlight.renderHighlight(stack, pos, Direction.UP, renderer.camera().pos());
-            }
-        });
-    }
-
-    protected record SelectionInfo(BlockPos pos, BlockInfo info) {
-
-        protected static SelectionInfo empty() {
-            return new SelectionInfo(BlockPos.ZERO, BlockInfo.EMPTY);
-        }
-
-        protected static SelectionInfo of(BlockHitResult result, BlockState state) {
-            return new SelectionInfo(result.getBlockPos(), BlockInfo.fromBlockState(state));
-        }
-
-        public Block block() {
-            return state().getBlock();
-        }
-
-        public BlockState state() {
-            return info().getBlockState();
-        }
-
-        public ItemStack stack() {
-            return info().getItemStackForm();
-        }
     }
 }
