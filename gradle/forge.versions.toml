@@ -3,7 +3,7 @@ registrate = "MC1.20-1.3.11"
 configuration = "3.1.0-forge"
 mixinExtras = "0.5.0-rc.3"
 
-jei = "15.20.0.115"
+jei = "15.74.0.234"
 rei = "12.1.785"
 emi = "1.1.24+1.20.1"
 ae2 = "15.4.10"
