@@ -25,7 +25,7 @@ public class AbstractRegistrateMixin {
     private Multimap<Pair<String, ResourceKey<? extends Registry<?>>>, NonNullConsumer<?>> registerCallbacks;
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void gtceu$modifyRegisterCallbacks(CallbackInfo ci) {
+    private void gtceu$makeRegisterCallbacksOrdered(CallbackInfo ci) {
         this.registerCallbacks = ArrayListMultimap.create();
     }
 }

@@ -232,13 +232,13 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
                 this.hasNotEnoughEnergy = true;
                 getRecipeLogic()
                         .setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_in")
-                                .append(": ").append(EURecipeCapability.CAP.getName()));
+                                .append(GTCommonComponents.COLON_SPACE).append(EURecipeCapability.CAP.getName()));
             }
         } else {
             this.hasNotEnoughEnergy = true;
             getRecipeLogic()
                     .setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_out")
-                            .append(": ").append(EURecipeCapability.CAP.getName()));
+                            .append(GTCommonComponents.COLON_SPACE).append(EURecipeCapability.CAP.getName()));
         }
         return false;
     }

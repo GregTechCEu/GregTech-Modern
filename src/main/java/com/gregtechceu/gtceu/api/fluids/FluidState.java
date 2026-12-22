@@ -11,9 +11,9 @@ import org.jetbrains.annotations.NotNull;
 
 public enum FluidState {
 
-    LIQUID("material.gtceu.fluid_state.liquid", GTTags.Fluids.LIQUID),
-    GAS("material.gtceu.fluid_state.gas", Tags.Fluids.GASEOUS),
-    PLASMA("material.gtceu.fluid_state.plasma", GTTags.Fluids.PLASMATIC),
+    LIQUID("gtceu.material.fluid_state.liquid", GTTags.Fluids.LIQUID),
+    GAS("gtceu.material.fluid_state.gas", Tags.Fluids.GASEOUS),
+    PLASMA("gtceu.material.fluid_state.plasma", GTTags.Fluids.PLASMATIC),
     ;
 
     @Getter

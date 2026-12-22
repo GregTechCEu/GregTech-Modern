@@ -40,6 +40,7 @@ import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
@@ -306,7 +307,8 @@ public class GTItems {
     public static ItemEntry<ComponentItem> SPRAY_SOLVENT = REGISTRATE.item("solvent_spray_can", ComponentItem::create)
             .lang("Spray Can (Solvent)")
             .properties(p -> p.stacksTo(1))
-            .onRegister(attach(new ColorSprayBehaviour(() -> SPRAY_EMPTY.asStack(), 1024, null))).register();
+            .onRegister(attach(new ColorSprayBehaviour(() -> SPRAY_EMPTY.asStack(), 1024, null)))
+            .register();
 
     public static ItemEntry<ComponentItem> PORTABLE_SCANNER = REGISTRATE.item("portable_scanner", ComponentItem::create)
             .lang("Portable Scanner")
@@ -2173,29 +2175,30 @@ public class GTItems {
             .onRegister(attach(new MachineConfigCopyBehaviour()))
             .register();
 
-    public static final Map<DyeColor, ItemEntry<DyeItem>> CHEMICAL_DYES = new Reference2ObjectLinkedOpenHashMap<>();
-    static {
+    public static final Map<DyeColor, ItemEntry<GTDyeItem>> CHEMICAL_DYES = Util.make(() -> {
+        Map<DyeColor, ItemEntry<GTDyeItem>> map = new Reference2ObjectLinkedOpenHashMap<>(DyeColor.values().length);
         for (DyeColor color : DyeColor.values()) {
-            CHEMICAL_DYES.put(color, REGISTRATE
-                    .item("chemical_%s_dye".formatted(color.getName()), (props) -> new DyeItem(color, props))
+            map.put(color, REGISTRATE
+                    .item("chemical_%s_dye".formatted(color.getName()), p -> new GTDyeItem(color, p))
                     .lang("Chemical %s Dye".formatted(toEnglishName(color.getName())))
                     .tag(Tags.Items.DYES)
                     .tag(color.getTag())
                     .register());
         }
-    }
+        return Collections.unmodifiableMap(map);
+    });
 
-    public static final Map<DyeColor, ItemEntry<ComponentItem>> SPRAY_CANS = new Reference2ObjectLinkedOpenHashMap<>();
-    static {
+    public static final Map<DyeColor, ItemEntry<ComponentItem>> SPRAY_CAN_DYES = Util.make(() -> {
+        Map<DyeColor, ItemEntry<ComponentItem>> map = new Reference2ObjectLinkedOpenHashMap<>(DyeColor.values().length);
         for (DyeColor color : DyeColor.values()) {
-            SPRAY_CANS.put(color,
-                    REGISTRATE.item("%s_dye_spray_can".formatted(color.getSerializedName()), ComponentItem::create)
-                            .lang("Spray Can (%s)".formatted(toEnglishName(color.getSerializedName())))
-                            .properties(p -> p.stacksTo(1))
-                            .onRegister(attach(new ColorSprayBehaviour(() -> SPRAY_EMPTY.asStack(), 512, color)))
-                            .register());
+            map.put(color, REGISTRATE.item("%s_dye_spray_can".formatted(color.getName()), ComponentItem::create)
+                    .lang("Spray Can (%s)".formatted(toEnglishName(color.getName())))
+                    .properties(p -> p.stacksTo(1))
+                    .onRegister(attach(new ColorSprayBehaviour(() -> SPRAY_EMPTY.asStack(), 512, color)))
+                    .register());
         }
-    }
+        return Collections.unmodifiableMap(map);
+    });
 
     public static ItemEntry<ComponentItem> TURBINE_ROTOR = REGISTRATE.item("turbine_rotor", ComponentItem::create)
             .lang("%s Turbine Rotor")

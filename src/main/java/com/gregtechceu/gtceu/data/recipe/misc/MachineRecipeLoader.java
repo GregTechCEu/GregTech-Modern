@@ -434,7 +434,7 @@ public class MachineRecipeLoader {
             CANNER_RECIPES.recipeBuilder("spray_can_" + color.getName())
                     .inputItems(SPRAY_EMPTY)
                     .inputFluids(DYE_MATERIALS.get(color).getFluid(L * 4))
-                    .outputItems(SPRAY_CANS.get(color))
+                    .outputItems(SPRAY_CAN_DYES.get(color))
                     .EUt(VA[ULV]).duration(200)
                     .addMaterialInfo(true)
                     .save(provider);
