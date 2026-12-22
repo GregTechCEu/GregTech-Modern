@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.common.block.FluidPipeBlock;
 import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.utils.BreadthFirstBlockSearch;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -30,13 +31,17 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
 
         if (!(level.getBlockState(pos).getBlock() instanceof FluidPipeBlock)) {
             player.displayClientMessage(
-                    Component.translatable("item.gtceu.insulation_wrapper.message.invalid_pipe")
-                            .withStyle(ChatFormatting.RED),
+                    Component.translatable("item.gtceu.insulation_wrapper.message.invalid_pipe").withStyle(ChatFormatting.RED),
                     true);
             return InteractionResult.FAIL;
         }
 
-        if (!(level.getBlockEntity(pos) instanceof FluidPipeBlockEntity first)) return InteractionResult.FAIL;
+        if (!(level.getBlockEntity(pos) instanceof FluidPipeBlockEntity first)) {
+            player.displayClientMessage(
+                    Component.translatable("item.gtceu.insulation_wrapper.message.invalid_pipe").withStyle(ChatFormatting.RED),
+                    true);
+            return InteractionResult.FAIL;
+        }
 
         // count available wrappers in inventory
         int available = player.isCreative() ? Integer.MAX_VALUE : player.getInventory().clearOrCountMatchingItems(
@@ -55,8 +60,7 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
 
         if (toInsulate.isEmpty()) {
             player.displayClientMessage(
-                    Component.translatable("item.gtceu.insulation_wrapper.message.already_insulated")
-                            .withStyle(ChatFormatting.RED),
+                    Component.translatable("item.gtceu.insulation_wrapper.message.already_insulated").withStyle(ChatFormatting.RED),
                     true);
             return InteractionResult.FAIL;
         }
@@ -84,7 +88,7 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
 
         player.displayClientMessage(
                 Component.translatable("item.gtceu.insulation_wrapper.message.success",
-                        Component.literal(String.valueOf(needed)).withStyle(ChatFormatting.AQUA))
+                        Component.literal(FormattingUtil.formatNumbers(needed)).withStyle(ChatFormatting.AQUA))
                         .withStyle(ChatFormatting.GREEN),
                 true);
         return InteractionResult.CONSUME;
