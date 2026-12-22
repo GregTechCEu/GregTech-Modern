@@ -139,6 +139,8 @@ public final class CustomToolRecipes {
         final MaterialEntry flint = new MaterialEntry(TagPrefix.gem, GTMaterials.Flint);
         final ItemStack stick = new ItemStack(Items.STICK);
 
+        // ToolRecipeHandler handles the flint mortar recipe.
+
         addToolRecipe(provider, GTMaterials.Flint, GTToolType.SWORD, false,
                 "I", "I", "S",
                 'I', flint,
