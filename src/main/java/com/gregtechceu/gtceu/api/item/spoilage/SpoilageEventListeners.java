@@ -16,6 +16,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -23,6 +24,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 @ApiStatus.Internal
 public class SpoilageEventListeners {
@@ -71,6 +73,23 @@ public class SpoilageEventListeners {
         if (player.tickCount % SpoilUtils.PLAYER_UPDATE_FREQUENCY == 0) {
             SpoilUtils.updateEntity(player);
         }
+    }
+
+    @SubscribeEvent
+    public static void onContainerOpen(PlayerContainerEvent.Open event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!SpoilableBehavior.ANY_SPOILABLE_REGISTERED) return;
+
+        for (var slot : event.getContainer().slots) {
+            AtomicReference<ItemStack> current = new AtomicReference<>(slot.getItem().copy());
+            SpoilUtils.update(current.get(), new SpoilContext(player.level(), player.blockPosition(), null, current::set));
+
+            if (!ItemStack.isSameItemSameTags(current.get(), slot.getItem())) {
+                slot.set(current.get());
+            }
+        }
+
+        event.getContainer().broadcastChanges();
     }
 
     private static void addSpoilTransferModifier(ContentModificationEvent.Machine event) {

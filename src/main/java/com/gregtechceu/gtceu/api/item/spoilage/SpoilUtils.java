@@ -54,7 +54,7 @@ public class SpoilUtils {
     private static final Set<Class<? extends Entity>> WHITELISTED_ENTITIES = ReferenceOpenHashSet.of(ItemEntity.class);
 
     /**
-     * Blacklists a block entity class from being ticked for spoilage updates.
+     * Blacklists a block entity class (and it's subclasses) from being ticked for spoilage updates.
      * 
      * @param clazz The block entity class to blacklist.
      */
@@ -67,7 +67,7 @@ public class SpoilUtils {
     }
 
     /**
-     * Whitelists an entity class to be ticked for spoilage updates.
+     * Whitelists an entity class (and it's subclasses) to be ticked for spoilage updates.
      * 
      * @param clazz The entity class to whitelist.
      */
