@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.multiblock;
 
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.api.multiblock.predicates.TestType;
 
 import java.util.List;
 
@@ -12,31 +13,29 @@ public class OrPredicate extends MultiPredicate {
 
     @Override
     protected boolean testGlobalMin(PredicateContext ctx) {
+        boolean self = TestType.GLOBAL_MIN.testCounts(this, ctx);
+        if (predicates().isEmpty() && children().isEmpty()) return self;
+        boolean any = false;
         for (BasePredicate predicate : predicates()) {
-            if (predicate.testGlobalMin(ctx)) {
-                return true;
-            }
+            any |= predicate.testGlobalMin(ctx);
         }
         for (MultiPredicate child : children()) {
-            if (child.testGlobalMin(ctx)) {
-                return true;
-            }
+            any |= child.testGlobalMin(ctx);
         }
-        return false;
+        return self && any;
     }
 
     @Override
     protected boolean testSliceMin(PredicateContext ctx) {
+        boolean self = TestType.SLICE_MIN.testCounts(this, ctx);
+        if (predicates().isEmpty() && children().isEmpty()) return self;
+        boolean any = false;
         for (BasePredicate predicate : predicates()) {
-            if (predicate.testSliceMin(ctx)) {
-                return true;
-            }
+            any |= predicate.testSliceMin(ctx);
         }
         for (MultiPredicate child : children()) {
-            if (child.testSliceMin(ctx)) {
-                return true;
-            }
+            any |= child.testSliceMin(ctx);
         }
-        return false;
+        return self && any;
     }
 }

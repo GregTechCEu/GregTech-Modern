@@ -71,12 +71,6 @@ public class ConfigHolder {
         public boolean disableManualCompression = true; // default true
         @Configurable
         @Configurable.Comment({
-                "Change the recipe of Rods in the Lathe to 1 Rod and 2 Small Piles of Dust, instead of 2 Rods.",
-                "Default: true" })
-        @Configurable.UpdateRestriction(UpdateRestrictions.MAIN_MENU)
-        public boolean harderRods = true; // default true
-        @Configurable
-        @Configurable.Comment({
                 "Whether to make crafting recipes for Bricks, Firebricks, Nether Bricks, and Coke Bricks harder.",
                 "Default: false" })
         @Configurable.UpdateRestriction(UpdateRestrictions.MAIN_MENU)
@@ -800,6 +794,11 @@ public class ConfigHolder {
     public static class GameplayConfigs {
 
         @Configurable
+        @Configurable.Comment({ "Allow Fortune to multiply GregTech ore drops after base yields and hammer conversion.",
+                "Does not affect Silk Touch drops. Default: false" })
+        public boolean enableOreFortune = false;
+
+        @Configurable
         @Configurable.Comment({ "Enable hazardous materials", "Default: true" })
         @Configurable.Synchronized
         public boolean hazardsEnabled = true;
@@ -836,6 +835,8 @@ public class ConfigHolder {
                 "Whether most machines will have block entity renderers, mainly used for rendering certain covers. (Restart required)",
                 "Disable if experiencing performance issues.", "Default: true" })
         public boolean machinesHaveBERsByDefault = true;
+        @Configurable
+        public boolean aprilFoolsMode = false;
         @Configurable
         @Configurable.Comment({ "Whether or not sounds should be played when using tools outside of crafting.",
                 "Default: true" })

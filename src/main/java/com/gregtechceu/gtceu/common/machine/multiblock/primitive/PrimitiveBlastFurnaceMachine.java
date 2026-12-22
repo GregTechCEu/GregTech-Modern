@@ -137,10 +137,7 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
         ITheme theme = ThemeAPI.INSTANCE.getTheme(getDefinition().getThemeId());
 
         DoubleSyncValue progressPercent = syncManager.getOrCreateSyncHandler("progressPercent", DoubleSyncValue.class,
-                () -> new DoubleSyncValue(() -> {
-                    if (recipeLogic == null) return -1f;
-                    return recipeLogic.getProgressPercent();
-                }));
+                () -> new DoubleSyncValue(recipeLogic::getProgressPercent));
 
         var row = Flow.row().coverChildren().center();
 
@@ -149,7 +146,7 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
                 .size(20, 15)
                 .texture(GTGuiTextures.PRIMITIVE_BLAST_FURNACE_PROGRESS_BAR, ProgressDrawable.Direction.RIGHT)
                 .margin(5, 5, 0, 0)
-                .tooltip(r -> r.add(Text.comp(Component.translatable("gtceu.recipe_type.show_recipes"))));
+                .tooltip(r -> r.add(Text.comp(Component.translatable("gui.gtceu.recipe.show_recipes"))));
 
         progressWidget.listenGuiAction((IGuiAction.MousePressed) (guiContext, i) -> {
             if (!guiContext.isMouseAbove(progressWidget)) return false;
@@ -179,7 +176,7 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
                     syncManager.syncValue("import", i, syncHandler);
                     return new ItemSlot()
                             .syncHandler("import", i)
-                            .background(theme.getItemSlotTheme().theme().getBackground(),
+                            .background(theme.getItemSlotThemeEntry().theme().getBackground(),
                                     (i == 0) ? GTGuiTextures.PRIMITIVE_INGOT_OVERLAY : (i == 1) ?
                                             GTGuiTextures.PRIMITIVE_DUST_OVERLAY :
                                             GTGuiTextures.PRIMITIVE_FURNACE_OVERLAY);
@@ -202,7 +199,7 @@ public class PrimitiveBlastFurnaceMachine extends PrimitiveWorkableMachine imple
                     syncManager.syncValue("export", i, syncHandler);
                     return new ItemSlot()
                             .syncHandler("export", i)
-                            .background(theme.getItemSlotTheme().theme().getBackground(),
+                            .background(theme.getItemSlotThemeEntry().theme().getBackground(),
                                     (i == 0) ? GTGuiTextures.PRIMITIVE_INGOT_OVERLAY :
                                             GTGuiTextures.PRIMITIVE_DUST_OVERLAY);
                 })

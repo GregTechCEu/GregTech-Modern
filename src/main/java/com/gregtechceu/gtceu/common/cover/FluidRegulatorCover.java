@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.common.cover;
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
 import com.gregtechceu.gtceu.api.cover.filter.Filter;
-import com.gregtechceu.gtceu.api.cover.filter.SimpleFluidFilter;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
@@ -12,9 +11,11 @@ import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -25,7 +26,9 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -35,10 +38,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class FluidRegulatorCover extends PumpCover {
 
-    private static final int MAX_STACK_SIZE = 2_048_000_000; // Capacity of quantum tank IX
-
     @SaveField
     @Getter
+    @Setter
     private TransferMode transferMode = TransferMode.TRANSFER_ANY;
 
     @Setter
@@ -153,21 +155,6 @@ public class FluidRegulatorCover extends PumpCover {
         return platformTransferLimit - fluidLeftToTransfer;
     }
 
-    private void setTransferMode(TransferMode transferMode) {
-        this.transferMode = transferMode;
-
-        if (!this.isRemote()) {
-            configureFilter();
-        }
-    }
-
-    @Override
-    protected void configureFilter() {
-        if (filterHandler.getFilter() instanceof SimpleFluidFilter filter) {
-            filter.setMaxStackSize(transferMode == TransferMode.TRANSFER_ANY ? 1 : MAX_STACK_SIZE);
-        }
-    }
-
     private int getFilteredFluidAmount(FluidStack fluidStack) {
         if (!filterHandler.isFilterPresent())
             return globalTransferLimit;
@@ -195,11 +182,27 @@ public class FluidRegulatorCover extends PumpCover {
 
         GTMuiCoverUtil.addTransferModeRow(column, transferMode);
 
-        column.child(GTMuiWidgets.createIntInputWithBucketMode(transferSize, transferBucketMode,
-                () -> maxFluidTransferRate));
+        ParentWidget<?> transferSizeInput = GTMuiWidgets
+                .createIntInputWithBucketMode(transferSize, transferBucketMode, () -> Integer.MAX_VALUE)
+                .setEnabledIf($ -> shouldShowTransferSize());
 
-        column.child(GTMuiWidgets.createIntInputWithButtons(transferSize, () -> 1, () -> MAX_STACK_SIZE)
-                .setEnabledIf($ -> shouldShowTransferSize()));
+        transferSizeInput.visitChildren(w -> {
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltipDynamic(r -> {
+                Component bucketMode = Component.translatable(transferBucketMode.getValue().tooltip);
+                if (transferMode.getValue() == TransferMode.TRANSFER_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.fluid_regulator.transfer_exact_input", bucketMode)
+                            .withStyle(ChatFormatting.GRAY));
+                }
+                if (transferMode.getValue() == TransferMode.KEEP_EXACT) {
+                    r.addLine(Component.translatable("gui.gtceu.cover.fluid_regulator.keep_exact_input", bucketMode)
+                            .withStyle(ChatFormatting.GRAY));
+                }
+            }).tooltipAutoUpdate(true);
+            return true;
+        });
+
+        column.child(transferSizeInput);
     }
 
     private boolean shouldShowTransferSize() {

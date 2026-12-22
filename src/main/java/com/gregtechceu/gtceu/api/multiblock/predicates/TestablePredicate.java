@@ -2,9 +2,11 @@ package com.gregtechceu.gtceu.api.multiblock.predicates;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
@@ -14,20 +16,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
-import brachy.modularui.api.drawable.Text;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 class TestablePredicate extends BasePredicate {
 
     private final ErrorHandler onError;
-    private final Supplier<List<BlockInfo>> candidates;
+    private final List<BlockInfo> candidates;
     private final @Nullable Consumer<StringBuilder> contents;
     private final String name;
     private final Predicate<PredicateContext> predicate;
@@ -45,7 +46,7 @@ class TestablePredicate extends BasePredicate {
      *                   XEI Preview}
      */
     TestablePredicate(String name, Predicate<PredicateContext> predicate,
-                      Supplier<List<BlockInfo>> candidates,
+                      List<BlockInfo> candidates,
                       @Nullable Consumer<StringBuilder> contents,
                       ErrorHandler onError) {
         this.name = name;
@@ -55,25 +56,35 @@ class TestablePredicate extends BasePredicate {
         this.onError = onError;
     }
 
+    /// @param root the top-most multi predicate for this multi predicate
     /// @return a list of components to be displayed while hovering over a block in the Multiblock Preview
-    public List<Component> getRecipeViewerTooltips() {
+    @Override
+    public List<Component> getRecipeViewerTooltips(MultiPredicate root) {
         List<Component> tooltips = new ArrayList<>(this.getAdditionalTooltips());
+        int minCount = getMinCount();
+        int maxCount = getMaxCount();
         if (minCount == maxCount && maxCount != -1) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.error.limited.exact", minCount));
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.count.exact", minCount)
+                    .withStyle(ChatFormatting.RED));
         } else if (minCount != maxCount && minCount != -1 && maxCount != -1) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.error.limited.range", minCount, maxCount));
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.count.range", minCount, maxCount)
+                    .withStyle(ChatFormatting.RED));
         } else {
-            // todo actual lang
             if (minCount > 0) {
-                tooltips.add(Component.literal(Text.RED + "At least: " + Text.RESET + minCount));
-                // tooltips.add(Component.translatable("gtceu.multiblock.pattern.error.limited.min_count", minCount,
-                // ctx.getGlobalCount(this)));
+                tooltips.add(Component.translatable("multiblock.gtceu.predicate.limit_min", minCount)
+                        .withStyle(ChatFormatting.RED));
             }
             if (maxCount != -1) {
-                tooltips.add(Component.literal(Text.RED + "At most: " + Text.RESET + maxCount));
-                // tooltips.add(Component.translatable("gtceu.multiblock.pattern.error.limited.max_count", maxCount,
-                // ctx.getGlobalCount(this)));
+                tooltips.add(Component.translatable("multiblock.gtceu.predicate.limit_max", maxCount)
+                        .withStyle(ChatFormatting.RED));
             }
+        }
+        if (root.isSingle()) {
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.single"));
+        }
+        if (root.hasAir()) {
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.replaceable_air")
+                    .withStyle(ChatFormatting.GOLD));
         }
         return tooltips;
     }
@@ -89,6 +100,20 @@ class TestablePredicate extends BasePredicate {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof TestablePredicate that)) return false;
+        if (!super.equals(o)) return false;
+        return Objects.equals(contents, that.contents) &&
+                Objects.equals(name, that.name) &&
+                Objects.equals(predicate, that.predicate);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(contents, name, predicate);
+    }
+
+    @Override
     public BasePredicate copy() {
         TestablePredicate copy = new TestablePredicate(this.name, this.predicate, this.candidates, this.contents,
                 this.onError);
@@ -97,8 +122,8 @@ class TestablePredicate extends BasePredicate {
     }
 
     @Override
-    public List<BlockInfo> computeCandidates() {
-        return this.candidates.get();
+    public List<BlockInfo> getCandidates() {
+        return this.candidates;
     }
 
     @Override

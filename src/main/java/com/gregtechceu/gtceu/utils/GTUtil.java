@@ -3,8 +3,12 @@ package com.gregtechceu.gtceu.utils;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
+import com.gregtechceu.gtceu.api.item.IComponentItem;
+import com.gregtechceu.gtceu.api.item.component.IItemComponent;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
+import com.gregtechceu.gtceu.common.item.TieredBehaviour;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.core.mixins.emi.EmiApiAccessor;
 import com.gregtechceu.gtceu.core.mixins.jei.RecipesGuiAccessor;
@@ -13,7 +17,7 @@ import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe.GTRecipeEMICategory;
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.GTJEIPlugin;
 import com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe.GTRecipeJEICategory;
-import com.gregtechceu.gtceu.integration.recipeviewer.rei.recipe.GTRecipeREICategory;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -25,6 +29,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -37,6 +42,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -62,8 +68,6 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.screen.RecipeScreen;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import me.shedaniel.rei.api.client.view.ViewSearchBuilder;
-import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IRecipesGui;
@@ -79,7 +83,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey.HAZARD;
-import static com.gregtechceu.gtceu.utils.FormattingUtil.DECIMAL_FORMAT_SIC_2F;
+import static com.gregtechceu.gtceu.utils.lang.FormattingUtil.DECIMAL_FORMAT_SIC_2F;
 
 public class GTUtil {
 
@@ -402,19 +406,20 @@ public class GTUtil {
     }
 
     public static String getStringRemainTime(long time, long threshold) {
-        String s = Component.translatable("gtceu.jade.seconds", time % 60).getString();
+        String s = Component.translatable("common.gtceu.seconds", time % 60).getString();
         time /= 60;
         if (time > 0) {
-            s = Component.translatable("gtceu.jade.minutes", time % 60).getString() + " " + s;
+            s = Component.translatable("gui.minutes", time % 60).getString() + " " + s;
             time /= 60;
             if (time > 0) {
-                s = Component.translatable("gtceu.jade.hours", time % 60).getString() + " " + s;
+                s = Component.translatable("gui.hours", time % 60).getString() + " " + s;
                 time /= 60;
                 if (time > 0) {
-                    s = Component.translatable("gtceu.jade.days", time % 24).getString() + " " + s;
+                    s = Component.translatable("gui.days", time % 24).getString() + " " + s;
                     time /= 24;
                     if (time > 0) {
-                        s = Component.translatable("gtceu.jade.years", formatLongNumber(time, threshold)).getString() +
+                        s = Component.translatable("common.gtceu.years", formatLongNumber(time, threshold))
+                                .getString() +
                                 " " + s;
                     }
                 }
@@ -578,14 +583,22 @@ public class GTUtil {
     public static void appendHazardTooltips(Material material, List<Component> tooltipComponents) {
         if (!ConfigHolder.INSTANCE.gameplay.hazardsEnabled || !material.hasProperty(HAZARD)) return;
 
+        HazardProperty hazardProperty = material.getPropertyOrThrow(HAZARD);
+
         if (GTUtil.isShiftDown()) {
-            tooltipComponents.add(Component.translatable("tooltip.gtceu.medical_condition.description_shift"));
-            tooltipComponents.add(material.getProperty(HAZARD).condition.getTranslatableName());
-            tooltipComponents.add(Component.translatable("tooltip.gtceu.hazard_trigger"));
-            tooltipComponents.add(material.getProperty(HAZARD).hazardTrigger.getTranslatableName());
+            tooltipComponents.add(Component.translatable("medical_condition.gtceu.tooltip.description").append(":")
+                    .withStyle(ChatFormatting.BOLD, ChatFormatting.RED));
+            tooltipComponents.add(hazardProperty.condition.getTranslatableName());
+            tooltipComponents.add(Component.translatable("tooltip.gtceu.hazard_trigger.caused_by"));
+            tooltipComponents.add(hazardProperty.hazardTrigger.getTranslatableName());
             return;
         }
-        tooltipComponents.add(Component.translatable("tooltip.gtceu.medical_condition.description"));
+        tooltipComponents.add(
+                Component.empty()
+                        .append(Component.translatable("medical_condition.gtceu.tooltip.description")
+                                .withStyle(ChatFormatting.BOLD, ChatFormatting.RED))
+                        .append(CommonComponents.SPACE)
+                        .append(GTCommonComponents.HOLD_SHIFT_FOR_INFO));
     }
 
     public static CompoundTag saveItemStack(ItemStack itemStack, CompoundTag compoundTag) {
@@ -624,41 +637,37 @@ public class GTUtil {
     public static Pair<ItemStack, MutableComponent> getMaintenanceText(byte flag) {
         return switch (flag) {
             case 0 -> Pair.of(ToolItemHelper.getToolItem(GTToolType.WRENCH),
-                    Component.translatable("gtceu.top.maintenance.wrench"));
+                    Component.translatable("gui.gtceu.machine.maintenance.wrench"));
             case 1 -> Pair.of(ToolItemHelper.getToolItem(GTToolType.SCREWDRIVER),
-                    Component.translatable("gtceu.top.maintenance.screwdriver"));
+                    Component.translatable("gui.gtceu.machine.maintenance.screwdriver"));
             case 2 -> Pair.of(ToolItemHelper.getToolItem(GTToolType.SOFT_MALLET),
-                    Component.translatable("gtceu.top.maintenance.soft_mallet"));
+                    Component.translatable("gui.gtceu.machine.maintenance.soft_mallet"));
             case 3 -> Pair.of(ToolItemHelper.getToolItem(GTToolType.HARD_HAMMER),
-                    Component.translatable("gtceu.top.maintenance.hard_hammer"));
+                    Component.translatable("gui.gtceu.machine.maintenance.hard_hammer"));
             case 4 -> Pair.of(ToolItemHelper.getToolItem(GTToolType.WIRE_CUTTER),
-                    Component.translatable("gtceu.top.maintenance.wire_cutter"));
+                    Component.translatable("gui.gtceu.machine.maintenance.wire_cutter"));
             default -> Pair.of(ToolItemHelper.getToolItem(GTToolType.CROWBAR),
-                    Component.translatable("gtceu.top.maintenance.crowbar"));
+                    Component.translatable("gui.gtceu.machine.maintenance.crowbar"));
         };
     }
 
     public static void addPotionTooltip(List<Pair<MobEffectInstance, Float>> effects, List<Component> list) {
         if (!effects.isEmpty()) {
-            list.add(Component.translatable("gtceu.tooltip.potion.header"));
+            list.add(Component.translatable("potion.gtceu.tooltip.header"));
         }
         effects.forEach(pair -> {
             var effect = pair.getFirst();
             float probability = pair.getSecond();
-            list.add(Component.translatable("gtceu.tooltip.potion.each",
+            list.add(Component.translatable("potion.gtceu.tooltip.each",
                     Component.translatable(effect.getDescriptionId())
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
                     Component.translatable("enchantment.level." + (effect.getAmplifier() + 1))
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)),
-                    Component.literal(String.valueOf(effect.getDuration()))
+                    GTCommonComponents.formattedNumber(effect.getDuration())
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)),
-                    Component.literal(String.valueOf(100 * probability))
+                    GTCommonComponents.formattedNumber(100 * probability)
                             .setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN))));
         });
-    }
-
-    public static boolean isSameItemSameTags(ItemStack s1, ItemStack s2) {
-        return (ItemStack.isSameItem(s1, s2) && Objects.equals(s1.getTag(), s2.getTag()));
     }
 
     public static <T> T getLast(List<T> list) {
@@ -759,13 +768,21 @@ public class GTUtil {
         return resourceExists(GTDynamicResourcePack.MODEL_ID_CONVERTER.idToFile(location));
     }
 
+    public static int getTier(ItemLike itemLike) {
+        Item item = itemLike.asItem();
+        if (item instanceof IComponentItem componentItem) {
+            for (IItemComponent component : componentItem.getComponents()) {
+                if (component instanceof TieredBehaviour tieredBehaviour) return tieredBehaviour.tier();
+            }
+        }
+        return -1;
+    }
+
     public static void openRecipeViewerCategory(GTRecipeCategory category) {
         if (GTCEu.Mods.isEMILoaded()) {
             EmiCallWrapper.openRecipeCategory(category);
         } else if (GTCEu.Mods.isJEILoaded()) {
             JeiCallWrapper.openRecipeCategory(category);
-        } else if (GTCEu.Mods.isREILoaded()) {
-            ReiCallWrapper.openRecipeCategory(category);
         }
     }
 
@@ -803,20 +820,6 @@ public class GTUtil {
                         .getRecipeCategory(GTRecipeJEICategory.machineType(category));
                 accessor.gtceu$getLogic().setRecipeCategory(specificCategory);
             }
-        }
-    }
-
-    private static class ReiCallWrapper {
-
-        public static void openRecipeCategory(GTRecipeCategory category) {
-            List<CategoryIdentifier<?>> categories = category.getRecipeType().getCategories().stream()
-                    .map(GTRecipeREICategory::machineCategory)
-                    .collect(Collectors.toList());
-            ViewSearchBuilder.builder()
-                    .addCategories(categories)
-                    // switch to the requested category if possible
-                    .setPreferredOpenedCategory(GTRecipeREICategory.machineCategory(category))
-                    .open();
         }
     }
 }

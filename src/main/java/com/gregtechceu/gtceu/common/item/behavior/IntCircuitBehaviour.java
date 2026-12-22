@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
@@ -36,9 +37,17 @@ public class IntCircuitBehaviour implements IAddInformation, IItemUIHolder {
         return stack;
     }
 
+    public static ItemStack stack(int configuration, int count) {
+        var stack = GTItems.PROGRAMMED_CIRCUIT.asStack(count);
+        setCircuitConfiguration(stack, configuration);
+        return stack;
+    }
+
     public static void setCircuitConfiguration(ItemStack itemStack, int configuration) {
-        if (configuration < 0 || configuration > CIRCUIT_MAX)
-            throw new IllegalArgumentException("Given configuration number is out of range!");
+        if (configuration < 0 || configuration > CIRCUIT_MAX) {
+            GTCEu.LOGGER.error("Given circuit configuration %d is out of range!".formatted(configuration));
+            configuration = 0;
+        }
         var tagCompound = itemStack.getOrCreateTag();
         tagCompound.putInt("Configuration", configuration);
     }
@@ -66,7 +75,7 @@ public class IntCircuitBehaviour implements IAddInformation, IItemUIHolder {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
         int configuration = getCircuitConfiguration(stack);
-        tooltipComponents.add(Component.translatable("metaitem.int_circuit.configuration", configuration));
+        tooltipComponents.add(Component.translatable("item.gtceu.int_circuit.configuration", configuration));
     }
 
     @Override

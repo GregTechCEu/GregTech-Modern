@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.IRangedIngredient;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -233,11 +234,12 @@ public class RecipeHelper {
 
         if (!simulated && ConfigHolder.INSTANCE.dev.debug) {
             GTCEu.LOGGER.warn("IO {} Error while handling recipe {} outputs for {}",
-                    Component.translatable(io.getTooltip()).getString(), recipe, holder);
+                    io.getSerializedName(), recipe, holder);
         }
-        String key = "gtceu.recipe_logic.insufficient_" + (io == IO.IN ? "in" : "out");
+        String key = "gui.gtceu.recipe.insufficient_" + (io == IO.IN ? "in" : "out");
         return ActionResult.fail(Component.translatable(key)
-                .append(": ").append(result.capability().getName()), result.capability(), io, result.score());
+                .append(GTCommonComponents.COLON_SPACE)
+                .append(result.capability().getName()), result.capability(), io, result.score());
     }
 
     public static ActionResult matchContents(IRecipeCapabilityHolder holder, GTRecipe recipe) {
@@ -261,16 +263,16 @@ public class RecipeHelper {
             if (condition.isOr()) {
                 or.computeIfAbsent(condition.getType(), type -> new ArrayList<>()).add(condition);
             } else if (!condition.check(recipe, recipeLogic)) {
-                return ActionResult.fail(Component.translatable("gtceu.recipe_logic.condition_fails")
-                        .append(": ")
+                return ActionResult.fail(Component.translatable("gui.gtceu.recipe.condition_fails")
+                        .append(GTCommonComponents.COLON_SPACE)
                         .append(condition.getTooltips()), null, null);
             }
         }
 
         for (List<RecipeCondition> conditions : or.values()) {
             boolean passed = conditions.isEmpty();
-            MutableComponent component = Component.translatable("gtceu.recipe_logic.condition_fails")
-                    .append(": ");
+            MutableComponent component = Component.translatable("gui.gtceu.recipe.condition_fails")
+                    .append(GTCommonComponents.COLON_SPACE);
             for (RecipeCondition condition : conditions) {
                 passed = condition.check(recipe, recipeLogic);
                 if (passed) break;
@@ -412,7 +414,7 @@ public class RecipeHelper {
      *
      * Takes the machine's current Chance Caches, but does not use them. Yet. This parameter will be used in
      * the future Chanced Item Prerolls, but it has been added early to avoid changing the method signature later.
-     * 
+     *
      * @return a copy of the input recipe with all ranged ingredients replaced
      */
     public static GTRecipe doPrerolls(GTRecipe recipe,
@@ -459,7 +461,7 @@ public class RecipeHelper {
      *
      * Takes the machine's current Chance Caches, but does not use them. Yet. This parameter will be used in
      * the future Chanced Item Prerolls, but it has been added early to avoid changing the method signature later.
-     * 
+     *
      * @return a copy of the input recipe with all per-tick ranged ingredients replaced
      */
     public static GTRecipe doTickPrerolls(GTRecipe recipe,

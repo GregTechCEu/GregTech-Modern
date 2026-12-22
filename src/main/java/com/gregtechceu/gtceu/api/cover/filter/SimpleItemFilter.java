@@ -1,15 +1,20 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
+import com.gregtechceu.gtceu.common.cover.data.TransferMode;
+import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
-import com.gregtechceu.gtceu.utils.GTUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.GuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
@@ -40,7 +45,7 @@ public class SimpleItemFilter extends Filter<ItemStack> {
     protected ItemStack[] matches = new ItemStack[9];
 
     @Getter
-    protected int maxStackSize;
+    protected int maxStackSize = TransferMode.MAX_SIZE_STACK;
 
     public SimpleItemFilter(ItemStack stack) {
         super(stack);
@@ -48,7 +53,6 @@ public class SimpleItemFilter extends Filter<ItemStack> {
         var tag = stack.getOrCreateTag();
 
         Arrays.fill(matches, ItemStack.EMPTY);
-        maxStackSize = 1;
 
         if (tag.isEmpty()) return;
 
@@ -58,6 +62,21 @@ public class SimpleItemFilter extends Filter<ItemStack> {
         for (int i = 0; i < list.size(); i++) {
             matches[i] = ItemStack.of((CompoundTag) list.get(i));
         }
+    }
+
+    public static SimpleItemFilter forItems(boolean ignoreNbt, ItemStack... items) {
+        SimpleItemFilter filter = new SimpleItemFilter(GTItems.ITEM_FILTER.asStack());
+        filter.setIgnoreNbt(ignoreNbt);
+        filter.setBlackList(false);
+        int i = 0;
+        for (ItemStack item : items) {
+            filter.matches[i] = item.copy();
+            ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(filter.matches[i]);
+            if (spoilable != null) spoilable.freezeSpoiling();
+            i++;
+        }
+        filter.updateAndSaveFilter();
+        return filter;
     }
 
     @Override
@@ -108,8 +127,14 @@ public class SimpleItemFilter extends Filter<ItemStack> {
 
         Flow filterConfigButtons = Flow.col()
                 .coverChildren()
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_BLACKLIST).syncHandler("blacklist"))
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT).syncHandler("ignoreNBT"));
+                .child(new ToggleButton()
+                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.blacklist").withStyle(ChatFormatting.GRAY)))
+                        .stateBackground(GTGuiTextures.BUTTON_BLACKLIST)
+                        .syncHandler("blacklist"))
+                .child(new ToggleButton()
+                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_item_filter.ignore_nbt").withStyle(ChatFormatting.GRAY)))
+                        .stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT)
+                        .syncHandler("ignoreNBT"));
         return Flow.row()
                 .coverChildrenHeight()
                 .child(filterGrid.horizontalCenter())
@@ -138,7 +163,7 @@ public class SimpleItemFilter extends Filter<ItemStack> {
 
         @Override
         protected int getStackLimit(int slot, ItemStack stack) {
-            return 1;
+            return TransferMode.MAX_SIZE_STACK;
         }
 
         @Override
@@ -157,7 +182,7 @@ public class SimpleItemFilter extends Filter<ItemStack> {
         @Override
         public void setStackInSlot(int slot, ItemStack stack) {
             super.setStackInSlot(slot, stack);
-            matches[slot] = stack.copyWithCount(1);
+            matches[slot] = stack.copy();
             filter.updateAndSaveFilter();
         }
     }
@@ -186,7 +211,7 @@ public class SimpleItemFilter extends Filter<ItemStack> {
             if (ignoreNbt && ItemStack.isSameItem(candidate, itemStack)) {
                 totalCount += candidate.getCount();
             }
-            if (!ignoreNbt && GTUtil.isSameItemSameTags(candidate, itemStack)) {
+            if (!ignoreNbt && ItemStack.isSameItemSameTags(candidate, itemStack)) {
                 totalCount += candidate.getCount();
             }
         }

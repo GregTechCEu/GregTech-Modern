@@ -85,6 +85,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jetbrains.annotations.VisibleForTesting;
@@ -179,6 +180,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         this.aggregateFluidHandler = attachTrait(new AggregateFluidHandler());
         this.bufferRecipeHandler = new BufferRecipeHandlerList();
         this.bufferHandlers = List.of(bufferRecipeHandler);
+        // inventory isn't used, prevent items being inserted via e.g. hoppers and becoming inaccessible.
+        this.getInventory().setFilter((ignored) -> false);
         addWorker();
     }
 
@@ -528,7 +531,6 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
     public void setCustomName(String newName) {
         customName = newName;
         syncDataHolder.markClientSyncFieldDirty("customName");
-        markAsChanged();
     }
 
     @Override
@@ -626,7 +628,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                 ((syncManager1, syncHandler) -> PopupPanel.createPopupPanel("renaming_panel", 110, 40)
                         .child(Flow.col()
                                 .coverChildren()
-                                .child(Text.lang("gtceu.gui.pattern_buffer.set_custom_name").asWidget())
+                                .child(Text.lang("gui.gtceu.machine.pattern_buffer.rename").asWidget())
                                 .child(new TextFieldWidget()
                                         .size(90, 20)
                                         .value(SyncHandlers.string(() -> this.customName, this::setCustomName)
@@ -638,7 +640,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                     SlotGroup sharedItemSlotGroup = new SlotGroup("shared_item_slots", 3, false);
 
                     return PopupPanel.createPopupPanel("shared_items_panel", 80, 86)
-                            .child(Text.lang("gui.gtceu.share_inventory.title").asWidget().margin(4))
+                            .child(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.title").asWidget()
+                                    .margin(4))
                             .child(new Grid()
                                     .name("shared_item_grid")
                                     .top(26)
@@ -654,7 +657,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
 
         IPanelHandler sharedFluidsPanelHandler = syncManager.syncedPanel("shared_fluids", true,
                 (syncManager1, panelHandler) -> PopupPanel.createPopupPanel("shared_fluids_panel", 85, 86)
-                        .child(Text.lang("gui.gtceu.share_tank.title").asWidget().margin(4))
+                        .child(Text.lang("gui.gtceu.machine.pattern_buffer.shared_tank.title").asWidget().margin(4))
                         .child(GTMuiMachineUtil.createSlotGroupFromInventory(syncManager1, shareTank,
                                 "shared_fluid_slots", 9, 'F',
                                 GTMuiMachineUtil.createSquareMatrix(9, 'F'))
@@ -678,8 +681,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                     })
                     .overlay(GTGuiTextures.BUTTON_ITEM_OUTPUT)
                     .tooltip(new RichTooltip()
-                            .addLine(Text.lang("gui.gtceu.share_inventory.desc.0"))
-                            .addLine(Text.lang("gui.gtceu.share_inventory.desc.1"))))
+                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.0"))
+                            .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.1"))))
                     .child(new ButtonWidget<>() // Shared fluids subpanel
                             .size(18)
                             .onMousePressed((context, b) -> {
@@ -691,8 +694,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                             })
                             .overlay(GTGuiTextures.BUTTON_FLUID_OUTPUT)
                             .tooltip(new RichTooltip()
-                                    .addLine(Text.lang("gui.gtceu.share_tank.desc.0"))
-                                    .addLine(Text.lang("gui.gtceu.share_inventory.desc.1"))))
+                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_tank.desc.0"))
+                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.shared_inventory.desc.1"))))
                     .child(new ButtonWidget<>() // Refund button
                             .size(18)
                             .onMousePressed((context, b) -> {
@@ -713,7 +716,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                                 }
                             }))
                             .tooltip(new RichTooltip()
-                                    .addLine(Text.lang("gui.gtceu.refund_all.desc"))))
+                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.refund"))))
                     .child(new ButtonWidget<>() // Renaming button
                             .size(18)
                             .onMousePressed((context, b) -> {
@@ -727,7 +730,7 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                                     .asIcon()
                                     .size(16))
                             .tooltip(new RichTooltip()
-                                    .addLine(Text.lang("gui.gtceu.rename.desc"))));
+                                    .addLine(Text.lang("gui.gtceu.machine.pattern_buffer.rename"))));
         });
     }
 
@@ -742,8 +745,8 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         var flow = Flow.col().coverChildren();
 
         flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gtceu.gui.me_network.online") :
-                Component.translatable("gtceu.gui.me_network.offline"))
+                Component.translatable("gui.gtceu.machine.me_part.network.online") :
+                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
                 .asWidget().marginTop(2).marginBottom(4));
 
         flow.child(new Grid()
@@ -963,22 +966,24 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
             }
         }
 
+        // This function is not technically pure, but it has no visible side effects, and is safe to execute in parallel
+        @Contract(pure = true)
         public List<ItemStack> getItems() {
             if (itemStacks == null) {
-                itemStacks = new ArrayList<>();
-                itemInventory.object2LongEntrySet().stream()
-                        .map(e -> GTMath.splitStacks(e.getKey(), e.getLongValue()))
-                        .forEach(itemStacks::addAll);
+                itemStacks = itemInventory.object2LongEntrySet().stream()
+                        .flatMap(e -> GTMath.splitStacks(e.getKey(), e.getLongValue()).stream())
+                        .toList();
             }
             return itemStacks;
         }
 
+        // This function is not technically pure, but it has no visible side effects, and is safe to execute in parallel
+        @Contract(pure = true)
         public List<FluidStack> getFluids() {
             if (fluidStacks == null) {
-                fluidStacks = new ArrayList<>();
-                fluidInventory.object2LongEntrySet().stream()
-                        .map(e -> GTMath.splitFluidStacks(e.getKey(), e.getLongValue()))
-                        .forEach(fluidStacks::addAll);
+                fluidStacks = fluidInventory.object2LongEntrySet().stream()
+                        .flatMap(e -> GTMath.splitFluidStacks(e.getKey(), e.getLongValue()).stream())
+                        .toList();
             }
             return fluidStacks;
         }
@@ -1058,7 +1063,9 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                     var stack = entry.getKey();
                     var count = entry.getLongValue();
                     if (stack.isEmpty() || count == 0) {
-                        it2.remove();
+                        if (!simulate) {
+                            it2.remove();
+                        }
                         continue;
                     }
                     if (!ingredient.test(stack)) continue;
@@ -1110,7 +1117,9 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
                     var stack = entry.getKey();
                     var count = entry.getLongValue();
                     if (stack.isEmpty() || count == 0) {
-                        it2.remove();
+                        if (!simulate) {
+                            it2.remove();
+                        }
                         continue;
                     }
                     if (!ingredient.test(stack)) continue;

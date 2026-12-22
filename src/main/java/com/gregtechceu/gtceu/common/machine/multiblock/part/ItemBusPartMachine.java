@@ -14,10 +14,12 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
+import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -25,11 +27,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
+import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.SyncHandlers;
 import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.layout.Grid;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.SlotGroup;
@@ -253,9 +258,8 @@ public class ItemBusPartMachine extends TieredIOPartMachine
         int rowSize = (int) Math.sqrt(getInventorySize(tier));
 
         SlotGroup group = new SlotGroup("item_inv", rowSize, 0, true);
-        mainWidget.child(new Grid()
+        Grid grid = new Grid()
                 .coverChildren()
-                .center()
                 .margin(7, 5)
                 .gridOfSizeHeight(rowSize * rowSize, rowSize, (x, y, index) -> new ItemSlot()
                         .slot(SyncHandlers.itemSlot(inventory.storage, index)
@@ -265,6 +269,27 @@ public class ItemBusPartMachine extends TieredIOPartMachine
                                         inventory.onContentsChanged();
                                     }
                                 })
-                                .accessibility(inventory.handlerIO.support(IO.IN), true))));
+                                .accessibility(inventory.handlerIO.support(IO.IN), true)));
+
+        if (io == IO.OUT) {
+            Flow filterRow = Flow.row().width(Math.max(rowSize, 9) * 18).coverChildrenHeight().childPadding(2);
+            GTMuiWidgets.createFilterRow(filterRow, filterHandler, guiData, syncManager, settings,
+                    s -> s.tooltip(r -> r.addLine(Text.lang("gui.gtceu.item_bus.output_filter_slot")
+                            .withStyle(ChatFormatting.GRAY))));
+
+            if (getInventorySize(tier) == 1) {
+                mainWidget.child(grid.center());
+                mainWidget.child(filterRow.bottomRel(0).horizontalCenter());
+                return;
+            }
+            mainWidget.child(Flow.col()
+                    .coverChildren()
+                    .center()
+                    .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                    .child(grid)
+                    .child(filterRow));
+        } else {
+            mainWidget.child(grid.center());
+        }
     }
 }

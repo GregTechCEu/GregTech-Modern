@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
@@ -25,10 +26,11 @@ import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.client.renderer.BlockEntityWithBERModelRenderer;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
-import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.data.lang.LangGenerationHandler;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
-import com.gregtechceu.gtceu.utils.data.RuntimeBlockstateProvider;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.RenderType;
@@ -46,6 +48,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
+import net.minecraftforge.fml.ModLoader;
 
 import brachy.modularui.theme.ThemeAPI;
 import com.tterrag.registrate.AbstractRegistrate;
@@ -57,17 +60,12 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
-import dev.latvian.mods.kubejs.client.LangEventJS;
-import dev.latvian.mods.kubejs.generator.AssetJsonGenerator;
-import dev.latvian.mods.rhino.util.HideFromJS;
-import dev.latvian.mods.rhino.util.RemapPrefixForJS;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import lombok.experimental.Tolerate;
 import org.apache.commons.lang3.ArrayUtils;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -79,17 +77,17 @@ import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-@RemapPrefixForJS("kjs$")
+@SuppressWarnings({ "unused", "UnusedReturnValue" })
 @Accessors(chain = true, fluent = true)
 public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extends MetaMachine,
-        SELF extends MachineBuilder<DEFINITION, MACHINE, SELF>>
-                           extends BuilderBase<DEFINITION> {
+        SELF extends MachineBuilder<DEFINITION, MACHINE, SELF>> {
 
     protected final GTRegistrate registrate;
     protected final String name;
 
     protected final BiFunction<BlockBehaviour.Properties, DEFINITION, MetaMachineBlock> blockFactory;
     protected final BiFunction<MetaMachineBlock, Item.Properties, MetaMachineItem> itemFactory;
+    @Getter
     protected MachineInstanceFactory<MACHINE> instanceFactory;
 
     protected final Function<ResourceLocation, DEFINITION> definition;
@@ -119,7 +117,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     private Consumer<ItemBuilder<? extends MetaMachineItem, ?>> itemBuilder;
     private NonNullConsumer<BlockEntityType<MACHINE>> onBlockEntityRegister = NonNullConsumer.noop();
     @Getter // getter for KJS
-    private @NotNull GTRecipeType @NotNull [] recipeTypes = new GTRecipeType[0];
+    private GTRecipeType[] recipeTypes = new GTRecipeType[0];
     @Getter // getter for KJS
     private int tier = -1;
     private Reference2IntMap<RecipeCapability<?>> recipeOutputLimits = new Reference2IntOpenHashMap<>();
@@ -127,21 +125,19 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     private BiFunction<ItemStack, Integer, Integer> itemColor = ((itemStack, tintIndex) -> tintIndex == 2 ?
             GTValues.VC[tier == -1 ? 0 : tier] : tintIndex == 1 ? paintingColor : -1);
     private PartAbility[] abilities = new PartAbility[0];
-    private final List<Component> tooltips = new ArrayList<>();
-    @Nullable
-    private BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+
+    private final List<String> langTooltips = new ArrayList<>();
+    @Getter
+    private GTCustomTooltip<ItemStack> tooltip = new GTCustomTooltip<>();
+
     private RecipeModifier recipeModifier = new RecipeModifierList(GTRecipeModifiers.OC_NON_PERFECT);
     private boolean alwaysTryModifyRecipe;
-    @NotNull
     @Getter
     private BiPredicate<IRecipeLogicMachine, GTRecipe> beforeWorking = (machine, recipe) -> true;
-    @NotNull
     @Getter
     private Predicate<IRecipeLogicMachine> onWorking = (machine) -> true;
-    @NotNull
     @Getter
     private Consumer<IRecipeLogicMachine> onWaiting = (machine) -> {};
-    @NotNull
     @Getter
     private Consumer<IRecipeLogicMachine> afterWorking = (machine) -> {};
     @Getter
@@ -153,6 +149,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     @Getter
     private String themeId = ThemeAPI.DEFAULT_ID;
     private Supplier<BlockState> appearance;
+
     @Getter // getter for KJS
     @Nullable
     private String langValue = null;
@@ -162,7 +159,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
                           BiFunction<BlockBehaviour.Properties, DEFINITION, MetaMachineBlock> blockFactory,
                           BiFunction<MetaMachineBlock, Item.Properties, MetaMachineItem> itemFactory,
                           MachineInstanceFactory<MACHINE> instanceFactory) {
-        super(ResourceLocation.fromNamespaceAndPath(registrate.getModid(), name));
         this.registrate = registrate;
         this.name = name;
         this.blockFactory = blockFactory;
@@ -174,6 +170,10 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     @SuppressWarnings("unchecked")
     public SELF getThis() {
         return (SELF) this;
+    }
+
+    public ResourceLocation getId() {
+        return registrate.makeResourceLocation(name);
     }
 
     public SELF instanceFactory(MachineInstanceFactory<MACHINE> instanceFactory) {
@@ -265,11 +265,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return getThis();
     }
 
-    public SELF tooltipBuilder(BiConsumer<ItemStack, List<Component>> tooltipBuilder) {
-        this.tooltipBuilder = tooltipBuilder;
-        return getThis();
-    }
-
     public SELF alwaysTryModifyRecipe(boolean alwaysTryModifyRecipe) {
         this.alwaysTryModifyRecipe = alwaysTryModifyRecipe;
         return getThis();
@@ -325,7 +320,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         if (type == null) {
             GTCEu.LOGGER.error(
                     "Tried to set null recipe type on machine {}. Did you create the recipe type before this machine?",
-                    this.id);
+                    registrate.makeResourceLocation(name));
             return getThis();
         }
         this.recipeTypes = ArrayUtils.add(this.recipeTypes, type);
@@ -346,7 +341,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
             } else {
                 GTCEu.LOGGER.error(
                         "Tried to set null recipe type on machine {} (index {}). Did you create the recipe type before this machine?",
-                        this.id, i);
+                        registrate.makeResourceLocation(name), i);
             }
         }
         this.recipeTypes = typeList.toArray(GTRecipeType[]::new);
@@ -501,22 +496,59 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return getThis();
     }
 
-    public SELF tooltips(@Nullable Component... components) {
-        return tooltips(Arrays.asList(components));
+    /**
+     * Generates tooltip lang keys using the given English strings.<br>
+     * The generated keys use the form {@code machine.namespace.name.tooltip.[0-9]}<br>
+     * This method does not add the tooltips, it only generates them.
+     *
+     * @param langs The English tooltips to generate.
+     */
+    public SELF tooltipLang(String... langs) {
+        return tooltipLang(List.of(langs));
     }
 
-    public SELF tooltips(List<? extends @Nullable Component> components) {
-        tooltips.addAll(components.stream().filter(Objects::nonNull).toList());
+    /**
+     * Generates tooltip lang keys using the given English strings.<br>
+     * The generated keys use the form {@code machine.namespace.name.tooltip.[0-9]}<br>
+     * This method does not add the tooltips, it only generates them.
+     *
+     * @param langs The English tooltips to generate.
+     */
+    public SELF tooltipLang(List<String> langs) {
+        langTooltips.addAll(langs);
         return getThis();
     }
 
-    public SELF conditionalTooltip(Component component, BooleanSupplier condition) {
-        return conditionalTooltip(component, condition.getAsBoolean());
+    /**
+     * Adds tooltips generated by {@link #tooltipLang(String...)} to this machine.<br>
+     * Should be called after {@link #tooltipLang(String...)} is called.
+     */
+    public SELF defaultTooltip() {
+        if (langTooltips.size() == 1) return tooltips(Component.translatable(getId().toLanguageKey("machine", "tooltip")));
+        List<Component> components = new ArrayList<>();
+        for (int i = 0; i < langTooltips.size(); i++) {
+            components.add(Component.translatable(getId().toLanguageKey("machine", "tooltip." + i)));
+        }
+        return tooltips(components.toArray(Component[]::new));
     }
 
-    public SELF conditionalTooltip(Component component, boolean condition) {
-        if (condition)
-            tooltips.add(component);
+    public SELF tooltip(GTCustomTooltip<ItemStack> tooltip) {
+        this.tooltip = tooltip;
+        return getThis();
+    }
+
+    public SELF tooltip(Consumer<GTCustomTooltip<ItemStack>> tooltipOperator) {
+        tooltipOperator.accept(tooltip);
+        return getThis();
+    }
+
+    /**
+     * Adds extra tooltips to this machine item
+     *
+     * @param components The tooltip components to add.
+     */
+    public SELF tooltips(@Nullable Component... components) {
+        this.tooltip.tooltips(components);
         return getThis();
     }
 
@@ -543,22 +575,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
                                                         @Nullable T defaultValue) {
         this.modelProperties.put(property, defaultValue);
         return getThis();
-    }
-
-    // KJS helpers for model property defaults
-    // These don't need to be copied to the multiblock builder because KJS doesn't care about the return type downgrade
-
-    public SELF kjs$modelPropertyBool(Property<Boolean> property, boolean defaultValue) {
-        return modelProperty(property, defaultValue);
-    }
-
-    public SELF kjs$modelPropertyInt(Property<Integer> property, int defaultValue) {
-        return modelProperty(property, defaultValue);
-    }
-
-    public <T extends Enum<T> & Comparable<T>> SELF kjs$modelPropertyEnum(Property<T> property,
-                                                                          T defaultValue) {
-        return modelProperty(property, defaultValue);
     }
 
     @Tolerate
@@ -593,6 +609,15 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     public SELF recipeModifier(RecipeModifier recipeModifier) {
         this.recipeModifier = recipeModifier instanceof RecipeModifierList list ? list :
                 new RecipeModifierList(recipeModifier);
+        return getThis();
+    }
+
+    public SELF addRecipeModifier(RecipeModifier recipeModifier) {
+        if (this.recipeModifier instanceof RecipeModifierList list) {
+            this.recipeModifier = new RecipeModifierList(ArrayUtils.add(list.getModifiers(), recipeModifier));
+        } else {
+            this.recipeModifier = new RecipeModifierList(this.recipeModifier, recipeModifier);
+        }
         return getThis();
     }
 
@@ -633,20 +658,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return definition.apply(registrate.makeResourceLocation(name));
     }
 
-    @Override
-    public void generateAssetJsons(@Nullable AssetJsonGenerator generator) {
-        super.generateAssetJsons(generator);
-        KJSCallWrapper.generateAssetJsons(generator, this, this.value);
-    }
-
-    @Override
-    public void generateLang(LangEventJS lang) {
-        super.generateLang(lang);
-        if (langValue() != null) {
-            lang.add(GTCEu.MOD_ID, value.getDescriptionId(), value.getLangValue());
-        }
-    }
-
     @SuppressWarnings({ "unchecked", "rawtypes" })
     protected void setupStateDefinition(MachineDefinition definition) {
         StateDefinition.Builder<MachineDefinition, MachineRenderState> builder = new StateDefinition.Builder<>(
@@ -663,8 +674,13 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         definition.registerDefaultState(defaultState);
     }
 
-    @HideFromJS
     public DEFINITION register() {
+        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
+        ModLoader.get().postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.machineModification(event);
+        }
+
         this.registrate.object(name);
         var definition = createDefinition();
 
@@ -676,7 +692,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         var blockBuilder = BlockBuilderWrapper.makeBlockBuilder(getThis(), definition);
         if (this.langValue != null) {
             blockBuilder.lang(langValue);
-            definition.setLangValue(langValue);
         }
         if (this.blockBuilder != null) {
             this.blockBuilder.accept(blockBuilder);
@@ -705,16 +720,21 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         if (this.themeId != null) {
             definition.setThemeId(themeId);
         }
+
+        if (!langTooltips.isEmpty()) {
+            LangGenerationHandler.forNamespace(getId().getNamespace()).add(p -> {
+                if (langTooltips.size() == 1) p.add(getId().toLanguageKey("machine", "tooltip"), langTooltips.get(0));
+                else p.addMultiLang(getId().toLanguageKey("machine", "tooltip"), langTooltips.toArray(String[]::new));
+            });
+        }
+
         definition.setRecipeTypes(recipeTypes);
         definition.setBlockSupplier(block);
         definition.setItemSupplier(item);
         definition.setTier(tier);
         definition.setRecipeOutputLimits(recipeOutputLimits);
         definition.setBlockEntityTypeSupplier(blockEntity::get);
-        definition.setTooltipBuilder((itemStack, components) -> {
-            components.addAll(tooltips);
-            if (tooltipBuilder != null) tooltipBuilder.accept(itemStack, components);
-        });
+        definition.setTooltip(tooltip);
         definition.setRecipeModifier(recipeModifier);
         definition.setAlwaysTryModifyRecipe(alwaysTryModifyRecipe);
         definition.setBeforeWorking(this.beforeWorking);
@@ -739,7 +759,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         definition.setRenderXEIPreview(renderMultiblockXEIPreview);
         definition.setRenderWorldPreview(renderMultiblockWorldPreview);
         GTRegistries.MACHINES.register(definition.getId(), definition);
-        return value = definition;
+        return definition;
     }
 
     @FunctionalInterface
@@ -817,28 +837,4 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         }
     }
     // spotless:on
-
-    protected static final class KJSCallWrapper {
-
-        public static <D extends MachineDefinition> void generateAssetJsons(@Nullable AssetJsonGenerator generator,
-                                                                            MachineBuilder<D, ?, ?> builder,
-                                                                            D definition) {
-            if (builder.model() == null && builder.blockModel() == null) return;
-
-            final ResourceLocation id = definition.getId();
-            // if generator is null, we're making the block models through GT
-            if (generator == null) {
-                // Fake a data provider for the GT model builders
-                var context = new DataGenContext<>(definition::getBlock, definition.getName(), id);
-                if (builder.blockModel() != null) {
-                    builder.blockModel().accept(context, RuntimeBlockstateProvider.INSTANCE);
-                } else {
-                    GTMachineModels.createMachineModel(builder.model())
-                            .accept(context, RuntimeBlockstateProvider.INSTANCE);
-                }
-            } else {
-                generator.itemModel(id, gen -> gen.parent(id.withPrefix("block/machine/").toString()));
-            }
-        }
-    }
 }

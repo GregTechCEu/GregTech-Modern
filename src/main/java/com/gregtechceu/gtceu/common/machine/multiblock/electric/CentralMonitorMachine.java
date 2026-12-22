@@ -75,7 +75,7 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
         if (MULTI_PREDICATE == null) {
             MULTI_PREDICATE = Predicates.machines(GTMachines.MONITOR)
                     .and(Predicates.abilities(PartAbility.INPUT_ENERGY)
-                            .setMinGlobalLimited(1).setMaxGlobalLimited(2).setPreviewCount(1))
+                            .setGlobalMinMax(1, 2).setPreviewCount(1))
                     .and(Predicates.abilities(PartAbility.DATA_ACCESS).setPreviewCount(1)
                             .or(Predicates.machines(GTMachines.BATTERY_BUFFER_4).setPreviewCount(0))
                             .or(Predicates.machines(GTMachines.BATTERY_BUFFER_16).setPreviewCount(0))
@@ -139,7 +139,7 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
         CONTEXT.setCheckLayer(false);
         CONTEXT.updateLevel(level);
         CONTEXT.updatePos(pos);
-        return getMultiPredicate().getPredicateAtPos(CONTEXT) != null;
+        return getMultiPredicate().getPredicateAtPos(CONTEXT).hasMatched();
     }
 
     public void updateStructureDimensions() {
@@ -225,15 +225,12 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
 
     public static IBlockPattern getPattern(MultiblockMachineDefinition definition) {
         MultiPredicate predicate = getMultiPredicate();
-        return ExpandableMultiblockPatternBuilder
-                .start()
+        return ExpandableMultiblockPatternBuilder.start()
                 .boundsProvider(CentralMonitorMachine::getBounds)
                 .constraintProvider(CentralMonitorMachine::getConstraints)
-                .predicateProvider((pos, bounds) -> {
-                    if (pos.equals(BlockPos.ZERO))
-                        return Predicates.controller(definition);
-                    return predicate;
-                })
+                .where('c', Predicates.controller(definition))
+                .where('s', predicate)
+                .predicateProvider((pos, bounds) -> pos.equals(BlockPos.ZERO) ? 'c' : 's')
                 .build();
     }
 
@@ -317,12 +314,14 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
     @Override
     public List<Component> getDebugInfo(Player player, int logLevel,
                                         PortableScannerBehavior.DisplayMode mode) {
-        return List.of(Component.translatable("gtceu.central_monitor.size", leftDist, rightDist, upDist, downDist));
+        return List.of(Component.translatable("gui.gtceu.machine.central_monitor.size", leftDist, rightDist, upDist,
+                downDist));
     }
 
     @Override
     public List<Component> getDataInfo(PortableScannerBehavior.DisplayMode mode) {
-        return List.of(Component.translatable("gtceu.central_monitor.size", leftDist, rightDist, upDist, downDist));
+        return List.of(Component.translatable("gui.gtceu.machine.central_monitor.size", leftDist, rightDist, upDist,
+                downDist));
     }
 
     @Override
