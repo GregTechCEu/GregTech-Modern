@@ -1,13 +1,12 @@
 package com.gregtechceu.gtceu.api.multiblock.util;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
-import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,7 +42,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     }
 
     @Override
-    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing, boolean isFlipped) {
+    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing,
+                                                       boolean isFlipped) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         char[][][] flattenedBlockPattern = flattenBlockPattern(blockPattern);
         char[][][] adjustedBlockPattern = rotateAndFlipPattern(flattenedBlockPattern, blockPattern.getDirections(),

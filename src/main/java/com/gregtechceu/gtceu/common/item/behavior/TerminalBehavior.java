@@ -6,9 +6,9 @@ import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalUIFactory;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
@@ -52,7 +52,6 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
 
-
         if (player == null || !player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
@@ -77,7 +76,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
-            AutobuildHelper.tryBuildStructure(serverPlayer, context, schemaInfo, controller);
+            AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller);
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -129,12 +128,12 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         return InteractionResultHolder.success(player.getItemInHand(usedHand));
     }
 
-
     public static void writeMultiblockInfo(InteractionHand hand,
                                            TerminalPreviewWidget previewWidget) {
         MultiblockSchemaInfo schemaInfo = previewWidget.getMultiblockSchemaInfo();
 
-        GTNetwork.sendToServer(new CPacketTerminalSettings(hand, schemaInfo, previewWidget.isClearMulti(), previewWidget.isClearPreferences()));
+        GTNetwork.sendToServer(
+                new CPacketTerminalSettings(hand, schemaInfo, previewWidget.isClearMulti(), previewWidget.isClearPreferences()));
     }
 
     public static void applyUserPreferences(ItemStack item, MultiblockSchemaInfo schemaInfo,
@@ -189,7 +188,6 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-
         var info = loadControllerInfo(stack);
         if (info != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",

@@ -2,11 +2,11 @@ package com.gregtechceu.gtceu.api.multiblock.util;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
-import com.gregtechceu.gtceu.api.multiblock.Predicates;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
+import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,10 +73,10 @@ public abstract class AbstractStructureHelper {
                                                 Direction frontFacing, Direction upFacing, boolean isFlipped);
 
     public abstract @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos,
-                                                       Direction frontFacing, Direction upFacing, boolean isFlipped);
+                                                                Direction frontFacing, Direction upFacing, boolean isFlipped);
 
     public MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
-                                                       Direction frontFacing, Direction upFacing, boolean isFlipped) {
+                                              Direction frontFacing, Direction upFacing, boolean isFlipped) {
         Character predicateChar = getPredicateCharFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
         if (predicateChar == null) return Predicates.air();
         return pattern.getPredicates().get(predicateChar.charValue());

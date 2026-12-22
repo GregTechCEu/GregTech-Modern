@@ -1,18 +1,20 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
+import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
 import brachy.modularui.api.GuiAxis;
 import brachy.modularui.value.IntValue;
 import brachy.modularui.value.StringValue;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
-import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import lombok.Getter;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 
@@ -35,7 +37,6 @@ public class PatternConstraintWidget extends Flow {
         } else if (pattern instanceof ExpandablePattern expandablePattern) {
             createConstraintMenu(expandablePattern);
         }
-
     }
 
     private void createConstraintMenu(ExpandablePattern pattern) {
@@ -54,11 +55,11 @@ public class PatternConstraintWidget extends Flow {
                 final int index = i;
                 IntValue.Dynamic syncValue = new IntValue.Dynamic(
                         () -> this.getMultiblockSchemaInfo().getUserDimensions().getInt(index), v -> {
-                    int oldValue = this.getMultiblockSchemaInfo().getUserDimensions().getInt(index);
-                    if (oldValue == v) return;
-                    this.getMultiblockSchemaInfo().getUserDimensions().set(index, v);
-                    refreshCallback.run();
-                });
+                            int oldValue = this.getMultiblockSchemaInfo().getUserDimensions().getInt(index);
+                            if (oldValue == v) return;
+                            this.getMultiblockSchemaInfo().getUserDimensions().set(index, v);
+                            refreshCallback.run();
+                        });
 
                 var textField = new TextFieldWidget() {
 
@@ -73,8 +74,8 @@ public class PatternConstraintWidget extends Flow {
                 };
 
                 textField.tooltipDynamic(r -> r.addLine(Component.literal(RelativeDirection.values()[index].name())))
-                        .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()), s ->
-                                syncValue.setIntValue(Mth.clamp(Integer.parseInt(s), value.leftInt(), value.rightInt()))));
+                        .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()),
+                                s -> syncValue.setIntValue(Mth.clamp(Integer.parseInt(s), value.leftInt(), value.rightInt()))));
 
                 (i < 3 ? topRow : bottomRow).child(textField.width(20));
             }

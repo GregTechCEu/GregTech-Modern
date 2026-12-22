@@ -5,8 +5,8 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
-import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
 import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
@@ -85,7 +85,7 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
         builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredient(VanillaTypes.ITEM_STACK,
                 new ItemStack(definition.getBlock()));
 
-        var recipeUI = ((MultiblockPreviewWidget)((Function<MultiblockMachineDefinition, IWidget>) ((ModularUIJeiRecipeAccessor) this)
+        var recipeUI = ((MultiblockPreviewWidget) ((Function<MultiblockMachineDefinition, IWidget>) ((ModularUIJeiRecipeAccessor) this)
                 .getRecipeUI()).apply(definition));
         if (recipeUI.getMultiblockSchemaInfo() == null) return;
         recipeUI.getMultiblockSchemaInfo().refreshSchema(definition, Direction.NORTH, Direction.UP, false, null);

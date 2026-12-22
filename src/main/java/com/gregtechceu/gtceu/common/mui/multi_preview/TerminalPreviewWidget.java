@@ -1,28 +1,28 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
-import brachy.modularui.api.GuiAxis;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.api.widget.Interactable;
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
+import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -30,16 +30,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import brachy.modularui.api.GuiAxis;
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.api.widget.Interactable;
 import brachy.modularui.drawable.*;
 import brachy.modularui.drawable.schema.BlockHighlight;
+import brachy.modularui.factory.PlayerInventoryGuiData;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.value.BoolValue;
+import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.*;
@@ -48,6 +53,7 @@ import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.menu.ContextMenuButton;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -61,6 +67,9 @@ import java.util.*;
 public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
     private final MultiblockMachineDefinition multiblockDefinition;
+    private final TerminalBehavior.ControllerInfo controller;
+    private final PlayerInventoryGuiData<?> guiData;
+    private final PanelSyncManager syncManager;
 
     // schema stuff
     private final DynamicHandler partsHandler = new DynamicHandler();
@@ -76,15 +85,6 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     @Getter
     private final SchemaWidget schema;
 
-    @Getter
-    @Setter
-    private boolean isFlipped = false;
-    @Setter
-    private Direction frontFacing;
-    @Setter
-    private Direction upFacing;
-    @Setter
-    private @Nullable BlockPos controllerPos;
     private SelectionInfo selectionInfo = SelectionInfo.empty();
 
     @Getter
@@ -100,17 +100,18 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     @Getter
     private boolean clearPreferences = false;
 
-    public TerminalPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,
-                                   int height) {
+    public TerminalPreviewWidget(TerminalBehavior.ControllerInfo controller, MultiblockSchemaInfo schemaInfo,
+                                 PlayerInventoryGuiData<?> guiData,
+                                 PanelSyncManager syncManager, int width, int height) {
+        this.multiblockDefinition = schemaInfo.getDefinition();
+        this.controller = controller;
+        this.syncManager = syncManager;
+        this.multiblockSchemaInfo = schemaInfo;
+        this.guiData = guiData;
 
-        this.multiblockDefinition = definition;
-        this.frontFacing = definition.getRotationState().defaultDirection;
-        this.upFacing = switch (definition.getRotationState()) {
-            case Y_AXIS -> Direction.NORTH;
-            case ALL, NON_Y_AXIS, NONE -> Direction.UP;
-        };
-        this.multiblockSchemaInfo = schemaInfo == null ? new MultiblockSchemaInfo(definition) : schemaInfo;
         refreshSchema();
+
+        createSyncHandlers();
 
         if (!GTCEu.isClientThread()) {
             this.renderer = null;
@@ -157,6 +158,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         PredicateContext context = new PredicateContext(null);
 
         this.schema = new SchemaWidget(renderer) {
+
             @Override
             public Interactable.@NotNull Result onMouseTapped(int button) {
                 if (button == InputConstants.MOUSE_BUTTON_LEFT) {
@@ -188,7 +190,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 context.updateLevel(this.multiblockSchemaInfo.getMapSchema().getLevel());
                 context.updatePos(hit.getBlockPos());
                 MultiPredicate root = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
-                        .getPredicateFromPos(mainPattern, hit.getBlockPos(), frontFacing, upFacing, isFlipped);
+                        .getPredicateFromPos(mainPattern, hit.getBlockPos(), controller.facing(), controller.upFace(),
+                                schemaInfo.isFlipped());
                 root.resetLogic();
                 BasePredicate predicate = root.getPredicateAtPos(context).match();
                 if (predicate != null) {
@@ -208,12 +211,13 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 .coverChildrenHeight()
                                 .child(createLeftSideButtons().leftRel(0))
                                 .child(createPatternConfigurationWidgets(mainPattern).horizontalCenter())
-                                .child(createRightSideButtons().rightRel(0))
-                        ).child(Flow.row()
+                                .child(createRightSideButtons().rightRel(0)))
+                        .child(Flow.row()
                                 .name("schema_widgets")
                                 .crossAxisAlignment(Alignment.CrossAxis.START)
                                 .coverChildren()
                                 .childPadding(2)
+                                .marginBottom(2)
                                 .child(new DynamicWidget<>()
                                         .name("selected_block")
                                         .background(GTGuiTextures.BACKGROUND)
@@ -233,7 +237,20 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                         .coverChildrenWidth()
                                         .heightRel(1f)
                                         .name("parts_view")
-                                        .clientOnlyHandler(partsHandler))));
+                                        .clientOnlyHandler(partsHandler)))
+                        .child(Flow.row()
+                                .widthRel(1f)
+                                .coverChildrenHeight()
+                                .child(new ButtonWidget<>()
+                                        .coverChildren().padding(4)
+                                        .rightRel(0)
+                                        .child(Text.lang("gui.gtceu.terminal.build_structure").asWidget()
+                                                .color(Color.WHITE.main)
+                                                .shadow(true))
+                                        .onMouseTapped((ctx, b) -> {
+                                            autobuild();
+                                            return true;
+                                        }))));
     }
 
     private Flow createPatternConfigurationWidgets(IBlockPattern pattern) {
@@ -264,8 +281,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         .tooltip(r -> r.addLine(Text.lang("gui.gtceu.multi_preview.display_in_world")))
                         .size(20)
                         .onMousePressed((c, b) -> {
-                            if (controllerPos != null && !this.getMultiblockSchemaInfo().getStructureBlocks().isEmpty()) {
-                                BlockPos origin = controllerPos.offset(
+                            if (!this.getMultiblockSchemaInfo().getStructureBlocks().isEmpty()) {
+                                BlockPos origin = controller.pos().offset(
                                         this.getMultiblockSchemaInfo().getMapSchema().getControllerPos().multiply(-1));
                                 PatternPreviewRenderer.INSTANCE.showPreview(origin,
                                         this.getMultiblockSchemaInfo().getMapSchema(),
@@ -279,12 +296,13 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         .overlay(GTGuiTextures.PROGRESS_MIXER[1].asIcon().size(18))
                         .tooltip(r -> r.addLine(Text.lang("gui.gtceu.multi_preview.flip_structure")))
                         .size(20)
-                        .value(new BoolValue.Dynamic(() -> isFlipped, v -> {
-                            setFlipped(!isFlipped);
+                        .value(new BoolValue.Dynamic(() -> multiblockSchemaInfo.isFlipped(), v -> {
+                            multiblockSchemaInfo.setFlipped(!multiblockSchemaInfo.isFlipped());
                             refreshSchema();
                             notifyWidgetHandlers();
                         })))
-                .child(MultiPreviewWidgets.createLayerButtonWidget(this::getYLevel, this::setYLevel, multiblockSchemaInfo, this::refreshSchema, this::notifyWidgetHandlers));
+                .child(MultiPreviewWidgets.createLayerButtonWidget(this::getYLevel, this::setYLevel, multiblockSchemaInfo,
+                        this::refreshSchema, this::notifyWidgetHandlers));
     }
 
     private Flow createRightSideButtons() {
@@ -303,14 +321,16 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.ignore_preview_count"))))
                 .child(new ButtonWidget<>()
                         .size(20)
-                        .overlay(new DrawableStack(new ItemDrawable(GTBlocks.COIL_CUPRONICKEL), new ItemDrawable(Items.BARRIER)).asIcon().size(18))
+                        .overlay(new DrawableStack(new ItemDrawable(GTBlocks.COIL_CUPRONICKEL), new ItemDrawable(Items.BARRIER)).asIcon()
+                                .size(18))
                         .onMousePressed((guiContext, button) -> {
                             clearPreferences = true;
                             ((ModularGuiContext) guiContext).getScreen().getMainPanel().closeIfOpen();
                             return true;
                         }).tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.clear_preferences"))))
                 .child(new ButtonWidget<>()
-                        .overlay(new DrawableStack(new ItemDrawable(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack()), new ItemDrawable(Items.BARRIER))
+                        .overlay(new DrawableStack(new ItemDrawable(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack()),
+                                new ItemDrawable(Items.BARRIER))
                                 .asIcon().size(18))
                         .size(20)
                         .onMousePressed((guiContext, button) -> {
@@ -341,7 +361,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
-                .getPredicateFromPos(pattern, this.selectionInfo.pos(), frontFacing, upFacing, isFlipped);
+                .getPredicateFromPos(pattern, this.selectionInfo.pos(), controller.facing(), controller.upFace(),
+                        multiblockSchemaInfo.isFlipped());
 
         List<BasePredicate> basePredicates = predicate.expand().stream().filter(f -> !f.getCandidates().isEmpty()).toList();
 
@@ -425,7 +446,6 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             List<BasePredicate> basePredicates = predicate.expand().stream()
                     .filter(f -> !f.getCandidates().isEmpty()).toList();
 
-
             var menu = new ContextMenuButton<>(String.valueOf(entry.getCharKey()))
                     .overlay(overlay)
                     .size(20)
@@ -448,30 +468,31 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                     .tooltip(r -> r.add(blockInfo.getItemStackForm().getHoverName()))
                                     .overlay(new ItemDrawable(blockInfo.getItemStackForm())));
                         } else l.children(basePredicates, basePredicate -> {
-                                    List<BlockInfo> candidates = basePredicate.getCandidates();
-                                    if (candidates.isEmpty()) {
-                                        // This will cause a resizer failure as empty widgets have no size,
-                                        // but this should never happen due to the filtering on the basePredicates variable.
-                                        return new EmptyWidget();
-                                    } else if (candidates.size() > 1) {
-                                        return createInnerPredicateMenu(key, basePredicate, candidates);
-                                    } else {
-                                        return new ToggleButton()
-                                                .value(new BoolValue.Dynamic(() -> false,
-                                                        (b) -> setPredicateDefaultBlock(key,
-                                                                candidates.get(0))))
-                                                .size(16)
-                                                .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
-                                                .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
-                                    }
-                                });
+                            List<BlockInfo> candidates = basePredicate.getCandidates();
+                            if (candidates.isEmpty()) {
+                                // This will cause a resizer failure as empty widgets have no size,
+                                // but this should never happen due to the filtering on the basePredicates variable.
+                                return new EmptyWidget();
+                            } else if (candidates.size() > 1) {
+                                return createInnerPredicateMenu(key, basePredicate, candidates);
+                            } else {
+                                return new ToggleButton()
+                                        .value(new BoolValue.Dynamic(() -> false,
+                                                (b) -> setPredicateDefaultBlock(key,
+                                                        candidates.get(0))))
+                                        .size(16)
+                                        .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
+                                        .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
+                            }
+                        });
                     });
 
             predicatesRow.child(menu);
         }
     }
 
-    private ContextMenuButton<?> createInnerPredicateMenu(char predicateKey, @NotNull BasePredicate basePredicate, List<BlockInfo> candidates) {
+    private ContextMenuButton<?> createInnerPredicateMenu(char predicateKey, @NotNull BasePredicate basePredicate,
+                                                          List<BlockInfo> candidates) {
         return new ContextMenuButton<>(basePredicate.toString())
                 .size(16)
                 .tooltip(r -> r.add(basePredicate.getTypeName()))
@@ -494,10 +515,12 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                     .overlay(new ItemDrawable(blockInfo.getItemStackForm()));
                         }));
     }
+
     /// ==== Schema setup ====
     @ApiStatus.Internal
     public void refreshSchema() {
-        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, isFlipped, onSchemaRefresh);
+        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, controller.facing(), controller.upFace(),
+                multiblockSchemaInfo.isFlipped(), onSchemaRefresh);
     }
 
     private void notifyWidgetHandlers() {
@@ -546,11 +569,31 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
         multiblockSchemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
-            Character predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateCharFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
+            Character predicate = Objects.requireNonNull(multiblockSchemaInfo.getStructureHelper()).getPredicateCharFromPos(pattern, pos,
+                    controller.facing(), controller.upFace(),
+                    multiblockSchemaInfo.isFlipped());
             if (Objects.equals(hoveredMultiPredicate, predicate)) {
                 multiPredicateHighlight.renderHighlight(stack, pos, Direction.UP, renderer.camera().pos());
             }
         });
+    }
+
+    private void createSyncHandlers() {
+        syncManager.registerServerSyncedAction("autobuild", buf -> {
+            MultiblockSchemaInfo info = MultiblockSchemaInfo.fromBuffer(buf);
+            if (!(guiData.getPlayer() instanceof ServerPlayer serverPlayer)) return;
+
+            if (!(MetaMachine.getMachine(guiData.getLevel(), controller.pos()) instanceof MultiblockControllerMachine multiController)) {
+                return;
+            }
+
+            AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info, multiController);
+        });
+    }
+
+    private void autobuild() {
+        syncManager.callSyncedAction("autobuild", buf -> multiblockSchemaInfo.writeToBuffer(buf));
+        getContext().getScreen().getMainPanel().closeIfOpen();
     }
 
     protected record SelectionInfo(BlockPos pos, BlockInfo info) {

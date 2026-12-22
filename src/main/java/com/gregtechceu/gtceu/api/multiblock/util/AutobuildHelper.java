@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
 
-import it.unimi.dsi.fastutil.ints.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +25,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -42,6 +40,7 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.MEStorage;
 import appeng.util.Platform;
+import it.unimi.dsi.fastutil.ints.*;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
@@ -57,10 +56,8 @@ import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerM
 
 public class AutobuildHelper {
 
-    public static void tryBuildStructure(ServerPlayer player, UseOnContext context, MultiblockSchemaInfo schemaInfo,
+    public static void tryBuildStructure(Level level, ServerPlayer player, ItemStack stack, MultiblockSchemaInfo schemaInfo,
                                          MultiblockControllerMachine controller) {
-        Level level = context.getLevel();
-
         boolean flipped = schemaInfo.isFlipped();
         Direction frontFacing = controller.getFrontFacing();
         Direction upFacing = controller.getUpwardsFacing();
@@ -115,14 +112,13 @@ public class AutobuildHelper {
                 level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
             }
         } else if (structureHelper != null) {
-            AutobuildHelper.autobuild(player, context.getItemInHand(), controller.getDefinition(), controller,
+            AutobuildHelper.autobuild(player, stack, controller.getDefinition(), controller,
                     resultStructure, structureHelper, flipped);
         }
 
         // needed to force the multiblock to do a clean check, kinda sus
         controller.getDefaultPatternState().getCache().clear();
         controller.checkAndFormStructure();
-
     }
 
     /*

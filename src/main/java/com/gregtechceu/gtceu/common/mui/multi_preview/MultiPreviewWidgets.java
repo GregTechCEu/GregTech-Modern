@@ -1,5 +1,10 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Block;
+
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -7,17 +12,12 @@ import brachy.modularui.drawable.DynamicDrawable;
 import brachy.modularui.drawable.GuiTextures;
 import brachy.modularui.drawable.Icon;
 import brachy.modularui.widget.EmptyWidget;
-import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
-import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.Block;
 
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -49,11 +49,14 @@ public class MultiPreviewWidgets {
         return new EmptyWidget();
     }
 
-    public static ButtonWidget<?> createLayerButtonWidget(IntSupplier yLevelGetter, IntConsumer yLevelSetter, MultiblockSchemaInfo multiblockSchemaInfo,
+    public static ButtonWidget<?> createLayerButtonWidget(IntSupplier yLevelGetter, IntConsumer yLevelSetter,
+                                                          MultiblockSchemaInfo multiblockSchemaInfo,
                                                           Runnable refreshSchema, Runnable notifyHandlers) {
         return new ButtonWidget<>()
                 .overlay(new DynamicDrawable(() -> Text.dynamic(
-                        () -> Component.literal(yLevelGetter.getAsInt() == Integer.MAX_VALUE ? "A" : String.valueOf(yLevelGetter.getAsInt()))).asIcon()))
+                        () -> Component
+                                .literal(yLevelGetter.getAsInt() == Integer.MAX_VALUE ? "A" : String.valueOf(yLevelGetter.getAsInt())))
+                        .asIcon()))
                 .tooltip(r -> r.addLine(Text.lang("gui.gtceu.multi_preview.layer_selection")))
                 .size(20)
                 .onMousePressed((c, b) -> {

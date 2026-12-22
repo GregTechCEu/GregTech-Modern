@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
-import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
@@ -168,7 +167,6 @@ public class MultiblockSchemaInfo {
         }
     }
 
-
     private static final FriendlyByteBuf.Reader<BlockInfo> blockInfoReader = (b) -> BlockInfo
             .fromBlockState(Block.stateById(b.readVarInt()));
     private static final FriendlyByteBuf.Writer<BlockInfo> blockInfoWriter = (b, v) -> b
@@ -187,7 +185,6 @@ public class MultiblockSchemaInfo {
     }
 
     public static MultiblockSchemaInfo fromBuffer(FriendlyByteBuf buf) {
-
         ResourceLocation resLoc = buf.readResourceLocation();
         MultiblockMachineDefinition machineDefinition = (MultiblockMachineDefinition) GTRegistries.MACHINES.get(resLoc);
         if (machineDefinition == null) {
@@ -196,15 +193,14 @@ public class MultiblockSchemaInfo {
 
         Int2IntMap sliceRepeats = buf.readMap(Int2IntArrayMap::new, FriendlyByteBuf::readVarInt, FriendlyByteBuf::readVarInt);
         IntList dimensions = buf.readCollection(IntArrayList::new, FriendlyByteBuf::readVarInt);
-        Map<BlockPos, BlockInfo> globalPreferences = buf.readMap(Object2ObjectOpenHashMap::new, FriendlyByteBuf::readBlockPos, blockInfoReader);
+        Map<BlockPos, BlockInfo> globalPreferences = buf.readMap(Object2ObjectOpenHashMap::new, FriendlyByteBuf::readBlockPos,
+                blockInfoReader);
         Char2ObjectMap<BlockInfo> blockPreferences = buf.readMap(Char2ObjectArrayMap::new, FriendlyByteBuf::readChar, blockInfoReader);
 
         boolean isFlipped = buf.readBoolean();
         boolean ignorePreviewCount = buf.readBoolean();
 
-
         return new MultiblockSchemaInfo(machineDefinition, sliceRepeats, dimensions,
                 globalPreferences, blockPreferences, isFlipped, ignorePreviewCount);
-
     }
 }

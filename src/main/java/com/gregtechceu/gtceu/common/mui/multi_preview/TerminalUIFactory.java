@@ -1,5 +1,18 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
+import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
+
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
 import brachy.modularui.api.MCHelper;
 import brachy.modularui.api.UIFactory;
 import brachy.modularui.factory.GuiManager;
@@ -10,17 +23,6 @@ import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
-import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
-import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -36,7 +38,8 @@ public class TerminalUIFactory implements UIFactory<PlayerInventoryGuiData<?>> {
 
     @SideOnly(Side.CLIENT)
     public void openFromHandClient(InteractionHand hand) {
-        PlayerInventoryGuiData<?> data = PlayerInventoryGuiData.of(Objects.requireNonNull(MCHelper.getPlayer()), InventoryTypes.PLAYER, null,
+        PlayerInventoryGuiData<?> data = PlayerInventoryGuiData.of(Objects.requireNonNull(MCHelper.getPlayer()), InventoryTypes.PLAYER,
+                null,
                 hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : MCHelper.getPlayer().getInventory().selected);
 
         GuiManager.openFromClient(this, data);
@@ -51,10 +54,7 @@ public class TerminalUIFactory implements UIFactory<PlayerInventoryGuiData<?>> {
 
         MultiblockSchemaInfo schemaInfo = TerminalBehavior.loadSchemaInfo(stack, Objects.requireNonNull(controllerInfo));
 
-        TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo.definition(), schemaInfo, 200, 200)
-                .setControllerPos(controllerInfo.pos())
-                .setFrontFacing(controllerInfo.facing()).setUpFacing(controllerInfo.upFace())
-                .setFlipped(schemaInfo.isFlipped());
+        TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo, schemaInfo, guiData, syncManager, 200, 200);
         previewWidget.refreshSchema();
 
         return ModularPanel.defaultPanel("terminal")
