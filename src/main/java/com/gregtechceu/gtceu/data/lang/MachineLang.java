@@ -21,6 +21,8 @@ public class MachineLang {
 
         provider.add("gui.gtceu.machine.terrain_resist", "This Machine will not explode when exposed to the Elements");
 
+        provider.add("gui.gtceu.machine.in_world_preview", "Machine Preview");
+
         provider.add("machine.gtceu.basic.input_from_output_side.allow", "Allow Input from Output Side: ");
         provider.add("machine.gtceu.basic.input_from_output_side.disallow",
                 "Disallow Input from Output Side: ");

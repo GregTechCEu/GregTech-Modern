@@ -454,6 +454,9 @@ public interface GTGuiTextures {
     UITexture OVERLAY_REDSTONE_ON = fullImage("textures/gui/overlay/redstone_on.png");
     UITexture OVERLAY_REDSTONE_OFF = fullImage("textures/gui/overlay/redstone_off.png");
 
+    UITexture OVERLAY_COVER_SLOT = fullImage(
+            "textures/gui/overlay/cover_slot_overlay.png");
+
     // BUTTONS
 
     UITexture BUTTON = new UITexture.Builder()

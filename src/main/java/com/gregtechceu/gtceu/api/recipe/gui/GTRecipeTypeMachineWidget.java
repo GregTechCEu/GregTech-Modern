@@ -28,6 +28,7 @@ public class GTRecipeTypeMachineWidget extends Flow {
     public final Flow inputColumn = Flow.col().coverChildren().crossAxisAlignment(Alignment.CrossAxis.START);
     public final Flow outputColumn = Flow.col().coverChildren().crossAxisAlignment(Alignment.CrossAxis.START);
 
+    @SuppressWarnings("ConstantValue")
     public GTRecipeTypeMachineWidget(GTRecipeType recipeType, PanelSyncManager syncManager,
                                      MetaMachine machine,
                                      DoubleSupplier progressSupplier) {
@@ -54,6 +55,13 @@ public class GTRecipeTypeMachineWidget extends Flow {
 
         progressWidget.listenGuiAction((IGuiAction.MousePressed) (guiContext, i) -> {
             if (!guiContext.isMouseAbove(progressWidget)) return false;
+
+            IWidget parent = progressWidget.getParent();
+            while (parent != null) {
+                if (!parent.isEnabled()) return false;
+                parent = parent.getParent();
+            }
+
             if (!recipeType.getCategory().isXEIVisible()) return false;
             GTUtil.openRecipeViewerCategory(recipeType.getCategory());
             return true;

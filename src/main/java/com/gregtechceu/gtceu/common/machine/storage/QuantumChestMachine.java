@@ -162,7 +162,7 @@ public class QuantumChestMachine extends TieredMachine implements IControllable,
 
     @Override
     public void setWorkingEnabled(boolean isWorkingAllowed) {
-        autoOutput.setAllowAutoOutputItems(isWorkingAllowed);
+        autoOutput.setAutoOutputItems(isWorkingAllowed);
     }
 
     //////////////////////////////////////

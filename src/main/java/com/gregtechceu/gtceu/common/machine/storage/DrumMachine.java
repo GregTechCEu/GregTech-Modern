@@ -127,7 +127,7 @@ public class DrumMachine extends MetaMachine {
 
     @Override
     protected InteractionResult onScrewdriverClick(ExtendedUseOnContext context) {
-        autoOutput.setAllowAutoOutputFluids(!autoOutput.isAutoOutputFluids());
+        autoOutput.setAutoOutputFluids(!autoOutput.isAutoOutputFluids());
         return InteractionResult.SUCCESS;
     }
 }
