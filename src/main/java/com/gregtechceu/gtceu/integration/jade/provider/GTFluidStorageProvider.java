@@ -69,6 +69,7 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<MetaMachi
             CompoundTag tag = JadeForgeUtils.fromFluidStack(stored, qtm.getMaxAmount());
             tag.putBoolean("special", true);
             tag.putLong("amount", qtm.getStoredAmount());
+            if (qtm instanceof CreativeTankMachine) tag.putBoolean("creative", true);
             return List.of(new ViewGroup<>(List.of(tag)));
         } else if (GTCEu.Mods.isAE2Loaded() && machine instanceof MEPatternBufferPartMachine buffer) {
             var tank = buffer.getShareTank();
@@ -134,7 +135,8 @@ public enum GTFluidStorageProvider implements IServerExtensionProvider<MetaMachi
         FluidView fluidView = new FluidView(IElementHelper.get().fluid(fluidObject));
         fluidView.fluidName = fluid.getFluidType().getDescription();
         fluidView.current = FluidTextHelper.getUnicodeMillibuckets(amount, true);
-        fluidView.max = FluidTextHelper.getUnicodeMillibuckets(capacity, true);
+        if (tag.contains("creative")) fluidView.max = "∞";
+        else fluidView.max = FluidTextHelper.getUnicodeMillibuckets(capacity, true);
         fluidView.ratio = Math.min(1f, (float) ((double) amount / capacity));
 
         return fluidView;

@@ -15,6 +15,7 @@ import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -82,7 +83,7 @@ public class DataBankMachine extends WorkableElectricMultiblockMachine
 
         if (this.maintenance == null) {
             pState.setError(new PatternStringError(
-                    Component.translatable("gtceu.predicate_error.databank.missing_maintenance")));
+                    Component.translatable("multiblock.gtceu.pattern_error.databank.missing_maintenance")));
             invalidateStructure(substructureName);
             return;
         }
@@ -162,13 +163,14 @@ public class DataBankMachine extends WorkableElectricMultiblockMachine
                         getRecipeLogic().setStatus(RecipeLogic.Status.WORKING);
                     } else {
                         getRecipeLogic()
-                                .setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in")
-                                        .append(": ").append(EURecipeCapability.CAP.getName()));
+                                .setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_in")
+                                        .append(GTCommonComponents.COLON_SPACE).append(EURecipeCapability.CAP.getName()));
                     }
                 }
             } else {
-                getRecipeLogic().setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in").append(": ")
-                        .append(EURecipeCapability.CAP.getName()));
+                getRecipeLogic()
+                        .setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_in").append(GTCommonComponents.COLON_SPACE)
+                                .append(EURecipeCapability.CAP.getName()));
             }
         }
         updateTickSubscription();
@@ -183,8 +185,8 @@ public class DataBankMachine extends WorkableElectricMultiblockMachine
 
         widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager, energyStoredSyncValue));
         widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager,
-                () -> Component.translatable("gtceu.multiblock.data_bank.providing").withStyle(ChatFormatting.GREEN),
-                () -> Component.translatable("gtceu.multiblock.data_bank.error_power").withStyle(ChatFormatting.RED)));
+                () -> Component.translatable("gui.gtceu.machine.data_bank.working").withStyle(ChatFormatting.GREEN),
+                () -> Component.translatable("gui.gtceu.machine.data_bank.error_power").withStyle(ChatFormatting.RED)));
         widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
 
         return widgets;

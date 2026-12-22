@@ -1,5 +1,6 @@
 dependencies {
     compileOnly(libs.jetbrains.annotations)
+    compileOnly(libs.mcdev.annotations)
 
     // Registrate
     jarJar(modApi(forge.registrate.get()))
@@ -12,6 +13,7 @@ dependencies {
 
     // MUI
     jarJar(modImplementation(forge.mui.get()))
+    interfaceInjectionData(forge.mui.get())
 
     // Mixin (& Extras)
     annotationProcessor(variantOf(libs.mixin) { classifier("processor") })

@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.GenericMapRenderer;
 import com.gregtechceu.gtceu.integration.map.layer.MapRenderLayer;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.OreVeinRecipeWidget;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -36,7 +37,7 @@ public class OreRenderLayer extends MapRenderLayer {
         // noinspection ConstantValue IDK, it crashed
         if (vein == null || vein.definition() == null ||
                 ClientProxy.CLIENT_ORE_VEINS.inverse().get(vein.definition()) == null) {
-            return Component.translatable("gtceu.minimap.ore_vein.depleted");
+            return Component.translatable("minimap.gtceu.ore_vein.depleted");
         }
         return Component.translatable(OreVeinRecipeWidget.getOreName(vein.definition()));
     }
@@ -62,7 +63,7 @@ public class OreRenderLayer extends MapRenderLayer {
         final List<Component> tooltip = new ArrayList<>();
         MutableComponent title = name.copy();
         if (vein.depleted()) {
-            title.append(" (").append(Component.translatable("gtceu.minimap.ore_vein.depleted")).append(")");
+            title.append(GTCommonComponents.parenthesize(Component.translatable("minimap.gtceu.ore_vein.depleted")));
         }
         tooltip.add(title);
 

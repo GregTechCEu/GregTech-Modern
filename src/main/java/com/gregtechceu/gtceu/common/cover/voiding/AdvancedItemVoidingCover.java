@@ -7,9 +7,10 @@ import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.cover.data.VoidingMode;
-import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -18,13 +19,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 
-import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widgets.layout.Flow;
+import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -115,24 +117,27 @@ public class AdvancedItemVoidingCover extends ItemVoidingCover {
                                   UISettings settings) {
         super.createCoverUIRows(column, data, syncManager, settings);
 
-        EnumSyncValue<VoidingMode> voidingMode = new EnumSyncValue<>(VoidingMode.class,
-                this::getVoidingMode, this::setVoidingMode).allowC2S();
+        EnumSyncValue<VoidingMode> voidingMode = new EnumSyncValue<>(VoidingMode.class, this::getVoidingMode, this::setVoidingMode)
+                .allowC2S();
         IntSyncValue voidingLimit = new IntSyncValue(this::getGlobalVoidingLimit, this::setGlobalVoidingLimit)
                 .allowC2S();
 
         syncManager.syncValue("voidingMode", voidingMode);
         syncManager.syncValue("voidingLimit", voidingLimit);
 
-        column.child(new GTMuiWidgets.EnumRowBuilder<>(VoidingMode.class)
-                .value(voidingMode)
-                .buttonTooltipSupplier((v) -> () -> Component.translatable(v.getTooltip()))
-                .overlay(16, GTGuiTextures.VOIDING_MODES)
-                .lang(Text.dynamic(() -> Component.translatable(getVoidingMode().tooltip)))
-                .build()
-                .marginTop(2));
+        GTMuiCoverUtil.addVoidingModeRow(column, voidingMode);
 
-        column.child(GTMuiWidgets.createIntInputWithButtons(voidingLimit, () -> 1, () -> getVoidingMode().maxStackSize)
-                .setEnabledIf($ -> shouldShowStackSize()));
+        ParentWidget<?> intInput = GTMuiWidgets.createIntInputWithButtons(voidingLimit, () -> 1, () -> getVoidingMode().maxStackSize)
+                .setEnabledIf($ -> shouldShowStackSize());
+
+        intInput.visitChildren(w -> {
+            if (!(w instanceof TextFieldWidget textFieldWidget)) return true;
+            textFieldWidget.tooltip(r -> r.addLine(Component.translatable("cover.gtceu.item_voiding.amount_select")
+                    .withStyle(ChatFormatting.GRAY)));
+            return true;
+        });
+
+        column.child(intInput);
     }
 
     private boolean shouldShowStackSize() {
@@ -142,7 +147,7 @@ public class AdvancedItemVoidingCover extends ItemVoidingCover {
         if (!this.filterHandler.isFilterPresent())
             return true;
 
-        return filterHandler.getFilter().supportsAmounts();
+        return !filterHandler.getFilter().supportsAmounts();
     }
 
     @Override

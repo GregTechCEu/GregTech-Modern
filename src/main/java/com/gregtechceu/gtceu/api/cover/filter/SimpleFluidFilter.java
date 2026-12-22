@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.api.cover.filter;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -10,6 +11,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.GuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.BooleanSyncValue;
@@ -118,8 +120,14 @@ public class SimpleFluidFilter extends Filter<FluidStack> {
 
         Flow filterConfigButtons = Flow.col()
                 .coverChildren()
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_BLACKLIST).syncHandler("blacklist"))
-                .child(new ToggleButton().stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT).syncHandler("ignoreNBT"));
+                .child(new ToggleButton()
+                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_fluid_filter.blacklist").withStyle(ChatFormatting.GRAY)))
+                        .stateBackground(GTGuiTextures.BUTTON_BLACKLIST)
+                        .syncHandler("blacklist"))
+                .child(new ToggleButton()
+                        .tooltip(r -> r.addLine(Text.lang("gui.gtceu.simple_fluid_filter.ignore_nbt").withStyle(ChatFormatting.GRAY)))
+                        .stateBackground(GTGuiTextures.BUTTON_IGNORE_NBT)
+                        .syncHandler("ignoreNBT"));
         return Flow.row()
                 .coverChildrenHeight()
                 .child(filterGrid.horizontalCenter())

@@ -24,7 +24,8 @@ import brachy.modularui.widgets.textfield.TextFieldWidget;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -73,7 +74,8 @@ public class CreativeComputationProviderMachine extends MetaMachine
 
     @Override
     public int requestCWUt(
-                           int cwut, boolean simulate, Collection<IOpticalComputationProvider> seen) {
+                           int cwut, boolean simulate, Set<IOpticalComputationProvider> seen,
+                           Map<IOpticalComputationProvider, Object> simulationState) {
         seen.add(this);
         int requestedCWUt = workingEnabled ? Math.min(cwut, maxCWUt) : 0;
         if (!simulate) {
@@ -83,13 +85,15 @@ public class CreativeComputationProviderMachine extends MetaMachine
     }
 
     @Override
-    public int getMaxCWUt(Collection<IOpticalComputationProvider> seen) {
+    public int getMaxCWUt(Set<IOpticalComputationProvider> seen,
+                          Map<IOpticalComputationProvider, Object> simulationState) {
         seen.add(this);
         return workingEnabled ? maxCWUt : 0;
     }
 
     @Override
-    public boolean canBridge(Collection<IOpticalComputationProvider> seen) {
+    public boolean canBridge(Set<IOpticalComputationProvider> seen,
+                             Map<IOpticalComputationProvider, Object> simulationState) {
         seen.add(this);
         return true;
     }
@@ -118,7 +122,7 @@ public class CreativeComputationProviderMachine extends MetaMachine
                                 .leftRel(0)
                                 .childPadding(5)
                                 .coverChildren()
-                                .child(new TextWidget<>(Text.lang("gtceu.creative.computation.max_usage")))
+                                .child(new TextWidget<>(Text.lang("gui.gtceu.machine.creative_computation.max_usage")))
                                 .child(new TextFieldWidget()
                                         .setNumbers(0, Integer.MAX_VALUE)
                                         .value(new IntSyncValue(() -> maxCWUt, (v) -> maxCWUt = v).allowC2S())))
@@ -129,7 +133,7 @@ public class CreativeComputationProviderMachine extends MetaMachine
                                 .childPadding(5)
                                 .coverChildren()
                                 .child(
-                                        Text.dynamic(() -> Text.lang("gtceu.creative.computation.average",
+                                        Text.dynamic(() -> Text.lang("gui.gtceu.machine.creative_computation.average",
                                                 lastRequestedSyncCWU.getIntValue()))
                                                 .asWidget())));
     }

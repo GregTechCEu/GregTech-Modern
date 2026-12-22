@@ -25,14 +25,16 @@ import com.gregtechceu.gtceu.common.machine.trait.hpca.HPCACoolantProviderTrait;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
@@ -162,19 +164,23 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
     }
 
     @Override
-    public int requestCWUt(int cwut, boolean simulate, Collection<IOpticalComputationProvider> seen) {
+    public int requestCWUt(int cwut, boolean simulate, Set<IOpticalComputationProvider> seen,
+                           Map<IOpticalComputationProvider, Object> simulationState) {
         seen.add(this);
-        return isActive() && isWorkingEnabled() && !hasNotEnoughEnergy ? hpcaHandler.allocateCWUt(cwut, simulate) : 0;
+        return isActive() && isWorkingEnabled() && !hasNotEnoughEnergy ?
+                hpcaHandler.allocateCWUt(cwut, simulate, this, simulationState) : 0;
     }
 
     @Override
-    public int getMaxCWUt(Collection<IOpticalComputationProvider> seen) {
+    public int getMaxCWUt(Set<IOpticalComputationProvider> seen,
+                          Map<IOpticalComputationProvider, Object> simulationState) {
         seen.add(this);
         return isActive() && isWorkingEnabled() ? hpcaHandler.getMaxCWUt() : 0;
     }
 
     @Override
-    public boolean canBridge(Collection<IOpticalComputationProvider> seen) {
+    public boolean canBridge(Set<IOpticalComputationProvider> seen,
+                             Map<IOpticalComputationProvider, Object> simulationState) {
         seen.add(this);
         // don't show a problem if the structure is not yet formed
         return !isFormed() || hpcaHandler.hasHPCABridge();
@@ -229,14 +235,14 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
             } else {
                 this.hasNotEnoughEnergy = true;
                 getRecipeLogic()
-                        .setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in")
-                                .append(": ").append(EURecipeCapability.CAP.getName()));
+                        .setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_in")
+                                .append(GTCommonComponents.COLON_SPACE).append(EURecipeCapability.CAP.getName()));
             }
         } else {
             this.hasNotEnoughEnergy = true;
             getRecipeLogic()
-                    .setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_in")
-                            .append(": ").append(EURecipeCapability.CAP.getName()));
+                    .setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_out")
+                            .append(GTCommonComponents.COLON_SPACE).append(EURecipeCapability.CAP.getName()));
         }
         return false;
     }
@@ -280,31 +286,34 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
         syncManager.syncValue("temperature", temperature);
 
         widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager,
-                () -> Component.translatable("gtceu.multiblock.running").withStyle(ChatFormatting.GREEN),
-                () -> Component.translatable("gtceu.multiblock.hpca.error_power").withStyle(ChatFormatting.RED)));
-
+                () -> Component.translatable("gui.gtceu.machine.running").withStyle(ChatFormatting.GREEN),
+                () -> Component.translatable("gui.gtceu.machine.hpca.warning_power").withStyle(ChatFormatting.RED)));
         widgets.add(GTMultiblockTextUtil.addEnergyUsageExactLine(this, syncManager, currentEUt));
         widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
 
-        widgets.add(Text.lang("gtceu.multiblock.hpca.error_damaged").withStyle(ChatFormatting.RED)
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.error_temperature").withStyle(ChatFormatting.RED)
+                .asWidget()
+                .setEnabledIf($ -> temperature.getDoubleValue() > 1000));
+
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.error_damaged").withStyle(ChatFormatting.RED)
                 .asWidget()
                 .setEnabledIf($ -> anyDamaged.getBoolValue()));
 
-        widgets.add(Text.lang("gtceu.multiblock.hpca.warning_structure_header")
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_structure_header")
                 .withStyle(ChatFormatting.YELLOW)
                 .asWidget()
                 .setEnabledIf(w -> numBridges.getIntValue() > 1 || missingComputation.getBoolValue() ||
                         maxCoolingDemand.getIntValue() > maxCoolingAmount.getIntValue()));
 
-        widgets.add(Text.lang("gtceu.multiblock.hpca.warning_multiple_bridges").withStyle(ChatFormatting.YELLOW)
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_multiple_bridges").withStyle(ChatFormatting.YELLOW)
                 .asWidget()
                 .setEnabledIf(w -> numBridges.getIntValue() > 1));
 
-        widgets.add(Text.lang("gtceu.multiblock.hpca.warning_no_computation").withStyle(ChatFormatting.YELLOW)
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_no_computation").withStyle(ChatFormatting.YELLOW)
                 .asWidget()
                 .setEnabledIf(w -> missingComputation.getBoolValue()));
 
-        widgets.add(Text.lang("gtceu.multiblock.hpca.warning_low_cooling").withStyle(ChatFormatting.YELLOW)
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.warning_low_cooling").withStyle(ChatFormatting.YELLOW)
                 .asWidget()
                 .setEnabledIf(w -> maxCoolingDemand.getIntValue() > maxCoolingAmount.getIntValue()));
 
@@ -312,25 +321,25 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
         widgets.add(Text.dynamic(() -> {
             Component cwutInfo = Component.literal(currentCWU.getIntValue() + " / " + maxCWU.getIntValue() + " CWU/t")
                     .withStyle(ChatFormatting.AQUA);
-            return Component.translatable("gtceu.multiblock.hpca.computation", cwutInfo);
+            return Component.translatable("gui.gtceu.machine.hpca.computation", cwutInfo);
         }).asWidget());
 
         // Temperature
         widgets.add(Text.dynamic(() -> {
             Component tempInfo = Component.literal(Math.round(temperature.getDoubleValue() / 10.0D) + " °C")
                     .withStyle(getDisplayTemperatureColor(temperature.getDoubleValue()));
-            return Component.translatable("gtceu.multiblock.hpca.temperature", tempInfo);
+            return Component.translatable("gui.gtceu.machine.hpca.temperature", tempInfo);
         }).asWidget());
 
         // Cooling
         widgets.add(Text.dynamic(() -> {
             var coolingAmount = maxCoolingAmount.getIntValue();
             var coolingDemand = maxCoolingDemand.getDoubleValue();
-            ChatFormatting coolingColor = coolingAmount < coolingDemand ? ChatFormatting.RED :
-                    ChatFormatting.GREEN;
-            MutableComponent data = Component.literal(FormattingUtil.formatNumbers(coolingDemand))
-                    .withStyle(coolingColor);
-            return Component.translatable("gtceu.multiblock.hpca.info_cooling_demand", data,
+            ChatFormatting coolingColor = coolingAmount < coolingDemand ? ChatFormatting.RED : ChatFormatting.GREEN;
+
+            MutableComponent data = Component.literal(FormattingUtil.formatNumbers(coolingDemand)).withStyle(coolingColor);
+
+            return Component.translatable("gui.gtceu.machine.hpca.cooling_demand", data,
                     FormattingUtil.formatNumbers(coolingAmount));
         }).asWidget());
 
@@ -339,23 +348,25 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
             MutableComponent data;
 
             if (fluidCoolantDemand.getIntValue() > 0) {
-                data = Component.translatable("gtceu.universal.liters", fluidCoolantDemand.getIntValue())
-                        .withStyle(ChatFormatting.YELLOW).append(" ");
-                Component coolantName = Component.translatable("gtceu.multiblock.hpca.info_coolant_name")
+                data = GTCommonComponents.milliBuckets(fluidCoolantDemand.getIntValue())
                         .withStyle(ChatFormatting.YELLOW);
-                data.append(coolantName);
+
+                Component coolantName = Component.translatable("gui.gtceu.machine.hpca.info.coolant_name")
+                        .withStyle(ChatFormatting.YELLOW);
+
+                data.append(CommonComponents.SPACE).append(coolantName);
             } else {
                 data = Component.literal("0").withStyle(ChatFormatting.GREEN);
             }
-            return Component.translatable("gtceu.multiblock.hpca.info_max_coolant_required", data);
+            return Component.translatable("gui.gtceu.machine.hpca.info.max_coolant_required", data);
         }).asWidget());
 
         // Bridging
-        widgets.add(Text.lang("gtceu.multiblock.hpca.info_bridging_enabled").withStyle(ChatFormatting.GREEN)
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.info.bridging_enabled").withStyle(ChatFormatting.GREEN)
                 .asWidget()
                 .setEnabledIf(w -> numBridges.getIntValue() > 0));
 
-        widgets.add(Text.lang("gtceu.multiblock.hpca.info_bridging_disabled").withStyle(ChatFormatting.RED)
+        widgets.add(Text.lang("gui.gtceu.machine.hpca.info.bridging_disabled").withStyle(ChatFormatting.RED)
                 .asWidget()
                 .setEnabledIf(w -> numBridges.getIntValue() == 0));
 
@@ -551,13 +562,20 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
         }
 
         /** Allocate computation on a given request. Allocates for one tick. */
-        public int allocateCWUt(int cwut, boolean simulate) {
+        public int allocateCWUt(int cwut, boolean simulate, IOpticalComputationProvider selfProvider,
+                                Map<IOpticalComputationProvider, Object> simulationState) {
             if (cwut == 0) return 0;
             int maxCWUt = getMaxCWUt();
-            int availableCWUt = maxCWUt - this.allocatedCWUt;
+
+            int localAllocatedCWUt = (Integer) simulationState.getOrDefault(selfProvider, this.allocatedCWUt);
+            int availableCWUt = maxCWUt - localAllocatedCWUt;
             int toAllocate = Math.min(cwut, availableCWUt);
+
+            localAllocatedCWUt += toAllocate;
             if (!simulate) {
-                this.allocatedCWUt += toAllocate;
+                this.allocatedCWUt = localAllocatedCWUt;
+            } else {
+                simulationState.put(selfProvider, localAllocatedCWUt);
             }
             return toAllocate;
         }
@@ -654,7 +672,7 @@ public class HPCAMachine extends WorkableElectricMultiblockMachine
         }
 
         public RichTooltip getComponentTooltip(int index) {
-            if (components.size() <= index) {
+            if (!controller.isRemote() || components.size() <= index) {
                 return new RichTooltip();
             }
             if (components.get(index).getMachine() instanceof HPCAComponentPartMachine componentPartMachine) {

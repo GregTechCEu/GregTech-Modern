@@ -32,10 +32,11 @@ public class GTClientCache extends WorldCache implements IClientCache {
         LocalPlayer player = Minecraft.getInstance().player;
 
         if (player == null) return;
-
+        if (veins.length > 1)
+            player.sendSystemMessage(Component.translatable("map.gtceu.new_veins.amount", veins.length));
         for (var vein : veins) {
-            var veinId = vein.id().toString();
-            var name = Component.translatable(veinId.replace("gtceu:", "gtceu.jei.ore_vein."));
+            var veinId = vein.id();
+            var name = Component.translatable(veinId.toLanguageKey("ore_vein"));
             var material = OreRenderLayer.getMaterial(vein);
 
             if (material != null) {
@@ -44,7 +45,7 @@ public class GTClientCache extends WorldCache implements IClientCache {
                         HoverEvent.Action.SHOW_TEXT,
                         Component.literal("(%d, %d, %d)".formatted(center.getX(), center.getY(), center.getZ())))));
             }
-            player.sendSystemMessage(Component.translatable("message.gtceu.new_veins.name", name));
+            player.sendSystemMessage(Component.translatable("map.gtceu.new_veins.name", name));
         }
     }
 
@@ -54,12 +55,12 @@ public class GTClientCache extends WorldCache implements IClientCache {
 
     @Override
     public boolean addVein(ResourceKey<Level> dim, int gridX, int gridZ, GeneratedVeinMetadata vein) {
-        GenericMapRenderer renderer = GroupingMapRenderer.getInstance();
-        if (renderer != null) {
-            renderer.addMarker(OreRenderLayer.getName(vein), dim, vein, OreRenderLayer.getId(vein));
-        }
         boolean added = super.addVein(dim, gridX, gridZ, vein);
         if (added) {
+            GenericMapRenderer renderer = GroupingMapRenderer.getInstance();
+            if (renderer != null) {
+                renderer.addMarker(OreRenderLayer.getName(vein), dim, vein, OreRenderLayer.getId(vein));
+            }
             notifyNewVeins(vein);
         }
         return added;

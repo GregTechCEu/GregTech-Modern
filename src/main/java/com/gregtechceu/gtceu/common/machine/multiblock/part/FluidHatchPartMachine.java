@@ -19,10 +19,12 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.ISubscription;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -246,7 +248,7 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
 
     private Component getFluidNameText() {
         return this.tank.getFluidInTank(0).isEmpty() ?
-                Component.translatable("gtceu.fluid.empty") :
+                GTCommonComponents.EMPTY :
                 this.tank.getFluidInTank(0).getDisplayName();
     }
 
@@ -280,14 +282,19 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
 
             lockedFluidSlotSupplier = () -> new FluidSlot()
                     .name("lockedFluid")
-                    .syncHandler(new FluidSlotSyncHandler(lockableFluidTank.getLockedFluid()).phantom(true))
+                    .syncHandler(new FluidSlotSyncHandler(lockableFluidTank.getLockedFluid()).controlsAmount(false).phantom(true))
                     .alwaysShowFull(true)
-                    .tooltip(t -> t.addLine("Locked Fluid"));
+                    .tooltipDynamic(t -> {
+                        t.addLine(Text.lang("gui.gtceu.fluid_locking.selected_fluid"));
+                    });
 
             lockButtonSupplier = () -> new ToggleButton()
                     .syncHandler("locked")
-                    .tooltipDynamic(t -> t.addLine(Component.translatable("gtceu.gui.fluid_lock.tooltip." +
-                            (locked.getBoolValue() ? "enabled" : "disabled"))))
+                    .tooltipDynamic(t -> {
+                        t.addLine(Component.translatable("gui.gtceu.fluid_locking." +
+                                (locked.getBoolValue() ? "enabled" : "disabled")));
+                        t.addLine(Text.lang("gui.gtceu.fluid_locking.info").withStyle(ChatFormatting.GRAY));
+                    })
                     .overlay(false, GTGuiTextures.BUTTON_LOCK)
                     .overlay(true, GTGuiTextures.BUTTON_LOCK)
                     .background(GuiTextures.MC_BUTTON)
@@ -322,9 +329,10 @@ public class FluidHatchPartMachine extends TieredIOPartMachine implements IMuiMa
 
         Supplier<IWidget> filterWidgetSupplier = null;
         if (tank instanceof FilteredFluidTank filteredFluidTank) {
-            filterWidgetSupplier = () -> GTMuiWidgets.createFilterRow(
-                    Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2),
-                    filteredFluidTank.getFilterHandler(), guiData, syncManager, settings, null);
+            Flow row = Flow.row().width(9 * 18).coverChildrenHeight().childPadding(2);
+            filterWidgetSupplier = () -> GTMuiWidgets.createFilterRow(row, filteredFluidTank.getFilterHandler(), guiData, syncManager,
+                    settings,
+                    s -> s.tooltip(r -> r.addLine(Text.lang("gui.gtceu.fluid_hatch.output_filter_slot").withStyle(ChatFormatting.GRAY))));
         }
 
         return Flow.col()

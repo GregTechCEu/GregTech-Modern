@@ -443,11 +443,11 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
         Runnable updateWidget = () -> {
             while (!maintenanceStatusWidget.getChildren().isEmpty()) maintenanceStatusWidget.remove(0);
             maintenanceStatusWidget.child(new TextWidget<>(Text.dynamic(() -> hasMaintenanceProblems() ?
-                    Component.translatable("gtceu.top.maintenance_broken") :
-                    Component.translatable("gtceu.top.maintenance_fixed"))))
+                    Component.translatable("gui.gtceu.machine.maintenance.broken") :
+                    Component.translatable("gui.gtceu.machine.maintenance.fixed"))))
                     .child(Flow.row()
                             .coverChildren()
-                            .children(Stream.iterate(Byte.valueOf("0"), i -> i < 6, i -> ++i)
+                            .children(Stream.iterate((byte) 0, i -> i < 6, i -> ++i)
                                     .filter(i -> ((getMaintenanceProblems() >> i) & 1) == 0)
                                     .map(GTUtil::getMaintenanceText)
                                     .map(i -> new IDrawable.DrawableWidget(new ItemDrawable(i.getFirst())))
@@ -459,6 +459,11 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
             updateWidget.run();
         });
         updateWidget.run();
+        FloatSyncValue durationSyncValue = new FloatSyncValue(this::getDurationMultiplier,
+                this::setDurationMultiplier);
+        durationSyncValue.allowC2S();
+        FloatSyncValue timeMultiplierSyncValue = new FloatSyncValue(this::getTimeMultiplier);
+        syncManager.syncValue("timeMultiplier", timeMultiplierSyncValue);
         mainWidget.child(Flow.column()
                 .coverChildren(MachineUIPanel.DEFAULT_CONTENT_WIDTH, MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
                 .crossAxisAlignment(Alignment.CrossAxis.START)
@@ -472,20 +477,24 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                                 .childPadding(5)
                                 .leftRel(0)
                                 .child(new TextWidget<>(
-                                        Text.lang("gtceu.maintenance.configurable_duration.modify")))
+                                        Text.lang("gui.gtceu.machine.maintenance.configurable_duration.modify")))
                                 .child(new TextFieldWidget()
                                         .setNumbersDouble(() -> MIN_DURATION_MULTIPLIER,
                                                 () -> MAX_DURATION_MULTIPLIER)
                                         .setDefaultNumber(1)
-                                        .value(new FloatSyncValue(this::getDurationMultiplier,
-                                                this::setDurationMultiplier))
-                                        .addTooltipElement(Text.dynamic(() -> getDurationMultiplier() == 1.0 ?
-                                                Component.translatable(
-                                                        "gtceu.maintenance.configurable_duration.unchanged_description") :
-                                                Component.translatable(
-                                                        "gtceu.maintenance.configurable_duration.changed_description")))))
-                        .child(new TextWidget<>(Text.lang("gtceu.maintenance.configurable_time",
-                                this.getTimeMultiplier()))
+                                        .value(durationSyncValue)
+                                        .tooltipDynamic(r -> {
+                                            if (getDurationMultiplier() == 1.0) {
+                                                r.addLine(Text
+                                                        .lang("gui.gtceu.machine.maintenance.configurable_duration.unchanged_description"));
+                                            } else {
+                                                r.addLine(
+                                                        Text.lang("gui.gtceu.machine.maintenance.configurable_duration.changed_description",
+                                                                getDurationMultiplier()));
+                                            }
+                                        })))
+                        .child(new TextWidget<>(Text.dynamic(() -> Component.translatable(
+                                "gui.gtceu.machine.maintenance.configurable_time", timeMultiplierSyncValue.getValue())))
                                 .leftRel(0)))
                 .child(Flow.row()
                         .leftRel(0.5f)
@@ -499,8 +508,13 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                                 .background(GTGuiTextures.BUTTON_MAINTENANCE)
                                 .disableHoverBackground()
                                 .addTooltipElement(
-                                        Text.lang("gtceu.machine.maintenance_hatch_tool_slot.tooltip"))
+                                        Text.lang("machine.gtceu.maintenance_hatch_tool_slot.tooltip"))
                                 .syncHandler(syncHandler)))
                 .child(maintenanceStatusWidget));
+    }
+
+    @Override
+    public Component getFailReason() {
+        return Component.translatable("gui.gtceu.machine.maintenance.broken");
     }
 }

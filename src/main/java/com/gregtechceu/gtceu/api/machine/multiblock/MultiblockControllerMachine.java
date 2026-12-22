@@ -319,7 +319,7 @@ public class MultiblockControllerMachine extends MetaMachine {
                     return true;
                 });
 
-                this.parts.sort(getDefinition().getPartSorter().apply(this));
+                this.parts.sort(getDefinition().getPartSorter().getSorter(this));
                 for (var part : parts) {
                     if (part instanceof ParallelHatchPartMachine pHatch) {
                         this.parallelHatch = pHatch;
@@ -476,7 +476,7 @@ public class MultiblockControllerMachine extends MetaMachine {
                                                   @Nullable BlockState sourceState,
                                                   @Nullable BlockPos sourcePos) {
         if (isFormed()) {
-            return getDefinition().getPartAppearance().apply(this, part, side);
+            return getDefinition().getPartAppearance().getPartAppearance(this, part, side);
         }
         return null;
     }
@@ -510,6 +510,9 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     @Override
     public InteractionResult onUse(ExtendedUseOnContext context) {
+        InteractionResult result = super.onUse(context);
+        if (result.consumesAction()) return result;
+
         if (!isFormed() && context.getPlayer().isShiftKeyDown() &&
                 context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
             if (isRemote()) {
@@ -549,7 +552,7 @@ public class MultiblockControllerMachine extends MetaMachine {
             }
             return InteractionResult.sidedSuccess(isRemote());
         }
-        return super.onUse(context);
+        return InteractionResult.PASS;
     }
 
     /**

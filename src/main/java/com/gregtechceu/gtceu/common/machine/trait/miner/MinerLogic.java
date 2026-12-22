@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -210,6 +211,16 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
+    @Override
+    public int getProgress() {
+        return blocksToMineOriginalCount - blocksToMine.size();
+    }
+
+    @Override
+    public int getMaxProgress() {
+        return blocksToMineOriginalCount;
+    }
+
     /**
      * Performs the actual mining in world
      * Call this method every tick in update
@@ -226,7 +237,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
             } else {
                 // the miner cannot drain, therefore it is inactive
                 if (this.isWorking()) {
-                    setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_out").append(": ")
+                    setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_out").append(GTCommonComponents.COLON_SPACE)
                             .append(ItemRecipeCapability.CAP.getName()));
                 }
             }
@@ -524,7 +535,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
      *
      * @return {@code true} if the coordinates are invalid, else false
      */
-    private boolean checkCoordinatesInvalid() {
+    public boolean checkCoordinatesInvalid() {
         return x == Integer.MAX_VALUE && y == Integer.MAX_VALUE && z == Integer.MAX_VALUE;
     }
 
@@ -681,15 +692,11 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         }
     }
 
-    @Override
-    public boolean hasCustomProgressLine() {
-        return true;
+    public BlockPos getStartPos() {
+        return new BlockPos(startX, startY, startZ);
     }
 
-    @Nullable
-    @Override
-    public Component getCustomProgressLine() {
-        return Component.translatable("gtceu.machine.miner.progress", blocksToMineOriginalCount - blocksToMine.size(),
-                blocksToMineOriginalCount);
+    public BlockPos getCurrentPos() {
+        return new BlockPos(x, y, z);
     }
 }
