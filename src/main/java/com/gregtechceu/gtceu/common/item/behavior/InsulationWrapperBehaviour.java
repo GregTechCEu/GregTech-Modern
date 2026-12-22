@@ -1,20 +1,17 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
-import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
 import com.gregtechceu.gtceu.common.block.FluidPipeBlock;
 import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.utils.BreadthFirstBlockSearch;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class InsulationWrapperBehaviour implements IInteractionItem {
 
@@ -51,18 +48,10 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
         }
 
         // get all pipes in the net with amount of available wrappers as the limit, functions similarly to spray cans
-        var collected = BreadthFirstBlockSearch.conditionalSearch(IPipeNode.class, first, level,
-                node -> node.self().getBlockPos(),
-                (parent, child, dir) -> parent == null ||
-                        (parent.isConnected(dir) && child.isConnected(dir.getOpposite())),
+        Set<FluidPipeBlockEntity> toInsulate = BreadthFirstBlockSearch.conditionalBlockEntitySearch(FluidPipeBlockEntity.class, first,
+                (parent, child, dir) -> !child.isInsulated() &&
+                        (parent == null || (parent.isConnected(dir) && child.isConnected(dir.getOpposite()))),
                 available, Integer.MAX_VALUE);
-
-        List<BlockPos> toInsulate = new ArrayList<>();
-        for (var node : collected) {
-            if (node instanceof FluidPipeBlockEntity pipe && !pipe.isInsulated()) {
-                toInsulate.add(pipe.getBlockPos());
-            }
-        }
 
         if (toInsulate.isEmpty()) {
             player.displayClientMessage(
@@ -72,11 +61,16 @@ public class InsulationWrapperBehaviour implements IInteractionItem {
             return InteractionResult.FAIL;
         }
 
+        // the returned set is ordered and its size should be limited to the first `available` entries
+        // still, better safe than sorry
         int needed = Math.min(available, toInsulate.size());
 
         // insulate all pipes
-        for (int i = 0; i < needed; i++) {
-            if (level.getBlockEntity(toInsulate.get(i)) instanceof FluidPipeBlockEntity pipe) {
+        Iterator<FluidPipeBlockEntity> pipes = toInsulate.iterator();
+        for (int i = 0; i < needed && pipes.hasNext(); i++) {
+            FluidPipeBlockEntity pipe = pipes.next();
+            // check again just in case
+            if (!pipe.isInsulated()) {
                 pipe.setInsulated(true);
             }
         }
