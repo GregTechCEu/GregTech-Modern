@@ -571,7 +571,6 @@ public class RecyclingRecipes {
         Material material = entry.material();
         long materialAmount = originalStack.getCount() * entry.tagPrefix().getMaterialAmount(material);
 
-        // noinspection ConstantConditions
         final List<TagPrefixEntry> chosenList = material.hasProperty(PropertyKey.INGOT) ? INGOT_ORDER : DUST_ORDER;
 
         // Break materialAmount into a maximal stack

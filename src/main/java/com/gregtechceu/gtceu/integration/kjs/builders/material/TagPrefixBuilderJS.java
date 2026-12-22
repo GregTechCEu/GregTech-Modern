@@ -42,7 +42,7 @@ public class TagPrefixBuilderJS extends BuilderBase<TagPrefix> {
 
     @Getter
     @Setter
-    private String idPattern;
+    private String idPattern = "%s_" + id.getPath();
 
     @Setter
     @Getter

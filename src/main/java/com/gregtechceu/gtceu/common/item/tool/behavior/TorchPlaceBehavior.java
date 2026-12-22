@@ -142,7 +142,7 @@ public class TorchPlaceBehavior implements IToolBehavior<TorchPlaceBehavior> {
     @Override
     public void addInformation(@NotNull ItemStack stack, Item.TooltipContext Level, @NotNull List<Component> tooltip,
                                @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.gtceu.tool.behavior.torch_place"));
+        tooltip.add(Component.translatable("tool_behavior.gtceu.torch_place"));
     }
 
     @Override

@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.component.*;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -164,20 +164,21 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
         }
 
         MutableComponent timeTooltip;
-        if (time <= 0L) {
-            timeTooltip = Component.translatable("gtceu.tooltip.spoil_imminent").withStyle(ChatFormatting.DARK_GREEN);
+
+        if (time <= 0) {
+            timeTooltip = Component.translatable("tooltip.gtceu.spoilage.spoil_imminent").withStyle(ChatFormatting.DARK_GREEN);
         } else {
             timeTooltip = Component.literal(FormattingUtil.formatTime(time)).withStyle(ChatFormatting.DARK_AQUA);
         }
-        tooltipComponents.add(Component.translatable("gtceu.tooltip.spoil_time_remaining", timeTooltip));
-        tooltipComponents.add(Component.translatable("gtceu.tooltip.spoils_into", this.getSpoilResultTooltip()));
+        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_remaining", timeTooltip));
+        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoils_into", getSpoilResultTooltip()));
 
         if (isAdvanced.isAdvanced()) {
-            tooltipComponents.add(Component.translatable(
-                    "gtceu.tooltip.spoil_time_total",
-                    Component.literal(FormattingUtil.formatTime(getSpoilTicks())).withStyle(ChatFormatting.GREEN)));
+            tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_total",
+                    Component.literal(FormattingUtil.formatTime(getSpoilTicks()))
+                            .withStyle(ChatFormatting.GREEN)));
             if (getCreationTick() != Long.MAX_VALUE) {
-                tooltipComponents.add(Component.translatable("gtceu.tooltip.creation_tick", this.getCreationTick()));
+                tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.creation_tick", getCreationTick()));
             }
         }
     }
