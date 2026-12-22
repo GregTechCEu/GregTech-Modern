@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.data.recipe.misc.RecyclingRecipes;
 import com.gregtechceu.gtceu.data.recipe.misc.StoneMachineRecipes;
 import com.gregtechceu.gtceu.data.recipe.misc.WoodMachineRecipes;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
+import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 import com.gregtechceu.gtceu.utils.memoization.MemoizedBlockSupplier;
 
 import net.minecraft.core.Holder;
@@ -96,6 +97,26 @@ public class ItemMaterialData {
         }
     }
 
+    public static void registerItemHolderMaterialEntries(Collection<Holder<Item>> items,
+                                                         TagPrefix tagPrefix, Material material) {
+        if (!items.isEmpty()) {
+            MaterialEntry entry = new MaterialEntry(tagPrefix, material);
+            for (var holder : items) {
+                registerMaterialEntry(holder::value, entry);
+            }
+        }
+    }
+
+    public static void registerBlockHolderMaterialEntries(Collection<Holder<Block>> blocks,
+                                                          TagPrefix tagPrefix, Material material) {
+        if (!blocks.isEmpty()) {
+            MaterialEntry entry = new MaterialEntry(tagPrefix, material);
+            for (var holder : blocks) {
+                registerMaterialEntry(GTMemoizer.memoizeBlockSupplier(holder::value), entry);
+            }
+        }
+    }
+
     /**
      * @see #registerMaterialEntry(Supplier, MaterialEntry)
      */
@@ -165,8 +186,15 @@ public class ItemMaterialData {
         GTRegistries.TAG_PREFIXES.holders()
                 .filter(h -> h != null && h.isBound())
                 .map(Holder::value)
-                .forEach(prefix -> prefix.getIgnored()
-                        .forEach((material, item) -> registerMaterialEntries(item, prefix, material)));
+                .forEach(prefix -> {
+                    if (prefix.isItemTagPrefix()) {
+                        prefix.ignoredMaterialItems()
+                                .forEach((material, item) -> registerItemHolderMaterialEntries(item, prefix, material));
+                    } else if (prefix.isBlockTagPrefix()) {
+                        prefix.ignoredMaterialBlocks()
+                                .forEach((material, item) -> registerBlockHolderMaterialEntries(item, prefix, material));
+                    }
+                });
         GTMaterialItems.toUnify
                 .forEach((materialEntry, supplier) -> registerMaterialEntry(supplier, materialEntry));
         WoodMachineRecipes.registerMaterialInfo();
