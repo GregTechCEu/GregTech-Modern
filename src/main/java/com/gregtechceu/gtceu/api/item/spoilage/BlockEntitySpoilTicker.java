@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.LevelAttached;
 
@@ -13,16 +12,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.ticks.*;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Set;
 
 /**
  * Handles spoilage updates for block entities that aren't GT machines.<br>
@@ -31,13 +25,6 @@ public class BlockEntitySpoilTicker {
 
     private static final LevelAttached<BlockEntitySpoilTicker> TICKERS = new LevelAttached<>(
             BlockEntitySpoilTicker::new);
-
-    public static final int MAX_TICKS_PER_UPDATE = 128;
-    public static final long UPDATE_FREQUENCY = 10;
-    public static final long INITIAL_TICK_DELAY = 5;
-
-    private static final Set<Class<? extends BlockEntity>> BLACKLISTED_BLOCK_ENTITIES = ReferenceOpenHashSet
-            .of(MetaMachine.class);
 
     public static BlockEntitySpoilTicker get(ServerLevel level) {
         return TICKERS.get(level);
@@ -57,10 +44,6 @@ public class BlockEntitySpoilTicker {
                 level.getProfilerSupplier());
     }
 
-    public static void blacklistBlockEntityClass(Class<? extends BlockEntity> clazz) {
-        BLACKLISTED_BLOCK_ENTITIES.add(clazz);
-    }
-
     private ScheduledTick<BlockEntityType<?>> createTick(BlockEntity be, long delay, TickPriority priority) {
         return new ScheduledTick<>(be.getType(), be.getBlockPos(), level.getLevelData().getGameTime() + delay, priority,
                 level.nextSubTickCount());
@@ -68,7 +51,7 @@ public class BlockEntitySpoilTicker {
 
     @ApiStatus.Internal
     public void scheduleTickIfValid(BlockEntity be, long delay, TickPriority priority) {
-        if (BLACKLISTED_BLOCK_ENTITIES.stream().anyMatch(v -> v.isAssignableFrom(be.getClass()))) return;
+        if (!SpoilUtils.shouldTickBlockEntity(be.getClass())) return;
 
         if (!this.blockEntityTicks.allContainers.containsKey(ChunkPos.asLong(be.getBlockPos()))) {
             this.blockEntityTicks.addContainer(new ChunkPos(be.getBlockPos()), new LevelChunkTicks<>());
@@ -87,7 +70,7 @@ public class BlockEntitySpoilTicker {
     @ApiStatus.Internal
     public void tick() {
         long gameTime = this.level.getGameTime();
-        this.blockEntityTicks.tick(gameTime, MAX_TICKS_PER_UPDATE, (pos, blockEntityType) -> {
+        this.blockEntityTicks.tick(gameTime, SpoilUtils.MAX_BE_TICKS_PER_UPDATE, (pos, blockEntityType) -> {
             BlockEntity blockEntity = this.level.getBlockEntity(pos);
 
             if (blockEntity == null || blockEntity.isRemoved() || blockEntity.getType() != blockEntityType) {
@@ -115,30 +98,13 @@ public class BlockEntitySpoilTicker {
             if (!anyHandlerPresent) return;
 
             // reschedule another update
-            this.scheduleTick(blockEntity, UPDATE_FREQUENCY, TickPriority.NORMAL);
+            this.scheduleTick(blockEntity, SpoilUtils.BLOCK_ENTITY_UPDATE_FREQUENCY, TickPriority.NORMAL);
         });
     }
 
     private @Nullable IItemHandlerModifiable resolveHandler(BlockEntity be, @Nullable Direction side) {
         return be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve()
                 .map(v -> v instanceof IItemHandlerModifiable m ? m : null).orElse(null);
-    }
-
-    private boolean hasModifiableItemHandler(BlockEntity blockEntity) {
-        LazyOptional<IItemHandler> value;
-        boolean hasModifiable = false;
-        for (Direction side : GTUtil.DIRECTIONS) {
-            value = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side);
-            if (value.isPresent() && value.resolve().orElse(null) instanceof IItemHandlerModifiable) {
-                hasModifiable = true;
-            }
-        }
-
-        value = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, null);
-        if (value.isPresent() && value.resolve().orElse(null) instanceof IItemHandlerModifiable) {
-            hasModifiable = true;
-        }
-        return hasModifiable;
     }
 
     @ApiStatus.Internal

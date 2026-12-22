@@ -13,21 +13,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
+import brachy.modularui.api.drawable.Text;
+
 public final class GTCommonComponents {
 
     private GTCommonComponents() {}
 
     public static final Component EMPTY = Component.translatable("common.gtceu.empty");
 
-    public static final Component PART_SHARING_ENABLED = Component
-            .translatable("multiblock.gtceu.part_sharing.enabled");
-    public static final Component PART_SHARING_DISABLED = Component
-            .translatable("multiblock.gtceu.part_sharing.disabled");
+    public static final Component PART_SHARING_ENABLED = Component.translatable("gui.gtceu.multiblock.part_sharing.enabled");
+    public static final Component PART_SHARING_DISABLED = Component.translatable("gui.gtceu.multiblock.part_sharing.disabled");
 
-    public static final Component CAN_PARALLEL = Component.translatable("gui.gtceu.supports_parallel")
-            .withStyle(ChatFormatting.AQUA);
+    public static final Component CAN_PARALLEL = Component.translatable("gui.gtceu.supports_parallel").withStyle(ChatFormatting.AQUA);
 
     public static final Component COMMA_SPACE = Component.literal(", ");
+    public static final Component COLON_SPACE = Component.literal(": ");
 
     public static final Component HOLD_SHIFT_FOR_INFO = Component.translatable("common.gtceu.tooltip.hold_shift")
             .withStyle(ChatFormatting.GRAY);
@@ -37,12 +37,19 @@ public final class GTCommonComponents {
 
     public static final Component FLUID_AMOUNT = Component.translatable("common.gtceu.fluid_amount");
 
-    public static final Component CREATIVE_NEEDED = Component.translatable("gui.gtceu.machine.creative_tooltip.1")
-            .append(Component.translatable("gui.gtceu.machine.creative_tooltip.2")
-                    .withStyle(TooltipHelper.RAINBOW_HSL_SLOW))
-            .append(Component.translatable("gui.gtceu.machine.creative_tooltip.3"));
+    public static final Component CREATIVE_NEEDED = Text.dynamic(() -> Component.translatable("gui.gtceu.machine.creative_tooltip.1")
+            .append(Component.translatable("gui.gtceu.machine.creative_tooltip.2").withStyle(TooltipHelper.RAINBOW_HSL_SLOW))
+            .append(Component.translatable("gui.gtceu.machine.creative_tooltip.3")));
 
     public static final Component SINGLE_ENERGY_HATCH_ONLY = Component.translatable("gui.gtceu.machine.single_energy_hatch_only.tooltip");
+
+    private static final Component OPENING_PARENTHESIS = Component.literal(" (");
+    private static final Component CLOSING_PARENTHESIS = Component.literal(")");
+
+    public static MutableComponent parenthesize(Component c) {
+        return Component.empty()
+                .append(OPENING_PARENTHESIS).append(c).append(CLOSING_PARENTHESIS);
+    }
 
     // Common units and amount components
 
@@ -147,7 +154,7 @@ public final class GTCommonComponents {
             return Component.empty()
                     .append(Component.translatable("common.gtceu.tooltip.max_voltage_" + io.lowercaseName).withStyle(ChatFormatting.GREEN))
                     .append(euPerTick(GTValues.VEX[tier]).withStyle(ChatFormatting.WHITE))
-                    .append(FormattingUtil.wrap(GTValues.VNC[tier], " (", ")"));
+                    .append(parenthesize(GTValues.VNC[tier]));
         }
 
         /**
