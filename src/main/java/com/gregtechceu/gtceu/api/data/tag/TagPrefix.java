@@ -22,6 +22,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -227,7 +228,7 @@ public class TagPrefix {
     public static final TagPrefixEntry crushedRefined = REGISTRATE.tagPrefix("refined_ore")
             .idPattern("refined_%s_ore")
             .defaultTagPath("refined_ores/%s")
-            .defaultTagPath("refined_ores")
+            .unformattedTagPath("refined_ores")
             .lang("Refined %s Ore")
             .materialIconType(MaterialIconType.crushedRefined)
             .unificationEnabled(true)
@@ -238,7 +239,7 @@ public class TagPrefix {
     public static final TagPrefixEntry crushedPurified = REGISTRATE.tagPrefix("purified_ore")
             .idPattern("purified_%s_ore")
             .defaultTagPath("purified_ores/%s")
-            .defaultTagPath("purified_ores")
+            .unformattedTagPath("purified_ores")
             .customTagPredicate("siftables", false, m -> m.hasProperty(PropertyKey.GEM))
             .lang("Purified %s Ore")
             .materialIconType(MaterialIconType.crushedPurified)
@@ -256,7 +257,8 @@ public class TagPrefix {
             .unificationEnabled(true)
             .generateItem(true)
             .generationCondition(hasOreProperty)
-            .tooltip((mat, tooltips) -> tooltips.add(Component.translatable("metaitem.crushed.tooltip.purify")))
+            .tooltip((mat, tooltips) -> tooltips
+                    .add(Component.translatable("tooltip.gtceu.purify_crushed_ore")))
             .register();
 
     // A hot Ingot, which has to be cooled down by a Vacuum Freezer.
@@ -269,14 +271,17 @@ public class TagPrefix {
             .materialIconType(MaterialIconType.ingotHot)
             .unificationEnabled(true)
             .generateItem(true)
-            .generationCondition(
-                    hasBlastProperty.and(mat -> mat.getProperty(PropertyKey.BLAST).getBlastTemperature() > 1750))
+            .tooltip((m, l) -> l.add(Component.translatable("item.gtceu.hot_ingot.tooltip")
+                    .withStyle(ChatFormatting.GOLD)))
+            .generationCondition(hasBlastProperty
+                    .and(mat -> mat.getPropertyOrThrow(PropertyKey.BLAST).getBlastTemperature() > 1750))
             .register();
 
     // A regular Ingot.
     public static final TagPrefixEntry ingot = REGISTRATE.tagPrefix("ingot")
             .defaultTagPath("ingots/%s")
             .unformattedTagPath("ingots")
+            .lang("%s Ingot")
             .materialAmount(GTValues.M)
             .materialIconType(MaterialIconType.ingot)
             .unificationEnabled(true)
@@ -362,6 +367,7 @@ public class TagPrefix {
             .defaultTagPath("small_dusts/%s")
             .unformattedTagPath("small_dusts")
             .lang("Small Pile of %s Dust")
+            .polymerLang("Small Pile of %s Pulp")
             .materialAmount(GTValues.M / 4)
             .materialIconType(MaterialIconType.dustSmall)
             .unificationEnabled(true)
@@ -375,6 +381,7 @@ public class TagPrefix {
             .defaultTagPath("tiny_dusts/%s")
             .unformattedTagPath("tiny_dusts")
             .lang("Tiny Pile of %s Dust")
+            .polymerLang("Tiny Pile of %s Pulp")
             .materialAmount(GTValues.M / 9)
             .materialIconType(MaterialIconType.dustTiny)
             .unificationEnabled(true)
@@ -393,7 +400,8 @@ public class TagPrefix {
             .unificationEnabled(true)
             .generateItem(true)
             .generationCondition(hasOreProperty)
-            .tooltip((mat, tooltips) -> tooltips.add(Component.translatable("metaitem.dust.tooltip.purify")))
+            .tooltip((mat, tooltips) -> tooltips
+                    .add(Component.translatable("tooltip.gtceu.purify_impure_dust")))
             .register();
 
     // Pure Dust worth of one Ingot or Gem.
@@ -407,12 +415,15 @@ public class TagPrefix {
             .unificationEnabled(true)
             .generateItem(true)
             .generationCondition(hasOreProperty)
-            .tooltip((mat, tooltips) -> tooltips.add(Component.translatable("metaitem.dust.tooltip.purify")))
+            .tooltip((mat, tooltips) -> tooltips
+                    .add(Component.translatable("tooltip.gtceu.purify_impure_dust")))
             .register();
 
     public static final TagPrefixEntry dust = REGISTRATE.tagPrefix("dust")
             .defaultTagPath("dusts/%s")
             .unformattedTagPath("dusts")
+            .lang("%s Dust")
+            .polymerLang("%s Pulp")
             .materialAmount(GTValues.M)
             .materialIconType(MaterialIconType.dust)
             .unificationEnabled(true)
@@ -425,6 +436,8 @@ public class TagPrefix {
     public static final TagPrefixEntry nugget = REGISTRATE.tagPrefix("nugget")
             .defaultTagPath("nuggets/%s")
             .unformattedTagPath("nuggets")
+            .lang("%s Nugget")
+            .polymerLang("%s Chip")
             .materialAmount(GTValues.M / 9)
             .materialIconType(MaterialIconType.nugget)
             .unificationEnabled(true)
@@ -439,6 +452,7 @@ public class TagPrefix {
             .defaultTagPath("dense_plates/%s")
             .unformattedTagPath("dense_plates")
             .lang("Dense %s Plate")
+            .polymerLang("Dense %s Sheet")
             .materialAmount(GTValues.M * 9)
             .maxStackSize(7)
             .materialIconType(MaterialIconType.plateDense)
@@ -454,6 +468,7 @@ public class TagPrefix {
             .defaultTagPath("double_plates/%s")
             .unformattedTagPath("double_plates")
             .lang("Double %s Plate")
+            .polymerLang("Double %s Sheet")
             .materialAmount(GTValues.M * 2)
             .maxStackSize(32)
             .materialIconType(MaterialIconType.plateDouble)
@@ -468,6 +483,8 @@ public class TagPrefix {
     public static final TagPrefixEntry plate = REGISTRATE.tagPrefix("plate")
             .defaultTagPath("plates/%s")
             .unformattedTagPath("plates")
+            .lang("%s Plate")
+            .polymerLang("%s Sheet")
             .materialAmount(GTValues.M)
             .materialIconType(MaterialIconType.plate)
             .unificationEnabled(true)
@@ -492,6 +509,8 @@ public class TagPrefix {
     public static final TagPrefixEntry foil = REGISTRATE.tagPrefix("foil")
             .defaultTagPath("foils/%s")
             .unformattedTagPath("foils")
+            .lang("%s Foil")
+            .polymerLang("Thin %s Sheet")
             .materialAmount(GTValues.M / 4)
             .materialIconType(MaterialIconType.foil)
             .unificationEnabled(true)
@@ -673,7 +692,7 @@ public class TagPrefix {
             .enableRecycling()
             .generateItem(true)
             .generationCondition(hasNoCraftingToolProperty.and(mat -> mat.hasFlag(MaterialFlags.GENERATE_PLATE))
-                    .and(mat -> mat.getProperty(PropertyKey.TOOL).hasType(GTToolType.BUZZSAW_LV)))
+                    .and(mat -> mat.getPropertyOrThrow(PropertyKey.TOOL).hasType(GTToolType.BUZZSAW_LV)))
             .register();
 
     // made of 1 Ingots.
@@ -686,7 +705,7 @@ public class TagPrefix {
             .enableRecycling()
             .generateItem(true)
             .generationCondition(hasNoCraftingToolProperty.and(mat -> mat.hasFlag(MaterialFlags.GENERATE_LONG_ROD))
-                    .and(mat -> mat.getProperty(PropertyKey.TOOL).hasType(GTToolType.SCREWDRIVER_LV)))
+                    .and(mat -> mat.getPropertyOrThrow(PropertyKey.TOOL).hasType(GTToolType.SCREWDRIVER_LV)))
             .register();
 
     // made of 4 Ingots.
@@ -699,7 +718,7 @@ public class TagPrefix {
             .enableRecycling()
             .generateItem(true)
             .generationCondition(hasToolProperty.and(mat -> mat.hasFlag(MaterialFlags.GENERATE_PLATE))
-                    .and(mat -> mat.getProperty(PropertyKey.TOOL).hasType(GTToolType.DRILL_LV)))
+                    .and(mat -> mat.getPropertyOrThrow(PropertyKey.TOOL).hasType(GTToolType.DRILL_LV)))
             .register();
 
     // made of 2 Ingots.
@@ -712,7 +731,7 @@ public class TagPrefix {
             .enableRecycling()
             .generateItem(true)
             .generationCondition(hasToolProperty.and(mat -> mat.hasFlag(MaterialFlags.GENERATE_PLATE))
-                    .and(mat -> mat.getProperty(PropertyKey.TOOL).hasType(GTToolType.CHAINSAW_LV)))
+                    .and(mat -> mat.getPropertyOrThrow(PropertyKey.TOOL).hasType(GTToolType.CHAINSAW_LV)))
             .register();
 
     // made of 4 Ingots.
@@ -725,7 +744,7 @@ public class TagPrefix {
             .enableRecycling()
             .generateItem(true)
             .generationCondition(hasNoCraftingToolProperty.and(mat -> mat.hasFlag(MaterialFlags.GENERATE_PLATE))
-                    .and(mat -> mat.getProperty(PropertyKey.TOOL).hasType(GTToolType.WRENCH_LV)))
+                    .and(mat -> mat.getPropertyOrThrow(PropertyKey.TOOL).hasType(GTToolType.WRENCH_LV)))
             .register();
 
     public static final TagPrefixEntry toolHeadWireCutter = REGISTRATE.tagPrefix("wire_cutter_head")
@@ -737,7 +756,7 @@ public class TagPrefix {
             .enableRecycling()
             .generateItem(true)
             .generationCondition(hasNoCraftingToolProperty.and(mat -> mat.hasFlag(MaterialFlags.GENERATE_PLATE))
-                    .and(mat -> mat.getProperty(PropertyKey.TOOL).hasType(GTToolType.WIRE_CUTTER_LV)))
+                    .and(mat -> mat.getPropertyOrThrow(PropertyKey.TOOL).hasType(GTToolType.WIRE_CUTTER_LV)))
             .register();
 
     // made of 5 Ingots.
@@ -793,7 +812,8 @@ public class TagPrefix {
     // Prefix to determine which kind of Rock this is.
     // Also has a base tag path of only the material, for things like obsidian etc.
     public static final TagPrefixEntry rock = REGISTRATE.tagPrefix("rock")
-            .defaultTagPath("%s")
+            // the 2nd 's' makes the tag plural, which is what Common tags are expected to be.
+            .defaultTagPath("%ss")
             .lang("%s")
             .miningToolTag(BlockTags.MINEABLE_WITH_PICKAXE)
             .unificationEnabled(false)
@@ -1026,9 +1046,9 @@ public class TagPrefix {
             .register();
 
     public static final TagPrefixEntry surfaceRock = REGISTRATE.tagPrefix("surface_rock")
-            .lang("%s Surface Rock")
             .defaultTagPath("surface_rocks/%s")
             .unformattedTagPath("surface_rocks")
+            .lang("%s Surface Rock")
             .materialAmount(GTValues.M / 3)
             .register();
 
@@ -1036,7 +1056,7 @@ public class TagPrefix {
 
         public static final Predicate<Material> hasToolProperty = mat -> mat.hasProperty(PropertyKey.TOOL);
         public static final Predicate<Material> hasNoCraftingToolProperty = hasToolProperty
-                .and(mat -> !mat.getProperty(PropertyKey.TOOL).isIgnoreCraftingTools());
+                .and(mat -> !mat.getPropertyOrThrow(PropertyKey.TOOL).isIgnoreCraftingTools());
         public static final Predicate<Material> hasOreProperty = mat -> mat.hasProperty(PropertyKey.ORE);
         public static final Predicate<Material> hasGemProperty = mat -> mat.hasProperty(PropertyKey.GEM);
         public static final Predicate<Material> hasDustProperty = mat -> mat.hasProperty(PropertyKey.DUST);
@@ -1249,10 +1269,10 @@ public class TagPrefix {
             return matSpecificKey;
         }
         if (material.hasProperty(PropertyKey.POLYMER)) {
-            String localizationKey = id.toLanguageKey("tag_prefix", "polymer");
+            String key = id.toLanguageKey("tag_prefix", "polymer");
             // Not every polymer tag prefix gets a special name
-            if (Language.getInstance().has(localizationKey)) {
-                return localizationKey;
+            if (Language.getInstance().has(key)) {
+                return key;
             }
         }
 

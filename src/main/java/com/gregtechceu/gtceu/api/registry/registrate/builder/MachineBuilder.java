@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.events.ModifyMachineEvent;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MachineInstanceFactory;
@@ -29,8 +29,8 @@ import com.gregtechceu.gtceu.client.renderer.ItemWithBERModelRenderer;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.model.builder.MachineModelBuilder;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
-import com.gregtechceu.gtceu.integration.kjs.events.ModifyMachineEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.RenderType;
@@ -85,10 +85,14 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         SELF extends MachineBuilder<DEFINITION, MACHINE, SELF>>
                            extends AbstractBuilder<MachineDefinition, DEFINITION, GTRegistrate, SELF> {
 
+    @Getter
     protected MachineInstanceFactory<MACHINE> instanceFactory;
 
     @Getter
     private final MachineDefinition.Properties properties;
+
+    private String langValue;
+    private final List<String> langTooltips = new ArrayList<>();
 
     private boolean defaultBlock = true;
     private boolean defaultItem = true;
@@ -103,7 +107,18 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         super(registrate, registrate, name, callback, GTRegistries.Keys.MACHINE);
         this.instanceFactory = instanceFactory;
         this.properties = createProperties();
-        this.defaultLang();
+        this.langValue = RegistrateLangProvider.toEnglishName(getName());
+
+        setData(ProviderType.LANG, (ctx, prov) -> {
+            prov.add(ctx.get().getDescriptionId(), langValue);
+            if (langTooltips.size() == 1) prov.add(ctx.getId().toLanguageKey("machine", "tooltip"), langTooltips.getFirst());
+            else {
+                var base = ctx.getId().toLanguageKey("machine", "tooltip");
+                for (int i = 0; i < langTooltips.size(); i++) {
+                    prov.add(base + "." + i, langTooltips.get(i));
+                }
+            }
+        });
     }
 
     protected MachineDefinition.Properties createProperties() {
@@ -270,11 +285,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return getThis();
     }
 
-    public SELF tooltipBuilder(BiConsumer<ItemStack, List<Component>> tooltipBuilder) {
-        properties.tooltipBuilder(tooltipBuilder);
-        return getThis();
-    }
-
     public SELF alwaysTryModifyRecipe(boolean alwaysTryModifyRecipe) {
         properties.alwaysTryModifyRecipe(alwaysTryModifyRecipe);
         return getThis();
@@ -320,21 +330,8 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return getThis();
     }
 
-    public SELF defaultLang() {
-        return lang(RegistrateLangProvider.toEnglishName(getName()));
-    }
-
-    public SELF lang(String name) {
-        return langValue(name);
-    }
-
-    public SELF langValue(@Nullable String langValue) {
-        if (langValue != null) {
-            this.lang(MachineDefinition::getDescriptionId, langValue);
-        } else {
-            this.setData(ProviderType.LANG, NonNullBiConsumer.noop());
-        }
-        properties.langValue(langValue);
+    public SELF lang(String langValue) {
+        this.langValue = langValue;
         return getThis();
     }
 
@@ -506,37 +503,64 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return getThis();
     }
 
-    @SafeVarargs
-    public final SELF tooltips(@Nullable Supplier<? extends @Nullable Component>... components) {
-        for (var comp : components) {
-            if (comp == null) continue;
-            properties.tooltips().add(comp);
-        }
+    /**
+     * Generates tooltip lang keys using the given English strings.<br>
+     * The generated keys use the form {@code machine.namespace.name.tooltip.[0-9]}<br>
+     * This method does not add the tooltips, it only generates them.
+     *
+     * @param langs The English tooltips to generate.
+     */
+    public SELF tooltipLang(String... langs) {
+        return tooltipLang(List.of(langs));
+    }
+
+    /**
+     * Generates tooltip lang keys using the given English strings.<br>
+     * The generated keys use the form {@code machine.namespace.name.tooltip.[0-9]}<br>
+     * This method does not add the tooltips, it only generates them.
+     *
+     * @param langs The English tooltips to generate.
+     */
+    public SELF tooltipLang(List<String> langs) {
+        langTooltips.addAll(langs);
         return getThis();
     }
 
+    /**
+     * Adds tooltips generated by {@link #tooltipLang(String...)} to this machine.<br>
+     * Should be called after {@link #tooltipLang(String...)} is called.
+     */
+    public SELF defaultTooltip() {
+        ResourceLocation id = getOwner().makeResourceLocation(getName());
+        if (langTooltips.size() == 1) return tooltips(Component.translatable(id.toLanguageKey("machine", "tooltip")));
+        List<Component> components = new ArrayList<>();
+        for (int i = 0; i < langTooltips.size(); i++) {
+            components.add(Component.translatable(id.toLanguageKey("machine", "tooltip." + i)));
+        }
+        return tooltips(components.toArray(Component[]::new));
+    }
+
+    public GTCustomTooltip<ItemStack> tooltip() {
+        return properties.tooltip();
+    }
+
+    public SELF tooltip(GTCustomTooltip<ItemStack> tooltip) {
+        properties.tooltip(tooltip);
+        return getThis();
+    }
+
+    public SELF tooltip(Consumer<GTCustomTooltip<ItemStack>> tooltipOperator) {
+        tooltipOperator.accept(properties.tooltip());
+        return getThis();
+    }
+
+    /**
+     * Adds extra tooltips to this machine item
+     *
+     * @param components The tooltip components to add.
+     */
     public SELF tooltips(@Nullable Component... components) {
-        for (var comp : components) {
-            if (comp == null) continue;
-            properties.tooltips().add(() -> comp);
-        }
-        return getThis();
-    }
-
-    public SELF tooltips(List<? extends Component> components) {
-        for (var comp : components) {
-            properties.tooltips().add(() -> comp);
-        }
-        return getThis();
-    }
-
-    public SELF conditionalTooltip(Component component, BooleanSupplier condition) {
-        return conditionalTooltip(component, condition.getAsBoolean());
-    }
-
-    public SELF conditionalTooltip(Component component, boolean condition) {
-        if (condition)
-            properties.tooltips().add(() -> component);
+        properties.tooltip().tooltips(components);
         return getThis();
     }
 
@@ -674,6 +698,12 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     @SuppressWarnings({ "NullableProblems", "unchecked" })
     protected @NonNull DEFINITION createEntry() {
+        ContentModificationEvent.Machine event = new ContentModificationEvent.Machine(this);
+        ModLoader.postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.machineModification(event);
+        }
+
         properties.recipeTypes(unresolvedRecipeTypes);
         createAdditionalObjects();
         return (DEFINITION) new MachineDefinition(getOwner().makeResourceLocation(getName()), properties);
@@ -685,12 +715,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
      */
     @HideFromJS
     public MachineEntry<DEFINITION> register() {
-        ModifyMachineEvent event = new ModifyMachineEvent(this);
-        ModLoader.postEvent(event);
-        if (GTCEu.Mods.isKubeJSLoaded()) {
-            KJSCallWrapper.fireKJSEvent(event);
-        }
-
         return (MachineEntry<DEFINITION>) super.register();
     }
 
@@ -733,13 +757,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         default ModelInitializer compose(UnaryOperator<MachineModelBuilder<BlockModelBuilder>> before) {
             Objects.requireNonNull(before);
             return (ctx, prov, builder) -> this.configureModel(ctx, prov, before.apply(builder));
-        }
-    }
-
-    protected static final class KJSCallWrapper {
-
-        public static void fireKJSEvent(ModifyMachineEvent event) {
-            GTCEuStartupEvents.MACHINE_MODIFICATION.post(new ModifyMachineEventJS(event));
         }
     }
 }

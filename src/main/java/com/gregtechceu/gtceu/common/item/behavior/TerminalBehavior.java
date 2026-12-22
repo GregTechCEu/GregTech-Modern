@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -51,6 +52,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.*;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -265,17 +267,29 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                                 TooltipFlag isAdvanced) {
         var info = stack.get(GTDataComponents.TERMINAL_CONTROLLER_INFO);
         if (info != null) {
-            tooltipComponents.add(Component.translatable("gtceu.terminal.controller_bound",
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
                     info.pos().getX(), info.pos().getY(), info.pos().getZ())
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
         }
 
-        GlobalPos aeBinding = stack.get(AEComponents.WIRELESS_LINK_TARGET);
+        GlobalPos aeBinding = null;
+        if (GTCEu.Mods.isAE2Loaded()) {
+            aeBinding = AE2CallWrapper.getAEBinding(stack);
+        }
+
         if (aeBinding != null) {
-            tooltipComponents.add(Component.translatable("gtceu.terminal.network_bound", aeBinding.dimension(),
-                    aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
+            tooltipComponents.add(Component
+                    .translatable("gui.gtceu.terminal.bound_to_me_network", aeBinding.dimension(),
+                            aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
                     .withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    public static class AE2CallWrapper {
+
+        static @Nullable GlobalPos getAEBinding(ItemStack stack) {
+            return stack.get(AEComponents.WIRELESS_LINK_TARGET);
         }
     }
 

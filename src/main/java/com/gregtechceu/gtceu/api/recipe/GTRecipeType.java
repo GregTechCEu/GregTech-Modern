@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.recipe.lookup.RecipeAdditionHandler;
 import com.gregtechceu.gtceu.api.recipe.lookup.RecipeDB;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -61,7 +61,7 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
     @Getter
     protected final Holder<SoundEntry> sound;
     @Getter
-    protected List<Function<CompoundTag, String>> dataInfos = new ArrayList<>();
+    protected List<Function<CompoundTag, Component>> dataInfos = new ArrayList<>();
     @Getter
     protected boolean isScanner;
     // Does this recipe type have a research item slot? If this is true you MUST create a custom UI.
@@ -268,6 +268,11 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
     public void beginStagingRecipes() {
         categoryMap.clear();
         additionHandler.beginStaging();
+    }
+
+    @ApiStatus.Internal
+    public void completeStagingRecipes() {
+        additionHandler.completeStaging();
     }
 
     public interface ICustomRecipeLogic {

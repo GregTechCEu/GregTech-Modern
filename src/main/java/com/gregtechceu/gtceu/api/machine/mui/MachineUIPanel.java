@@ -5,6 +5,8 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
 
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.drawable.UITexture;
@@ -38,11 +40,11 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         UITexture themeBackground = null;
         if (!machine.getDefinition().getThemeId().equals(ThemeAPI.DEFAULT_ID)) {
             themeBackground = (UITexture) ThemeAPI.INSTANCE.getTheme(machine.getDefinition().getThemeId())
-                    .getPanelTheme()
+                    .getPanelThemeEntry()
                     .theme().getBackground();
         }
         if (themeBackground == null) {
-            themeBackground = (UITexture) ThemeAPI.INSTANCE.getTheme(settings.getTheme()).getPanelTheme()
+            themeBackground = (UITexture) ThemeAPI.INSTANCE.getTheme(settings.getTheme()).getPanelThemeEntry()
                     .theme().getBackground();
         }
 
@@ -87,7 +89,9 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
                 .child(GTGuiTextures.INFO.asWidget().tooltip(t -> {
                     List<Component> lines = new ArrayList<>();
                     lines.add(machine.getDefinition().asStack().getHoverName());
-                    machine.getDefinition().getTooltipBuilder().accept(machine.getDefinition().asStack(), lines);
+                    machine.getDefinition().getTooltip().addTooltips(machine.getDefinition().asStack(),
+                            Item.TooltipContext.of(machine.getLevel()), lines,
+                            TooltipFlag.NORMAL);
                     lines.forEach(t::addLine);
                 })));
 

@@ -152,10 +152,10 @@ public class SimpleSteamMachine extends SteamWorkableMachine {
             return RecipeModifier.nullWrongType(SimpleSteamMachine.class, machine);
         }
         if (RecipeHelper.getRecipeEUtTier(recipe) > GTValues.LV) {
-            return ModifierFunction.cancel(Component.translatable("gtceu.recipe_modifier.insufficient_voltage"));
+            return ModifierFunction.cancel(Component.translatable("gui.gtceu.recipe_modifier.insufficient_voltage"));
         }
         if (!steamMachine.exhaustVentTrait.checkVenting()) {
-            return ModifierFunction.cancel(Component.translatable("gtceu.multiblock.large_miner.vent"));
+            return ModifierFunction.cancel(Component.translatable("gui.gtceu.machine.steam.venting_blocked"));
         }
 
         var builder = ModifierFunction.builder().conditions(VentCondition.INSTANCE);

@@ -90,6 +90,7 @@ import com.gregtechceu.gtceu.integration.kjs.recipe.GTRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.GTShapedRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.KJSHelpers;
 import com.gregtechceu.gtceu.integration.kjs.recipe.components.*;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -137,21 +138,22 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
                 GTRecipeCategoryBuilderJS::new);
 
         registry.of(GTRegistries.Keys.MACHINE, reg -> {
-            reg.addDefault(KJSWrappingMachineBuilder.class,
-                    (id) -> new KJSWrappingMachineBuilder(id,
-                            new KJSTieredMachineBuilder(id, SimpleTieredMachine::new, false)));
 
-            reg.add(GTCEu.id("custom"), KJSWrappingMachineBuilder.class,
-                    (id) -> new KJSWrappingMachineBuilder(id, new KJSTieredMachineBuilder(id)));
+            reg.addDefault(KJSTieredMachineBuilder.class,
+                    (id) -> new KJSTieredMachineBuilder(id, SimpleTieredMachine::new, false));
+            reg.add(GTCEu.id("custom"), KJSTieredMachineBuilder.class,
+                    KJSTieredMachineBuilder::new);
+
             reg.add(GTCEu.id("steam"), KJSSteamMachineBuilder.class, KJSSteamMachineBuilder::new);
-            reg.add(GTCEu.id("generator"), KJSWrappingMachineBuilder.class,
-                    (id) -> new KJSWrappingMachineBuilder(id,
-                            new KJSTieredMachineBuilder(id, SimpleGeneratorMachine::new, true)));
+            reg.add(GTCEu.id("generator"), KJSTieredMachineBuilder.class,
+                    (id) -> new KJSTieredMachineBuilder(id, SimpleGeneratorMachine::new, true));
 
             reg.add(GTCEu.id("multiblock"), MultiblockMachineBuilderJS.class,
                     MultiblockMachineBuilderJS::createKJSMulti);
-            reg.add(GTCEu.id("tiered_multiblock"), KJSWrappingMultiblockBuilder.class,
-                    KJSWrappingMultiblockBuilder::new);
+
+            reg.add(GTCEu.id("tiered_multiblock"), KJSTieredMultiblockBuilder.class,
+                    KJSTieredMultiblockBuilder::new);
+
             reg.add(GTCEu.id("primitive"), MultiblockMachineBuilderJS.class,
                     (id) -> MultiblockMachineBuilderJS.createKJSMulti(id, PrimitiveWorkableMachine::new));
         });
@@ -307,6 +309,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
         event.add("GTDynamicRenders", DynamicRenderHelper.class);
         event.add("GTGuiTextures", GTGuiTextures.class);
         event.add("IO", IO.class);
+        event.add("GTCommonComponents", GTCommonComponents.class);
 
         // Hazard Related
         event.add("HazardProperty", HazardProperty.class);

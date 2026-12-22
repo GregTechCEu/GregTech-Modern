@@ -47,7 +47,7 @@ public interface MachineCapabilityLayoutBuilder {
                 layout.getRecipeType().getMaxSlots(ItemRecipeCapability.CAP, io) == 0)
             return;
 
-        var slotGroup = new SlotGroup(ItemRecipeCapability.CAP.id + "_" + io.name(), 3);
+        var slotGroup = new SlotGroup(ItemRecipeCapability.CAP.id + "_" + io.getSerializedName(), 3);
 
         if (layout.getRecipeType().getMaxSlots(ItemRecipeCapability.CAP, io) == 1) {
             var slot = new ItemSlot()

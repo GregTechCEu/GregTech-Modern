@@ -4,21 +4,22 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.integration.map.layer.Layers;
 
 import journeymap.api.v2.client.IClientAPI;
-import journeymap.api.v2.common.option.BooleanOption;
-import journeymap.api.v2.common.option.OptionCategory;
+import journeymap.api.v2.client.option.BooleanOption;
+import journeymap.api.v2.client.option.OptionCategory;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@SuppressWarnings("removal")
 public class JourneymapOptions {
 
     private final Map<String, BooleanOption> layerOptions = new HashMap<>();
 
     public JourneymapOptions() {
-        final OptionCategory category = new OptionCategory(GTCEu.MOD_ID, "gtceu.journeymap.options.layers");
+        final OptionCategory category = new OptionCategory(GTCEu.MOD_ID, "integration.gtceu.journeymap.options.layers");
 
         for (String layerName : Layers.allKeys()) {
-            final BooleanOption layer = new BooleanOption(category, layerName, "gtceu.button." + layerName, false);
+            final BooleanOption layer = new BooleanOption(category, layerName, "map.gtceu.button." + layerName, false);
             layerOptions.put(layerName, layer);
         }
     }
