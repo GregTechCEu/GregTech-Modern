@@ -69,6 +69,7 @@
         "BlockStateAccessor",
         "ChunkGeneratorMixin",
         "EntityMixin",
+        "FireBlockAccessor",
         "GrowingPlantBlockAccessor",
         "IngredientAccessor",
         "IntegerPropertyAccessor",

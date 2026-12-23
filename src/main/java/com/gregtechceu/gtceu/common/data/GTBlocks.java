@@ -795,7 +795,7 @@ public class GTBlocks {
             .register();
 
     public static final BlockEntry<RubberLogBlock> RUBBER_LOG = REGISTRATE.block("rubber_log", RubberLogBlock::new)
-            .properties(p -> p.strength(2.0F).sound(SoundType.WOOD))
+            .initialProperties(() -> Blocks.SPRUCE_WOOD)
             .loot((table, block) -> table.add(block, LootTable.lootTable()
                     .withPool(table
                             .applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)))
