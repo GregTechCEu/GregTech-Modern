@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.client.model.item.CustomItemRendererWrapperModel;
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.common.block.explosive.IndustrialTNTBlock;
 import com.gregtechceu.gtceu.common.block.explosive.PowderbarrelBlock;
+import com.gregtechceu.gtceu.common.block.wood.*;
 import com.gregtechceu.gtceu.common.data.blocks.GTDevBlocks;
 import com.gregtechceu.gtceu.common.data.models.GTModels;
 import com.gregtechceu.gtceu.common.data.worldgen.GTConfiguredFeatures;
@@ -795,7 +796,7 @@ public class GTBlocks {
             .register();
 
     public static final BlockEntry<RubberLogBlock> RUBBER_LOG = REGISTRATE.block("rubber_log", RubberLogBlock::new)
-            .properties(p -> p.strength(2.0F).sound(SoundType.WOOD))
+            .properties(p -> p.strength(2.0F).sound(SoundType.WOOD).ignitedByLava())
             .loot((table, block) -> table.add(block, LootTable.lootTable()
                     .withPool(table
                             .applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)))
@@ -834,8 +835,8 @@ public class GTBlocks {
         return (stack, tintIndex) -> FoliageColor.getDefaultColor();
     }
 
-    public static final BlockEntry<LeavesBlock> RUBBER_LEAVES = REGISTRATE
-            .block("rubber_leaves", LeavesBlock::new)
+    public static final BlockEntry<RubberLeavesBlock> RUBBER_LEAVES = REGISTRATE
+            .block("rubber_leaves", RubberLeavesBlock::new)
             .initialProperties(() -> Blocks.OAK_LEAVES)
             .lang("Rubber Leaves")
             .blockstate((ctx, prov) -> {
@@ -856,8 +857,8 @@ public class GTBlocks {
     public static final WoodType RUBBER_TYPE = WoodType
             .register(new WoodType(GTCEu.id("rubber").toString(), RUBBER_SET));
 
-    public static final BlockEntry<RotatedPillarBlock> STRIPPED_RUBBER_LOG = REGISTRATE
-            .block("stripped_rubber_log", RotatedPillarBlock::new)
+    public static final BlockEntry<GTStrippedLogBlock> STRIPPED_RUBBER_LOG = REGISTRATE
+            .block("stripped_rubber_log", GTStrippedLogBlock::new)
             .initialProperties(() -> Blocks.STRIPPED_SPRUCE_LOG)
             .lang("Stripped Rubber Log")
             .blockstate((ctx, provider) -> provider.logBlock(ctx.get()))
@@ -877,8 +878,8 @@ public class GTBlocks {
             .tag(ItemTags.LOGS_THAT_BURN, CustomTags.RUBBER_LOGS)
             .build()
             .register();
-    public static final BlockEntry<RotatedPillarBlock> STRIPPED_RUBBER_WOOD = REGISTRATE
-            .block("stripped_rubber_wood", RotatedPillarBlock::new)
+    public static final BlockEntry<GTStrippedLogBlock> STRIPPED_RUBBER_WOOD = REGISTRATE
+            .block("stripped_rubber_wood", GTStrippedLogBlock::new)
             .initialProperties(() -> Blocks.STRIPPED_SPRUCE_WOOD)
             .lang("Stripped Rubber Wood")
             .blockstate((ctx, provider) -> provider.axisBlock(ctx.get(), provider.blockTexture(ctx.get()),
@@ -889,8 +890,8 @@ public class GTBlocks {
             .build()
             .register();
 
-    public static final BlockEntry<Block> RUBBER_PLANK = REGISTRATE
-            .block("rubber_planks", Block::new)
+    public static final BlockEntry<FlammablePlankBlock> RUBBER_PLANK = REGISTRATE
+            .block("rubber_planks", FlammablePlankBlock::new)
             .initialProperties(() -> Blocks.SPRUCE_PLANKS)
             .lang("Rubber Planks")
             .tag(BlockTags.PLANKS, BlockTags.MINEABLE_WITH_AXE)
@@ -899,8 +900,8 @@ public class GTBlocks {
             .build()
             .register();
 
-    public static final BlockEntry<SlabBlock> RUBBER_SLAB = REGISTRATE
-            .block("rubber_slab", SlabBlock::new)
+    public static final BlockEntry<FlammableSlabBlock> RUBBER_SLAB = REGISTRATE
+            .block("rubber_slab", FlammableSlabBlock::new)
             .initialProperties(() -> Blocks.SPRUCE_SLAB)
             .lang("Rubber Slab")
             .blockstate((ctx, prov) -> prov.slabBlock(ctx.getEntry(), prov.blockTexture(GTBlocks.RUBBER_PLANK.get()),
@@ -911,8 +912,8 @@ public class GTBlocks {
             .build()
             .register();
 
-    public static final BlockEntry<FenceBlock> RUBBER_FENCE = REGISTRATE
-            .block("rubber_fence", FenceBlock::new)
+    public static final BlockEntry<FlammableFenceBlock> RUBBER_FENCE = REGISTRATE
+            .block("rubber_fence", FlammableFenceBlock::new)
             .initialProperties(() -> Blocks.SPRUCE_FENCE)
             .lang("Rubber Fence")
             .blockstate((ctx, prov) -> prov.fenceBlock(ctx.getEntry(), prov.blockTexture(RUBBER_PLANK.get())))
@@ -999,8 +1000,8 @@ public class GTBlocks {
             .tag(ItemTags.WOODEN_TRAPDOORS)
             .build()
             .register();
-    public static final BlockEntry<StairBlock> RUBBER_STAIRS = REGISTRATE
-            .block("rubber_stairs", (p) -> new StairBlock(RUBBER_PLANK::getDefaultState, p))
+    public static final BlockEntry<FlammableStairBlock> RUBBER_STAIRS = REGISTRATE
+            .block("rubber_stairs", (p) -> new FlammableStairBlock(RUBBER_PLANK::getDefaultState, p))
             .initialProperties(() -> Blocks.SPRUCE_STAIRS)
             .lang("Rubber Stairs")
             .tag(BlockTags.STAIRS, BlockTags.MINEABLE_WITH_AXE)
@@ -1021,8 +1022,8 @@ public class GTBlocks {
             .tag(ItemTags.WOODEN_BUTTONS)
             .build()
             .register();
-    public static final BlockEntry<FenceGateBlock> RUBBER_FENCE_GATE = REGISTRATE
-            .block("rubber_fence_gate", (p) -> new FenceGateBlock(p, RUBBER_TYPE))
+    public static final BlockEntry<FlammableFenceGateBlock> RUBBER_FENCE_GATE = REGISTRATE
+            .block("rubber_fence_gate", (p) -> new FlammableFenceGateBlock(p, RUBBER_TYPE))
             .initialProperties(() -> Blocks.SPRUCE_FENCE_GATE)
             .lang("Rubber Fence Gate")
             .tag(BlockTags.FENCE_GATES, BlockTags.MINEABLE_WITH_AXE)
@@ -1052,8 +1053,8 @@ public class GTBlocks {
     public static final WoodType TREATED_WOOD_TYPE = WoodType
             .register(new WoodType(GTCEu.id("treated_wood").toString(), TREATED_WOOD_SET));
 
-    public static final BlockEntry<Block> TREATED_WOOD_PLANK = REGISTRATE
-            .block("treated_wood_planks", Block::new)
+    public static final BlockEntry<FlammablePlankBlock> TREATED_WOOD_PLANK = REGISTRATE
+            .block("treated_wood_planks", FlammablePlankBlock::new)
             .initialProperties(() -> Blocks.OAK_PLANKS)
             .lang("Treated Wood Planks")
             .properties(p -> p.mapColor(MapColor.TERRACOTTA_GRAY))
@@ -1064,8 +1065,8 @@ public class GTBlocks {
             .build()
             .register();
 
-    public static final BlockEntry<SlabBlock> TREATED_WOOD_SLAB = REGISTRATE
-            .block("treated_wood_slab", SlabBlock::new)
+    public static final BlockEntry<FlammableSlabBlock> TREATED_WOOD_SLAB = REGISTRATE
+            .block("treated_wood_slab", FlammableSlabBlock::new)
             .initialProperties(() -> Blocks.SPRUCE_SLAB)
             .lang("Treated Wood Slab")
             .blockstate(
@@ -1077,8 +1078,8 @@ public class GTBlocks {
             .build()
             .register();
 
-    public static final BlockEntry<FenceBlock> TREATED_WOOD_FENCE = REGISTRATE
-            .block("treated_wood_fence", FenceBlock::new)
+    public static final BlockEntry<FlammableFenceBlock> TREATED_WOOD_FENCE = REGISTRATE
+            .block("treated_wood_fence", FlammableFenceBlock::new)
             .initialProperties(() -> Blocks.SPRUCE_FENCE)
             .lang("Treated Wood Fence")
             .blockstate((ctx, prov) -> prov.fenceBlock(ctx.getEntry(), prov.blockTexture(TREATED_WOOD_PLANK.get())))
@@ -1163,8 +1164,8 @@ public class GTBlocks {
             .tag(ItemTags.WOODEN_TRAPDOORS)
             .build()
             .register();
-    public static final BlockEntry<StairBlock> TREATED_WOOD_STAIRS = REGISTRATE
-            .block("treated_wood_stairs", (p) -> new StairBlock(TREATED_WOOD_PLANK::getDefaultState, p))
+    public static final BlockEntry<FlammableStairBlock> TREATED_WOOD_STAIRS = REGISTRATE
+            .block("treated_wood_stairs", (p) -> new FlammableStairBlock(TREATED_WOOD_PLANK::getDefaultState, p))
             .initialProperties(() -> Blocks.SPRUCE_STAIRS)
             .lang("Treated Wood Stairs")
             .tag(BlockTags.STAIRS, BlockTags.MINEABLE_WITH_AXE)
@@ -1186,8 +1187,8 @@ public class GTBlocks {
             .tag(ItemTags.WOODEN_BUTTONS)
             .build()
             .register();
-    public static final BlockEntry<FenceGateBlock> TREATED_WOOD_FENCE_GATE = REGISTRATE
-            .block("treated_wood_fence_gate", (p) -> new FenceGateBlock(p, TREATED_WOOD_TYPE))
+    public static final BlockEntry<FlammableFenceGateBlock> TREATED_WOOD_FENCE_GATE = REGISTRATE
+            .block("treated_wood_fence_gate", (p) -> new FlammableFenceGateBlock(p, TREATED_WOOD_TYPE))
             .initialProperties(() -> Blocks.SPRUCE_FENCE_GATE)
             .lang("Treated Wood Fence Gate")
             .tag(BlockTags.FENCE_GATES)

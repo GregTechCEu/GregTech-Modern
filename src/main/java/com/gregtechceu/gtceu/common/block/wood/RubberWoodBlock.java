@@ -1,8 +1,11 @@
-package com.gregtechceu.gtceu.common.block;
+package com.gregtechceu.gtceu.common.block.wood;
 
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ToolAction;
@@ -24,5 +27,17 @@ public class RubberWoodBlock extends RotatedPillarBlock {
                     state.getValue(RotatedPillarBlock.AXIS));
         }
         return super.getToolModifiedState(state, context, toolAction, simulate);
+    }
+
+    @Override
+    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        // Same as vanilla logs
+        return 5;
+    }
+
+    @Override
+    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        // Same as vanilla logs
+        return 5;
     }
 }
