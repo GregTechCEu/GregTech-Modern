@@ -142,6 +142,8 @@ public class FirstDegreeMaterials {
         CassiteriteSand = new Material.Builder(GTCEu.id("cassiterite_sand"))
                 .langValue("Cassiterite Sand")
                 .langOverride(TagPrefix.dust, "Cassiterite Sand")
+                .langOverride(dustSmall, "Small Pile of Cassiterite Sand")
+                .langOverride(dustTiny, "Tiny Pile of Cassiterite Sand")
                 .dust(1).ore(2, 1)
                 .color(0x89847e).secondaryColor(0x3b3b35).iconSet(SAND)
                 .components(Tin, 1, Oxygen, 2)

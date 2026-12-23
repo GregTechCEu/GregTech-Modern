@@ -100,8 +100,7 @@ public class RecipeLogicProvider extends MachineTraitProvider<RecipeLogic, Compo
 
                         text = FormattingUtil.formattedEUt(minAmperage, voltage, true);
 
-                        text.append(FormattingUtil.wrap(GTCommonComponents.euPerTick(EUt)
-                                .withStyle(ChatFormatting.WHITE), " (", ") "));
+                        text.append(GTCommonComponents.parenthesize(GTCommonComponents.euPerTick(EUt).withStyle(ChatFormatting.WHITE)));
                     }
 
                     if (isInput) {

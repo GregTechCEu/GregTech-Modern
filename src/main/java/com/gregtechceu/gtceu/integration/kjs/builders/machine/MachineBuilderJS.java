@@ -52,9 +52,6 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
     @HideFromJS
     public final MachineBuilder<?, ?, ?> internal;
 
-    @HideFromJS
-    private @Nullable MachineDefinition entry = null;
-
     private @Nullable String langValue;
     private final List<String> langTooltips = new ArrayList<>();
 
@@ -486,7 +483,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
 
     @Override
     public void generateMachineModels() {
-        generateMachineModel(internal, Objects.requireNonNull(entry));
+        generateMachineModel(internal, Objects.requireNonNull(value));
     }
 
     @Override
@@ -498,7 +495,7 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
     @Override
     public void generateLang(LangEventJS lang) {
         if (langValue != null) {
-            lang.add(id.getNamespace(), Objects.requireNonNull(entry).getDescriptionId(), langValue);
+            lang.add(id.getNamespace(), Objects.requireNonNull(value).getDescriptionId(), langValue);
         }
         if (langTooltips.size() == 1) lang.add(id.toLanguageKey("machine", "tooltip"), langTooltips.get(0));
         else {
@@ -511,7 +508,6 @@ public class MachineBuilderJS<S extends MachineBuilderJS<S>> extends BuilderBase
 
     @Override
     public @Nullable MachineDefinition register() {
-        entry = internal.register();
-        return entry;
+        return value = internal.register();
     }
 }
