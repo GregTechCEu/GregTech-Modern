@@ -1,8 +1,5 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
-import brachy.modularui.api.IPanelHandler;
-import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.value.sync.GenericSyncValue;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -21,6 +18,7 @@ import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import brachy.modularui.api.GuiAxis;
+import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
@@ -35,10 +34,13 @@ import brachy.modularui.drawable.*;
 import brachy.modularui.factory.PlayerInventoryGuiData;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
+import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
 import brachy.modularui.value.BoolValue;
+import brachy.modularui.value.sync.DynamicLinkedSyncHandler;
+import brachy.modularui.value.sync.GenericSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.EmptyWidget;
 import brachy.modularui.widget.ParentWidget;
@@ -51,10 +53,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Accessors(chain = true)
 public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
@@ -76,6 +78,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     @Getter
     private final MultiblockSchemaWidget schema;
 
+    private @Nullable IPanelHandler autobuildPanelHandler = null;
+
     @Setter
     private @Nullable Runnable onSchemaRefresh;
     @Getter
@@ -94,7 +98,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         refreshSchema();
 
-        createSyncHandlers();
+        createAutobuildSyncHandlers();
 
         if (!GTCEu.isClientThread()) {
             this.schema = null;
@@ -180,7 +184,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                                 .color(Color.WHITE.main)
                                                 .shadow(true))
                                         .onMouseTapped((ctx, b) -> {
-                                            autobuild();
+                                            if (guiData.getPlayer().isCreative()) {
+                                                autobuild();
+                                            } else {
+                                                openAutobuildPanel();
+                                            }
                                             return true;
                                         }))));
     }
@@ -288,7 +296,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         blockInfo.getItemStackForm()).asIcon().size(16));
     }
 
-    private ListWidget<IWidget, ?> createSelectedBlockList() {
+    private @Nullable ListWidget<IWidget, ?> createSelectedBlockList() {
         ItemStack selected = this.schema.getSelectionInfo().stack();
         if (selected.isEmpty()) return null;
 
@@ -367,10 +375,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 continue;
             } else {
                 overlay = new DynamicDrawable(() -> {
+                    if (!multiblockSchemaInfo.getBlockPreferences().containsKey(entry.getCharKey())) {
+                        return new ItemDrawable(predicate.getCandidates().get(0).get(0).getItemStackForm());
+                    }
                     BlockInfo info = multiblockSchemaInfo.getBlockPreferences().get(entry.getCharKey());
-                    return new ItemDrawable(info == null ?
-                            predicate.getCandidates().get(0).get(0).getItemStackForm() :
-                            info.getItemStackForm())
+                    return new ItemDrawable(info.getItemStackForm())
                             .asIcon()
                             .size(16);
                 });
@@ -424,7 +433,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         }
     }
 
-    private ContextMenuButton<?> createInnerPredicateMenu(char predicateKey, @NotNull BasePredicate basePredicate,
+    private ContextMenuButton<?> createInnerPredicateMenu(char predicateKey, BasePredicate basePredicate,
                                                           List<BlockInfo> candidates) {
         return new ContextMenuButton<>(basePredicate.toString())
                 .size(16)
@@ -457,15 +466,9 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     }
 
     private void notifyWidgetHandlers() {
-        if (partsHandler != null) {
-            partsHandler.notifyUpdate();
-        }
-        if (structureErrorHandler != null) {
-            structureErrorHandler.notifyUpdate();
-        }
-        if (schema != null) {
-            schema.getSchemaRenderer().notifyRecompile();
-        }
+        partsHandler.notifyUpdate();
+        structureErrorHandler.notifyUpdate();
+        schema.getSchemaRenderer().notifyRecompile();
     }
 
     /// ==== User Preference UI ======
@@ -482,15 +485,31 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         notifyWidgetHandlers();
     }
 
-    private void createSyncHandlers() {
-        AutobuildHelper.AutobuildResult currentResult = null;
-        GenericSyncValue<AutobuildHelper.AutobuildResult> autobuildResultSyncValue = GenericSyncValue.builder(AutobuildHelper.AutobuildResult.class)
+    private void createAutobuildSyncHandlers() {
+        AtomicReference<AutobuildHelper.@Nullable AutobuildResult> currentResult = new AtomicReference<>(null);
+        GenericSyncValue<AutobuildHelper.@Nullable AutobuildResult> autobuildResultSyncValue = GenericSyncValue
+                .builder(AutobuildHelper.AutobuildResult.class)
                 .nullable()
-                .getter(() -> currentResult)
+                .getter(currentResult::get)
+                .serializer((b, v) -> v.writeToBuffer(b))
+                .deserializer(AutobuildHelper.AutobuildResult::fromBuffer)
+                .equals((a, b) -> Objects.equals(a, b))
                 .build();
 
+        syncManager.syncValue("autobuildResult", autobuildResultSyncValue);
+
+        var linkedSyncHandler = new DynamicLinkedSyncHandler<>(autobuildResultSyncValue)
+                .widgetProvider((psm, r) -> createAutobuildPanelContent(r.getValue()));
+
+        this.autobuildPanelHandler = syncManager.syncedPanel("autobuildPanel", true, (psm, h) -> new ModularPanel<>("autobuildInfoPanel")
+                .coverChildren()
+                .child(new DynamicWidget<>()
+                        .coverChildren()
+                        .syncHandler(linkedSyncHandler)));
 
         syncManager.registerServerSyncedAction("autobuild", buf -> {
+            boolean execute = buf.readBoolean();
+
             MultiblockSchemaInfo info = MultiblockSchemaInfo.fromBuffer(buf);
             if (!(guiData.getPlayer() instanceof ServerPlayer serverPlayer)) return;
 
@@ -498,16 +517,109 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 return;
             }
 
-            AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info, multiController, false);
+            var result = AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info,
+                    multiController, !execute);
+
+            if (!execute) {
+                currentResult.set(result);
+            }
         });
     }
 
-    private ModularPanel<?> createAutobuildPanel() {
-        return new ModularPanel<>("build_preview");
+    private ParentWidget<?> createAutobuildPanelContent(@Nullable AutobuildHelper.AutobuildResult buildData) {
+        if (buildData == null) return new ParentWidget<>();
+
+        ItemStack controllerItem = controller.definition().asStack();
+
+        Flow col = Flow.col()
+                .coverChildrenHeight()
+                .width(250)
+                .padding(5)
+                .childPadding(2)
+                .crossAxisAlignment(Alignment.CrossAxis.CENTER);
+
+        col.child(Text.lang("gui.gtceu.terminal_autobuild.build_preview", controllerItem.getHoverName(),
+                controller.pos().toShortString())
+                .asWidget()
+                .marginBottom(4));
+
+        if (!buildData.success()) {
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.cannot_build").withStyle(ChatFormatting.RED)
+                    .asWidget().marginBottom(2));
+        }
+
+        if (!buildData.obstructedPositions().isEmpty()) {
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.obstructed").withStyle(ChatFormatting.RED)
+                    .asWidget());
+        }
+
+        if (!buildData.missingItems().isEmpty()) {
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.missing_blocks").withStyle(ChatFormatting.RED).asWidget());
+
+            col.child(Flow.row()
+                    .coverChildrenHeight()
+                    .wrap()
+                    .width(145)
+                    .childPadding(2)
+                    .children(buildData.missingItems(), i -> new ItemDisplayWidget().item(i)));
+        }
+
+        if (!buildData.alreadyPlaced().isEmpty()) {
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.already_placed").asWidget());
+
+            col.child(Flow.row()
+                    .coverChildrenHeight()
+                    .wrap()
+                    .width(145)
+                    .childPadding(2)
+                    .children(buildData.alreadyPlaced().values(),
+                            i -> new ItemDisplayWidget().item(i.getBlock().asItem().getDefaultInstance())));
+        }
+
+        if (!buildData.consumedFromInventory().isEmpty()) {
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.in_inventory").asWidget());
+
+            col.child(Flow.row()
+                    .coverChildrenHeight()
+                    .wrap()
+                    .width(145)
+                    .childPadding(2)
+                    .children(buildData.consumedFromInventory(), i -> new ItemDisplayWidget().item(i)));
+        }
+
+        col.child(Text.lang("gui.gtceu.terminal_autobuild.in_ae2").asWidget());
+
+        if (buildData.ae2LinkError() != null) {
+            col.child(new TextWidget<>(buildData.ae2LinkError().copy().withStyle(ChatFormatting.GRAY))
+                    .marginTop(2)
+                    .marginBottom(2));
+        } else if (!buildData.consumedFromAE2().isEmpty()) {
+            col.child(Flow.row()
+                    .coverChildrenHeight()
+                    .wrap()
+                    .width(145)
+                    .childPadding(2)
+                    .children(buildData.consumedFromAE2(), i -> new ItemDisplayWidget().item(i)));
+        }
+
+        return col;
+    }
+
+    private void openAutobuildPanel() {
+        syncManager.callSyncedAction("autobuild", buf -> {
+            buf.writeBoolean(false);
+            multiblockSchemaInfo.writeToBuffer(buf);
+        });
+        if (autobuildPanelHandler != null) {
+            autobuildPanelHandler.openPanel();
+        }
     }
 
     private void autobuild() {
-        syncManager.callSyncedAction("autobuild", buf -> multiblockSchemaInfo.writeToBuffer(buf));
+        syncManager.callSyncedAction("autobuild", buf -> {
+            buf.writeBoolean(true);
+            multiblockSchemaInfo.writeToBuffer(buf);
+        });
         getContext().getScreen().getMainPanel().closeIfOpen();
     }
 }

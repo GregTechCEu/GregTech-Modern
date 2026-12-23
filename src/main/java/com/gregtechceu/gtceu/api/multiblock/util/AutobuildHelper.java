@@ -32,7 +32,6 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.MEStorage;
 import appeng.util.Platform;
-import it.unimi.dsi.fastutil.ints.*;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArraySet;
@@ -44,7 +43,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
@@ -73,7 +71,7 @@ public class AutobuildHelper {
                     level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
                 }
             }
-            return new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(), List.of(), List.of(), List.of());
+            return new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(), List.of(), List.of(), null, List.of());
         }
         AutobuildResult result = AutobuildHelper.autobuild(player, stack, controller, resultStructure, structureHelper, flipped, simulate);
 
@@ -202,6 +200,7 @@ public class AutobuildHelper {
         // Step 3b. Try to fetch from AE
         Map<Item, Integer> whatWeHaveAE = new Reference2IntArrayMap<>();
         if (GTCEu.Mods.isAE2Loaded()) {
+            result.ae2LinkError(AEWrapper.getLinkError(item, level));
             whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player, simulate);
         }
 
@@ -273,56 +272,93 @@ public class AutobuildHelper {
 
     @Builder
     public record AutobuildResult(boolean success, Long2ObjectMap<BlockState> alreadyPlaced, LongSet obstructedPositions,
-                                  List<ItemStack> consumedFromInventory, List<ItemStack> consumedFromAE2, List<ItemStack> missingItems) {
+                                  List<ItemStack> consumedFromInventory, List<ItemStack> missingItems,
+                                  @Nullable Component ae2LinkError, List<ItemStack> consumedFromAE2) {
 
         public void writeToBuffer(FriendlyByteBuf buf) {
             buf.writeBoolean(success);
             buf.writeMap(alreadyPlaced, FriendlyByteBuf::writeVarLong, (b, v) -> b.writeId(Block.BLOCK_STATE_REGISTRY, v));
             buf.writeLongArray(obstructedPositions.toLongArray());
             buf.writeCollection(consumedFromInventory, FriendlyByteBuf::writeItem);
-            buf.writeCollection(consumedFromAE2, FriendlyByteBuf::writeItem);
             buf.writeCollection(missingItems, FriendlyByteBuf::writeItem);
+
+            buf.writeBoolean(ae2LinkError != null);
+            if (ae2LinkError != null) {
+                buf.writeComponent(ae2LinkError);
+            }
+            buf.writeCollection(consumedFromAE2, FriendlyByteBuf::writeItem);
         }
 
-        public AutobuildResult fromBuffer(FriendlyByteBuf buf) {
-            return new AutobuildResult(buf.readBoolean(),
-                    buf.readMap(Long2ObjectOpenHashMap::new, FriendlyByteBuf::readVarLong, b -> b.readById(Block.BLOCK_STATE_REGISTRY)),
-                    LongSet.of(buf.readLongArray()),
-                    buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem),
-                    buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem),
-                    buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem));
+        public static AutobuildResult fromBuffer(FriendlyByteBuf buf) {
+            boolean success = buf.readBoolean();
+            Long2ObjectMap<BlockState> alreadyPlaced = buf.readMap(Long2ObjectOpenHashMap::new, FriendlyByteBuf::readVarLong,
+                    b -> b.readById(Block.BLOCK_STATE_REGISTRY));
+            LongSet obstructedPositions = LongSet.of(buf.readLongArray());
+            List<ItemStack> consumedFromInventory = buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem);
+            List<ItemStack> missingItems = buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem);
+            Component ae2LinkError = null;
+            if (buf.readBoolean()) {
+                ae2LinkError = buf.readComponent();
+            }
+            List<ItemStack> consumedFromAE2 = buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem);
+
+            return new AutobuildResult(success, alreadyPlaced, obstructedPositions, consumedFromInventory, missingItems, ae2LinkError,
+                    consumedFromAE2);
         }
     }
 
     public static class AEWrapper {
 
-        @Nullable
-        public static IGrid getLinkedGrid(ItemStack stack, Level level, Player player) {
+        public static @Nullable Component getLinkError(ItemStack stack, Level level) {
             if (!(level instanceof ServerLevel serverLevel)) {
                 return null;
             }
 
             var linkedPos = TerminalBehavior.getLinkedPos(stack);
             if (linkedPos == null) {
-                player.displayClientMessage(Component.translatable("gui.gtceu.terminal.not_bound_to_me_network"), true);
+                return Component.translatable("gui.gtceu.terminal.not_bound_to_me_network");
+            }
+
+            var linkedLevel = serverLevel.getServer().getLevel(linkedPos.dimension());
+            if (linkedLevel == null) {
+                return Component.translatable("gui.gtceu.terminal.me_network_invalid");
+            }
+
+            var be = Platform.getTickingBlockEntity(linkedLevel, linkedPos.pos());
+            if (!(be instanceof IWirelessAccessPoint accessPoint)) {
+                return Component.translatable("gui.gtceu.terminal.me_network_invalid");
+            }
+
+            var grid = accessPoint.getGrid();
+            if (grid == null) {
+                return Component.translatable("gui.gtceu.terminal.me_network_missing");
+            }
+            return null;
+        }
+
+        @Nullable
+        public static IGrid getLinkedGrid(ItemStack stack, Level level) {
+            if (!(level instanceof ServerLevel serverLevel)) {
+                return null;
+            }
+
+            var linkedPos = TerminalBehavior.getLinkedPos(stack);
+            if (linkedPos == null) {
                 return null;
             }
 
             var linkedLevel = serverLevel.getServer().getLevel(linkedPos.dimension());
             if (linkedLevel == null) {
-                player.displayClientMessage(Component.translatable("gui.gtceu.terminal.me_network_invalid"), true);
                 return null;
             }
 
             var be = Platform.getTickingBlockEntity(linkedLevel, linkedPos.pos());
             if (!(be instanceof IWirelessAccessPoint accessPoint)) {
-                player.displayClientMessage(Component.translatable("gui.gtceu.terminal.me_network_invalid"), true);
                 return null;
             }
 
             var grid = accessPoint.getGrid();
             if (grid == null) {
-                player.displayClientMessage(Component.translatable("gui.gtceu.terminal.me_network_missing"), true);
                 return null;
             }
             return grid;
@@ -332,7 +368,7 @@ public class AutobuildHelper {
                                                  Player player, boolean simulate) {
             Map<Item, Integer> ret = new Reference2IntArrayMap<>();
 
-            var grid = getLinkedGrid(stack, level, player);
+            var grid = getLinkedGrid(stack, level);
             if (grid == null) return ret;
 
             MEStorage storage = grid.getStorageService().getInventory();

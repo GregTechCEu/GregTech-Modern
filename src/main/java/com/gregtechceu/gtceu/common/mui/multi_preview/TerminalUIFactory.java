@@ -23,7 +23,6 @@ import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
@@ -32,7 +31,7 @@ public class TerminalUIFactory implements UIFactory<PlayerInventoryGuiData<?>> {
     public static final TerminalUIFactory INSTANCE = new TerminalUIFactory();
 
     @Override
-    public @NotNull ResourceLocation getFactoryName() {
+    public ResourceLocation getFactoryName() {
         return GTCEu.id("terminal_ui");
     }
 
@@ -52,7 +51,10 @@ public class TerminalUIFactory implements UIFactory<PlayerInventoryGuiData<?>> {
 
         var controllerInfo = TerminalBehavior.loadControllerInfo(stack);
 
-        MultiblockSchemaInfo schemaInfo = TerminalBehavior.loadSchemaInfo(stack, Objects.requireNonNull(controllerInfo));
+        // This shouldn't happen
+        if (controllerInfo == null) return new ModularPanel<>("terminal");
+
+        MultiblockSchemaInfo schemaInfo = TerminalBehavior.loadSchemaInfo(stack, controllerInfo);
 
         TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo, schemaInfo, guiData, syncManager, 200, 200);
         previewWidget.refreshSchema();
@@ -83,7 +85,7 @@ public class TerminalUIFactory implements UIFactory<PlayerInventoryGuiData<?>> {
     }
 
     @Override
-    public @NotNull PlayerInventoryGuiData<?> readGuiData(Player player, FriendlyByteBuf buffer) {
+    public PlayerInventoryGuiData<?> readGuiData(Player player, FriendlyByteBuf buffer) {
         return readContext(player, buffer, InventoryType.read(buffer));
     }
 

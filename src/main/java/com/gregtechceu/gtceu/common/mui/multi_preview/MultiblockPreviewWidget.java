@@ -32,7 +32,7 @@ import brachy.modularui.widgets.menu.ContextMenuButton;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -55,7 +55,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     private final Direction frontFacing;
     private final Direction upFacing;
 
-    public MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo) {
+    public MultiblockPreviewWidget(MultiblockMachineDefinition definition, @Nullable MultiblockSchemaInfo schemaInfo) {
         this.multiblockDefinition = definition;
         this.frontFacing = definition.getRotationState().defaultDirection;
         this.upFacing = switch (definition.getRotationState()) {
@@ -176,7 +176,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         this::refreshSchema, this::notifyWidgetHandlers));
     }
 
-    private ListWidget<IWidget, ?> createSelectedBlockList() {
+    private @Nullable ListWidget<IWidget, ?> createSelectedBlockList() {
         ItemStack selected = this.schema.getSelectionInfo().stack();
         if (selected.isEmpty()) return null;
 
@@ -253,10 +253,11 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 continue;
             } else {
                 overlay = new DynamicDrawable(() -> {
+                    if (!multiblockSchemaInfo.getBlockPreferences().containsKey(entry.getCharKey())) {
+                        return new ItemDrawable(predicate.getCandidates().get(0).get(0).getItemStackForm());
+                    }
                     BlockInfo info = multiblockSchemaInfo.getBlockPreferences().get(entry.getCharKey());
-                    return new ItemDrawable(info == null ?
-                            predicate.getCandidates().get(0).get(0).getItemStackForm() :
-                            info.getItemStackForm())
+                    return new ItemDrawable(info.getItemStackForm())
                             .asIcon()
                             .size(16);
                 });
@@ -303,7 +304,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         }
     }
 
-    private ContextMenuButton<?> createInnerPredicateMenu(char predicateKey, @NotNull BasePredicate basePredicate,
+    private ContextMenuButton<?> createInnerPredicateMenu(char predicateKey, BasePredicate basePredicate,
                                                           List<BlockInfo> candidates) {
         return new ContextMenuButton<>(basePredicate.toString())
                 .size(16)
@@ -335,15 +336,9 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     }
 
     private void notifyWidgetHandlers() {
-        if (partsHandler != null) {
-            partsHandler.notifyUpdate();
-        }
-        if (structureErrorHandler != null) {
-            structureErrorHandler.notifyUpdate();
-        }
-        if (schema != null) {
-            schema.getSchemaRenderer().notifyRecompile();
-        }
+        partsHandler.notifyUpdate();
+        structureErrorHandler.notifyUpdate();
+        schema.getSchemaRenderer().notifyRecompile();
     }
 
     /// ==== User Preference UI ======

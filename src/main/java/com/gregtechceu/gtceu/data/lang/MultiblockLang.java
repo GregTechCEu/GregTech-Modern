@@ -73,6 +73,7 @@ public class MultiblockLang {
         provider.add("gui.gtceu.multi_preview.ignore_preview_count", "Ignore Preview Count");
 
         provider.add("gui.gtceu.terminal.build_structure", "Build Structure");
+        provider.add("gui.gtceu.terminal.build_anyway", "Build Anyway");
         provider.add("gui.gtceu.terminal.no_controller", "No controller information loaded");
         provider.add("gui.gtceu.terminal.controller_bound", "Loaded controller information");
 
@@ -84,6 +85,14 @@ public class MultiblockLang {
 
         provider.add("gui.gtceu.terminal.me_network_invalid", "Bound to invalid ME network.");
         provider.add("gui.gtceu.terminal.me_network_missing", "Cannot access ME network.");
+
+        provider.add("gui.gtceu.terminal_autobuild.cannot_build", "Cannot build full structure.");
+        provider.add("gui.gtceu.terminal_autobuild.build_preview", "Building %s at %s");
+        provider.add("gui.gtceu.terminal_autobuild.obstructed", "Some build positions are obstructed.");
+        provider.add("gui.gtceu.terminal_autobuild.already_placed", "Already Placed");
+        provider.add("gui.gtceu.terminal_autobuild.in_inventory", "In Inventory");
+        provider.add("gui.gtceu.terminal_autobuild.in_ae2", "In ME Network");
+        provider.add("gui.gtceu.terminal_autobuild.missing_blocks", "Missing Blocks");
 
         provider.add("gui.gtceu.autobuild.ae_blocks", "The following blocks are in AE:");
         provider.add("gui.gtceu.autobuild.placed_blocks", "The following blocks were placed:");

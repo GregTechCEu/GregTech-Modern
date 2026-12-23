@@ -24,7 +24,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
 import lombok.Setter;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -98,7 +97,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
     }
 
     @Override
-    public @NotNull Result onMouseTapped(int button) {
+    public Result onMouseTapped(int button) {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             BlockHitResult rayTrace = getSchemaRenderer().lastRayTrace();
             if (rayTrace != null && rayTrace.getType() == HitResult.Type.BLOCK) {

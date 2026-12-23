@@ -84,6 +84,10 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
 
         var result = AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
 
+        if (!result.success() && result.ae2LinkError() != null) {
+            serverPlayer.displayClientMessage(result.ae2LinkError(), true);
+        }
+
         if (!result.consumedFromAE2().isEmpty()) {
             AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA),
                     result.consumedFromAE2(), player);
