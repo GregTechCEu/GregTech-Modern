@@ -213,27 +213,28 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     @OnlyIn(Dist.CLIENT)
     public void clientTick() {
         super.clientTick();
-        if (isActive()) {
-            var pos = this.getBlockPos();
-            var facing = Direction.UP;
-            float xPos = facing.getStepX() * 0.76F + pos.getX() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
-            float yPos = facing.getStepY() * 0.76F + pos.getY() + 0.25F;
-            float zPos = facing.getStepZ() * 0.76F + pos.getZ() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
+        if (!isActive()) {
+            return;
+        }
 
-            float ySpd = facing.getStepY() * 0.1F + 0.01F * GTValues.RNG.nextFloat();
-            float horSpd = 0.03F * GTValues.RNG.nextFloat();
-            float horSpd2 = 0.03F * GTValues.RNG.nextFloat();
+        BlockPos pos = this.getBlockPos();
+        float xPos = pos.getX() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
+        float yPos = 0.76F + pos.getY() + 0.25F;
+        float zPos = pos.getZ() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
 
-            if (GTValues.RNG.nextFloat() < 0.1F) {
-                getLevel().playLocalSound(xPos, yPos, zPos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F,
-                        1.0F, false);
-            }
-            for (float xi = xPos - 1; xi <= xPos + 1; xi++) {
-                for (float zi = zPos - 1; zi <= zPos + 1; zi++) {
-                    if (GTValues.RNG.nextFloat() < .9F)
-                        continue;
-                    getLevel().addParticle(ParticleTypes.LARGE_SMOKE, xi, yPos, zi, horSpd, ySpd, horSpd2);
+        float ySpd = 0.1F + 0.01F * GTValues.RNG.nextFloat();
+        float xSpd = 0.03F * GTValues.RNG.nextFloat();
+        float zSpd = 0.03F * GTValues.RNG.nextFloat();
+
+        if (GTValues.RNG.nextFloat() < 0.1F) {
+            getLevel().playLocalSound(xPos, yPos, zPos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+        }
+        for (float xi = xPos - 1; xi <= xPos + 1; xi++) {
+            for (float zi = zPos - 1; zi <= zPos + 1; zi++) {
+                if (GTValues.RNG.nextFloat() < 0.9F) {
+                    continue;
                 }
+                getLevel().addParticle(ParticleTypes.LARGE_SMOKE, xi, yPos, zi, xSpd, ySpd, zSpd);
             }
         }
     }
