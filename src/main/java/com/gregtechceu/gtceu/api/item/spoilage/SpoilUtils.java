@@ -144,7 +144,7 @@ public class SpoilUtils {
         }
     }
 
-    public static void spawnEntity(SpoilContext spoilContext, EntityType<? extends Mob> type, int count) {
+    public static void spawnEntity(SpoilContext spoilContext, EntityType<?> type, int count) {
         if (!(spoilContext.level() instanceof ServerLevel level)) return;
 
         BlockPos pos = spoilContext.pos();

@@ -206,6 +206,8 @@ public class CommonProxy {
 
         GTCreativeModeTabs.init();
         GTAttachmentTypes.init(modBus);
+        GTDataMaps.init(modBus);
+        GTSpoilageProviders.init();
 
         FusionReactorMachine.registerFusionTier(GTValues.LuV, "MKI");
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, "MKII");
