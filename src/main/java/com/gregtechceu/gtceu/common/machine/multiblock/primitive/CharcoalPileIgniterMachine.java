@@ -25,7 +25,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -249,41 +252,37 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
 
     @Override
     public InteractionResult onUse(ExtendedUseOnContext context) {
-        var stack = context.getItemInHand();
-        var player = context.getPlayer();
-        var hand = context.getHand();
+        ItemStack stack = context.getItemInHand();
+        Player player = context.getPlayer();
+        InteractionHand hand = context.getHand();
+        Level level = context.getLevel();
 
         if (!stack.is(CustomTags.TOOLS_IGNITER)) {
             return InteractionResult.PASS;
         }
-
-        if (getLevel().isClientSide && !isActive()) {
-            return InteractionResult.SUCCESS;
-        } else if (!isActive()) {
-            boolean shouldActivate = false;
+        if (!isActive()) {
             if (stack.getItem() instanceof ComponentItem compItem) {
                 for (var component : compItem.getComponents()) {
-                    if (component instanceof LighterBehavior lighter && lighter.consumeFuel(player, stack)) {
-                        shouldActivate = true;
+                    if (component instanceof LighterBehavior lighter) {
+                        if (!lighter.consumeFuel(player, stack)) {
+                            // early exit if the lighter is empty
+                            return InteractionResult.sidedSuccess(level.isClientSide);
+                        }
                         break;
                     }
                 }
             } else if (stack.isDamageableItem()) {
                 stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
-                shouldActivate = true;
-            } else {
+            } else if (!level.isClientSide) {
                 stack.shrink(1);
-                shouldActivate = true;
             }
 
-            if (shouldActivate) {
-                getRecipeLogic().setStatus(RecipeLogic.Status.WORKING);
+            getRecipeLogic().setStatus(RecipeLogic.Status.WORKING);
 
-                level.playSound(null, getBlockPos(),
-                        stack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE,
-                        SoundSource.BLOCKS, 1.0f, 1.0f);
-                return InteractionResult.CONSUME;
-            }
+            level.playSound(player, getBlockPos(),
+                    stack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE,
+                    SoundSource.BLOCKS, 1.0f, 1.0f);
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.onUse(context);
     }
