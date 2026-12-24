@@ -12,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
@@ -25,19 +24,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public abstract class AbstractStructureHelper {
+public abstract class StructureHelper {
 
     public static final Direction[] DIRECTIONS_IN_ORDER = { Direction.NORTH, Direction.SOUTH, Direction.WEST,
             Direction.EAST, Direction.UP, Direction.DOWN };
 
     protected @Nullable Block controllerBlock;
 
-    public static AbstractStructureHelper blockPattern(Int2IntMap sliceRepeats) {
-        return new BlockPatternHelper(sliceRepeats);
+    public static StructureHelper blockPattern(Int2IntMap sliceRepeats) {
+        return new BlockPatternStructureHelper(sliceRepeats);
     }
 
-    public static AbstractStructureHelper expandable(IntList sliceRepeats) {
-        return new ExpandablePatternHelper(sliceRepeats);
+    public static StructureHelper expandable(IntList sliceRepeats) {
+        return new ExpandableStructureHelper(sliceRepeats);
     }
 
     abstract protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern);

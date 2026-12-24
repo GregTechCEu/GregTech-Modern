@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class BlockPatternHelper extends AbstractStructureHelper {
+public class BlockPatternStructureHelper extends StructureHelper {
 
     private final Int2IntMap sliceRepeats;
     private char[][][] flattenedBlockPattern = new char[0][][];
@@ -38,7 +38,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     private final Table<MultiPredicate, Integer, Integer> predicateSliceCount = HashBasedTable.create();
     private final Table<BasePredicate, Integer, Integer> basePredicateSliceCount = HashBasedTable.create();
 
-    protected BlockPatternHelper(Int2IntMap sliceRepeats) {
+    protected BlockPatternStructureHelper(Int2IntMap sliceRepeats) {
         this.sliceRepeats = sliceRepeats;
     }
 

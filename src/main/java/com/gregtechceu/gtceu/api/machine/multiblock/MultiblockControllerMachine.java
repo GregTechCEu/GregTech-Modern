@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.*;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
@@ -85,7 +85,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     @SyncToClient
     protected boolean isFlipped;
 
-    protected static final Table<MultiblockMachineDefinition, String, IBlockPattern> structurePatterns = HashBasedTable
+    protected static final Table<MultiblockMachineDefinition, String, StructurePattern> structurePatterns = HashBasedTable
             .create();
     protected final Object2ObjectMap<String, PatternState> patternStates = new Object2ObjectOpenHashMap<>();
 
@@ -517,14 +517,14 @@ public class MultiblockControllerMachine extends MetaMachine {
                 context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
             if (isRemote()) {
                 Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-                AbstractStructureHelper structureHelper = null;
+                StructureHelper structureHelper = null;
                 IBlockPattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
                 if (pattern instanceof BlockPattern blockPattern) {
                     Int2IntMap slices = new Int2IntArrayMap();
                     for (int i = 0; i < blockPattern.getSlices().length; i++) {
                         slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
                     }
-                    structureHelper = AbstractStructureHelper.blockPattern(slices);
+                    structureHelper = StructureHelper.blockPattern(slices);
                 } else if (pattern instanceof ExpandablePattern expandablePattern) {
                     IntList dims = new IntArrayList();
                     if (expandablePattern.getBoundsConstraints() != null) {
@@ -532,7 +532,7 @@ public class MultiblockControllerMachine extends MetaMachine {
                                 .mapToInt(Pair::left)
                                 .forEach(dims::add);
                     }
-                    structureHelper = AbstractStructureHelper.expandable(dims);
+                    structureHelper = StructureHelper.expandable(dims);
                 }
 
                 if (structureHelper != null) {

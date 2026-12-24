@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class ExpandablePatternHelper extends AbstractStructureHelper {
+public class ExpandableStructureHelper extends StructureHelper {
 
     private final IntList userRepeats;
     private boolean ignorePreviewCount;
@@ -30,7 +30,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
     private final Object2IntOpenHashMap<MultiPredicate> predicateCount = new Object2IntOpenHashMap<>();
     private final Object2IntOpenHashMap<BasePredicate> basePredicateCount = new Object2IntOpenHashMap<>();
 
-    protected ExpandablePatternHelper(IntList userRepeats) {
+    protected ExpandableStructureHelper(IntList userRepeats) {
         this.userRepeats = userRepeats;
     }
 
