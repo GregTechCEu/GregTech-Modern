@@ -319,7 +319,7 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
 
     @ApiStatus.Internal
     @CheckReturnValue
-    public MultiPredicate withContents(List<MultiPredicate> children, List<BasePredicate> predicates) {
+    public MultiPredicate copyWithContents(List<MultiPredicate> children, List<BasePredicate> predicates) {
         MultiPredicate copy = this.type.makePredicate(children, predicates, this.hasAir);
         copy.setSettings(this.settings);
         copy.setController(this.controller);

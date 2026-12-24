@@ -71,56 +71,60 @@ public abstract class StructureHelper {
     public abstract MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
                                                        Direction frontFacing, Direction upFacing, boolean isFlipped);
 
-    private Pair<Boolean, MultiPredicate> sortPredicateRecursive(MultiPredicate predicate, BlockInfo preference) {
-        // Matching preds go first, both groups keep their relative ordering
-        List<BasePredicate> matchingPreds = new ArrayList<>();
-        List<BasePredicate> otherPreds = new ArrayList<>();
-        for (var basePred : predicate.predicates()) {
-            if (basePred.getCandidates().contains(preference)) {
-                matchingPreds.add(basePred);
+    /**
+     * {@return sorted copy of {@code predicate} or {@code null} if sorting couldn't be done.}
+     */
+    private @Nullable MultiPredicate sortPredicateRecursive(MultiPredicate predicate, BlockInfo preference) {
+        // Matching predicates go first, both groups keep their relative ordering
+        List<BasePredicate> matchingPredicates = new ArrayList<>();
+        List<BasePredicate> otherPredicates = new ArrayList<>();
+        for (BasePredicate basePredicate : predicate.predicates()) {
+            if (basePredicate.getCandidates().contains(preference)) {
+                matchingPredicates.add(basePredicate);
             } else {
-                otherPreds.add(basePred);
+                otherPredicates.add(basePredicate);
             }
         }
-        if (!matchingPreds.isEmpty()) {
-            matchingPreds.addAll(otherPreds);
-            return Pair.of(true, predicate.withContents(predicate.children(), matchingPreds));
+        if (!matchingPredicates.isEmpty()) {
+            matchingPredicates.addAll(otherPredicates);
+            return predicate.copyWithContents(predicate.children(), matchingPredicates);
         }
 
         // Matching children are replaced by their sorted versions and go first
         List<MultiPredicate> matchingChildren = new ArrayList<>();
         List<MultiPredicate> otherChildren = new ArrayList<>();
-        for (var child : predicate.children()) {
-            var childMatches = sortPredicateRecursive(child, preference);
-            if (childMatches.getFirst()) {
-                matchingChildren.add(childMatches.getSecond());
+        for (MultiPredicate child : predicate.children()) {
+            MultiPredicate sortedChild = sortPredicateRecursive(child, preference);
+            if (sortedChild != null) {
+                matchingChildren.add(sortedChild);
             } else {
                 otherChildren.add(child);
             }
         }
         if (!matchingChildren.isEmpty()) {
             matchingChildren.addAll(otherChildren);
-            return Pair.of(true, predicate.withContents(matchingChildren, predicate.predicates()));
+            return predicate.copyWithContents(matchingChildren, predicate.predicates());
         }
-        return Pair.of(false, predicate);
+        return null;
     }
 
     private Char2ObjectMap<MultiPredicate> sortPredicatesForPreferences(Char2ObjectMap<MultiPredicate> predicates,
                                                                         Char2ObjectMap<BlockInfo> preferences) {
         if (preferences.isEmpty()) return predicates;
+
         Char2ObjectMap<MultiPredicate> sortedMap = new Char2ObjectOpenHashMap<>(predicates.size());
         for (var entry : predicates.char2ObjectEntrySet()) {
-            var charKey = entry.getCharKey();
-            var predicate = entry.getValue().deepCopy();
-            var preference = preferences.get(charKey);
+            char key = entry.getCharKey();
+            MultiPredicate predicate = entry.getValue().deepCopy();
+            BlockInfo preference = preferences.get(key);
             // noinspection ConstantConditions - preferences.get returns null when entry isn't present
             if (preference != null) {
-                var sorted = sortPredicateRecursive(predicate, preference);
-                if (sorted.getFirst()) {
-                    predicate = sorted.getSecond();
+                MultiPredicate sorted = sortPredicateRecursive(predicate, preference);
+                if (sorted != null) {
+                    predicate = sorted;
                 }
             }
-            sortedMap.put(charKey, predicate);
+            sortedMap.put(key, predicate);
         }
         return sortedMap;
     }
