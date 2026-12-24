@@ -58,6 +58,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static com.gregtechceu.gtceu.api.cover.IMuiCover.UI_TEXT_COLOR;
+
 @Accessors(chain = true)
 public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
@@ -490,10 +492,10 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         GenericSyncValue<AutobuildHelper.@Nullable AutobuildResult> autobuildResultSyncValue = GenericSyncValue
                 .builder(AutobuildHelper.AutobuildResult.class)
                 .nullable()
+                .copyImmutable()
                 .getter(currentResult::get)
                 .serializer((b, v) -> v.writeToBuffer(b))
                 .deserializer(AutobuildHelper.AutobuildResult::fromBuffer)
-                .equals((a, b) -> Objects.equals(a, b))
                 .build();
 
         syncManager.syncValue("autobuildResult", autobuildResultSyncValue);
@@ -503,6 +505,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         this.autobuildPanelHandler = syncManager.syncedPanel("autobuildPanel", true, (psm, h) -> new ModularPanel<>("autobuildInfoPanel")
                 .coverChildren()
+                .closeOnOutOfBoundsClick(true)
                 .child(new DynamicWidget<>()
                         .coverChildren()
                         .syncHandler(linkedSyncHandler)));
@@ -541,27 +544,36 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         col.child(Text.lang("gui.gtceu.terminal_autobuild.build_preview", controllerItem.getHoverName(),
                 controller.pos().toShortString())
                 .asWidget()
-                .marginBottom(4));
+                .marginBottom(2));
+
+        col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
 
         if (!buildData.success()) {
-            col.child(Text.lang("gui.gtceu.terminal_autobuild.cannot_build").withStyle(ChatFormatting.RED)
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.cannot_build").withStyle(ChatFormatting.DARK_RED)
                     .asWidget().marginBottom(2));
         }
 
         if (!buildData.obstructedPositions().isEmpty()) {
-            col.child(Text.lang("gui.gtceu.terminal_autobuild.obstructed").withStyle(ChatFormatting.RED)
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.obstructed").withStyle(ChatFormatting.DARK_RED)
                     .asWidget());
         }
 
+        col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+
         if (!buildData.missingItems().isEmpty()) {
-            col.child(Text.lang("gui.gtceu.terminal_autobuild.missing_blocks").withStyle(ChatFormatting.RED).asWidget());
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.missing_blocks").withStyle(ChatFormatting.DARK_RED).asWidget());
 
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(145)
+                    .width(240)
                     .childPadding(2)
                     .children(buildData.missingItems(), i -> new ItemDisplayWidget().item(i)));
+
+            col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
         }
 
         if (!buildData.alreadyPlaced().isEmpty()) {
@@ -570,10 +582,13 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(145)
+                    .width(240)
                     .childPadding(2)
                     .children(buildData.alreadyPlaced().values(),
                             i -> new ItemDisplayWidget().item(i.getBlock().asItem().getDefaultInstance())));
+
+            col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
         }
 
         if (!buildData.consumedFromInventory().isEmpty()) {
@@ -582,25 +597,52 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(145)
+                    .width(240)
                     .childPadding(2)
                     .children(buildData.consumedFromInventory(), i -> new ItemDisplayWidget().item(i)));
+
+            col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
         }
 
         col.child(Text.lang("gui.gtceu.terminal_autobuild.in_ae2").asWidget());
 
         if (buildData.ae2LinkError() != null) {
-            col.child(new TextWidget<>(buildData.ae2LinkError().copy().withStyle(ChatFormatting.GRAY))
+            col.child(new TextWidget<>(buildData.ae2LinkError().copy().withStyle(ChatFormatting.DARK_GRAY))
                     .marginTop(2)
                     .marginBottom(2));
         } else if (!buildData.consumedFromAE2().isEmpty()) {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(145)
+                    .width(240)
                     .childPadding(2)
                     .children(buildData.consumedFromAE2(), i -> new ItemDisplayWidget().item(i)));
         }
+
+        col.child(Flow.row().widthRel(1f)
+                .coverChildrenHeight()
+                .child(new ButtonWidget<>()
+                        .padding(4)
+                        .coverChildren()
+                        .child(Text.lang("gui.cancel").asWidget().color(Color.WHITE.main).shadow(true))
+                        .left(2)
+                        .onMousePressed((ctx, b) -> {
+                            Objects.requireNonNull(autobuildPanelHandler).closePanel();
+                            return true;
+                        }))
+                .child(new ButtonWidget<>()
+                        .padding(4)
+                        .coverChildren()
+                        .child(Text.lang("gui.gtceu.terminal.build_" + (buildData.success() ? "structure" : "anyway"))
+                                .asWidget().color(Color.WHITE.main).shadow(true))
+                        .right(2)
+                        .onMousePressed((ctx, b) -> {
+                            autobuild();
+                            return true;
+                        })
+
+                ));
 
         return col;
     }

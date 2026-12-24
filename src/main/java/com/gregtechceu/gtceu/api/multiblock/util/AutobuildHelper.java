@@ -184,7 +184,7 @@ public class AutobuildHelper {
             whatWeHave.put(desiredItem, toDeduct);
         }
 
-        result.consumedFromInventory(whatWeWant.entrySet().stream()
+        result.consumedFromInventory(whatWeHave.entrySet().stream()
                 .map(e -> new ItemStack(e.getKey(), e.getValue())).toList());
 
         // Step 3a. Calculate remaining items
