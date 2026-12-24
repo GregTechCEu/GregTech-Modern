@@ -25,6 +25,7 @@ public abstract class StructurePattern {
         this.predicates = predicates;
         this.offset = offset;
     }
+
     /**
      * Checks the pattern fast, this should always be preferred to checkPatternAt(...) for multiblock code.
      *
