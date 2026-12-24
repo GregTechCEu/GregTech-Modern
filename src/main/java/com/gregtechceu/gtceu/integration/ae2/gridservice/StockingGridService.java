@@ -122,7 +122,7 @@ public class StockingGridService implements IStockingService, IGridServiceProvid
         List<IMEStockingPart> duePulls = new ArrayList<>();
 
         for (IMEStockingPart part : parts) {
-            if (part.isAutoPull() && part.isOnline() &&
+            if (part.isWorkingEnabled() && part.isAutoPull() && part.isOnline() &&
                     (part.isCycleDue() || pendingAutoPull.contains(part))) {
                 duePulls.add(part);
             }

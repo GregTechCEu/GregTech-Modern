@@ -65,6 +65,8 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
 
     boolean isOnline();
 
+    boolean isWorkingEnabled();
+
     default Set<AEKey> getStockingKeys() {
         Set<AEKey> keys = new HashSet<>();
         IConfigurableSlotList slots = getSlotList();
@@ -163,6 +165,16 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
         IGrid grid = getMainNode().getGrid();
         if (grid != null) {
             grid.getService(IStockingService.class).markForAutoPull(this);
+        }
+    }
+
+    default void emptyStock() {
+        for (int i = 0; i < getSlotList().getConfigurableSlots(); i++) {
+            IConfigurableSlot slot = getSlotList().getConfigurableSlot(i);
+            if (slot == null) {
+                continue;
+            }
+            slot.setStock(null);
         }
     }
 

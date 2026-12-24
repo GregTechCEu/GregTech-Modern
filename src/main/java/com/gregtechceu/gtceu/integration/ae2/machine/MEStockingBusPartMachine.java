@@ -81,6 +81,13 @@ public class MEStockingBusPartMachine extends MEInputBusPartMachine implements I
     /////////////////////////////////
 
     @Override
+    public void setWorkingEnabled(boolean workingEnabled) {
+        super.setWorkingEnabled(workingEnabled);
+        if (!workingEnabled) emptyStock();
+        else markForRefresh();
+    }
+
+    @Override
     public void autoIO() {
         if (!isWorkingEnabled()) {
             return;
@@ -112,13 +119,7 @@ public class MEStockingBusPartMachine extends MEInputBusPartMachine implements I
             if (isAutoPull()) {
                 getSlotList().clearInventory(0);
             } else {
-                for (int i = 0; i < getSlotList().getConfigurableSlots(); i++) {
-                    IConfigurableSlot slot = getSlotList().getConfigurableSlot(i);
-                    if (slot == null) {
-                        continue;
-                    }
-                    slot.setStock(null);
-                }
+                emptyStock();
             }
         }
     }
