@@ -169,12 +169,16 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
     }
 
     default void emptyStock() {
-        for (int i = 0; i < getSlotList().getConfigurableSlots(); i++) {
-            IConfigurableSlot slot = getSlotList().getConfigurableSlot(i);
-            if (slot == null) {
-                continue;
+        if (isAutoPull()) {
+            getSlotList().clearInventory(0);
+        } else {
+            for (int i = 0; i < getSlotList().getConfigurableSlots(); i++) {
+                IConfigurableSlot slot = getSlotList().getConfigurableSlot(i);
+                if (slot == null) {
+                    continue;
+                }
+                slot.setStock(null);
             }
-            slot.setStock(null);
         }
     }
 
