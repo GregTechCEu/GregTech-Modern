@@ -78,7 +78,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
         }
         hasAir = false;
         forEachFormed(DEFAULT_STRUCTURE, (info, pos) -> {
-            if (info.getBlockState().is(BlockTags.LOGS)) {
+            if (info.getBlockState().is(BlockTags.LOGS_THAT_BURN)) {
                 logPos.add(pos.immutable());
             } else if (info.getBlockState().isAir()) {
                 hasAir = true;
