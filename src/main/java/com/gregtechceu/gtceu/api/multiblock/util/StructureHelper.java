@@ -149,18 +149,14 @@ public abstract class StructureHelper {
                 continue;
             }
 
-            Direction validFacing = null;
             for (Direction dir : DIRECTIONS_IN_ORDER) {
                 // make sure the machine can face this way
                 if (!machine.getRotationState().test(dir)) continue;
                 // and that there won't be a block in front of it
                 if (!resultStructure.containsKey(pos.relative(dir))) {
-                    validFacing = dir;
+                    toUpdate.put(pos, currentState.setValue(machine.getRotationState().property, dir));
                     break;
                 }
-            }
-            if (validFacing != null) {
-                toUpdate.put(pos, currentState.setValue(machine.getRotationState().property, validFacing));
             }
         }
         for (var entry : toUpdate.entrySet()) {
