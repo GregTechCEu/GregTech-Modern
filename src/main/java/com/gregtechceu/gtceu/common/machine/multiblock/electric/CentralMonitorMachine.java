@@ -160,12 +160,11 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
         getSyncDataHolder().markClientSyncFieldDirty("downDist");
     }
 
-    public static IntList getBounds(Level level, BlockPos.MutableBlockPos controllerPos, Direction front,
-                                    Direction upFace) {
-        Direction left = RelativeDirection.LEFT.getRelativeFacing(front, upFace, false);
-        Direction right = RelativeDirection.RIGHT.getRelativeFacing(front, upFace, false);
-        Direction up = RelativeDirection.UP.getRelativeFacing(front, upFace, false);
-        Direction down = RelativeDirection.DOWN.getRelativeFacing(front, upFace, false);
+    public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction upward) {
+        Direction left = RelativeDirection.LEFT.getRelativeFacing(front, upward, false);
+        Direction right = RelativeDirection.RIGHT.getRelativeFacing(front, upward, false);
+        Direction up = RelativeDirection.UP.getRelativeFacing(front, upward, false);
+        Direction down = RelativeDirection.DOWN.getRelativeFacing(front, upward, false);
         BlockPos.MutableBlockPos posLeft = controllerPos.mutable().move(left);
         BlockPos.MutableBlockPos posRight = controllerPos.mutable().move(right);
         BlockPos.MutableBlockPos posUp = controllerPos.mutable().move(up);

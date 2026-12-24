@@ -125,7 +125,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
         var pState = patternStates.get(substructureName);
 
-        bounds = boundsFunction().apply(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
+        bounds = getBounds(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
         int d = bounds.get(1);
         int l = bounds.get(2);
         int r = bounds.get(3);
@@ -255,25 +255,21 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
     /**
      * Scans for blocks around the controller to update the dimensions
      */
-    public static ExpandablePattern.BoundsProvider boundsFunction() {
-        return (level, controllerPos, frontFacing, upFacing) -> {
-            Direction front = frontFacing;
-            Direction back = frontFacing.getOpposite();
-            Direction left = frontFacing.getCounterClockWise();
-            Direction right = left.getOpposite();
+    public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction up) {
+        Direction back = front.getOpposite();
+        Direction left = front.getCounterClockWise();
+        Direction right = left.getOpposite();
 
-            int l = findWallPos(level, left, controllerPos.mutable());
-            int r = findWallPos(level, right, controllerPos.mutable());
-            int b = findWallPos(level, back, controllerPos.mutable());
-            int f = findWallPos(level, front, controllerPos.mutable());
-            int d = findFloorPos(level, upFacing.getOpposite(), controllerPos.mutable());
+        int l = findWallPos(level, left, controllerPos.mutable());
+        int r = findWallPos(level, right, controllerPos.mutable());
+        int b = findWallPos(level, back, controllerPos.mutable());
+        int f = findWallPos(level, front, controllerPos.mutable());
+        int d = findFloorPos(level, up.getOpposite(), controllerPos.mutable());
 
-            if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
-                return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
-            }
-
-            return new IntArrayList(new int[] { 0, d, l, r, f, b });
-        };
+        if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
+            return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
+        }
+        return new IntArrayList(new int[] { 0, d, l, r, f, b });
     }
 
     public static int findWallPos(Level level, Direction dir, BlockPos.MutableBlockPos pos) {
@@ -327,7 +323,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
             return ExpandableMultiblockPatternBuilder
                     .start(RelativeDirection.UP, RelativeDirection.RIGHT, RelativeDirection.FRONT)
-                    .boundsProvider(boundsFunction())
+                    .boundsProvider(CleanroomMachine::getBounds)
                     .constraintProvider(() -> List.of(IntIntPair.of(0, 0), IntIntPair.of(MIN_DEPTH, MAX_DEPTH),
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS),
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS)))

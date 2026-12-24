@@ -35,6 +35,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
+import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import org.jetbrains.annotations.NotNull;
 
@@ -63,12 +64,12 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
         super.formStructure(substructureName);
         var pState = patternStates.get(substructureName);
 
-        bounds = boundsFunction().apply(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
-        int d = bounds.get(1);
-        int l = bounds.get(2);
-        int r = bounds.get(3);
-        int f = bounds.get(4);
-        int b = bounds.get(5);
+        bounds = getBounds(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
+        int d = bounds.getInt(1);
+        int l = bounds.getInt(2);
+        int r = bounds.getInt(3);
+        int f = bounds.getInt(4);
+        int b = bounds.getInt(5);
         if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
             pState.setError(
                     new PatternStringError(
@@ -87,25 +88,22 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
         this.getRecipeLogic().setDuration(Math.max(1, (int) Math.sqrt(logPos.size() * 240_000)));
     }
 
-    public static ExpandablePattern.BoundsProvider boundsFunction() {
-        return (level, controllerPos, front, up) -> {
+    public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction upwards) {
+        BlockPos.MutableBlockPos down = controllerPos.mutable().move(Direction.DOWN);
+        Direction back = front.getOpposite();
+        Direction left = front.getCounterClockWise();
+        Direction right = left.getOpposite();
 
-            BlockPos down = controllerPos.mutable().move(Direction.DOWN);
-            Direction back = front.getOpposite();
-            Direction left = front.getCounterClockWise();
-            Direction right = left.getOpposite();
+        int l = findWallPos(level, left, down.mutable());
+        int r = findWallPos(level, right, down.mutable());
+        int b = findWallPos(level, back, down.mutable());
+        int f = findWallPos(level, front, down.mutable());
+        int d = findFloorPos(level, upwards.getOpposite(), down.mutable());
 
-            int l = findWallPos(level, left, down.mutable());
-            int r = findWallPos(level, right, down.mutable());
-            int b = findWallPos(level, back, down.mutable());
-            int f = findWallPos(level, front, down.mutable());
-            int d = findFloorPos(level, up.getOpposite(), down.mutable());
-
-            if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
-                return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
-            }
-            return new IntArrayList(new int[] { 0, d + 1, l, r, f, b });
-        };
+        if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
+            return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
+        }
+        return new IntArrayList(new int[] { 0, d + 1, l, r, f, b });
     }
 
     @Override
@@ -135,7 +133,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
 
             return ExpandableMultiblockPatternBuilder
                     .start(RelativeDirection.UP, RelativeDirection.RIGHT, RelativeDirection.FRONT)
-                    .boundsProvider(boundsFunction())
+                    .boundsProvider(CharcoalPileIgniterMachine::getBounds)
                     .constraintProvider(() -> List.of(IntIntPair.of(0, 0), IntIntPair.of(MIN_DEPTH, MAX_DEPTH),
                             IntIntPair.of(MIN_RADIUS + 1, MAX_RADIUS + 1),
                             IntIntPair.of(MIN_RADIUS + 1, MAX_RADIUS + 1),
