@@ -228,7 +228,10 @@ public class AutobuildHelper {
                     continue;
                 }
             }
-            whatWeWant.merge(toPlace.getBlock().asItem(), -1, Integer::sum);
+            int remainingNeeded = whatWeWant.merge(toPlace.getBlock().asItem(), -1, Integer::sum);
+            if (remainingNeeded <= 0) {
+                whatWeWant.remove(toPlace.getBlock().asItem());
+            }
         }
 
         result.missingItems(whatWeWant.entrySet().stream()

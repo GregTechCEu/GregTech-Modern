@@ -10,6 +10,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -69,6 +71,7 @@ public class TerminalUIFactory implements UIFactory<PlayerInventoryGuiData<?>> {
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public ModularScreen createScreen(PlayerInventoryGuiData<?> guiData, ModularPanel<?> mainPanel) {
         return new GTGuiScreen(mainPanel);
     }

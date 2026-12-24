@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.client.renderer.AABBHighlightRenderer;
 import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
@@ -503,7 +504,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         var linkedSyncHandler = new DynamicLinkedSyncHandler<>(autobuildResultSyncValue)
                 .widgetProvider((psm, r) -> createAutobuildPanelContent(r.getValue()));
 
-        this.autobuildPanelHandler = syncManager.syncedPanel("autobuildPanel", true, (psm, h) -> new ModularPanel<>("autobuildInfoPanel")
+        this.autobuildPanelHandler = syncManager.syncedPanel("autobuildPanel", true, (psm, h) -> new ModularPanel<>("autobuildPanel")
                 .coverChildren()
                 .closeOnOutOfBoundsClick(true)
                 .child(new DynamicWidget<>()
@@ -552,15 +553,37 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         if (!buildData.success()) {
             col.child(Text.lang("gui.gtceu.terminal_autobuild.cannot_build").withStyle(ChatFormatting.DARK_RED)
                     .asWidget().marginBottom(2));
+
+            col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
         }
 
         if (!buildData.obstructedPositions().isEmpty()) {
-            col.child(Text.lang("gui.gtceu.terminal_autobuild.obstructed").withStyle(ChatFormatting.DARK_RED)
-                    .asWidget());
-        }
+            col.child(Flow.row()
+                    .coverChildren().childPadding(4)
+                    .child(Text.lang("gui.gtceu.terminal_autobuild.obstructed").withStyle(ChatFormatting.DARK_RED)
+                            .asWidget())
+                    .child(new ButtonWidget<>()
+                            .size(18)
+                            .overlay(GuiTextures.VISIBLE)
+                            .tooltip(r -> r.addLine(Text.lang("gui.gtceu.terminal_autobuild.show_obstructed")))
+                            .onMousePressed((ctx, i) -> {
+                                for (long pos : buildData.obstructedPositions()) {
+                                    AABBHighlightRenderer.INSTANCE.addHighlight(AABBHighlightRenderer.builder()
+                                            .aabb(BlockPos.of(pos))
+                                            .colorARGB(255, 180, 0, 0)
+                                            .thickness(0.025)
+                                            .durationMillis(10000)
+                                            .phaseMillis(750)
+                                            .build());
+                                }
+                                ((ModularGuiContext) ctx).getScreen().getMainPanel().closeIfOpen();
+                                return true;
+                            })));
 
-        col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+            col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
+                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+        }
 
         if (!buildData.missingItems().isEmpty()) {
             col.child(Text.lang("gui.gtceu.terminal_autobuild.missing_blocks").withStyle(ChatFormatting.DARK_RED).asWidget());
@@ -570,7 +593,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .wrap()
                     .width(240)
                     .childPadding(2)
-                    .children(buildData.missingItems(), i -> new ItemDisplayWidget().item(i)));
+                    .children(buildData.missingItems(), i -> new ItemDisplayWidget().item(i)
+                            .tooltip(r -> r.addFromItem(i))));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
                     .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
@@ -585,7 +609,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .width(240)
                     .childPadding(2)
                     .children(buildData.alreadyPlaced().values(),
-                            i -> new ItemDisplayWidget().item(i.getBlock().asItem().getDefaultInstance())));
+                            i -> new ItemDisplayWidget().item(i.getBlock().asItem().getDefaultInstance())
+                                    .tooltip(t -> t.addFromItem(i.getBlock().asItem().getDefaultInstance()))));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
                     .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
@@ -599,7 +624,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .wrap()
                     .width(240)
                     .childPadding(2)
-                    .children(buildData.consumedFromInventory(), i -> new ItemDisplayWidget().item(i)));
+                    .children(buildData.consumedFromInventory(), i -> new ItemDisplayWidget().item(i)
+                            .tooltip(r -> r.addFromItem(i))));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
                     .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
@@ -617,7 +643,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .wrap()
                     .width(240)
                     .childPadding(2)
-                    .children(buildData.consumedFromAE2(), i -> new ItemDisplayWidget().item(i)));
+                    .children(buildData.consumedFromAE2(), i -> new ItemDisplayWidget().item(i)
+                            .tooltip(t -> t.addFromItem(i))));
         }
 
         col.child(Flow.row().widthRel(1f)
@@ -662,6 +689,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             buf.writeBoolean(true);
             multiblockSchemaInfo.writeToBuffer(buf);
         });
+        Objects.requireNonNull(autobuildPanelHandler).closePanel();
         getContext().getScreen().getMainPanel().closeIfOpen();
     }
 }

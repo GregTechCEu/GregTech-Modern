@@ -1436,6 +1436,7 @@
   "gui.gtceu.terminal_autobuild.in_inventory": "In Inventory",
   "gui.gtceu.terminal_autobuild.missing_blocks": "Missing Blocks",
   "gui.gtceu.terminal_autobuild.obstructed": "Some build positions are obstructed.",
+  "gui.gtceu.terminal_autobuild.show_obstructed": "Show obstructed positions",
   "gui.gtceu.tool_aoe.columns": "Columns",
   "gui.gtceu.tool_aoe.layers": "Layers",
   "gui.gtceu.tool_aoe.rows": "Rows",
