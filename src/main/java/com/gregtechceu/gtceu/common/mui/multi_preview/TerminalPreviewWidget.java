@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,6 +59,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.gregtechceu.gtceu.api.cover.IMuiCover.UI_TEXT_COLOR;
 
@@ -548,18 +551,19 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .marginBottom(2));
 
         col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+                .height(1).widthRel(0.9f).leftRel(0.5f));
 
         if (!buildData.success()) {
             col.child(Text.lang("gui.gtceu.terminal_autobuild.cannot_build").withStyle(ChatFormatting.DARK_RED)
-                    .asWidget().marginBottom(2));
+                    .asWidget().margin(0, 2));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+                    .height(1).widthRel(0.9f).leftRel(0.5f));
         }
 
         if (!buildData.obstructedPositions().isEmpty()) {
             col.child(Flow.row()
+                    .margin(0, 2)
                     .coverChildren().childPadding(4)
                     .child(Text.lang("gui.gtceu.terminal_autobuild.obstructed").withStyle(ChatFormatting.DARK_RED)
                             .asWidget())
@@ -577,61 +581,74 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                             .phaseMillis(750)
                                             .build());
                                 }
-                                ((ModularGuiContext) ctx).getScreen().getMainPanel().closeIfOpen();
+                                ClientCallWrapper.closePanels(((ModularGuiContext) ctx));
                                 return true;
                             })));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+                    .height(1).widthRel(0.9f).leftRel(0.5f));
         }
 
         if (!buildData.missingItems().isEmpty()) {
-            col.child(Text.lang("gui.gtceu.terminal_autobuild.missing_blocks").withStyle(ChatFormatting.DARK_RED).asWidget());
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.missing_blocks").withStyle(ChatFormatting.DARK_RED, ChatFormatting.UNDERLINE)
+                    .asWidget().marginTop(2).marginBottom(1));
 
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
                     .width(240)
                     .childPadding(2)
+                    .marginBottom(2)
                     .children(buildData.missingItems(), i -> new ItemDisplayWidget().item(i)
                             .tooltip(r -> r.addFromItem(i))));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+                    .height(1).widthRel(0.9f).leftRel(0.5f));
         }
 
         if (!buildData.alreadyPlaced().isEmpty()) {
-            col.child(Text.lang("gui.gtceu.terminal_autobuild.already_placed").asWidget());
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.already_placed").withStyle(ChatFormatting.UNDERLINE)
+                    .asWidget().marginTop(2).marginBottom(1));
+
+            var alreadyPlacedMerged = buildData.alreadyPlaced().values().stream()
+                    .map(v -> v.getBlock().asItem())
+                    .collect(Collectors.groupingBy(Function.identity(), Collectors.summingInt($ -> 1)))
+                    .entrySet().stream()
+                    .map(v -> new ItemStack(v.getKey(), v.getValue()))
+                    .toList();
 
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
                     .width(240)
                     .childPadding(2)
-                    .children(buildData.alreadyPlaced().values(),
-                            i -> new ItemDisplayWidget().item(i.getBlock().asItem().getDefaultInstance())
-                                    .tooltip(t -> t.addFromItem(i.getBlock().asItem().getDefaultInstance()))));
+                    .marginBottom(2)
+                    .children(alreadyPlacedMerged,
+                            i -> new ItemDisplayWidget().item(i)
+                                    .tooltip(t -> t.addFromItem(i))));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+                    .height(1).widthRel(0.9f).leftRel(0.5f));
         }
 
         if (!buildData.consumedFromInventory().isEmpty()) {
-            col.child(Text.lang("gui.gtceu.terminal_autobuild.in_inventory").asWidget());
+            col.child(Text.lang("gui.gtceu.terminal_autobuild.in_inventory").withStyle(ChatFormatting.UNDERLINE)
+                    .asWidget().marginTop(2).marginBottom(1));
 
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
                     .width(240)
                     .childPadding(2)
+                    .marginBottom(2)
                     .children(buildData.consumedFromInventory(), i -> new ItemDisplayWidget().item(i)
                             .tooltip(r -> r.addFromItem(i))));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
-                    .height(1).widthRel(0.9f).leftRel(0.5f).marginBottom(2));
+                    .height(1).widthRel(0.9f).leftRel(0.5f));
         }
 
-        col.child(Text.lang("gui.gtceu.terminal_autobuild.in_ae2").asWidget());
+        col.child(Text.lang("gui.gtceu.terminal_autobuild.in_ae2").withStyle(ChatFormatting.UNDERLINE).asWidget().marginTop(2));
 
         if (buildData.ae2LinkError() != null) {
             col.child(new TextWidget<>(buildData.ae2LinkError().copy().withStyle(ChatFormatting.DARK_GRAY))
@@ -689,7 +706,14 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             buf.writeBoolean(true);
             multiblockSchemaInfo.writeToBuffer(buf);
         });
-        Objects.requireNonNull(autobuildPanelHandler).closePanel();
-        getContext().getScreen().getMainPanel().closeIfOpen();
+        ClientCallWrapper.closePanels(getContext());
+    }
+
+    private static class ClientCallWrapper {
+
+        public static void closePanels(ModularGuiContext context) {
+            var panelManager = context.getScreen().getPanelManager();
+            Minecraft.getInstance().tell(panelManager::closePanelsAndScreen);
+        }
     }
 }

@@ -142,7 +142,7 @@ public class AutobuildHelper {
 
             cxt.updatePos(pos);
             var innerPredicate = predicate.getPredicateAtPos(cxt);
-            if (innerPredicate.hasMatched()) {
+            if (innerPredicate.hasMatched() && !(predicate.isAir() || predicate.isAny())) {
                 alreadyValidPlaced.put(pos.asLong(), blockState);
             } else {
                 if (blockState.canBeReplaced()) {
