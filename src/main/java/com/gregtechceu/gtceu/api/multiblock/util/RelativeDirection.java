@@ -7,9 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 
-import org.jetbrains.annotations.NotNull;
+import lombok.Getter;
 
-import java.util.Locale;
 import java.util.function.BinaryOperator;
 import java.util.function.ToIntFunction;
 
@@ -18,21 +17,26 @@ import java.util.function.ToIntFunction;
  */
 public enum RelativeDirection implements StringRepresentable {
 
-    UP((f, u) -> u),
-    DOWN((f, u) -> u.getOpposite()),
-    LEFT((f, u) -> GTUtil.cross(f, u).getOpposite()),
-    RIGHT(GTUtil::cross),
-    FRONT((f, u) -> f),
-    BACK((f, u) -> f.getOpposite());
+    UP("up", Direction.UP, (f, u) -> u),
+    DOWN("down", Direction.DOWN, (f, u) -> u.getOpposite()),
+    LEFT("left", Direction.EAST, (f, u) -> GTUtil.cross(f, u).getOpposite()),
+    RIGHT("right", Direction.WEST, GTUtil::cross),
+    FRONT("front", Direction.SOUTH, (f, u) -> f),
+    BACK("back", Direction.NORTH, (f, u) -> f.getOpposite());
 
+    private final String name;
+    @Getter
+    private final Direction absoluteValue;
     private final BinaryOperator<Direction> facingFunction;
 
-    public static final EnumCodec<RelativeDirection> CODEC = StringRepresentable
-            .fromEnum(RelativeDirection::values);
+    @SuppressWarnings("deprecation")
+    public static final EnumCodec<RelativeDirection> CODEC = StringRepresentable.fromEnum(RelativeDirection::values);
 
     public static final RelativeDirection[] VALUES = values();
 
-    RelativeDirection(BinaryOperator<Direction> facingFunction) {
+    RelativeDirection(String name, Direction absolute, BinaryOperator<Direction> facingFunction) {
+        this.name = name;
+        this.absoluteValue = absolute;
         this.facingFunction = facingFunction;
     }
 
@@ -232,7 +236,7 @@ public enum RelativeDirection implements StringRepresentable {
     }
 
     @Override
-    public @NotNull String getSerializedName() {
-        return name().toLowerCase(Locale.ROOT);
+    public String getSerializedName() {
+        return this.name;
     }
 }
