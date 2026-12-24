@@ -48,6 +48,8 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     private static final int MIN_DEPTH = 3;
     private static final int MAX_DEPTH = 6;
     private static final int MAX_RADIUS = 5;
+    private static final int DURATION_PER_LOG_SQUARED = 240_000;
+
     private final Collection<BlockPos> logPos = new ObjectOpenHashSet<>();
     private int maxTime = 0;
     private boolean hasAir = false;
@@ -82,7 +84,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
                 hasAir = true;
             }
         });
-        this.getRecipeLogic().setDuration(Math.max(1, (int) Math.sqrt(logPos.size() * 240_000)));
+        this.getRecipeLogic().setDuration(Math.max(1, (int) Math.sqrt(logPos.size() * DURATION_PER_LOG_SQUARED)));
     }
 
     public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction upwards) {

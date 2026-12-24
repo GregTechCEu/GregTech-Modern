@@ -117,7 +117,7 @@ public class BlockInfo {
     }
 
     public boolean isAir() {
-        return blockState.getBlock() == Blocks.AIR;
+        return this.blockState.isAir();
     }
 
     public boolean nonAir() {
