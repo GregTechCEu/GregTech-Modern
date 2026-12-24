@@ -29,6 +29,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -46,6 +47,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.builders.Builder;
+import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.builders.NoConfigBuilder;
 import com.tterrag.registrate.util.OneTimeEventReceiver;
 import com.tterrag.registrate.util.entry.ItemEntry;
@@ -276,6 +278,28 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
 
     public <P> SoundEntryBuilder<P> sound(P parent, String name) {
         return entry(name, callback -> new SoundEntryBuilder<>(this, parent, name, callback));
+    }
+
+    // Extra Item Builders
+
+    public ItemBuilder<Item, GTRegistrate> item() {
+        return item(Item::new);
+    }
+
+    public ItemBuilder<Item, GTRegistrate> item(String name) {
+        return item(name, Item::new);
+    }
+
+    public <P> ItemBuilder<Item, P> item(P parent) {
+        return item(parent, Item::new);
+    }
+
+    public <P> ItemBuilder<Item, P> item(P parent, String name) {
+        return item(parent, name, Item::new);
+    }
+
+    public ItemEntry<Item> simpleItem(String name) {
+        return item(name).register();
     }
 
     /// Block Builder
