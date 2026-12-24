@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.*;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.data.tags.GTTags;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -49,10 +49,10 @@ public class ModularArmorItem extends ArmorComponentItem implements IComponentIt
 
     public void appendBuiltInTraits(ItemStack stack, List<Component> tooltip) {
         List<Component> traits = new ArrayList<>();
-        if (stack.is(CustomTags.FALL_IMMUNE_WEARABLES)) {
+        if (stack.is(GTTags.Items.FALL_IMMUNE_WEARABLES)) {
             traits.add(Component.translatable("tooltip.gtceu.armor.trait.fall_protection"));
         }
-        if (stack.is(CustomTags.FIRE_IMMUNE_WEARABLES)) {
+        if (stack.is(GTTags.Items.FIRE_IMMUNE_WEARABLES)) {
             traits.add(Component.translatable("tooltip.gtceu.armor.trait.fire_protection"));
         }
         if (stack.is(ItemTags.FREEZE_IMMUNE_WEARABLES)) {
@@ -62,7 +62,7 @@ public class ModularArmorItem extends ArmorComponentItem implements IComponentIt
             traits.add(Component.translatable("tooltip.gtceu.armor.trait.heat_protection",
                     Math.round((1.0f - getHeatResistance()) * 100)));
         }
-        if (stack.is(CustomTags.PPE_ARMOR)) {
+        if (stack.is(GTTags.Items.PPE_ARMOR)) {
             traits.add(Component.translatable("tooltip.gtceu.armor.trait.hazard_protection"));
         }
         if (traits.isEmpty()) return;
