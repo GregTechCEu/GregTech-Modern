@@ -4,17 +4,18 @@ import com.gregtechceu.gtceu.api.item.spoilage.SpoilContext;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilResultProvider;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilableItemBehavior;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.Getter;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -49,7 +50,8 @@ public class EntitySpoilResult extends SpoilResultProvider {
     }
 
     @Override
-    public @Nullable ItemStack getSpoilResult(ItemStack originalStack, ItemStack currentResult, SpoilableItemBehavior behavior, SpoilContext spoilContext, long ticksOverdue, boolean simulate) {
+    public @Nullable ItemStack getSpoilResult(ItemStack originalStack, ItemStack currentResult, SpoilableItemBehavior behavior,
+                                              SpoilContext spoilContext, long ticksOverdue, boolean simulate) {
         if (!simulate) {
             SpoilUtils.spawnEntity(spoilContext, entityType.value(), count * originalStack.getCount());
         }

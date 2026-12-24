@@ -1,9 +1,11 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+
+import net.minecraft.world.item.ItemStack;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Function;
 
@@ -21,9 +23,10 @@ public interface SpoilDurationProvider {
 
     /**
      * Returns the number of ticks until the item should spoil.
-     * @param stack The ItemStack to get the tick count for.
+     * 
+     * @param stack    The ItemStack to get the tick count for.
      * @param behavior The spoilage behaviour for this item.
      * @return The tick count.
      */
-    long getTooltip(ItemStack stack, SpoilableItemBehavior behavior);
+    long getTicks(ItemStack stack, SpoilableItemBehavior behavior);
 }

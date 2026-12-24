@@ -1,0 +1,59 @@
+{
+    "values": {
+        "gtceu:spoilable_1": {
+            "duration": 10,
+            "results": [
+                {
+                    "type": "gtceu:item_result",
+                    "item": "gtceu:spoilable_2"
+                }
+            ]
+        },
+        "gtceu:spoilable_2": {
+            "duration": 40,
+            "results": [
+                {
+                    "type": "gtceu:item_result",
+                    "item": "gtceu:spoilable_3"
+                }
+            ]
+        },
+        "gtceu:spoilable_3": {
+            "duration": 10,
+            "results": [
+                {
+                    "type": "gtceu:item_result",
+                    "item": "gtceu:spoilable_4"
+                }
+            ]
+        },
+        "gtceu:spoilable_4": {
+            "duration": 10,
+            "results": [
+                {
+                    "type": "gtceu:item_result",
+                    "item": "gtceu:spoilable_5"
+                }
+            ]
+        },
+        "gtceu:entity_spoilable": {
+            "duration": 10,
+            "results": [
+                {
+                    "type": "gtceu:item_result",
+                    "item": "minecraft:dragon_egg",
+                    "count": 3
+                },
+                {
+                    "type": "gtceu:entity_result",
+                    "entity_type": "minecraft:pig",
+                    "count": 3
+                }
+            ]
+        }},
+
+    "neoforge:conditions": [{
+        "type":"neoforge:item_exists",
+        "item": "gtceu:spoilable_1"
+    }]
+}
