@@ -727,7 +727,7 @@ public class MetaTileEntityMachineRecipeLoader {
 
     private static void registerLaserRecipes(RecipeOutput provider) {
         // UHV laser hatches are available even when UHV pumps, sensors and emitters are disabled.
-        IntUnaryOperator laserComponentTier = tier -> tier == UHV && !GTCEuAPI.isHighTier() ? UV : tier;
+        IntUnaryOperator laserComponentTier = tier -> tier >= UHV && !GTCEuAPI.isHighTier() ? UV : tier;
 
         // 256A Laser Target Hatches
         for (int tier = 0; tier < LASER_INPUT_HATCH_256.length; tier++) {
