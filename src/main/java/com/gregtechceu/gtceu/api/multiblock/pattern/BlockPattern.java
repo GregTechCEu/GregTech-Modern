@@ -9,8 +9,6 @@ import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import lombok.Getter;
@@ -61,64 +59,6 @@ public class BlockPattern extends StructurePattern {
             }
         }
         throw new IllegalStateException("Failed to find center symbol:  '" + center + "'");
-    }
-
-    @Override
-    public void checkPatternFastAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
-                                   Direction upwardsFacing, boolean allowsFlip) {
-        if (!patternState.cache.isEmpty()) {
-            boolean pass = true;
-            BlockPos.MutableBlockPos mBlockPos = new BlockPos.MutableBlockPos();
-            for (var entry : patternState.cache.long2ObjectEntrySet()) {
-                BlockPos pos = mBlockPos.set(entry.getLongKey()).immutable();
-                BlockState state = level.getBlockState(pos);
-
-                if (state != entry.getValue().getBlockState()) {
-                    pass = false;
-                    break;
-                }
-
-                BlockEntity cachedBlockEntity = entry.getValue().getBlockEntity();
-
-                if (cachedBlockEntity != null) {
-                    BlockEntity be = level.getBlockEntity(pos);
-                    if (be != cachedBlockEntity) {
-                        pass = false;
-                        break;
-                    }
-                }
-            }
-
-            if (pass) {
-                if (patternState.hasErrors()) {
-                    patternState.setState(PatternState.CheckState.INVALID_CACHED);
-                } else {
-                    patternState.setState(PatternState.CheckState.VALID_CACHED);
-                }
-
-                return;
-            }
-        }
-
-        boolean valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, false);
-        if (valid) {
-            // reaching here means the cache failed or was empty
-            patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-            patternState.setFlipped(false);
-            return;
-        }
-
-        if (allowsFlip && patternState.shouldCheckFlip()) {
-            valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, true);
-        }
-        if (!valid) {
-            // maybe empty the block info part of the cache?
-            patternState.setState(PatternState.CheckState.INVALID_UNCACHED);
-            return;
-        }
-
-        patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-        patternState.setFlipped(true);
     }
 
     @Override

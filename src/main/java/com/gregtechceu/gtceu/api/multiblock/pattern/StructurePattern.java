@@ -8,6 +8,8 @@ import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import lombok.Getter;
@@ -36,8 +38,64 @@ public abstract class StructurePattern {
      * @apiNote {@code allowsFlip} will edit the internal state of the pattern.
      *          Check whether it's valid before using other fields.
      */
-    public abstract void checkPatternFastAt(Level level, PatternState patternState, BlockPos centerPos,
-                                            Direction frontFacing, Direction upwardsFacing, boolean allowsFlip);
+    public void checkPatternFastAt(Level level, PatternState patternState, BlockPos centerPos,
+                                   Direction frontFacing, Direction upwardsFacing, boolean allowsFlip) {
+        if (checkCachedPattern(level, patternState)) {
+            return;
+        }
+
+        boolean valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, false);
+        if (valid) {
+            // reaching here means the cache failed or was empty
+            patternState.setState(PatternState.CheckState.VALID_UNCACHED);
+            patternState.setFlipped(false);
+            return;
+        }
+
+        if (allowsFlip && patternState.shouldCheckFlip()) {
+            valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, true);
+        }
+        if (!valid) {
+            // maybe empty the block info part of the cache?
+            patternState.setState(PatternState.CheckState.INVALID_UNCACHED);
+            return;
+        }
+
+        patternState.setState(PatternState.CheckState.VALID_UNCACHED);
+        patternState.setFlipped(true);
+    }
+
+    protected boolean checkCachedPattern(Level level, PatternState patternState) {
+        if (patternState.getCache().isEmpty()) {
+            return false;
+        }
+
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (var entry : patternState.getCache().long2ObjectEntrySet()) {
+            pos.set(entry.getLongKey());
+
+            BlockState state = level.getBlockState(pos);
+            if (state != entry.getValue().getBlockState()) {
+                return false;
+            }
+
+            BlockEntity cachedBlockEntity = entry.getValue().getBlockEntity();
+            if (cachedBlockEntity != null) {
+                BlockEntity actualBlockEntity = level.getBlockEntity(pos);
+                if (actualBlockEntity != cachedBlockEntity) {
+                    return false;
+                }
+            }
+        }
+
+        // this code isn't reached if the `break CACHE_INVALID` line(s) are reached
+        if (patternState.hasErrors()) {
+            patternState.setState(PatternState.CheckState.INVALID_CACHED);
+        } else {
+            patternState.setState(PatternState.CheckState.VALID_CACHED);
+        }
+        return true;
+    }
 
     /**
      * Checks the whole pattern, ignoring the cache.

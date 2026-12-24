@@ -9,8 +9,6 @@ import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -63,66 +61,6 @@ public class ExpandablePattern extends StructurePattern {
         this.boundsProvider = boundsProvider;
         this.predicateProvider = predicateProvider;
         this.directions = directions;
-    }
-
-    @Override
-    public Char2ObjectMap<MultiPredicate> getPredicates() {
-        return symbolMap;
-    }
-
-    @Override
-    public void checkPatternFastAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
-                                   Direction upwardsFacing, boolean allowsFlip) {
-        if (!patternState.getCache().isEmpty()) {
-            boolean pass = true;
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            for (var entry : patternState.getCache().long2ObjectEntrySet()) {
-                pos.set(entry.getLongKey());
-                BlockState state = level.getBlockState(pos);
-
-                if (state != entry.getValue().getBlockState()) {
-                    pass = false;
-                    break;
-                }
-
-                BlockEntity cachedBE = entry.getValue().getBlockEntity();
-                if (cachedBE != null) {
-                    BlockEntity be = level.getBlockEntity(pos);
-                    if (be != cachedBE) {
-                        pass = false;
-                        break;
-                    }
-                }
-            }
-            if (pass) {
-                if (patternState.hasErrors()) {
-                    patternState.setState(PatternState.CheckState.INVALID_CACHED);
-                } else {
-                    patternState.setState(PatternState.CheckState.VALID_CACHED);
-                }
-
-                return;
-            }
-        }
-
-        patternState.setFlipped(false);
-        boolean valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, false);
-        if (valid) {
-            patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-            return;
-        }
-
-        if (allowsFlip && patternState.shouldCheckFlip()) {
-            valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, true);
-        }
-        if (!valid) {
-            // maybe empty the block info part of the cache?
-            patternState.setState(PatternState.CheckState.INVALID_UNCACHED);
-            return;
-        }
-
-        patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-        patternState.setFlipped(true);
     }
 
     @Override
