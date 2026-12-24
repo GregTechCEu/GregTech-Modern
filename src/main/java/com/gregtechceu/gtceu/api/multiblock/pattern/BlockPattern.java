@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class BlockPattern implements IBlockPattern {
+public class BlockPattern extends StructurePattern {
 
     @Getter
     protected final RelativeDirection[] directions;
@@ -26,35 +26,21 @@ public class BlockPattern implements IBlockPattern {
     // TODO: can this be removed? Multiblocks with repeatable isles can differ in sizes
     @Getter
     protected final int[] dimensions;
-    @Getter
-    protected final OriginOffset offset;
 
-    protected final boolean hasStartOffset;
     @Getter
     protected final PatternSlice[] slices;
     @Getter
     protected final SliceStrategy sliceStrategy;
-    @Getter
-    protected final Char2ObjectMap<MultiPredicate> predicates;
 
     public BlockPattern(PatternSlice[] slices, SliceStrategy sliceStrategy,
                         int[] dimensions, RelativeDirection[] directions,
-                        @Nullable OriginOffset offset, @Nullable OriginOffset anchorOffset,
-                        Char2ObjectMap<MultiPredicate> predicates,
-                        char centerChar) {
+                        OriginOffset offset, @Nullable OriginOffset anchorOffset,
+                        Char2ObjectMap<MultiPredicate> predicates) {
+        super(predicates, offset);
         this.slices = slices;
         this.sliceStrategy = sliceStrategy;
         this.dimensions = dimensions;
         this.directions = directions;
-        this.predicates = predicates;
-        hasStartOffset = offset != null;
-
-        if (offset == null) {
-            this.offset = new OriginOffset();
-            legacyStartOffset(centerChar);
-        } else {
-            this.offset = offset;
-        }
 
         if (anchorOffset != null) { // needs to be negative cause of double offsetting
             this.offset.move(RelativeDirection.FRONT, -anchorOffset.get(RelativeDirection.FRONT));

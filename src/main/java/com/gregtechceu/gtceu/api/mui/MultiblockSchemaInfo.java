@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
@@ -121,7 +121,7 @@ public class MultiblockSchemaInfo {
     public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
                               Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
 
         if (this.structureHelper == null) {
             if (pattern instanceof BlockPattern blockPattern) {

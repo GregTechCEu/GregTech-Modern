@@ -114,7 +114,7 @@ public class MultiblockControllerMachine extends MetaMachine {
         invalidateAllStructures();
     }
 
-    public Map<String, IBlockPattern> getStructurePatterns() {
+    public Map<String, StructurePattern> getStructurePatterns() {
         return structurePatterns.row(this.getDefinition());
     }
 
@@ -251,7 +251,7 @@ public class MultiblockControllerMachine extends MetaMachine {
      * Get structure pattern.
      * You can override it to create dynamic patterns.
      */
-    public IBlockPattern getDefaultStructurePattern() {
+    public StructurePattern getDefaultStructurePattern() {
         return getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get();
     }
 
@@ -278,7 +278,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     public PatternState checkStructurePattern(String structureName) {
-        IBlockPattern pattern = getSubstructurePattern(structureName);
+        StructurePattern pattern = getSubstructurePattern(structureName);
         PatternState state = getPatternState(structureName);
         if (pattern == null || !state.shouldUpdate() || getLevel() == null) return state;
 
@@ -422,7 +422,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     @Nullable
-    public IBlockPattern getSubstructurePattern(String name) {
+    public StructurePattern getSubstructurePattern(String name) {
         return structurePatterns.get(this.getDefinition(), name);
     }
 
@@ -518,7 +518,7 @@ public class MultiblockControllerMachine extends MetaMachine {
             if (isRemote()) {
                 Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
                 StructureHelper structureHelper = null;
-                IBlockPattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
+                StructurePattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
                 if (pattern instanceof BlockPattern blockPattern) {
                     Int2IntMap slices = new Int2IntArrayMap();
                     for (int i = 0; i < blockPattern.getSlices().length; i++) {

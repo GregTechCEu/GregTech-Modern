@@ -39,14 +39,12 @@ public abstract class StructureHelper {
         return new ExpandableStructureHelper(sliceRepeats);
     }
 
-    abstract protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern);
-
-    public void populate(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure, IBlockPattern pattern,
+    public void populate(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure, StructurePattern pattern,
                          @Nullable Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
                          Direction frontFacing, Direction upFacing, boolean isFlipped) {
         setup(pattern, frontFacing, upFacing, isFlipped, info.isIgnorePreviewCount());
-        Char2ObjectMap<MultiPredicate> sortedPredicates = sortPredicatesForPreferences(
-                getPredicatesFromPattern(pattern), info.getBlockPreferences());
+
+        Char2ObjectMap<MultiPredicate> sortedPredicates = sortPredicatesForPreferences(pattern.getPredicates(), info.getBlockPreferences());
         if (userBlockPreferences != null && !userBlockPreferences.isEmpty()) {
             populateWithUserBlockPreferences(info, resultStructure, pattern, sortedPredicates, userBlockPreferences,
                     frontFacing, upFacing, isFlipped);
@@ -55,22 +53,22 @@ public abstract class StructureHelper {
         fixRotationsAndFacing(resultStructure, frontFacing, upFacing, this.controllerBlock);
     }
 
-    protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
+    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
                          boolean ignorePreviewCount) {}
 
     protected abstract void populateWithUserBlockPreferences(MultiblockSchemaInfo info,
                                                              Map<BlockPos, BlockInfo> resultStructure,
-                                                             IBlockPattern pattern,
+                                                             StructurePattern pattern,
                                                              Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                              Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
                                                              Direction frontFacing, Direction upFacing,
                                                              boolean isFlipped);
 
     protected abstract void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                                IBlockPattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
+                                                StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                 Direction frontFacing, Direction upFacing, boolean isFlipped);
 
-    public abstract MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
+    public abstract MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
                                                        Direction frontFacing, Direction upFacing, boolean isFlipped);
 
     private Pair<Boolean, MultiPredicate> sortPredicateRecursive(MultiPredicate predicate, BlockInfo preference) {

@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class ExpandablePattern implements IBlockPattern {
+public class ExpandablePattern extends StructurePattern {
 
     @FunctionalInterface
     public interface BoundsProvider {
@@ -52,20 +52,16 @@ public class ExpandablePattern implements IBlockPattern {
     protected @Nullable BoundsConstraintProvider boundsConstraints = null;
     @Getter
     protected final PredicateProvider predicateProvider;
-    @Getter
-    protected final OriginOffset offset = new OriginOffset();
 
-    @Getter
-    private final Char2ObjectMap<MultiPredicate> symbolMap;
     @Getter
     protected final RelativeDirection[] directions;
 
     public ExpandablePattern(BoundsProvider boundsProvider,
                              PredicateProvider predicateProvider,
                              Char2ObjectMap<MultiPredicate> symbolMap, RelativeDirection[] directions) {
+        super(symbolMap, new OriginOffset());
         this.boundsProvider = boundsProvider;
         this.predicateProvider = predicateProvider;
-        this.symbolMap = symbolMap;
         this.directions = directions;
     }
 
@@ -133,7 +129,7 @@ public class ExpandablePattern implements IBlockPattern {
     public boolean checkPatternAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
                                   Direction upwardsFacing,
                                   boolean isFlipped) {
-        List<Integer> bounds = boundsProvider.apply(level, centerPos.mutable(), frontFacing, upwardsFacing);
+        IntList bounds = boundsProvider.apply(level, centerPos.mutable(), frontFacing, upwardsFacing);
         if (bounds.isEmpty()) return false;
 
         PredicateContext context = patternState.resetContext(false);
@@ -153,14 +149,14 @@ public class ExpandablePattern implements IBlockPattern {
             absolutes[i] = selected.getRelativeFacing(frontFacing, upwardsFacing, isFlipped);
 
             if (i == 0) {
-                negCorner.setX(-bounds.get(selected.oppositeOrdinal()));
-                posCorner.setX(bounds.get(selected.ordinal()));
+                negCorner.setX(-bounds.getInt(selected.oppositeOrdinal()));
+                posCorner.setX(bounds.getInt(selected.ordinal()));
             } else if (i == 1) {
-                negCorner.setY(-bounds.get(selected.oppositeOrdinal()));
-                posCorner.setY(bounds.get(selected.ordinal()));
+                negCorner.setY(-bounds.getInt(selected.oppositeOrdinal()));
+                posCorner.setY(bounds.getInt(selected.ordinal()));
             } else {
-                negCorner.setZ(-bounds.get(selected.oppositeOrdinal()));
-                posCorner.setZ(bounds.get(selected.ordinal()));
+                negCorner.setZ(-bounds.getInt(selected.oppositeOrdinal()));
+                posCorner.setZ(bounds.getInt(selected.ordinal()));
             }
         }
 
@@ -174,7 +170,7 @@ public class ExpandablePattern implements IBlockPattern {
         for (var pos : BlockPos.betweenClosed(negCorner, posCorner)) {
             BlockPos.MutableBlockPos mPos = pos.mutable();
             char key = predicateProvider.getPredicateKey(mPos, bounds);
-            MultiPredicate multiPredicate = this.symbolMap.get(key);
+            MultiPredicate multiPredicate = this.getPredicates().get(key);
 
             if (visited.add(multiPredicate)) {
                 multiPredicate.resetLogic();

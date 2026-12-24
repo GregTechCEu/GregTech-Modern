@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
@@ -154,7 +154,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
             ItemStack selected = this.selectionInfo.stack();
             if (selected.isEmpty()) return null;
 
-            IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get("main").get();
+            StructurePattern pattern = multiblockDefinition.getStructurePatterns().get("main").get();
             if (pattern instanceof BlockPattern blockPattern) {
                 @SuppressWarnings("DataFlowIssue") // realistically it can't be null here
                 MultiPredicate predicate = this.multiblockSchemaInfo.getStructureHelper().getPredicateFromPos(
@@ -197,7 +197,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
             return new EmptyWidget();
         });
 
-        List<Map.Entry<String, IBlockPattern>> patterns = multiblockDefinition.getStructurePatterns()
+        List<Map.Entry<String, StructurePattern>> patterns = multiblockDefinition.getStructurePatterns()
                 .entrySet().stream().map(e -> Map.entry(e.getKey(), e.getValue().get())).toList();
 
         this.multiblockSchemaInfo.getRenderer().camera().setPosAndLookAt(0, 0, 0,
@@ -215,7 +215,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                 this.getMultiblockSchemaInfo().getMapSchema().getLevel(), hit.getBlockPos(),
                                 this.getContext().getMC().player);
                         text.addFromItem(pickedItem);
-                        IBlockPattern value = patterns.get(0).getValue();
+                        StructurePattern value = patterns.get(0).getValue();
                         context.updateLevel(this.multiblockSchemaInfo.getMapSchema().getLevel());
                         context.updatePos(hit.getBlockPos());
                         MultiPredicate root = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())

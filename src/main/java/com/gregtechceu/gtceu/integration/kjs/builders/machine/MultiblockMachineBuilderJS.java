@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.integration.kjs.builders.machine;
 
 import com.gregtechceu.gtceu.api.machine.*;
 import com.gregtechceu.gtceu.api.machine.multiblock.*;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.MultiblockMachineBuilder;
 
@@ -34,13 +34,13 @@ public class MultiblockMachineBuilderJS extends MachineBuilderJS<MultiblockMachi
         return getThis();
     }
 
-    public MultiblockMachineBuilderJS pattern(Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+    public MultiblockMachineBuilderJS pattern(Function<MultiblockMachineDefinition, StructurePattern> pattern) {
         getInternal().pattern(pattern);
         return getThis();
     }
 
     public MultiblockMachineBuilderJS pattern(String structureName,
-                                              Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+                                              Function<MultiblockMachineDefinition, StructurePattern> pattern) {
         getInternal().pattern(structureName, pattern);
         return getThis();
     }

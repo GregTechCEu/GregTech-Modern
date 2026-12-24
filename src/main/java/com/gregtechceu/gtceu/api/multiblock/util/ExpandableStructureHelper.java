@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 
 import net.minecraft.core.BlockPos;
@@ -35,7 +35,7 @@ public class ExpandableStructureHelper extends StructureHelper {
     }
 
     @Override
-    protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
+    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
                          boolean ignorePreviewCount) {
         this.predicateCount.clear();
         this.basePredicateCount.clear();
@@ -72,7 +72,7 @@ public class ExpandableStructureHelper extends StructureHelper {
 
     @Override
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                                    IBlockPattern pattern,
+                                                    StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                     Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
                                                     Direction frontFacing, Direction upFacing, boolean isFlipped) {
@@ -111,13 +111,9 @@ public class ExpandableStructureHelper extends StructureHelper {
         }
     }
 
-    protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern) {
-        return ((ExpandablePattern) pattern).getSymbolMap();
-    }
-
     @Override
     public void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                    IBlockPattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
+                                    StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
                                     Direction frontFacing,
                                     Direction upFacing, boolean isFlipped) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
@@ -346,7 +342,7 @@ public class ExpandableStructureHelper extends StructureHelper {
     }
 
     @Override
-    public MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
+    public MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
                                               Direction frontFacing, Direction upFacing, boolean isFlipped) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
         Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped)
@@ -355,9 +351,8 @@ public class ExpandableStructureHelper extends StructureHelper {
         int relX = getOffsetFromDirection(absolutes[0], pos);
         int relY = getOffsetFromDirection(absolutes[1], pos);
         int relZ = getOffsetFromDirection(absolutes[2], pos);
-        char key = expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ).mutable(),
-                userRepeats);
-        return expandablePattern.getSymbolMap().get(key);
+        char key = expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ), userRepeats);
+        return expandablePattern.getPredicates().get(key);
     }
 
     private static int getOffsetFromDirection(Direction dir, BlockPos pos) {
