@@ -134,7 +134,7 @@ public class MultiblockSchemaInfo {
                 this.structureHelper = StructureHelper.blockPattern(this.userSliceRepeats);
 
             } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                if (this.userDimensions.isEmpty()) {
+                if (this.userDimensions.isEmpty() && expandablePattern.getBoundsConstraints() != null) {
                     expandablePattern.getBoundsConstraints().apply().stream()
                             .mapToInt(Pair::left)
                             .forEach(this.userDimensions::add);
