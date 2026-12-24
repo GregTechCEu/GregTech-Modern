@@ -40,7 +40,6 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Function;
@@ -54,7 +53,6 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     private static final int DURATION_PER_LOG_SQUARED = 240_000;
 
     private final Collection<BlockPos> logPos = new ObjectOpenHashSet<>();
-    private int maxTime = 0;
     private boolean hasAir = false;
 
     public CharcoalPileIgniterMachine(BlockEntityCreationInfo info) {
@@ -62,7 +60,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     }
 
     @Override
-    public void formStructure(@NotNull String substructureName) {
+    public void formStructure(String substructureName) {
         super.formStructure(substructureName);
         var pState = patternStates.get(substructureName);
 

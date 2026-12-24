@@ -90,25 +90,25 @@ public class BlockInfo {
             Level level = Objects.requireNonNull(Minecraft.getInstance().level);
             return getItemStackForm(level, BlockPos.ZERO);
         }
-        return itemStack == null ? new ItemStack(blockState.getBlock()) : itemStack;
+        return this.itemStack == null ? new ItemStack(this.blockState.getBlock()) : this.itemStack;
     }
 
     public ItemStack getItemStackForm(BlockAndTintGetter level, BlockPos pos) {
-        if (itemStack != null) return itemStack;
+        if (this.itemStack != null) return this.itemStack;
 
         BlockAndTintGetter oldParent = FAKE_LEVEL.parent;
         try {
             FAKE_LEVEL.setParent(level);
             FAKE_LEVEL.setState(this.blockState);
             FAKE_LEVEL.setPos(pos);
-            return blockState.getBlock().getCloneItemStack(FAKE_LEVEL, pos, this.blockState);
+            return this.blockState.getBlock().getCloneItemStack(FAKE_LEVEL, pos, this.blockState);
         } finally {
             FAKE_LEVEL.setParent(oldParent);
         }
     }
 
     public void apply(Level level, BlockPos pos) {
-        level.setBlockAndUpdate(pos, blockState);
+        level.setBlockAndUpdate(pos, this.blockState);
 
         BlockEntity cachedBlockEntity = getBlockEntity();
         if (cachedBlockEntity != null) {

@@ -101,7 +101,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
     @Nullable
     private EnergyContainerList inputEnergyContainers;
     @Getter
-    private Collection<CleanroomReceiverTrait> cleanroomReceivers = new ArrayList<>();
+    private final Collection<CleanroomReceiverTrait> cleanroomReceivers = new ArrayList<>();
 
     private final CleanroomProviderTrait cleanroomProviderTrait;
 
@@ -399,6 +399,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                 .toMultiPredicate();
     }
 
+    @SuppressWarnings("RedundantIfStatement") // `return false` being a separate statement is better for readability
     protected static boolean isMachineBanned(MetaMachine machine) {
         // blacklisted machines: mufflers and all generators, miners/drills, primitives
         if (machine.getTrait(CleanroomProviderTrait.class) != null) return true;
@@ -413,7 +414,8 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
         if (machine instanceof CokeOvenMachine) return true;
         if (machine instanceof PrimitiveBlastFurnaceMachine) return true;
-        return machine instanceof PrimitivePumpMachine;
+        if (machine instanceof PrimitivePumpMachine) return true;
+        else return false;
     }
 
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
