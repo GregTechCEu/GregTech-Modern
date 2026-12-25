@@ -26,6 +26,7 @@ import static net.minecraft.world.level.storage.loot.providers.number.UniformGen
 
 /**
  * <h1>ALL FORMATTING IS INTENTIONAL! DO NOT CHANGE IT!!</h1>
+ * 
  * @author screret
  */
 // spotless:off

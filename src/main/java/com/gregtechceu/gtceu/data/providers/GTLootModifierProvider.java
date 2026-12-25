@@ -39,7 +39,7 @@ public class GTLootModifierProvider extends GlobalLootModifierProvider implement
 
     public void addAddTableModifier(ResourceKey<LootTable> targetLootTableId, ResourceKey<LootTable> addedLootTableId,
                                     ICondition... loadConditions) {
-        LootItemCondition[] conditions = new LootItemCondition[]{ LootTableIdCondition.builder(targetLootTableId.location()).build() };
+        LootItemCondition[] conditions = new LootItemCondition[] { LootTableIdCondition.builder(targetLootTableId.location()).build() };
         add(addedLootTableId.location().getPath(), new AddTableLootModifier(conditions, addedLootTableId), loadConditions);
     }
 }

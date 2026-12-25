@@ -20,7 +20,6 @@ import lombok.experimental.UtilityClass;
  * import static net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator.*;
  * }</pre>
  */
-@UtilityClass
 public class NumberProviderShortcuts {
 
     // region CONSTANT VALUE

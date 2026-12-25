@@ -4,7 +4,5 @@ import com.tterrag.registrate.providers.RegistrateDataMapProvider;
 
 public class DataMapsHandler {
 
-    public static void init(RegistrateDataMapProvider provider) {
-
-    }
+    public static void init(RegistrateDataMapProvider provider) {}
 }
