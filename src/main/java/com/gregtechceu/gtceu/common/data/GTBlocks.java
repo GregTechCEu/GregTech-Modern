@@ -91,6 +91,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
+import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.rock;
 import static com.gregtechceu.gtceu.common.data.GCYMBlocks.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
@@ -1364,6 +1365,10 @@ public class GTBlocks {
         MARBLE = STONE_BLOCKS.get(StoneBlockType.STONE, StoneTypes.MARBLE);
         LIGHT_CONCRETE = STONE_BLOCKS.get(StoneBlockType.STONE, StoneTypes.CONCRETE_LIGHT);
         DARK_CONCRETE = STONE_BLOCKS.get(StoneBlockType.STONE, StoneTypes.CONCRETE_DARK);
+
+        rock.setIgnoredBlock(GTMaterials.Marble, MARBLE);
+        rock.setIgnoredBlock(GTMaterials.RedGranite, RED_GRANITE);
+        rock.setIgnoredBlock(GTMaterials.Concrete, LIGHT_CONCRETE, DARK_CONCRETE);
     }
 
     public static final BlockEntry<FoamBlock> FOAM = REGISTRATE

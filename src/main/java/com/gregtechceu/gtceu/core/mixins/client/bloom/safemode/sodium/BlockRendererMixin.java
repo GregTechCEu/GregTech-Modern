@@ -60,8 +60,9 @@ public abstract class BlockRendererMixin extends AbstractBlockRenderContext {
 
         int normal = quad.getAccurateNormal(srcIndex);
 
+        // VertexConsumer expects ARGB, but Sodium has already converted out.color to ABGR.
         bloomBuffer.addVertex(out.x, out.y, out.z)
-                .setColor(out.color)
+                .setColor(quad.color(srcIndex))
                 .setUv(out.u, out.v)
                 .setLight(out.light)
                 .setNormal(NormI8.unpackX(normal), NormI8.unpackY(normal), NormI8.unpackZ(normal));

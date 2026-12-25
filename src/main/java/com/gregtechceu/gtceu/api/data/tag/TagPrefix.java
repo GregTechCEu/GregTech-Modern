@@ -20,7 +20,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
-import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.RenderType;
@@ -46,9 +45,11 @@ import net.minecraft.world.level.material.MapColor;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Table;
+import dev.latvian.mods.rhino.util.HideFromJS;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -59,7 +60,6 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.function.*;
-import java.util.stream.Collectors;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.Conditions.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
@@ -1127,7 +1127,11 @@ public class TagPrefix {
     @Setter
     private BiConsumer<Material, List<Component>> tooltip;
 
-    private final Map<Material, Collection<Supplier<? extends ItemLike>>> ignoredMaterials = new HashMap<>();
+    @Getter
+    private final Map<Material, Set<Holder<Item>>> ignoredMaterialItems = new HashMap<>();
+    @Getter
+    private final Map<Material, Set<Holder<Block>>> ignoredMaterialBlocks = new HashMap<>();
+
     private final Object2FloatMap<Material> materialAmounts = new Object2FloatOpenHashMap<>();
 
     @Getter
@@ -1161,6 +1165,14 @@ public class TagPrefix {
                 "Could not set blockProperties with null properties in TagPrefix " + this.id());
         this.blockProperties = blockProperties;
         return this;
+    }
+
+    public boolean isBlockTagPrefix() {
+        return generateBlock;
+    }
+
+    public boolean isItemTagPrefix() {
+        return generateItem && !generateBlock;
     }
 
     @ApiStatus.Internal
@@ -1223,22 +1235,14 @@ public class TagPrefix {
         return customLookupTable.get().get(this, material);
     }
 
-    public boolean doGenerateItem() {
-        return generateItem && !generateBlock;
-    }
-
     public boolean doGenerateItem(Material material) {
-        return generateItem && !generateBlock && !isIgnored(material) &&
+        return isItemTagPrefix() && !isIgnored(material) &&
                 (generationCondition == null || generationCondition.test(material)) ||
                 (this.customLookupTable != null && getItemFromTable(material) != null);
     }
 
-    public boolean doGenerateBlock() {
-        return generateBlock;
-    }
-
     public boolean doGenerateBlock(Material material) {
-        return generateBlock && !isIgnored(material) &&
+        return isBlockTagPrefix() && !isIgnored(material) &&
                 (generationCondition == null || generationCondition.test(material)) ||
                 this.customLookupTable != null && getItemFromTable(material) != null;
     }
@@ -1280,67 +1284,74 @@ public class TagPrefix {
     }
 
     public boolean isIgnored(Material material) {
-        return ignoredMaterials.containsKey(material);
+        return isItemTagPrefix() ? ignoredMaterialItems.containsKey(material) : ignoredMaterialBlocks.containsKey(material);
+    }
+
+    @HideFromJS
+    @SafeVarargs
+    public final void setIgnored(Material material, Holder<Item>... items) {
+        if (isBlockTagPrefix()) {
+            throw new IllegalStateException(
+                    "Cannot call setIgnored for items as this tag prefix is a block tag prefix. Use setIgnoredBlock instead.");
+        }
+        List<Holder<Item>> itemList = List.of(items);
+        ignoredMaterialItems.computeIfAbsent(material, $ -> new ObjectOpenHashSet<>()).addAll(itemList);
+        ItemMaterialData.registerItemHolderMaterialEntries(itemList, this, material);
     }
 
     @SafeVarargs
-    public final void setIgnored(Material material, Supplier<? extends ItemLike>... items) {
-        setIgnored(material, Arrays.asList(items));
+    public final void setIgnored(Holder<Material> material, Holder<Item>... items) {
+        setIgnored(material.value(), items);
+    }
+
+    @HideFromJS
+    @SuppressWarnings({ "unchecked", "deprecation" })
+    public void setIgnored(Material material, Item... items) {
+        Holder<Item>[] itemHolders = Arrays.stream(items).map(Item::builtInRegistryHolder).toArray(Holder[]::new);
+        setIgnored(material, itemHolders);
+    }
+
+    @HideFromJS
+    @SuppressWarnings({ "unchecked", "deprecation" })
+    public void setIgnored(Holder<Material> material, Item... items) {
+        Holder<Item>[] itemHolders = Arrays.stream(items).map(Item::builtInRegistryHolder).toArray(Holder[]::new);
+        setIgnored(material, itemHolders);
+    }
+
+    @HideFromJS
+    @SafeVarargs
+    public final void setIgnoredBlock(Material material, Holder<Block>... blocks) {
+        if (isItemTagPrefix()) {
+            throw new IllegalStateException(
+                    "Cannot call setIgnoredBlock as this tag prefix is an item tag prefix. Use setIgnored instead.");
+        }
+        List<Holder<Block>> blockList = List.of(blocks);
+        ignoredMaterialBlocks.computeIfAbsent(material, $ -> new ObjectOpenHashSet<>()).addAll(blockList);
+        ItemMaterialData.registerBlockHolderMaterialEntries(blockList, this, material);
     }
 
     @SafeVarargs
-    public final void setIgnored(Holder<Material> material, Supplier<? extends ItemLike>... items) {
-        setIgnored(material.value(), Arrays.asList(items));
+    public final void setIgnoredBlock(Holder<Material> material, Holder<Block>... blocks) {
+        setIgnoredBlock(material.value(), blocks);
     }
 
-    public void setIgnored(Material material, Collection<Supplier<? extends ItemLike>> items) {
-        ignoredMaterials.computeIfAbsent(material, m -> new HashSet<>()).addAll(items);
-        if (!items.isEmpty()) {
-            ItemMaterialData.registerMaterialEntries(items, this, material);
-        }
-    }
-
-    public void setIgnored(Holder<Material> material, Collection<Supplier<? extends ItemLike>> items) {
-        setIgnored(material.value(), items);
-    }
-
-    public void setIgnored(Material material, ItemLike... items) {
-        // go through setIgnoredBlock to wrap if this is a block prefix
-        if (this.doGenerateBlock()) {
-            this.setIgnoredBlock(material, Arrays.stream(items)
-                    .filter(Block.class::isInstance)
-                    .map(Block.class::cast)
-                    .toArray(Block[]::new));
-            // also add possible item-only entries
-            this.setIgnored(material, Arrays.stream(items)
-                    .filter(item -> !(item instanceof Block))
-                    .map(item -> (Supplier<ItemLike>) () -> item)
-                    .collect(Collectors.toSet()));
-        } else {
-            this.setIgnored(material, Arrays.stream(items)
-                    .map(item -> (Supplier<ItemLike>) () -> item)
-                    .collect(Collectors.toSet()));
-        }
-    }
-
-    public void setIgnored(Holder<Material> material, ItemLike... items) {
-        setIgnored(material.value(), items);
-    }
-
+    @HideFromJS
+    @SuppressWarnings({ "unchecked", "deprecation" })
     public void setIgnoredBlock(Material material, Block... blocks) {
-        this.setIgnored(material, Arrays.stream(blocks)
-                .map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
-                .collect(Collectors.toSet()));
+        Holder<Block>[] blockHolders = Arrays.stream(blocks).map(Block::builtInRegistryHolder).toArray(Holder[]::new);
+        setIgnoredBlock(material, blockHolders);
     }
 
+    @HideFromJS
+    @SuppressWarnings({ "unchecked", "deprecation" })
     public void setIgnoredBlock(Holder<Material> material, Block... blocks) {
-        this.setIgnored(material, Arrays.stream(blocks)
-                .map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
-                .collect(Collectors.toSet()));
+        Holder<Block>[] blockHolders = Arrays.stream(blocks).map(Block::builtInRegistryHolder).toArray(Holder[]::new);
+        setIgnoredBlock(material, blockHolders);
     }
 
     public void setIgnored(Material material) {
-        ignoredMaterials.computeIfAbsent(material, m -> new HashSet<>());
+        if (isItemTagPrefix()) ignoredMaterialItems.computeIfAbsent(material, m -> new ObjectOpenHashSet<>());
+        else ignoredMaterialBlocks.computeIfAbsent(material, m -> new ObjectOpenHashSet<>());
     }
 
     public void setIgnored(Holder<Material> material) {
@@ -1348,15 +1359,12 @@ public class TagPrefix {
     }
 
     public void removeIgnored(Material material) {
-        ignoredMaterials.remove(material);
+        if (isItemTagPrefix()) ignoredMaterialItems.remove(material);
+        else ignoredMaterialBlocks.remove(material);
     }
 
     public void removeIgnored(Holder<Material> material) {
         removeIgnored(material.value());
-    }
-
-    public @Unmodifiable Map<Material, @Unmodifiable Collection<Supplier<? extends ItemLike>>> getIgnored() {
-        return Collections.unmodifiableMap(ignoredMaterials);
     }
 
     public boolean isAmountModified(Material material) {
