@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
-import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
@@ -28,11 +27,11 @@ public class GTDamageTypes {
         ctx.register(ELECTRIC, new DamageType("gtceu.electric", 0));
         ctx.register(RADIATION, new DamageType("gtceu.radiation", 0));
         ctx.register(TURBINE, new DamageType("gtceu.turbine", 0));
-
         for (var entry : GTRegistries.MEDICAL_CONDITIONS.entrySet()) {
-            String messageId = Util.makeDescriptionId("medical_condition", entry.getKey().location());
+            String name = entry.getKey().location().getPath();
             MedicalCondition condition = entry.getValue();
-            ctx.register(condition.getDamageType(), new DamageType(messageId, DamageScaling.NEVER, 0));
+            ctx.register(condition.getDamageType(),
+                    new DamageType("gtceu.medical_condition." + name, DamageScaling.NEVER, 0));
         }
     }
 
