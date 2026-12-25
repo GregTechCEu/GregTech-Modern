@@ -170,6 +170,7 @@ public class MEInputBusPartMachine extends MEBusPartMachine
         });
 
         syncManager.registerServerSyncedAction("ae_stock_pickup", packet -> {
+            if (aeItemHandler.isStocking()) return;
             int index = packet.readVarInt();
             if (index < 0 || index >= CONFIG_SIZE) return;
             var slot = aeItemHandler.getInventory()[index];
