@@ -16,9 +16,12 @@ import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
 import com.gregtechceu.gtceu.api.misc.IOFluidHandlerList;
+import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
+import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.client.model.GTModelProperties;
 import com.gregtechceu.gtceu.common.cover.FluidFilterCover;
 import com.gregtechceu.gtceu.common.cover.PumpCover;
 import com.gregtechceu.gtceu.common.cover.data.ManualIOMode;
@@ -48,6 +51,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -55,6 +59,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import com.mojang.datafixers.util.Pair;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -73,6 +78,11 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
     private final EnumMap<Direction, PipeTankList> tankLists = new EnumMap<>(Direction.class);
     @SaveField(nbtKey = "Fluids")
     private CustomFluidTank[] fluidTanks;
+    @Getter
+    @SyncToClient
+    @RerenderOnChanged
+    @SaveField(nbtKey = "insulated")
+    private boolean insulated = false;
     private long timer = 0L;
     private final int offset = GTValues.RNG.nextInt(20);
 
@@ -92,6 +102,10 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
     @Override
     public void onLoad() {
         super.onLoad();
+        if (!insulated && getNodeData().isInsulatedByDefault()) {
+            this.insulated = true;
+            setChanged();
+        }
         if (updateSubs == null) {
             updateSubs = this.subscribeServerTick(this::update);
         }
@@ -525,12 +539,27 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
         }
     }
 
+    public void setInsulated(boolean insulated) {
+        this.insulated = insulated;
+        syncDataHolder.markClientSyncFieldDirty("insulated");
+    }
+
+    @Override
+    public @NotNull ModelData getModelData() {
+        return super.getModelData().derive()
+                .with(GTModelProperties.PIPE_INSULATED, insulated)
+                .build();
+    }
+
     @Override
     public @NotNull List<Component> getDataInfo(PortableScannerBehavior.DisplayMode mode) {
         List<Component> list = new ArrayList<>();
 
         if (mode == PortableScannerBehavior.DisplayMode.SHOW_ALL ||
                 mode == PortableScannerBehavior.DisplayMode.SHOW_MACHINE_INFO) {
+            if (insulated) {
+                list.add(Component.translatable("gtceu.fluid_pipe.insulated"));
+            }
             FluidStack[] fluids = getContainedFluids();
             if (fluids != null) {
                 boolean allTanksEmpty = true;

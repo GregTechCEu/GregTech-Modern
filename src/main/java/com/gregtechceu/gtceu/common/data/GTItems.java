@@ -2412,6 +2412,13 @@ public class GTItems {
                     .build())))
             .register();
 
+    public static ItemEntry<ComponentItem> INSULATION_WRAPPER = REGISTRATE.item("insulation_wrapper", ComponentItem::create)
+            .lang("Insulation Wrapper")
+            .transform(tooltipWithArgs("[%s] + [%s] on fluid pipe network to nullify damage from thermogenics/cryogenics",
+                    Component.keybind("key.sneak"), Component.keybind("key.use")))
+            .onRegister(attach(new InsulationWrapperBehaviour()))
+            .register();
+
     public static void init() {
         GTMaterialItems.generateMaterialItems();
         GTMaterialItems.generateTools();
@@ -2449,6 +2456,25 @@ public class GTItems {
                 }
 
                 item.attachComponents(new TooltipBehavior(t -> t.tooltips(tooltipComponents)));
+            });
+            return builder;
+        };
+    }
+
+    /**
+     * Adds lang generation for an item tooltip and adds the tooltip (with arguments) to the component item.
+     * Tooltips are colored gray by default
+     */
+    public static <I extends ComponentItem,
+            S extends ItemBuilder<I, GTRegistrate>> NonNullFunction<S, S> tooltipWithArgs(String tooltip, Object... args) {
+        return builder -> {
+            builder.addMiscData(ProviderType.LANG, (prov) -> {
+                prov.add(builder.getEntry().getDescriptionId() + ".tooltip", tooltip);
+            });
+            builder.onRegister(item -> {
+                String baseKey = item.getDescriptionId() + ".tooltip";
+                MutableComponent tooltipComponent = Component.translatable(baseKey, args).withStyle(ChatFormatting.GRAY);
+                item.attachComponents(new TooltipBehavior(t -> t.tooltip(tooltipComponent)));
             });
             return builder;
         };

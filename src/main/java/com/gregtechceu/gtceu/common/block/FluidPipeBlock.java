@@ -122,6 +122,8 @@ public class FluidPipeBlock extends MaterialPipeBlock<FluidPipeType, FluidPipePr
             tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.cryo_proof").withStyle(ChatFormatting.GOLD));
         if (properties.isPlasmaProof())
             tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.plasma_proof").withStyle(ChatFormatting.GOLD));
+        if (properties.isInsulatedByDefault())
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.insulated_by_default").withStyle(ChatFormatting.GOLD));
     }
 
     @Override
@@ -141,6 +143,10 @@ public class FluidPipeBlock extends MaterialPipeBlock<FluidPipeType, FluidPipePr
         if (level.isClientSide) return;
         if (level.getBlockEntity(pos) == null) return;
         FluidPipeBlockEntity pipe = (FluidPipeBlockEntity) level.getBlockEntity(pos);
+        if (pipe.isInsulated()) {
+            super.entityInside(state, level, pos, entity);
+            return;
+        }
 
         if (pipe.getOffsetTimer() % 10 == 0) {
             if (entity instanceof LivingEntity livingEntity) {

@@ -201,6 +201,12 @@ public class ItemLang {
         provider.add("item.gtceu.behavior.data_item.title", "§n%s Construction Data:");
         provider.add("item.gtceu.behavior.data_item.data", "- §a%s");
 
+        // Insulation Wrapper
+        provider.add("item.gtceu.insulation_wrapper.message.already_insulated",
+                "Pipes in this network are already insulated");
+        provider.add("item.gtceu.insulation_wrapper.message.invalid_pipe", "Not a fluid pipe");
+        provider.add("item.gtceu.insulation_wrapper.message.success", "Insulated %s pipe(s)");
+
         // Spoilage lang
         provider.add("tooltip.gtceu.spoilage.spoil_time_remaining", "Time until spoils: %s");
         provider.add("tooltip.gtceu.spoilage.spoil_imminent", "Imminent");
