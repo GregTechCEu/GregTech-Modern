@@ -50,7 +50,9 @@ public class ToolLang {
         provider.add("tool_behavior.gtceu.scrape", "§bPolisher: §fRemoves Oxidation");
         provider.add("tool_behavior.gtceu.remove_wax", "§6Cleaner: §fRemoves Wax");
         provider.add("tool_behavior.gtceu.shield_disable", "§cBrute: §fDisables Shields");
-        provider.add("tool_behavior.gtceu.relocate_mining", "§2Magnetic: §fRelocates Mined Blocks and Mob Drops");
+        provider.add("tool_behavior.gtceu.relocate_mining_and_mob_drops", "§2Magnetic: §fRelocates Mined Blocks and Mob Drops");
+        provider.add("tool_behavior.gtceu.relocate_mining_drops", "§2Magnetic: §fRelocates Mined Blocks");
+        provider.add("tool_behavior.gtceu.relocate_mob_drops", "§2Magnetic: §fRelocates Mob Drops");
         provider.add("tool_behavior.gtceu.aoe_mining", "§5Area-of-Effect: §f%sx%sx%s");
         provider.add("tool_behavior.gtceu.ground_tilling", "§eFarmer: §fTills Ground");
         provider.add("tool_behavior.gtceu.shears", "§aGardener: §fShears blocks and mobs");
