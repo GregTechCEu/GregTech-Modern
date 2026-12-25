@@ -254,11 +254,14 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
             return false;
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateKey);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateKey)) {
+            toInsert = info.getBlockPreferences().get(predicateKey);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);
@@ -330,11 +333,14 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
             predicateChain.remove(predicateChain.size() - 1);
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateKey);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateKey)) {
+            toInsert = info.getBlockPreferences().get(predicateKey);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);

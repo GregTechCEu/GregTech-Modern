@@ -92,17 +92,15 @@ public class BlockPatternHelper extends AbstractStructureHelper {
             if (pos.getX() >= dimensions.getX() ||
                     pos.getY() >= dimensions.getY() ||
                     pos.getZ() >= dimensions.getZ()) {
-                GTCEu.LOGGER.error(
-                        "BlockPos preference " + pos + "is outside of bounds for pattern of size " +
-                                dimensions.getX() + "," + dimensions.getY() + "," + dimensions.getZ());
+                GTCEu.LOGGER.error("BlockPos preference {}is outside of bounds for pattern of size {},{},{}", pos, dimensions.getX(),
+                        dimensions.getY(), dimensions.getZ());
             }
             int offset = pos.get(sliceAxis);
             char c = this.flattenedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
             MultiPredicate predicate = sortedPredicates.get(c);
             var basePair = getBasePredicateRoute(new ArrayList<>(List.of(predicate)), blockInfo);
             if (basePair == null) {
-                GTCEu.LOGGER.error("Invalid preference " + blockInfo.getBlockState().getBlock().getName() +
-                        " for position " + pos);
+                GTCEu.LOGGER.error("Invalid preference {} for position {}", blockInfo.getBlockState().getBlock().getName(), pos);
             }
             resultStructure.put(pos, blockInfo);
             incrementPredicate(basePair.value(), basePair.key(), offset);
@@ -156,8 +154,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
                     if (tryMinCount(info, resultStructure, predicate, c, pos, sliceCoord, chain)) continue;
                     if (tryMaxCount(info, resultStructure, predicate, c, pos, sliceCoord, chain)) continue;
                     // If we arrive here, there's nothing we can place that doesn't overflow a max count!
-                    GTCEu.LOGGER.error(
-                            "Could not place a block without breaking maxCount requirements for character " + c);
+                    GTCEu.LOGGER.error("Could not place a block without breaking maxCount requirements for character {}", c);
                 }
             }
         }
@@ -287,11 +284,14 @@ public class BlockPatternHelper extends AbstractStructureHelper {
             return false;
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateChar);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateChar)) {
+            toInsert = info.getBlockPreferences().get(predicateChar);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);
@@ -387,11 +387,14 @@ public class BlockPatternHelper extends AbstractStructureHelper {
             predicateChain.remove(predicateChain.size() - 1);
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateChar);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateChar)) {
+            toInsert = info.getBlockPreferences().get(predicateChar);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);

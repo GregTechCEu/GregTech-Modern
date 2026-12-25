@@ -65,17 +65,19 @@ public class AutobuildHelper {
         // Extract controller block offset
         BlockPos controllerOffset = getControllerOffset(controller, resultStructure);
 
+        AutobuildResult result;
         if (player.isCreative()) {
             if (!simulate) {
                 for (var entry : resultStructure.entrySet()) {
                     level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
                 }
             }
-            return new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(), List.of(), List.of(), null, List.of());
+            result = new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(), List.of(), List.of(), null, List.of());
+        } else {
+            result = AutobuildHelper.autobuild(player, stack, controller, resultStructure, structureHelper, flipped, simulate);
         }
-        AutobuildResult result = AutobuildHelper.autobuild(player, stack, controller, resultStructure, structureHelper, flipped, simulate);
 
-        if (!simulate && result.success()) {
+        if (!simulate) {
             // needed to force the multiblock to do a clean check, kinda sus
             controller.getDefaultPatternState().getCache().clear();
             controller.checkAndFormStructure();
@@ -212,26 +214,30 @@ public class AutobuildHelper {
         for (var entry : positionsToSet.long2ObjectEntrySet()) {
             BlockPos pos = BlockPos.of(entry.getLongKey());
             BlockState toPlace = entry.getValue();
+            Item itemToUse = toPlace.getBlock().asItem();
 
             if (toPlace.isAir()) {
                 if (!simulate) level.setBlockAndUpdate(pos, toPlace);
                 continue;
             }
-            int blocksLeft = whatWeHave.addTo(toPlace.getBlock().asItem(), -1);
+
+            whatWeHave.addTo(itemToUse, -1);
+            int blocksLeft = whatWeHave.getInt(itemToUse);
             if (blocksLeft < 0) {
-                blocksLeft = whatWeHaveAE.addTo(toPlace.getBlock().asItem(), -1);
+                whatWeHaveAE.addTo(itemToUse, -1);
+                blocksLeft = whatWeHaveAE.getInt(itemToUse);
                 if (blocksLeft < 0) continue;
             }
-            ItemStack placedStack = new ItemStack(toPlace.getBlock().asItem());
+            ItemStack placedStack = new ItemStack(itemToUse);
             if (!simulate) {
                 if (!placeAsPlayer(player, pos, toPlace, placedStack)) {
                     player.getInventory().placeItemBackInInventory(placedStack);
                     continue;
                 }
             }
-            int remainingNeeded = whatWeWant.addTo(toPlace.getBlock().asItem(), -1);
+            int remainingNeeded = whatWeWant.addTo(itemToUse, -1);
             if (remainingNeeded <= 0) {
-                whatWeWant.removeInt(toPlace.getBlock().asItem());
+                whatWeWant.removeInt(itemToUse);
             }
         }
 

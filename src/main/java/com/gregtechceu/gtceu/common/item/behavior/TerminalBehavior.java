@@ -6,11 +6,11 @@ import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
-import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalUIFactory;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
 import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
@@ -27,6 +27,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,13 +36,17 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 
+import brachy.modularui.factory.PlayerInventoryGuiData;
+import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.screen.UISettings;
+import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class TerminalBehavior implements IInteractionItem, IAddInformation {
+public class TerminalBehavior implements IInteractionItem, IAddInformation, IItemUIHolder {
 
     public static final String ACCESS_POINT_TAG = "access_pos";
     private static final String CONTROLLER_INFO_TAG = "controller";
@@ -55,16 +60,16 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
 
+        var info = loadControllerInfo(stack);
+        if (info == null) return InteractionResult.PASS;
+
         if (player == null || !player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
+            return IItemUIHolder.super.useOn(context);
         }
 
         if (!(MetaMachine.getMachine(level, pos) instanceof MultiblockControllerMachine controller)) {
-            return InteractionResult.PASS;
+            return IItemUIHolder.super.useOn(context);
         }
-
-        var info = loadControllerInfo(stack);
-        if (info == null) return InteractionResult.PASS;
 
         MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
 
@@ -147,16 +152,35 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
     public InteractionResultHolder<ItemStack> use(Item item, Level level, Player player, InteractionHand usedHand) {
         ItemStack stack = player.getItemInHand(usedHand);
 
-        if (!level.isClientSide) return InteractionResultHolder.consume(stack);
-
         if (!shouldOpenUI(stack)) {
             player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), false);
             return InteractionResultHolder.pass(stack);
         }
 
-        TerminalUIFactory.INSTANCE.openFromHandClient(usedHand);
+        return IItemUIHolder.super.use(item, level, player, usedHand);
+    }
 
-        return InteractionResultHolder.success(player.getItemInHand(usedHand));
+    @Override
+    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
+        ItemStack stack = data.getUsedItemStack();
+        InteractionHand hand = data.getSlotIndex() == Inventory.SLOT_OFFHAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+
+        var controllerInfo = TerminalBehavior.loadControllerInfo(stack);
+
+        // This shouldn't happen
+        if (controllerInfo == null) return new ModularPanel<>("terminal");
+
+        MultiblockSchemaInfo schemaInfo = TerminalBehavior.loadSchemaInfo(stack, controllerInfo);
+
+        TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo, schemaInfo, data, syncManager, 200, 200);
+
+        return ModularPanel.defaultPanel("terminal")
+                .coverChildren()
+                .child(previewWidget)
+                .onCloseAction(w -> {
+                    if (!syncManager.isClient()) return;
+                    TerminalBehavior.writeMultiblockInfo(hand, previewWidget);
+                });
     }
 
     public static void writeMultiblockInfo(InteractionHand hand,
@@ -222,7 +246,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         var info = loadControllerInfo(stack);
         if (info != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
-                    info.pos().toShortString())
+                    info.pos().toShortString(), info)
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
         }
@@ -230,8 +254,9 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         GlobalPos aeBinding = getLinkedPos(stack);
         if (aeBinding != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network",
-                    Component.translatable(aeBinding.dimension().location().toLanguageKey("dimension")),
-                    aeBinding.pos().toShortString())
+                            aeBinding.pos().toShortString(),
+                            Component.translatableWithFallback(aeBinding.dimension().location().toLanguageKey("dimension"),
+                                    aeBinding.dimension().location().toString()))
                     .withStyle(ChatFormatting.GOLD));
         }
     }

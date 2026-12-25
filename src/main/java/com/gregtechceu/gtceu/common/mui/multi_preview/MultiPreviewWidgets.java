@@ -16,7 +16,6 @@ import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
 import com.mojang.blaze3d.platform.InputConstants;
-import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 
 import java.util.function.IntConsumer;
@@ -82,10 +81,10 @@ public class MultiPreviewWidgets {
                     yLevelSetter.accept(yLevel);
                     refreshSchema.run();
 
-                    Reference2IntMap<Block> newBlockCounts = new Reference2IntOpenHashMap<>();
+                    Reference2IntOpenHashMap<Block> newBlockCounts = new Reference2IntOpenHashMap<>();
                     for (var entry : multiblockSchemaInfo.getStructureBlocks().entrySet()) {
-                        if (entry.getKey().getY() <= yLevel) {
-                            newBlockCounts.merge(entry.getValue().getBlockState().getBlock(), 1, Integer::sum);
+                        if (entry.getKey().getY() <= yLevel && entry.getValue().nonAir()) {
+                            newBlockCounts.addTo(entry.getValue().getBlockState().getBlock(), 1);
                         }
                     }
                     multiblockSchemaInfo.setBlockCounts(newBlockCounts);

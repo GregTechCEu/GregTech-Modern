@@ -393,7 +393,7 @@ public class Predicates {
                 .or(framedPipes(frameMaterials));
     }
 
-    public static MultiPredicate framedPipes(Material[] frameMaterials) {
+    private static MultiPredicate framedPipes(Material[] frameMaterials) {
         return builder("FramedPipes")
                 .predicate(ctx -> {
                     BlockEntity tileEntity = ctx.blockEntity();

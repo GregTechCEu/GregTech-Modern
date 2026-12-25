@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
@@ -115,9 +116,9 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 // NOTE wrapped flows require a fixed size in their axis, relative/coverChildren does not work
                 .wrap()
                 .coverChildrenWidth()
-                .childPadding(2)
-                .padding(3)
-                .height(height)
+                .childPadding(1)
+                .padding(4, 2)
+                .heightRel(1)
                 .crossAxisAlignment(Alignment.CrossAxis.CENTER)
                 .children(this.multiblockSchemaInfo.getBlockCounts().reference2IntEntrySet(), e -> {
                     ItemStack stack = new ItemStack(e.getKey(), e.getIntValue());
@@ -525,6 +526,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 return;
             }
 
+            PatternState state = multiController.getDefaultPatternState();
+            if (state.isFormed()) {
+                return;
+            }
+
             var result = AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info,
                     multiController, !execute);
 
@@ -597,7 +603,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(240)
+                    .widthRel(1)
                     .childPadding(2)
                     .marginBottom(2)
                     .children(buildData.missingItems(), i -> new ItemDisplayWidget().item(i)
@@ -621,7 +627,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(240)
+                    .widthRel(1)
                     .childPadding(2)
                     .marginBottom(2)
                     .children(alreadyPlacedMerged,
@@ -639,7 +645,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(240)
+                    .widthRel(1)
                     .childPadding(2)
                     .marginBottom(2)
                     .children(buildData.consumedFromInventory(), i -> new ItemDisplayWidget().item(i)
@@ -659,7 +665,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
-                    .width(240)
+                    .widthRel(1)
                     .childPadding(2)
                     .children(buildData.consumedFromAE2(), i -> new ItemDisplayWidget().item(i)
                             .tooltip(t -> t.addFromItem(i))));

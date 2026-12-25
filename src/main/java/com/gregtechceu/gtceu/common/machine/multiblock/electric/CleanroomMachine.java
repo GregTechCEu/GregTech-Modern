@@ -22,7 +22,6 @@ import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandableMultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
@@ -324,6 +323,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
             MultiPredicate facePredicate = wallPredicate.and(energyPredicate)
                     .and(doorPredicate().setMaxGlobalLimited(8))
                     .and(abilities(PartAbility.PASSTHROUGH_HATCH).setMaxGlobalLimited(30));
+            MultiPredicate verticalEdgePredicate = edgePredicate.and(blocks(getGlassState().getBlock()));
 
             return ExpandableMultiblockPatternBuilder
                     .start(RelativeDirection.UP, RelativeDirection.RIGHT, RelativeDirection.FRONT)
@@ -333,6 +333,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS)))
                     .where('c', Predicates.controller(definition))
                     .where('e', edgePredicate)
+                    .where('v', verticalEdgePredicate)
                     .where('f', cleanroomFilters())
                     .where('a', facePredicate)
                     .where('i', innerPredicate())
@@ -351,7 +352,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                         if (bp.getZ() == b.get(4) || bp.getZ() == -b.get(5)) intersections++;
 
                         if (intersections >= 2) {
-                            return 'e';
+                            return topAisle || bottomAisle ? 'e' : 'v';
                         }
                         if (intersections == 1) {
                             return topAisle ? 'f' : 'a';
@@ -391,7 +392,6 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
     protected static MultiPredicate innerPredicate() {
         return builder("InnerPredicate")
-                .candidates(BlockInfo.EMPTY)
                 .predicate(ctx -> {
                     // all non-GTMachines are allowed inside by default
                     if (ctx.blockEntity() instanceof MetaMachine machine) {
