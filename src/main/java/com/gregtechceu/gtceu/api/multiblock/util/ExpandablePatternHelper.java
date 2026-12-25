@@ -349,14 +349,12 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
     public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing,
                                                        boolean isFlipped) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
-        Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped)
-                .absolutes();
+        Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped).absolutes();
         // Reverse the absolute->relative transform (transpose of orthogonal rotation matrix)
         int relX = getOffsetFromDirection(absolutes[0], pos);
         int relY = getOffsetFromDirection(absolutes[1], pos);
         int relZ = getOffsetFromDirection(absolutes[2], pos);
-        return expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ).mutable(),
-                userRepeats);
+        return expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ), userRepeats);
     }
 
     private static int getOffsetFromDirection(Direction dir, BlockPos pos) {

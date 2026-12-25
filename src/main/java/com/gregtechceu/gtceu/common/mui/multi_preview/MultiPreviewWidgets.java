@@ -33,8 +33,7 @@ public class MultiPreviewWidgets {
             }
             return new Icon(GuiTextures.EXCLAMATION).asWidget()
                     .tooltip(r -> {
-                        var patternState = controller
-                                .getPatternState(MultiblockControllerMachine.DEFAULT_STRUCTURE);
+                        var patternState = controller.getPatternState(MultiblockControllerMachine.DEFAULT_STRUCTURE);
                         if (!patternState.hasErrors()) return;
                         Flow col = Flow.col();
                         for (var error : patternState.getErrors()) {

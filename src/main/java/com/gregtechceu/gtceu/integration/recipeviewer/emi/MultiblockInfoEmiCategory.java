@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
+public class MultiblockInfoEmiCategory extends ModularUIEmiCategory {
 
     public static final MultiblockInfoEmiCategory CATEGORY = new MultiblockInfoEmiCategory();
 
@@ -47,7 +47,7 @@ public class MultiblockInfoEmiCategory extends EmiRecipeCategory {
         private final MultiblockMachineDefinition definition;
 
         public MultiblockInfoEmiWrapper(MultiblockMachineDefinition definition) {
-            super(definition.getId(), () -> new MultiblockPreviewWidget(definition, null));
+            super(definition.getId().withPrefix("/multi_info/"), () -> new MultiblockPreviewWidget(definition, null));
             this.definition = definition;
         }
 

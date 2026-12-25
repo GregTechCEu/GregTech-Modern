@@ -341,8 +341,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         return new ContextMenuButton<>(basePredicate.getTypeName())
                                 .size(18)
                                 .tooltip(r -> r.add(basePredicate.getTypeName()))
-                                .overlay(new ItemDrawable(
-                                        candidates.get(0).getItemStackForm()).asIcon().size(16))
+                                .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()).asIcon().size(16))
                                 .requiresClick()
                                 .openRightDown()
                                 .menuList(l1 -> l1
@@ -360,8 +359,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                     return true;
                                 })
                                 .size(18)
-                                .tooltip(r -> r.add(
-                                        basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
+                                .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                 .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()).asIcon().size(16));
                     }
                 });
@@ -410,8 +408,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 .childSeparator(Icon.EMPTY_2PX);
                         if (basePredicates.size() == 1) {
                             l.children(basePredicates.get(0).getCandidates(), blockInfo -> new ToggleButton()
-                                    .value(new BoolValue.Dynamic(() -> false,
-                                            (b) -> setPredicateDefaultBlock(key, blockInfo)))
+                                    .value(new BoolValue.Dynamic(() -> false, (b) -> setPredicateDefaultBlock(key, blockInfo)))
                                     .size(16)
                                     .tooltip(r -> r.add(blockInfo.getItemStackForm().getHoverName()))
                                     .overlay(new ItemDrawable(blockInfo.getItemStackForm())));
@@ -425,9 +422,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 return createInnerPredicateMenu(key, basePredicate, candidates);
                             } else {
                                 return new ToggleButton()
-                                        .value(new BoolValue.Dynamic(() -> false,
-                                                (b) -> setPredicateDefaultBlock(key,
-                                                        candidates.get(0))))
+                                        .value(new BoolValue.Dynamic(() -> false, (b) -> setPredicateDefaultBlock(key, candidates.get(0))))
                                         .size(16)
                                         .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                         .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
@@ -444,8 +439,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         return new ContextMenuButton<>(basePredicate.toString())
                 .size(16)
                 .tooltip(r -> r.add(basePredicate.getTypeName()))
-                .overlay(new ItemDrawable(
-                        candidates.get(0).getItemStackForm()))
+                .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()))
                 .requiresClick()
                 .openRightDown()
                 .menuList(l1 -> l1

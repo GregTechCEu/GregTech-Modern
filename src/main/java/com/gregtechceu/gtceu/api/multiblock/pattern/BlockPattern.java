@@ -253,9 +253,10 @@ public class BlockPattern implements IBlockPattern {
 
     @Override
     public AbstractStructureHelper createStructureHelper() {
+        PatternSlice[] originalSlices = this.getSlices();
         Int2IntMap slices = new Int2IntArrayMap();
-        for (int i = 0; i < getSlices().length; i++) {
-            slices.put(i, getSlices()[i].getMinRepeats());
+        for (int i = 0; i < originalSlices.length; i++) {
+            slices.put(i, originalSlices[i].getMinRepeats());
         }
         return AbstractStructureHelper.blockPattern(slices);
     }
@@ -268,9 +269,10 @@ public class BlockPattern implements IBlockPattern {
             }
         }
 
+        PatternSlice[] originalSlices = this.getSlices();
         Int2IntMap slices = new Int2IntArrayMap();
-        for (int i = 0; i < getSlices().length; i++) {
-            slices.put(i, getSlices()[i].getMinRepeats());
+        for (int i = 0; i < originalSlices.length; i++) {
+            slices.put(i, originalSlices[i].getMinRepeats());
         }
         slices.putAll(info.getUserSliceRepeats());
 

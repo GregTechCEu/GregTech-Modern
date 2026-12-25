@@ -161,10 +161,10 @@ public class AutobuildHelper {
         result.alreadyPlaced(alreadyValidPlaced);
 
         // Step 2. Making the "what we want" list
-        Map<Item, Integer> whatWeWant = new Reference2IntArrayMap<>();
+        Reference2IntArrayMap<Item> whatWeWant = new Reference2IntArrayMap<>();
         for (var block : positionsToSet.values()) {
             if (block.isAir()) continue;
-            whatWeWant.merge(block.getBlock().asItem(), 1, Integer::sum);
+            whatWeWant.addTo(block.getBlock().asItem(), 1);
         }
 
         // Step 3. Try to fetch from inventory
@@ -185,7 +185,8 @@ public class AutobuildHelper {
         }
 
         result.consumedFromInventory(whatWeHave.entrySet().stream()
-                .map(e -> new ItemStack(e.getKey(), e.getValue())).toList());
+                .map(e -> new ItemStack(e.getKey(), e.getIntValue()))
+                .toList());
 
         // Step 3a. Calculate remaining items
         Map<Item, Integer> whatWeDontHave = new Reference2IntArrayMap<>();
@@ -263,7 +264,7 @@ public class AutobuildHelper {
                     firstMessage, false);
             MutableComponent toPrint = Component.empty();
             boolean first = true;
-            for (var stack : blockList) {
+            for (ItemStack stack : blockList) {
                 if (stack.isEmpty()) continue;
                 if (!first) toPrint = toPrint.append(",\n");
                 toPrint = toPrint.append(stack.getCount() + "x ").append(stack.getHoverName());
@@ -280,7 +281,7 @@ public class AutobuildHelper {
 
         public void writeToBuffer(FriendlyByteBuf buf) {
             buf.writeBoolean(success);
-            buf.writeMap(alreadyPlaced, FriendlyByteBuf::writeVarLong, (b, v) -> b.writeId(Block.BLOCK_STATE_REGISTRY, v));
+            buf.writeMap(alreadyPlaced, FriendlyByteBuf::writeLong, (b, v) -> b.writeId(Block.BLOCK_STATE_REGISTRY, v));
             buf.writeLongArray(obstructedPositions.toLongArray());
             buf.writeCollection(consumedFromInventory, FriendlyByteBuf::writeItem);
             buf.writeCollection(missingItems, FriendlyByteBuf::writeItem);
@@ -294,7 +295,7 @@ public class AutobuildHelper {
 
         public static AutobuildResult fromBuffer(FriendlyByteBuf buf) {
             boolean success = buf.readBoolean();
-            Long2ObjectMap<BlockState> alreadyPlaced = buf.readMap(Long2ObjectOpenHashMap::new, FriendlyByteBuf::readVarLong,
+            Long2ObjectMap<BlockState> alreadyPlaced = buf.readMap(Long2ObjectOpenHashMap::new, FriendlyByteBuf::readLong,
                     b -> b.readById(Block.BLOCK_STATE_REGISTRY));
             LongSet obstructedPositions = LongSet.of(buf.readLongArray());
             List<ItemStack> consumedFromInventory = buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem);

@@ -60,7 +60,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         this.frontFacing = definition.getRotationState().defaultDirection;
         this.upFacing = switch (definition.getRotationState()) {
             case Y_AXIS -> Direction.NORTH;
-            case ALL, NON_Y_AXIS, NONE -> Direction.UP;
+            case default -> Direction.UP;
         };
         this.multiblockSchemaInfo = schemaInfo == null ? new MultiblockSchemaInfo(definition) : schemaInfo;
         refreshSchema();
@@ -204,8 +204,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         return new ContextMenuButton<>(basePredicate.getTypeName())
                                 .size(16)
                                 .tooltip(r -> r.add(basePredicate.getTypeName()))
-                                .overlay(new ItemDrawable(
-                                        candidates.get(0).getItemStackForm()))
+                                .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()))
                                 .requiresClick()
                                 .openRightDown()
                                 .menuList(l1 -> l1
@@ -213,8 +212,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                         .coverChildrenWidth()
                                         .childSeparator(Icon.EMPTY_2PX)
                                         .children(candidates, blockInfo -> {
-                                            Component stackName = blockInfo
-                                                    .getItemStackForm().getHoverName();
+                                            Component stackName = blockInfo .getItemStackForm().getHoverName();
                                             return new ToggleButton()
                                                     .value(new BoolValue.Dynamic(
                                                             () -> false,
@@ -223,8 +221,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                                                     blockInfo)))
                                                     .size(16)
                                                     .tooltip(r -> r.add(stackName))
-                                                    .overlay(new ItemDrawable(
-                                                            blockInfo.getItemStackForm()));
+                                                    .overlay(new ItemDrawable(blockInfo.getItemStackForm()));
                                         }));
                     } else {
                         return new ToggleButton()
@@ -232,8 +229,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                         (b) -> setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(),
                                                 candidates.get(0))))
                                 .size(16)
-                                .tooltip(r -> r.add(
-                                        basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
+                                .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                 .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
                     }
                 });
@@ -291,9 +287,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                     return createInnerPredicateMenu(key, basePredicate, candidates);
                                 } else {
                                     return new ToggleButton()
-                                            .value(new BoolValue.Dynamic(() -> false,
-                                                    (b) -> setPredicateDefaultBlock(key,
-                                                            candidates.get(0))))
+                                            .value(new BoolValue.Dynamic(() -> false, (b) -> setPredicateDefaultBlock(key, candidates.get(0))))
                                             .size(16)
                                             .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                             .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));

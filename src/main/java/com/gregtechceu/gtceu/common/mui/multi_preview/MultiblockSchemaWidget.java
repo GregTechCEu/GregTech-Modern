@@ -65,10 +65,8 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         tooltipDynamic(tooltip -> {
             BlockHitResult hit = getSchemaRenderer().lastRayTrace();
             if (hit != null && hit.getType() == HitResult.Type.BLOCK) {
-                BlockState state = schemaInfo.getMapSchema().getLevel()
-                        .getBlockState(hit.getBlockPos());
-                ItemStack pickedItem = state.getCloneItemStack(hit,
-                        schemaInfo.getMapSchema().getLevel(), hit.getBlockPos(),
+                BlockState state = schemaInfo.getMapSchema().getLevel().getBlockState(hit.getBlockPos());
+                ItemStack pickedItem = state.getCloneItemStack(hit, schemaInfo.getMapSchema().getLevel(), hit.getBlockPos(),
                         this.getContext().getMC().player);
 
                 tooltip.addFromItem(pickedItem);
@@ -101,8 +99,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             BlockHitResult rayTrace = getSchemaRenderer().lastRayTrace();
             if (rayTrace != null && rayTrace.getType() == HitResult.Type.BLOCK) {
-                BlockState state = schemaInfo.getMapSchema().getLevel()
-                        .getBlockState(rayTrace.getBlockPos());
+                BlockState state = schemaInfo.getMapSchema().getLevel().getBlockState(rayTrace.getBlockPos());
                 selectionInfo = SelectionInfo.of(rayTrace, state);
                 if (onSelectionChanged != null) onSelectionChanged.run();
                 return Result.ACCEPT;
@@ -122,8 +119,8 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         IBlockPattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
         schemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
-            Character predicate = Objects.requireNonNull(schemaInfo.getStructureHelper()).getPredicateCharFromPos(pattern, pos,
-                    frontFace, upFace, schemaInfo.isFlipped());
+            Character predicate = Objects.requireNonNull(schemaInfo.getStructureHelper())
+                    .getPredicateCharFromPos(pattern, pos, frontFace, upFace, schemaInfo.isFlipped());
             if (Objects.equals(highlightPredicate, predicate)) {
                 multiPredicateHighlight.renderHighlight(poseStack, pos, Direction.UP, getSchemaRenderer().camera().pos());
             }
