@@ -16,29 +16,20 @@ import net.minecraft.world.item.ItemStack;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * A spoil result that spawns an entity.
  * Setting a count changes the number of entities spoiled.
  */
-public class EntitySpoilResult extends SpoilResultProvider {
+public record EntitySpoilResult(Holder<EntityType<?>> entityType, int count) implements SpoilResultProvider {
 
     // spotless:off
     public static final MapCodec<EntitySpoilResult> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("count", 1).forGetter(EntitySpoilResult::getCount),
-            RegistryFixedCodec.create(Registries.ENTITY_TYPE).fieldOf("entity_type").forGetter(EntitySpoilResult::getEntityType)
+            RegistryFixedCodec.create(Registries.ENTITY_TYPE).fieldOf("entity_type").forGetter(EntitySpoilResult::entityType),
+            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("count", 1).forGetter(EntitySpoilResult::count)
     ).apply(instance, EntitySpoilResult::new));
     // spotless:on
-
-    @Getter
-    private final Holder<EntityType<?>> entityType;
-
-    public EntitySpoilResult(int count, Holder<EntityType<?>> entityType) {
-        super(count);
-        this.entityType = entityType;
-    }
 
     @Override
     public MapCodec<? extends SpoilResultProvider> codec() {

@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
@@ -193,7 +192,7 @@ public class SpoilableItemStack implements ISpoilableItem, IAddInformation {
         tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoils_into").withStyle(ChatFormatting.GOLD));
         for (var resultProvider : spoilableBehavior.resultProviders()) {
             Component tooltip = resultProvider.getTooltip(this.stack, this.spoilableBehavior);
-            if (tooltip != null) tooltipComponents.add(CommonComponents.space().append(" ").append(tooltip));
+            if (tooltip != null) tooltipComponents.add(Component.literal("  ").append(tooltip));
         }
 
         if (isAdvanced.isAdvanced()) {

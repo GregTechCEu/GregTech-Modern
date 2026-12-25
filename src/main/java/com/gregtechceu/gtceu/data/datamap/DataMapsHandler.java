@@ -27,7 +27,7 @@ public class DataMapsHandler {
     public static void registerSpoilableBehaviors(DataMapProvider.Builder<SpoilableItemBehavior, Item> spoilables) {
         spoilables.add(GTItems.MAGNETIC_GOLDEN_CARROT, SpoilableItemBehavior.builder()
                 .ticks(20 * 60 * 30)
-                .result(Items.GOLDEN_CARROT.builtInRegistryHolder())
+                .result(Items.GOLDEN_CARROT)
                 .build(), false);
 
         spoilables.add(GTItems.SPOILABLE_1, SpoilableItemBehavior.builder()
@@ -52,7 +52,7 @@ public class DataMapsHandler {
 
         spoilables.add(GTItems.ENTITY_SPOILABLE, SpoilableItemBehavior.builder()
                 .ticks(10)
-                .result(Items.DRAGON_EGG.builtInRegistryHolder(), 3)
+                .result(Items.DRAGON_EGG, 3)
                 .entityResult(EntityType.PIG.builtInRegistryHolder(), 3)
                 .build(), false);
     }

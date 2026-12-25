@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 
 import net.minecraft.world.item.ItemStack;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -18,6 +19,8 @@ public record ConstantSpoilDuration(long ticks) implements SpoilDurationProvider
     public static final MapCodec<ConstantSpoilDuration> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             GTCodecUtils.NON_NEGATIVE_LONG.fieldOf("ticks").forGetter(ConstantSpoilDuration::ticks)
     ).apply(instance, ConstantSpoilDuration::new));
+
+    public static final Codec<ConstantSpoilDuration> INLINE_CODEC = GTCodecUtils.NON_NEGATIVE_LONG.xmap(ConstantSpoilDuration::new, ConstantSpoilDuration::ticks);
     //spotless:on
 
     @Override

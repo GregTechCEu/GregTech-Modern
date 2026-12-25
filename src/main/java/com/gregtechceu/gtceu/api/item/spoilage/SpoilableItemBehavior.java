@@ -4,14 +4,16 @@ import com.gregtechceu.gtceu.common.item.spoilage.ConstantSpoilDuration;
 import com.gregtechceu.gtceu.common.item.spoilage.EntitySpoilResult;
 import com.gregtechceu.gtceu.common.item.spoilage.ItemSpoilResult;
 import com.gregtechceu.gtceu.data.datamap.DataMapsHandler;
-import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 import com.google.common.base.Preconditions;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jetbrains.annotations.Nullable;
@@ -38,9 +40,11 @@ public record SpoilableItemBehavior(SpoilDurationProvider durationProvider, List
     }
 
     // spotless:off
+    private static final Codec<SpoilDurationProvider> DURATION_CODEC = Codec.either(ConstantSpoilDuration.INLINE_CODEC, SpoilDurationProvider.DISPATCH_CODEC)
+            .xmap(Either::unwrap, v -> v instanceof ConstantSpoilDuration c ? Either.left(c) : Either.right(v));
+
     public static final Codec<SpoilableItemBehavior> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.withAlternative(SpoilDurationProvider.DISPATCH_CODEC, GTCodecUtils.NON_NEGATIVE_LONG, ConstantSpoilDuration::new)
-                    .fieldOf("duration").forGetter(SpoilableItemBehavior::durationProvider),
+            DURATION_CODEC.fieldOf("duration").forGetter(SpoilableItemBehavior::durationProvider),
             SpoilResultProvider.DISPATCH_CODEC.listOf(1, 32).fieldOf("results").forGetter(SpoilableItemBehavior::resultProviders)
     ).apply(instance, SpoilableItemBehavior::new));
     // spotless:on
@@ -69,16 +73,20 @@ public record SpoilableItemBehavior(SpoilDurationProvider durationProvider, List
             return this;
         }
 
-        public Builder result(Holder<Item> result, int count) {
-            return result(new ItemSpoilResult(count, result));
+        public Builder result(ItemStack result) {
+            return result(new ItemSpoilResult(result));
         }
 
-        public Builder result(Holder<Item> result) {
+        public Builder result(ItemLike result, int count) {
+            return result(new ItemStack(result.asItem(), count));
+        }
+
+        public Builder result(ItemLike result) {
             return result(result, 1);
         }
 
         public Builder entityResult(Holder<EntityType<?>> entityType, int count) {
-            return result(new EntitySpoilResult(count, entityType));
+            return result(new EntitySpoilResult(entityType, count));
         }
 
         public Builder entityResult(Holder<EntityType<?>> entityType) {

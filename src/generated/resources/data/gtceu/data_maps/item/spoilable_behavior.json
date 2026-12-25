@@ -1,80 +1,79 @@
 {
   "values": {
     "gtceu:entity_spoilable": {
-      "duration": {
-        "type": "gtceu:constant",
-        "ticks": 10
-      },
+      "duration": 10,
       "results": [
         {
-          "type": "gtceu:item_result",
-          "count": 3,
-          "item": "minecraft:dragon_egg"
+          "type": "gtceu:item",
+          "item": {
+            "count": 3,
+            "id": "minecraft:dragon_egg"
+          }
         },
         {
-          "type": "gtceu:entity_result",
+          "type": "gtceu:entity",
           "count": 3,
           "entity_type": "minecraft:pig"
         }
       ]
     },
     "gtceu:magnetic_golden_carrot": {
-      "duration": {
-        "type": "gtceu:constant",
-        "ticks": 36000
-      },
+      "duration": 36000,
       "results": [
         {
-          "type": "gtceu:item_result",
-          "item": "minecraft:golden_carrot"
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "minecraft:golden_carrot"
+          }
         }
       ]
     },
     "gtceu:spoilable_1": {
-      "duration": {
-        "type": "gtceu:constant",
-        "ticks": 10
-      },
+      "duration": 10,
       "results": [
         {
-          "type": "gtceu:item_result",
-          "item": "gtceu:spoilable_2"
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_2"
+          }
         }
       ]
     },
     "gtceu:spoilable_2": {
-      "duration": {
-        "type": "gtceu:constant",
-        "ticks": 40
-      },
+      "duration": 40,
       "results": [
         {
-          "type": "gtceu:item_result",
-          "item": "gtceu:spoilable_3"
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_3"
+          }
         }
       ]
     },
     "gtceu:spoilable_3": {
-      "duration": {
-        "type": "gtceu:constant",
-        "ticks": 10
-      },
+      "duration": 10,
       "results": [
         {
-          "type": "gtceu:item_result",
-          "item": "gtceu:spoilable_4"
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_4"
+          }
         }
       ]
     },
     "gtceu:spoilable_4": {
-      "duration": {
-        "type": "gtceu:constant",
-        "ticks": 10
-      },
+      "duration": 10,
       "results": [
         {
-          "type": "gtceu:item_result",
-          "item": "gtceu:spoilable_5"
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_5"
+          }
         }
       ]
     }

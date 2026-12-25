@@ -7,7 +7,6 @@ import net.minecraft.world.item.ItemStack;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
@@ -16,24 +15,14 @@ import java.util.function.Function;
  * A spoil result provider adds a specific behavior to an item to be performed when it spoils.<br>
  * Custom spoil result providers should be immutable classes.
  */
-public abstract class SpoilResultProvider {
+public interface SpoilResultProvider {
 
     // spotless:off
-    public static final Codec<SpoilResultProvider> DISPATCH_CODEC = GTRegistries.SPOIL_RESULT_PROVIDER_TYPES.byNameCodec()
+    Codec<SpoilResultProvider> DISPATCH_CODEC = GTRegistries.SPOIL_RESULT_PROVIDER_TYPES.byNameCodec()
             .dispatchStable(SpoilResultProvider::codec, Function.identity());
     // spotless:on
 
-    /**
-     * The number of times this spoil action should be performed.
-     */
-    @Getter
-    protected final int count;
-
-    public SpoilResultProvider(int count) {
-        this.count = count;
-    }
-
-    public abstract MapCodec<? extends SpoilResultProvider> codec();
+    MapCodec<? extends SpoilResultProvider> codec();
 
     /**
      * Returns a component describing the behaviour of this spoil result provider.
@@ -42,7 +31,8 @@ public abstract class SpoilResultProvider {
      * @param behavior The spoilage behaviour for this item.
      * @return The tooltip to add.
      */
-    public abstract @Nullable Component getTooltip(ItemStack stack, SpoilableItemBehavior behavior);
+    @Nullable
+    Component getTooltip(ItemStack stack, SpoilableItemBehavior behavior);
 
     /**
      * Returns the new item created when the item spoils.
@@ -57,6 +47,7 @@ public abstract class SpoilResultProvider {
      * @return The new spoilage result, or null if this spoil result provider only produces side effects.
      *         Will override the current spoilage result if not null.
      */
-    public abstract @Nullable ItemStack getSpoilResult(ItemStack originalStack, ItemStack currentResult, SpoilableItemBehavior behavior,
-                                                       SpoilContext spoilContext, long ticksOverdue, boolean simulate);
+    @Nullable
+    ItemStack getSpoilResult(ItemStack originalStack, ItemStack currentResult, SpoilableItemBehavior behavior,
+                             SpoilContext spoilContext, long ticksOverdue, boolean simulate);
 }

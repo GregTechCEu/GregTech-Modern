@@ -19,10 +19,10 @@ public class GTSpoilageProviders {
             .simple("constant", GTRegistries.Keys.SPOIL_DURATION_PROVIDER_TYPE, () -> ConstantSpoilDuration.CODEC);
 
     public static final RegistryEntry<MapCodec<? extends SpoilResultProvider>, MapCodec<ItemSpoilResult>> ITEM_SPOIL_RESULT = REGISTRATE
-            .simple("item_result", GTRegistries.Keys.SPOIL_RESULT_PROVIDER_TYPE, () -> ItemSpoilResult.CODEC);
+            .simple("item", GTRegistries.Keys.SPOIL_RESULT_PROVIDER_TYPE, () -> ItemSpoilResult.CODEC);
 
     public static final RegistryEntry<MapCodec<? extends SpoilResultProvider>, MapCodec<EntitySpoilResult>> ENTITY_SPOIL_RESULT = REGISTRATE
-            .simple("entity_result", GTRegistries.Keys.SPOIL_RESULT_PROVIDER_TYPE, () -> EntitySpoilResult.CODEC);
+            .simple("entity", GTRegistries.Keys.SPOIL_RESULT_PROVIDER_TYPE, () -> EntitySpoilResult.CODEC);
 
     public static void init() {}
 }
