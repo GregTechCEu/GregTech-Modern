@@ -7,7 +7,6 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import com.google.gson.JsonObject;
 import com.tterrag.registrate.AbstractRegistrate;
@@ -20,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class GTLangProvider extends RegistrateLangProvider implements RegistrateProvider {
