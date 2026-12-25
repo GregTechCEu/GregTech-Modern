@@ -37,6 +37,7 @@ public class LangHandler {
         MultiblockLang.init(provider);
         MachineLang.init(provider);
         MaterialLang.init(provider);
+        OreLang.init(provider);
         RecipeLang.init(provider);
         ToolLang.init(provider);
         ModularArmorLang.init(provider);
