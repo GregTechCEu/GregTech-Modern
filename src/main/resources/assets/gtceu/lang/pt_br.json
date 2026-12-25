@@ -4748,7 +4748,7 @@
   "item.gtceu.storage_cover": "Cobertura de Armazenamento",
   "item.gtceu.sugar_gem": "Cubo de Açúcar",
   "item.gtceu.sus_record": "Disco musical",
-  "jukebox_song.gtceu.sus": "sussy!",
+  "item.gtceu.sus_record.desc": "§7sussy!",
   "item.gtceu.sword_extruder_mold.tooltip": "§7Formato de Extrusora para fazer Espadas",
   "item.gtceu.tag_filter.tooltip.0": "§7Filtra a Entrada/Saída de §fItem§7 com §fTag§7 como §fCobertura§7.",
   "item.gtceu.tag_filter.tooltip.1": "Pode ser usado como uma melhoria de §fMódulo de Esteira§7 e §fBraço Robótico§7.",
