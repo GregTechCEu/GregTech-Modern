@@ -240,12 +240,6 @@ public class VanillaStandardRecipes {
                 .outputItems(new ItemStack(Items.GLASS_BOTTLE))
                 .save(provider);
 
-        FLUID_SOLIDFICATION_RECIPES.recipeBuilder("solidify_glass_block").duration(12).EUt(4)
-                .inputFluids(Glass.getFluid(L))
-                .notConsumable(SHAPE_MOLD_BLOCK)
-                .outputItems(new ItemStack(Blocks.GLASS))
-                .save(provider);
-
         ALLOY_SMELTER_RECIPES.recipeBuilder("glass").duration(120).EUt(16)
                 .inputItems(dust, Glass)
                 .notConsumable(SHAPE_MOLD_BLOCK)
@@ -253,11 +247,7 @@ public class VanillaStandardRecipes {
                 .category(GTRecipeCategories.INGOT_MOLDING)
                 .save(provider);
 
-        CUTTER_RECIPES.recipeBuilder("cut_glass_block_to_plate").duration(50).EUt(VA[ULV])
-                .inputItems(new ItemStack(Blocks.GLASS, 3))
-                .outputItems(new ItemStack(Blocks.GLASS_PANE, 8))
-                .addMaterialInfo(true)
-                .save(provider);
+        // MaterialRecipeHandler handles glass casting and cutting.
     }
 
     /**
@@ -488,12 +478,6 @@ public class VanillaStandardRecipes {
             VanillaRecipeHelper.addShapedRecipe(provider, "soul_lantern_from_lantern",
                     new ItemStack(Blocks.SOUL_LANTERN, 1), "WB",
                     'W', ItemTags.SOUL_FIRE_BASE_BLOCKS, 'B', new ItemStack(Blocks.LANTERN));
-
-            ASSEMBLER_RECIPES.recipeBuilder("soul_lantern_from_lantern")
-                    .inputItems(new ItemStack(Blocks.LANTERN))
-                    .inputItems(ItemTags.SOUL_FIRE_BASE_BLOCKS)
-                    .outputItems(new ItemStack(Blocks.SOUL_LANTERN))
-                    .duration(100).EUt(1).save(provider);
         }
 
         ASSEMBLER_RECIPES.recipeBuilder("redstone_torch").EUt(4).inputItems(dust, Redstone)
