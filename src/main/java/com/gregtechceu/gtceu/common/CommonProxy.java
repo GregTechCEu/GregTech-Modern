@@ -445,9 +445,12 @@ public class CommonProxy {
                 event.registerItem(Capabilities.FluidHandler.ITEM, PotionItemFluidHandler::new, item);
             }
 
-            if (item.builtInRegistryHolder().getData(GTDataMaps.SPOILABLE_BEHAVIOR) != null) {
-                event.registerItem(GTCapability.CAPABILITY_SPOILABLE_ITEM, (stack, $) -> new SpoilableItemStack(stack), item);
-            }
+            event.registerItem(GTCapability.CAPABILITY_SPOILABLE_ITEM, (stack, $) -> {
+                if (stack.getItemHolder().getData(GTDataMaps.SPOILABLE_BEHAVIOR) != null) {
+                    return new SpoilableItemStack(stack);
+                }
+                return null;
+            }, item);
         }
     }
 

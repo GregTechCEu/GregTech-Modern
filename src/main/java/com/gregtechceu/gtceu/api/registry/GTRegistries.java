@@ -78,8 +78,8 @@ public final class GTRegistries {
         public static final ResourceKey<Registry<VeinGenerator.VeinGeneratorType<?>>> VEIN_GENERATOR = makeRegistryKey(GTCEu.id("vein_generator"));
 
         // Spoilage function registries
-        public static final ResourceKey<Registry<MapCodec<? extends SpoilResultProvider>>> SPOIL_RESULT_PROVIDER = makeRegistryKey(GTCEu.id("spoil_result_provider"));
-        public static final ResourceKey<Registry<MapCodec<? extends SpoilDurationProvider>>> SPOIL_DURATION_PROVIDER = makeRegistryKey(GTCEu.id("spoil_duration_provider"));
+        public static final ResourceKey<Registry<MapCodec<? extends SpoilResultProvider>>> SPOIL_RESULT_PROVIDER_TYPE = makeRegistryKey(GTCEu.id("spoil_result_provider_type"));
+        public static final ResourceKey<Registry<MapCodec<? extends SpoilDurationProvider>>> SPOIL_DURATION_PROVIDER_TYPE = makeRegistryKey(GTCEu.id("spoil_duration_provider_type"));
 
         // Other registries
 
@@ -127,8 +127,8 @@ public final class GTRegistries {
     public static final Registry<VeinGenerator.VeinGeneratorType<?>> VEIN_GENERATORS = makeRegistry(Keys.VEIN_GENERATOR);
     public static final Registry<ItemModule> ITEM_MODULES = makeRegistry(Keys.ITEM_MODULE);
 
-    public static final Registry<MapCodec<? extends SpoilResultProvider>> SPOIL_RESULT_PROVIDERS = makeRegistry(Keys.SPOIL_RESULT_PROVIDER);
-    public static final Registry<MapCodec<? extends SpoilDurationProvider>> SPOIL_DURATION_PROVIDERS = makeRegistry(Keys.SPOIL_DURATION_PROVIDER);
+    public static final Registry<MapCodec<? extends SpoilResultProvider>> SPOIL_RESULT_PROVIDER_TYPES = makeRegistry(Keys.SPOIL_RESULT_PROVIDER_TYPE);
+    public static final Registry<MapCodec<? extends SpoilDurationProvider>> SPOIL_DURATION_PROVIDER_TYPES = makeRegistry(Keys.SPOIL_DURATION_PROVIDER_TYPE);
 
     // spotless:on
 

@@ -19,7 +19,7 @@ import java.util.function.Function;
 public abstract class SpoilResultProvider {
 
     // spotless:off
-    public static final Codec<SpoilResultProvider> DISPATCH_CODEC = GTRegistries.SPOIL_RESULT_PROVIDERS.byNameCodec()
+    public static final Codec<SpoilResultProvider> DISPATCH_CODEC = GTRegistries.SPOIL_RESULT_PROVIDER_TYPES.byNameCodec()
             .dispatchStable(SpoilResultProvider::codec, Function.identity());
     // spotless:on
 

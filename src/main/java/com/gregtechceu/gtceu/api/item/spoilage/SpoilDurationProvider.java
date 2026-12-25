@@ -15,7 +15,7 @@ import java.util.function.Function;
 public interface SpoilDurationProvider {
 
     // spotless:off
-    Codec<SpoilDurationProvider> DISPATCH_CODEC = GTRegistries.SPOIL_DURATION_PROVIDERS.byNameCodec()
+    Codec<SpoilDurationProvider> DISPATCH_CODEC = GTRegistries.SPOIL_DURATION_PROVIDER_TYPES.byNameCodec()
             .dispatchStable(SpoilDurationProvider::codec, Function.identity());
     // spotless:on
 

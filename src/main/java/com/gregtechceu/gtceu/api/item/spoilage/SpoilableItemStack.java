@@ -188,11 +188,12 @@ public class SpoilableItemStack implements ISpoilableItem, IAddInformation {
         } else {
             timeTooltip = Component.literal(FormattingUtil.formatTime(time)).withStyle(ChatFormatting.DARK_AQUA);
         }
-        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_remaining", timeTooltip));
-        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoils_into"));
+        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_remaining", timeTooltip)
+                .withStyle(ChatFormatting.GOLD));
+        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoils_into").withStyle(ChatFormatting.GOLD));
         for (var resultProvider : spoilableBehavior.resultProviders()) {
             Component tooltip = resultProvider.getTooltip(this.stack, this.spoilableBehavior);
-            if (tooltip != null) tooltipComponents.add(CommonComponents.space().append(tooltip));
+            if (tooltip != null) tooltipComponents.add(CommonComponents.space().append(" ").append(tooltip));
         }
 
         if (isAdvanced.isAdvanced()) {

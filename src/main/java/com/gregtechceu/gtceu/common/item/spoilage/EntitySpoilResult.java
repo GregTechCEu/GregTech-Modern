@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.item.spoilage.SpoilResultProvider;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilableItemBehavior;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -46,7 +47,8 @@ public class EntitySpoilResult extends SpoilResultProvider {
 
     @Override
     public Component getTooltip(ItemStack stack, SpoilableItemBehavior behavior) {
-        return Component.literal(count * stack.getCount() + "x ").append(entityType.value().getDescription());
+        return Component.literal(count * stack.getCount() + "x ").withStyle(ChatFormatting.GRAY)
+                .append(entityType.value().getDescription());
     }
 
     @Override

@@ -16,13 +16,13 @@ import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 public class GTSpoilageProviders {
 
     public static final RegistryEntry<MapCodec<? extends SpoilDurationProvider>, MapCodec<ConstantSpoilDuration>> CONSTANT_TICK_DURATION = REGISTRATE
-            .simple("constant", GTRegistries.Keys.SPOIL_DURATION_PROVIDER, () -> ConstantSpoilDuration.CODEC);
+            .simple("constant", GTRegistries.Keys.SPOIL_DURATION_PROVIDER_TYPE, () -> ConstantSpoilDuration.CODEC);
 
     public static final RegistryEntry<MapCodec<? extends SpoilResultProvider>, MapCodec<ItemSpoilResult>> ITEM_SPOIL_RESULT = REGISTRATE
-            .simple("item_result", GTRegistries.Keys.SPOIL_RESULT_PROVIDER, () -> ItemSpoilResult.CODEC);
+            .simple("item_result", GTRegistries.Keys.SPOIL_RESULT_PROVIDER_TYPE, () -> ItemSpoilResult.CODEC);
 
     public static final RegistryEntry<MapCodec<? extends SpoilResultProvider>, MapCodec<EntitySpoilResult>> ENTITY_SPOIL_RESULT = REGISTRATE
-            .simple("entity_result", GTRegistries.Keys.SPOIL_RESULT_PROVIDER, () -> EntitySpoilResult.CODEC);
+            .simple("entity_result", GTRegistries.Keys.SPOIL_RESULT_PROVIDER_TYPE, () -> EntitySpoilResult.CODEC);
 
     public static void init() {}
 }
