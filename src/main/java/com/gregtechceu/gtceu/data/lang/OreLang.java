@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -19,7 +20,7 @@ public class OreLang {
         var lookup = provider.getRegistries().lookupOrThrow(registry);
         lookup.listElementIds().forEach(key -> {
             ResourceLocation id = key.location();
-            provider.add(id.toLanguageKey(key.registry().getPath()), FormattingUtil.toEnglishName(id.getPath()));
+            provider.add(Util.makeDescriptionId(key.registry().getPath(), id), FormattingUtil.toEnglishName(id.getPath()));
         });
     }
 }
