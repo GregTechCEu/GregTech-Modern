@@ -69,12 +69,12 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
 
     @Override
     public int getMaxWidth() {
-        return 300;
+        return MultiblockPreviewWidget.MAX_WIDTH;
     }
 
     @Override
     public int getMaxHeight() {
-        return 210;
+        return MultiblockPreviewWidget.MAX_HEIGHT;
     }
 
     @Override

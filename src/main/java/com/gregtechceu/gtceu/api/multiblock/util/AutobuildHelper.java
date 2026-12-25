@@ -161,18 +161,18 @@ public class AutobuildHelper {
         result.alreadyPlaced(alreadyValidPlaced);
 
         // Step 2. Making the "what we want" list
-        Reference2IntArrayMap<Item> whatWeWant = new Reference2IntArrayMap<>();
+        Reference2IntOpenHashMap<Item> whatWeWant = new Reference2IntOpenHashMap<>();
         for (var block : positionsToSet.values()) {
             if (block.isAir()) continue;
             whatWeWant.addTo(block.getBlock().asItem(), 1);
         }
 
         // Step 3. Try to fetch from inventory
-        Map<Item, Integer> whatWeHave = new Reference2IntArrayMap<>();
+        Reference2IntOpenHashMap<Item> whatWeHave = new Reference2IntOpenHashMap<>();
 
-        for (var entry : whatWeWant.entrySet()) {
+        for (var entry : whatWeWant.reference2IntEntrySet()) {
             Item desiredItem = entry.getKey();
-            int desiredAmount = entry.getValue();
+            int desiredAmount = entry.getIntValue();
             var slotIndex = player.getInventory().findSlotMatchingItem(new ItemStack(desiredItem));
             if (slotIndex == -1) continue;
 
@@ -184,29 +184,29 @@ public class AutobuildHelper {
             whatWeHave.put(desiredItem, toDeduct);
         }
 
-        result.consumedFromInventory(whatWeHave.entrySet().stream()
+        result.consumedFromInventory(whatWeHave.reference2IntEntrySet().stream()
                 .map(e -> new ItemStack(e.getKey(), e.getIntValue()))
                 .toList());
 
         // Step 3a. Calculate remaining items
-        Map<Item, Integer> whatWeDontHave = new Reference2IntArrayMap<>();
-        for (var entry : whatWeWant.entrySet()) {
+        Reference2IntOpenHashMap<Item> whatWeDontHave = new Reference2IntOpenHashMap<>();
+        for (var entry : whatWeWant.reference2IntEntrySet()) {
             Item item1 = entry.getKey();
             int count = whatWeHave.getOrDefault(item1, 0);
-            if (count < entry.getValue()) {
-                whatWeDontHave.put(item1, entry.getValue() - count);
+            if (count < entry.getIntValue()) {
+                whatWeDontHave.put(item1, entry.getIntValue() - count);
             }
         }
 
         // Step 3b. Try to fetch from AE
-        Map<Item, Integer> whatWeHaveAE = new Reference2IntArrayMap<>();
+        Reference2IntOpenHashMap<Item> whatWeHaveAE = new Reference2IntOpenHashMap<>();
         if (GTCEu.Mods.isAE2Loaded()) {
             result.ae2LinkError(AEWrapper.getLinkError(item, level));
             whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player, simulate);
         }
 
-        result.consumedFromAE2(whatWeHaveAE.entrySet().stream()
-                .map(e -> new ItemStack(e.getKey(), e.getValue())).toList());
+        result.consumedFromAE2(whatWeHaveAE.reference2IntEntrySet().stream()
+                .map(e -> new ItemStack(e.getKey(), e.getIntValue())).toList());
 
         // Step 4. Place what was fetched
         for (var entry : positionsToSet.long2ObjectEntrySet()) {
@@ -217,9 +217,9 @@ public class AutobuildHelper {
                 if (!simulate) level.setBlockAndUpdate(pos, toPlace);
                 continue;
             }
-            int blocksLeft = whatWeHave.merge(toPlace.getBlock().asItem(), -1, Integer::sum);
+            int blocksLeft = whatWeHave.addTo(toPlace.getBlock().asItem(), -1);
             if (blocksLeft < 0) {
-                blocksLeft = whatWeHaveAE.merge(toPlace.getBlock().asItem(), -1, Integer::sum);
+                blocksLeft = whatWeHaveAE.addTo(toPlace.getBlock().asItem(), -1);
                 if (blocksLeft < 0) continue;
             }
             ItemStack placedStack = new ItemStack(toPlace.getBlock().asItem());
@@ -229,14 +229,14 @@ public class AutobuildHelper {
                     continue;
                 }
             }
-            int remainingNeeded = whatWeWant.merge(toPlace.getBlock().asItem(), -1, Integer::sum);
+            int remainingNeeded = whatWeWant.addTo(toPlace.getBlock().asItem(), -1);
             if (remainingNeeded <= 0) {
-                whatWeWant.remove(toPlace.getBlock().asItem());
+                whatWeWant.removeInt(toPlace.getBlock().asItem());
             }
         }
 
-        result.missingItems(whatWeWant.entrySet().stream()
-                .map(e -> new ItemStack(e.getKey(), e.getValue())).toList());
+        result.missingItems(whatWeWant.reference2IntEntrySet().stream()
+                .map(e -> new ItemStack(e.getKey(), e.getIntValue())).toList());
 
         return result.success(result.obstructedPositions.isEmpty() && result.missingItems.isEmpty()).build();
     }
@@ -368,16 +368,16 @@ public class AutobuildHelper {
             return grid;
         }
 
-        public static Map<Item, Integer> tryGrid(Map<Item, Integer> itemMap, Level level, ItemStack stack,
-                                                 Player player, boolean simulate) {
-            Map<Item, Integer> ret = new Reference2IntArrayMap<>();
+        public static Reference2IntOpenHashMap<Item> tryGrid(Reference2IntOpenHashMap<Item> itemMap, Level level, ItemStack stack,
+                                                             Player player, boolean simulate) {
+            Reference2IntOpenHashMap<Item> ret = new Reference2IntOpenHashMap<>();
 
             var grid = getLinkedGrid(stack, level);
             if (grid == null) return ret;
 
             MEStorage storage = grid.getStorageService().getInventory();
-            for (var entry : itemMap.entrySet()) {
-                int value = (int) storage.extract(AEItemKey.of(entry.getKey()), entry.getValue(),
+            for (var entry : itemMap.reference2IntEntrySet()) {
+                int value = (int) storage.extract(AEItemKey.of(entry.getKey()), entry.getIntValue(),
                         Actionable.ofSimulate(simulate), IActionSource.ofPlayer(player));
                 if (value > 0) {
                     ret.put(entry.getKey(), value);

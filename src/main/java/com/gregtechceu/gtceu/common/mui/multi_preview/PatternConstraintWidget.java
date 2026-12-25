@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 import brachy.modularui.api.GuiAxis;
@@ -73,7 +72,7 @@ public class PatternConstraintWidget extends Flow {
                     }
                 };
 
-                textField.tooltipDynamic(r -> r.addLine(Component.literal(RelativeDirection.values()[index].name())))
+                textField.tooltipDynamic(r -> r.addLine(RelativeDirection.values()[index].getName()))
                         .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()),
                                 s -> syncValue.setIntValue(Mth.clamp(Integer.parseInt(s), value.leftInt(), value.rightInt()))));
 

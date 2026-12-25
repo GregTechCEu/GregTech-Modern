@@ -222,15 +222,16 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation {
         var info = loadControllerInfo(stack);
         if (info != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
-                    info.pos().getX(), info.pos().getY(), info.pos().getZ())
+                    info.pos().toShortString())
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
         }
 
         GlobalPos aeBinding = getLinkedPos(stack);
         if (aeBinding != null) {
-            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network", aeBinding.dimension(),
-                    aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network",
+                    Component.translatable(aeBinding.dimension().location().toLanguageKey("dimension")),
+                    aeBinding.pos().toShortString())
                     .withStyle(ChatFormatting.GOLD));
         }
     }

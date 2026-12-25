@@ -35,7 +35,6 @@ import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.*;
 import brachy.modularui.factory.PlayerInventoryGuiData;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
-import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.utils.Alignment;
@@ -122,10 +121,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .crossAxisAlignment(Alignment.CrossAxis.CENTER)
                 .children(this.multiblockSchemaInfo.getBlockCounts().reference2IntEntrySet(), e -> {
                     ItemStack stack = new ItemStack(e.getKey(), e.getIntValue());
-                    return RecipeViewerSlotWidget.create(ItemStack.class)
+                    return new ItemDisplayWidget()
                             .recipeSlotRole(RecipeSlotRole.OUTPUT)
-                            .value(stack)
+                            .item(stack)
                             .background(IDrawable.EMPTY)
+                            .hoverBackground(new Rectangle().color(Color.GREY.brighterSafe(2)))
                             .size(18)
                             .tooltip(r -> r.addFromItem(stack));
                 })
@@ -407,8 +407,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                 .collapseDisabledChildren()
                                 .childSeparator(Icon.EMPTY_2PX);
                         if (basePredicates.size() == 1) {
-                            l.children(basePredicates.get(0).getCandidates(), blockInfo -> new ToggleButton()
-                                    .value(new BoolValue.Dynamic(() -> false, (b) -> setPredicateDefaultBlock(key, blockInfo)))
+                            l.children(basePredicates.get(0).getCandidates(), blockInfo -> new ButtonWidget<>()
+                                    .onMouseTapped((ctx, i) -> {
+                                        setPredicateDefaultBlock(key, blockInfo);
+                                        return true;
+                                    })
                                     .size(16)
                                     .tooltip(r -> r.add(blockInfo.getItemStackForm().getHoverName()))
                                     .overlay(new ItemDrawable(blockInfo.getItemStackForm())));
@@ -421,8 +424,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                             } else if (candidates.size() > 1) {
                                 return createInnerPredicateMenu(key, basePredicate, candidates);
                             } else {
-                                return new ToggleButton()
-                                        .value(new BoolValue.Dynamic(() -> false, (b) -> setPredicateDefaultBlock(key, candidates.get(0))))
+                                return new ButtonWidget<>()
+                                        .onMouseTapped((ctx, i) -> {
+                                            setPredicateDefaultBlock(key, candidates.get(0));
+                                            return true;
+                                        })
                                         .size(16)
                                         .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                         .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
@@ -448,10 +454,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         .childSeparator(Icon.EMPTY_2PX)
                         .children(candidates, blockInfo -> {
                             Component stackName = blockInfo.getItemStackForm().getHoverName();
-                            return new ToggleButton()
-                                    .value(new BoolValue.Dynamic(
-                                            () -> false,
-                                            (b) -> setPredicateDefaultBlock(predicateKey, blockInfo)))
+                            return new ButtonWidget<>()
+                                    .onMouseTapped((ctx, i) -> {
+                                        setPredicateDefaultBlock(predicateKey, blockInfo);
+                                        return true;
+                                    })
                                     .size(16)
                                     .tooltip(r -> r.add(stackName))
                                     .overlay(new ItemDrawable(blockInfo.getItemStackForm()));

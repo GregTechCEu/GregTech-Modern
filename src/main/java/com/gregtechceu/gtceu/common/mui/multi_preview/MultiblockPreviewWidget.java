@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
@@ -39,6 +40,9 @@ import java.util.*;
 @Accessors(chain = true)
 public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidget> {
 
+    public static final int MAX_WIDTH = 300;
+    public static final int MAX_HEIGHT = 210;
+
     private final MultiblockMachineDefinition multiblockDefinition;
 
     // schema stuff
@@ -58,10 +62,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     public MultiblockPreviewWidget(MultiblockMachineDefinition definition, @Nullable MultiblockSchemaInfo schemaInfo) {
         this.multiblockDefinition = definition;
         this.frontFacing = definition.getRotationState().defaultDirection;
-        this.upFacing = switch (definition.getRotationState()) {
-            case Y_AXIS -> Direction.NORTH;
-            case default -> Direction.UP;
-        };
+        this.upFacing = definition.getRotationState() == RotationState.Y_AXIS ? Direction.NORTH : Direction.UP;
         this.multiblockSchemaInfo = schemaInfo == null ? new MultiblockSchemaInfo(definition) : schemaInfo;
         refreshSchema();
 
@@ -212,22 +213,22 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                         .coverChildrenWidth()
                                         .childSeparator(Icon.EMPTY_2PX)
                                         .children(candidates, blockInfo -> {
-                                            Component stackName = blockInfo .getItemStackForm().getHoverName();
-                                            return new ToggleButton()
-                                                    .value(new BoolValue.Dynamic(
-                                                            () -> false,
-                                                            (b) -> setUserDefinedBlockInfo(
-                                                                    this.schema.getSelectionInfo().pos(),
-                                                                    blockInfo)))
+                                            Component stackName = blockInfo.getItemStackForm().getHoverName();
+                                            return new ButtonWidget<>()
+                                                    .onMouseTapped((ctx, i) -> {
+                                                        setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), blockInfo);
+                                                        return true;
+                                                    })
                                                     .size(16)
                                                     .tooltip(r -> r.add(stackName))
                                                     .overlay(new ItemDrawable(blockInfo.getItemStackForm()));
                                         }));
                     } else {
-                        return new ToggleButton()
-                                .value(new BoolValue.Dynamic(() -> false,
-                                        (b) -> setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(),
-                                                candidates.get(0))))
+                        return new ButtonWidget<>()
+                                .onMouseTapped((ctx, i) -> {
+                                    setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), candidates.get(0));
+                                    return true;
+                                })
                                 .size(16)
                                 .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                 .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
@@ -286,8 +287,11 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                 } else if (candidates.size() > 1) {
                                     return createInnerPredicateMenu(key, basePredicate, candidates);
                                 } else {
-                                    return new ToggleButton()
-                                            .value(new BoolValue.Dynamic(() -> false, (b) -> setPredicateDefaultBlock(key, candidates.get(0))))
+                                    return new ButtonWidget<>()
+                                            .onMouseTapped((ctx, i) -> {
+                                                setPredicateDefaultBlock(key, candidates.get(0));
+                                                return true;
+                                            })
                                             .size(16)
                                             .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                             .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()));
@@ -313,10 +317,11 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                         .childSeparator(Icon.EMPTY_2PX)
                         .children(candidates, blockInfo -> {
                             Component stackName = blockInfo.getItemStackForm().getHoverName();
-                            return new ToggleButton()
-                                    .value(new BoolValue.Dynamic(
-                                            () -> false,
-                                            (b) -> setPredicateDefaultBlock(predicateKey, blockInfo)))
+                            return new ButtonWidget<>()
+                                    .onMouseTapped((ctx, i) -> {
+                                        setPredicateDefaultBlock(predicateKey, blockInfo);
+                                        return true;
+                                    })
                                     .size(16)
                                     .tooltip(r -> r.add(stackName))
                                     .overlay(new ItemDrawable(blockInfo.getItemStackForm()));

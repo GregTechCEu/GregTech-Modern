@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.multiblock;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
@@ -22,6 +23,9 @@ import com.gregtechceu.gtceu.api.pipenet.IPipeNode;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -30,7 +34,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
 
 import dev.latvian.mods.rhino.util.HideFromJS;
 import dev.latvian.mods.rhino.util.RemapForJS;
@@ -148,14 +151,18 @@ public class Predicates {
      */
     public static MultiPredicate blockTag(TagKey<Block> tag) {
         Objects.requireNonNull(tag, "Block tag cannot be null");
-        ITagManager<Block> manager = Objects.requireNonNull(ForgeRegistries.BLOCKS.tags());
+        Optional<HolderSet.Named<Block>> tagEntryOptional = BuiltInRegistries.BLOCK.getTag(tag);
+        if (tagEntryOptional.isEmpty()) {
+            GTCEu.LOGGER.warn("Creating predicate for unknown block tag: {}", tag);
+            return any();
+        }
+        HolderSet<Block> tagEntry = tagEntryOptional.get();
         return builder("BlockTag")
                 .blockTag(tag)
-                .candidates(manager.getTag(tag).stream().map(BlockInfo::new))
+                .candidates(tagEntry.stream().map(BlockInfo::new))
                 .contents(builder -> builder.append(tag.location()))
                 .predicate(ctx -> ctx.state().is(tag))
-                .errorFunction(ctx -> new BlockMatchingError(ctx.pos(), manager.getTag(tag)
-                        .stream().toList()))
+                .errorFunction(ctx -> new BlockMatchingError(ctx.pos(), tagEntry.stream().map(Holder::value).toList()))
                 .toMultiPredicate();
     }
 
@@ -188,9 +195,14 @@ public class Predicates {
      */
     public static MultiPredicate fluidTag(TagKey<Fluid> tag) {
         Objects.requireNonNull(tag, "Fluid tag cannot be null");
-        ITagManager<Fluid> manager = Objects.requireNonNull(ForgeRegistries.FLUIDS.tags());
+        Optional<HolderSet.Named<Fluid>> tagEntryOptional = BuiltInRegistries.FLUID.getTag(tag);
+        if (tagEntryOptional.isEmpty()) {
+            GTCEu.LOGGER.warn("Creating predicate for unknown fluid tag: {}", tag);
+            return any();
+        }
+        HolderSet<Fluid> tagEntry = tagEntryOptional.get();
         return builder("FluidTag")
-                .candidates(manager.getTag(tag).stream().map(BlockInfo::fromFluid))
+                .candidates(tagEntry.stream().map(BlockInfo::fromFluid))
                 .predicate(ctx -> ctx.fluidState().is(tag))
                 .fluidTag(tag)
                 .contents(builder -> builder.append(tag.location()))
@@ -393,9 +405,7 @@ public class Predicates {
                 .contents(builder -> {
                     StringJoiner joiner = new StringJoiner(", ");
                     Arrays.stream(frameMaterials).forEach(mat -> joiner.add(mat.getResourceLocation().toString()));
-                    builder.append("FramedPipes{");
                     builder.append(joiner);
-                    builder.append("}");
                 })
                 .toMultiPredicate();
     }

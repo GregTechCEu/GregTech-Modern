@@ -61,7 +61,8 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe_condition.gtceu.dimension", dimension);
+        return Component.translatableWithFallback(dimension.location().toLanguageKey("dimension"),
+                dimension.toString());
     }
 
     @Override

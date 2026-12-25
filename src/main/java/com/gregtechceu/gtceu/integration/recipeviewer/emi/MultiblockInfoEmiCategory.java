@@ -9,14 +9,13 @@ import com.gregtechceu.gtceu.core.mixins.mui.ModularUIEmiRecipeAccessor;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
+import brachy.modularui.integration.emi.recipe.ModularUIEmiCategory;
 import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
@@ -57,14 +56,8 @@ public class MultiblockInfoEmiCategory extends ModularUIEmiCategory {
         }
 
         @Override
-        public @NotNull ResourceLocation getId() {
-            return definition.getId().withPrefix("/multi_info/");
-        }
-
-        @Override
         public List<EmiIngredient> getInputs() {
             var recipeUI = ((MultiblockPreviewWidget) ((ModularUIEmiRecipeAccessor) this).getRecipeUI().get());
-            if (recipeUI.getMultiblockSchemaInfo() == null) return Collections.emptyList();
             recipeUI.getMultiblockSchemaInfo().refreshSchema(definition, Direction.NORTH, Direction.UP, false, null);
 
             var blockCounts = recipeUI.getMultiblockSchemaInfo().getBlockCounts();
