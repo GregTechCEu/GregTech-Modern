@@ -67,6 +67,11 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
             return IItemUIHolder.super.useOn(context);
         }
 
+        if (!context.getLevel().dimension().equals(info.pos().dimension())) {
+            // TODO: Log errors in chat
+            return InteractionResult.PASS;
+        }
+
         if (!(MetaMachine.getMachine(level, pos) instanceof MultiblockControllerMachine controller)) {
             return IItemUIHolder.super.useOn(context);
         }
@@ -246,7 +251,9 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         var info = loadControllerInfo(stack);
         if (info != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
-                    info.pos().toShortString(), info)
+                    info.pos().pos().toShortString(),
+                            Component.translatableWithFallback(info.pos().dimension().location().toLanguageKey("dimension"),
+                                    info.pos().dimension().location().toString()))
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
         }
@@ -254,9 +261,9 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         GlobalPos aeBinding = getLinkedPos(stack);
         if (aeBinding != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network",
-                            aeBinding.pos().toShortString(),
-                            Component.translatableWithFallback(aeBinding.dimension().location().toLanguageKey("dimension"),
-                                    aeBinding.dimension().location().toString()))
+                    aeBinding.pos().toShortString(),
+                    Component.translatableWithFallback(aeBinding.dimension().location().toLanguageKey("dimension"),
+                            aeBinding.dimension().location().toString()))
                     .withStyle(ChatFormatting.GOLD));
         }
     }
@@ -276,13 +283,13 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         return null;
     }
 
-    public record ControllerInfo(MultiblockMachineDefinition definition, BlockPos pos, Direction facing,
+    public record ControllerInfo(MultiblockMachineDefinition definition, GlobalPos pos, Direction facing,
                                  Direction upFace, boolean flipped) {
 
         // spotless:off
         public static final Codec<ControllerInfo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 MultiblockMachineDefinition.CODEC.fieldOf("definition").forGetter(ControllerInfo::definition),
-                BlockPos.CODEC.fieldOf("pos").forGetter(ControllerInfo::pos),
+                GlobalPos.CODEC.fieldOf("pos").forGetter(ControllerInfo::pos),
                 Direction.CODEC.fieldOf("facing").forGetter(ControllerInfo::facing),
                 Direction.CODEC.fieldOf("up").forGetter(ControllerInfo::upFace),
                 Codec.BOOL.fieldOf("flipped").forGetter(ControllerInfo::flipped)
@@ -290,7 +297,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         //spotless:on
 
         public ControllerInfo(MultiblockControllerMachine machine) {
-            this(machine.getDefinition(), machine.getBlockPos(), machine.getFrontFacing(), machine.getUpwardsFacing(),
+            this(machine.getDefinition(), GlobalPos.of(machine.getLevel().dimension(), machine.getBlockPos()), machine.getFrontFacing(), machine.getUpwardsFacing(),
                     machine.isFlipped());
         }
     }

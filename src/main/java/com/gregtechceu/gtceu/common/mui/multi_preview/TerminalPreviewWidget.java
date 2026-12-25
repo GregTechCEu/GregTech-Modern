@@ -165,7 +165,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                         .name("selected_block")
                                         .background(GTGuiTextures.BACKGROUND)
                                         .heightRel(1)
-                                        .coverChildrenWidth(24)
+                                        .coverChildrenWidth(28)
                                         .clientOnlyHandler(this.selectedBlockHandler))
                                 .child(new ParentWidget<>()
                                         .coverChildren()
@@ -229,8 +229,10 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         .size(20)
                         .onMousePressed((c, b) -> {
                             if (!this.getMultiblockSchemaInfo().getStructureBlocks().isEmpty()) {
-                                BlockPos origin = controller.pos().offset(
+                                BlockPos origin = controller.pos().pos().offset(
                                         this.getMultiblockSchemaInfo().getMapSchema().getControllerPos().multiply(-1));
+                                if (!guiData.getLevel().dimension().equals(controller.pos().dimension())) return false;
+
                                 PatternPreviewRenderer.INSTANCE.showPreview(origin,
                                         this.getMultiblockSchemaInfo().getMapSchema(),
                                         schema.getSchemaRenderer().renderFilter(),
@@ -293,7 +295,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         Component stackName = blockInfo
                 .getItemStackForm().getHoverName();
         return new ButtonWidget<>()
-                .size(18)
+                .size(20)
                 .onMousePressed((c, i) -> {
                     setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), blockInfo);
                     return true;
@@ -321,7 +323,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .coverChildrenWidth()
                     .collapseDisabledChildren()
                     .childSeparator(Icon.EMPTY_2PX)
-                    .padding(3)
+                    .padding(4)
                     .children(basePredicates.get(0).getCandidates(), this::makeBlockSetterBtn);
         }
 
@@ -331,7 +333,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .coverChildrenWidth()
                 .collapseDisabledChildren()
                 .childSeparator(Icon.EMPTY_2PX)
-                .padding(3)
+                .padding(4)
                 .children(basePredicates, basePredicate -> {
                     List<BlockInfo> candidates = basePredicate.getCandidates();
                     if (candidates.isEmpty())
@@ -340,7 +342,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         return new EmptyWidget();
                     if (candidates.size() > 1) {
                         return new ContextMenuButton<>(basePredicate.getTypeName())
-                                .size(18)
+                                .size(20)
                                 .tooltip(r -> r.add(basePredicate.getTypeName()))
                                 .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()).asIcon().size(16))
                                 .requiresClick()
@@ -359,7 +361,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                                     setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), candidates.get(0));
                                     return true;
                                 })
-                                .size(18)
+                                .size(20)
                                 .tooltip(r -> r.add(basePredicate.getCandidates().get(0).getItemStackForm().getHoverName()))
                                 .overlay(new ItemDrawable(candidates.get(0).getItemStackForm()).asIcon().size(16));
                     }
@@ -381,7 +383,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             } else {
                 overlay = new DynamicDrawable(() -> {
                     if (!multiblockSchemaInfo.getBlockPreferences().containsKey(entry.getCharKey())) {
-                        return new ItemDrawable(predicate.getCandidates().get(0).get(0).getItemStackForm());
+                        return new ItemDrawable(predicate.getCandidates().get(0).get(0).getItemStackForm()).asIcon().size(16);
                     }
                     BlockInfo info = multiblockSchemaInfo.getBlockPreferences().get(entry.getCharKey());
                     return new ItemDrawable(info.getItemStackForm())
@@ -522,7 +524,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             MultiblockSchemaInfo info = MultiblockSchemaInfo.fromBuffer(buf);
             if (!(guiData.getPlayer() instanceof ServerPlayer serverPlayer)) return;
 
-            if (!(MetaMachine.getMachine(guiData.getLevel(), controller.pos()) instanceof MultiblockControllerMachine multiController)) {
+            if (!controller.pos().dimension().equals(guiData.getLevel().dimension())) {
+                return;
+            }
+
+            if (!(MetaMachine.getMachine(guiData.getLevel(), controller.pos().pos()) instanceof MultiblockControllerMachine multiController)) {
                 return;
             }
 
@@ -553,7 +559,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .crossAxisAlignment(Alignment.CrossAxis.CENTER);
 
         col.child(Text.lang("gui.gtceu.terminal_autobuild.build_preview", controllerItem.getHoverName(),
-                controller.pos().toShortString())
+                controller.pos().pos().toShortString())
                 .asWidget()
                 .marginBottom(2));
 

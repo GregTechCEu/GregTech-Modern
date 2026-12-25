@@ -251,7 +251,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
             } else {
                 overlay = new DynamicDrawable(() -> {
                     if (!multiblockSchemaInfo.getBlockPreferences().containsKey(entry.getCharKey())) {
-                        return new ItemDrawable(predicate.getCandidates().get(0).get(0).getItemStackForm());
+                        return new ItemDrawable(predicate.getCandidates().get(0).get(0).getItemStackForm()).asIcon().size(16);
                     }
                     BlockInfo info = multiblockSchemaInfo.getBlockPreferences().get(entry.getCharKey());
                     return new ItemDrawable(info.getItemStackForm())
