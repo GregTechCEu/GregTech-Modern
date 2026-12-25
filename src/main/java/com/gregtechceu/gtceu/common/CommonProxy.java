@@ -194,6 +194,7 @@ public class CommonProxy {
         GTPlacementModifiers.init(modBus);
         GTLootConditions.init(modBus);
         GTLootFunctions.init(modBus);
+        GTLootContextParamSets.init();
         GTVeinGenerators.init(modBus);
         GTIndicatorGenerators.init(modBus);
         WaypointManager.init();
