@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -189,19 +188,19 @@ public class OreVeinRecipeWidget extends ParentWidget<OreVeinRecipeWidget> {
     public static String getOreName(GTOreDefinition oreDefinition) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.ORE_VEIN).getKey(oreDefinition);
-        return Util.makeDescriptionId("ore_vein", id);
+        return id.toLanguageKey("ore_vein");
     }
 
     public static String getFluidName(BedrockFluidDefinition fluid) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_FLUID).getKey(fluid);
-        return Util.makeDescriptionId("bedrock_fluid", id);
+        return id.toLanguageKey("bedrock_fluid");
     }
 
     public static String getBedrockOreName(BedrockOreDefinition oreDefinition) {
         ResourceLocation id = Minecraft.getInstance().level.registryAccess()
                 .registryOrThrow(GTRegistries.Keys.BEDROCK_ORE).getKey(oreDefinition);
-        return Util.makeDescriptionId("bedrock_ore", id);
+        return id.toLanguageKey("bedrock_ore");
     }
 
     private static String veinYield(BedrockFluidDefinition fluidDefinition) {
