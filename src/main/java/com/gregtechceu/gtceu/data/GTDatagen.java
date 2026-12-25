@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.data;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTLangProvider;
@@ -16,13 +15,11 @@ import com.gregtechceu.gtceu.data.tags.*;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import com.tterrag.registrate.providers.DataProviderInitializer;
 import com.tterrag.registrate.providers.ProviderType;
 
-@EventBusSubscriber(modid = GTCEu.MOD_ID)
 public class GTDatagen {
 
     public static void initPre() {
@@ -55,12 +52,16 @@ public class GTDatagen {
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.DAMAGE_TYPE_TAGS, DamageTypeTagsLoader::init);
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.BIOME_TAGS, BiomeTagsLoader::init);
 
-        GTRegistration.REGISTRATE.getDataProvider(ProviderType.LOOT).ifPresent(lootTableProvider -> {
+        GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LOOT, lootTableProvider -> {
             lootTableProvider.addLootAction(LootContextParamSets.CHEST, GTChestLoot::generate);
         });
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.GLOBAL_LOOT_MODIFIER, GTLootModifications::init);
 
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LANG, p -> LangHandler.init((GTLangProvider) p));
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.DATA_MAP, DataMapsHandler::init);
+
+        // add the original as well as the replacement lang provider type because just the original didn't work
+        dataProviders.addDependency(ProviderType.LANG, ProviderType.DYNAMIC);
+        dataProviders.addDependency(GTProviderTypes.EX_LANG_PROVIDER, ProviderType.DYNAMIC);
     }
 }
