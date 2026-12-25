@@ -12,8 +12,8 @@ import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.*;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -85,7 +85,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     @SyncToClient
     protected boolean isFlipped;
 
-    protected static final Table<MultiblockMachineDefinition, String, IBlockPattern> structurePatterns = HashBasedTable
+    protected static final Table<MultiblockMachineDefinition, String, StructurePattern> structurePatterns = HashBasedTable
             .create();
     protected final Object2ObjectMap<String, PatternState> patternStates = new Object2ObjectOpenHashMap<>();
 
@@ -114,7 +114,7 @@ public class MultiblockControllerMachine extends MetaMachine {
         invalidateAllStructures();
     }
 
-    public Map<String, IBlockPattern> getStructurePatterns() {
+    public Map<String, StructurePattern> getStructurePatterns() {
         return structurePatterns.row(this.getDefinition());
     }
 
@@ -251,7 +251,7 @@ public class MultiblockControllerMachine extends MetaMachine {
      * Get structure pattern.
      * You can override it to create dynamic patterns.
      */
-    public IBlockPattern getDefaultStructurePattern() {
+    public StructurePattern getDefaultStructurePattern() {
         return getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get();
     }
 
@@ -278,7 +278,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     public PatternState checkStructurePattern(String structureName) {
-        IBlockPattern pattern = getSubstructurePattern(structureName);
+        StructurePattern pattern = getSubstructurePattern(structureName);
         PatternState state = getPatternState(structureName);
         if (pattern == null || !state.shouldUpdate() || getLevel() == null) return state;
 
@@ -422,7 +422,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     @Nullable
-    public IBlockPattern getSubstructurePattern(String name) {
+    public StructurePattern getSubstructurePattern(String name) {
         return structurePatterns.get(this.getDefinition(), name);
     }
 
@@ -517,14 +517,14 @@ public class MultiblockControllerMachine extends MetaMachine {
                 context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
             if (isRemote()) {
                 Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-                AbstractStructureHelper structureHelper = null;
-                IBlockPattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
+                StructureHelper structureHelper = null;
+                StructurePattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
                 if (pattern instanceof BlockPattern blockPattern) {
                     Int2IntMap slices = new Int2IntArrayMap();
                     for (int i = 0; i < blockPattern.getSlices().length; i++) {
                         slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
                     }
-                    structureHelper = AbstractStructureHelper.blockPattern(slices);
+                    structureHelper = StructureHelper.blockPattern(slices);
                 } else if (pattern instanceof ExpandablePattern expandablePattern) {
                     IntList dims = new IntArrayList();
                     if (expandablePattern.getBoundsConstraints() != null) {
@@ -532,7 +532,7 @@ public class MultiblockControllerMachine extends MetaMachine {
                                 .mapToInt(Pair::left)
                                 .forEach(dims::add);
                     }
-                    structureHelper = AbstractStructureHelper.expandable(dims);
+                    structureHelper = StructureHelper.expandable(dims);
                 }
 
                 if (structureHelper != null) {

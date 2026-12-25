@@ -25,7 +25,6 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.Fluid;
@@ -374,8 +373,7 @@ public class Predicates {
     public static MultiPredicate framedPipes(Material[] frameMaterials, Block[] frameBlocks) {
         return builder("FramedPipes")
                 .predicate(ctx -> {
-                    BlockEntity tileEntity = ctx.blockEntity();
-                    if (!(tileEntity instanceof IPipeNode<?, ?> pipeNode)) {
+                    if (!(ctx.blockEntity() instanceof IPipeNode<?, ?> pipeNode)) {
                         return false;
                     }
                     return ArrayUtils.contains(frameMaterials, pipeNode.getFrameMaterial());

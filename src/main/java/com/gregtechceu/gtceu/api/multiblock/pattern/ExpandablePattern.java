@@ -9,8 +9,6 @@ import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -24,7 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class ExpandablePattern implements IBlockPattern {
+public class ExpandablePattern extends StructurePattern {
 
     @FunctionalInterface
     public interface BoundsProvider {
@@ -52,88 +50,24 @@ public class ExpandablePattern implements IBlockPattern {
     protected @Nullable BoundsConstraintProvider boundsConstraints = null;
     @Getter
     protected final PredicateProvider predicateProvider;
-    @Getter
-    protected final OriginOffset offset = new OriginOffset();
 
-    @Getter
-    private final Char2ObjectMap<MultiPredicate> symbolMap;
     @Getter
     protected final RelativeDirection[] directions;
 
     public ExpandablePattern(BoundsProvider boundsProvider,
                              PredicateProvider predicateProvider,
                              Char2ObjectMap<MultiPredicate> symbolMap, RelativeDirection[] directions) {
+        super(symbolMap, new OriginOffset());
         this.boundsProvider = boundsProvider;
         this.predicateProvider = predicateProvider;
-        this.symbolMap = symbolMap;
         this.directions = directions;
-    }
-
-    @Override
-    public Char2ObjectMap<MultiPredicate> getPredicates() {
-        return symbolMap;
-    }
-
-    @Override
-    public void checkPatternFastAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
-                                   Direction upwardsFacing, boolean allowsFlip) {
-        if (!patternState.getCache().isEmpty()) {
-            boolean pass = true;
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            for (var entry : patternState.getCache().long2ObjectEntrySet()) {
-                pos.set(entry.getLongKey());
-                BlockState state = level.getBlockState(pos);
-
-                if (state != entry.getValue().getBlockState()) {
-                    pass = false;
-                    break;
-                }
-
-                BlockEntity cachedBE = entry.getValue().getBlockEntity();
-                if (cachedBE != null) {
-                    BlockEntity be = level.getBlockEntity(pos);
-                    if (be != cachedBE) {
-                        pass = false;
-                        break;
-                    }
-                }
-            }
-            if (pass) {
-                if (patternState.hasErrors()) {
-                    patternState.setState(PatternState.CheckState.INVALID_CACHED);
-                } else {
-                    patternState.setState(PatternState.CheckState.VALID_CACHED);
-                }
-
-                return;
-            }
-        }
-
-        patternState.setFlipped(false);
-        boolean valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, false);
-        if (valid) {
-            patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-            return;
-        }
-
-        if (allowsFlip && patternState.shouldCheckFlip()) {
-            valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, true);
-        }
-        if (!valid) {
-            // maybe empty the block info part of the cache?
-            patternState.setState(PatternState.CheckState.INVALID_UNCACHED);
-            return;
-        }
-
-        patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-        patternState.setFlipped(true);
     }
 
     @Override
     public boolean checkPatternAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
                                   Direction upwardsFacing,
                                   boolean isFlipped) {
-        List<Integer> bounds = boundsProvider.apply(level, centerPos.mutable(), frontFacing, upwardsFacing);
+        IntList bounds = boundsProvider.apply(level, centerPos.mutable(), frontFacing, upwardsFacing);
         if (bounds.isEmpty()) return false;
 
         PredicateContext context = patternState.resetContext(false);
@@ -153,14 +87,14 @@ public class ExpandablePattern implements IBlockPattern {
             absolutes[i] = selected.getRelativeFacing(frontFacing, upwardsFacing, isFlipped);
 
             if (i == 0) {
-                negCorner.setX(-bounds.get(selected.oppositeOrdinal()));
-                posCorner.setX(bounds.get(selected.ordinal()));
+                negCorner.setX(-bounds.getInt(selected.oppositeOrdinal()));
+                posCorner.setX(bounds.getInt(selected.ordinal()));
             } else if (i == 1) {
-                negCorner.setY(-bounds.get(selected.oppositeOrdinal()));
-                posCorner.setY(bounds.get(selected.ordinal()));
+                negCorner.setY(-bounds.getInt(selected.oppositeOrdinal()));
+                posCorner.setY(bounds.getInt(selected.ordinal()));
             } else {
-                negCorner.setZ(-bounds.get(selected.oppositeOrdinal()));
-                posCorner.setZ(bounds.get(selected.ordinal()));
+                negCorner.setZ(-bounds.getInt(selected.oppositeOrdinal()));
+                posCorner.setZ(bounds.getInt(selected.ordinal()));
             }
         }
 
@@ -174,7 +108,7 @@ public class ExpandablePattern implements IBlockPattern {
         for (var pos : BlockPos.betweenClosed(negCorner, posCorner)) {
             BlockPos.MutableBlockPos mPos = pos.mutable();
             char key = predicateProvider.getPredicateKey(mPos, bounds);
-            MultiPredicate multiPredicate = this.symbolMap.get(key);
+            MultiPredicate multiPredicate = this.getPredicates().get(key);
 
             if (visited.add(multiPredicate)) {
                 multiPredicate.resetLogic();

@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.Objects;
 
 public class CurrentBlockInfo {
@@ -22,8 +23,7 @@ public class CurrentBlockInfo {
     private BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     @Getter
     private @Nullable BlockState blockState;
-    @Getter
-    private @Nullable BlockEntity blockEntity;
+    private @Nullable WeakReference<BlockEntity> blockEntityReference;
     private boolean resolvedBlockEntity;
 
     public BlockState retrieveCurrentBlockState() {
@@ -34,16 +34,17 @@ public class CurrentBlockInfo {
         return blockState;
     }
 
-    public @Nullable BlockEntity retrieveCurrentBlockEntity() {
+    public @Nullable WeakReference<BlockEntity> retrieveCurrentBlockEntityReference() {
         BlockState state = retrieveCurrentBlockState();
         if (!state.hasBlockEntity()) {
             return null;
         }
-        if (blockEntity == null && !resolvedBlockEntity && level != null) {
-            blockEntity = level.getBlockEntity(pos);
+        // noinspection DataFlowIssue -- "Using a null obj returns true if the reference object has been cleared."
+        if (!resolvedBlockEntity && level != null && (blockEntityReference == null || blockEntityReference.refersTo(null))) {
+            blockEntityReference = new WeakReference<>(level.getBlockEntity(pos));
             resolvedBlockEntity = true;
         }
-        return blockEntity;
+        return blockEntityReference;
     }
 
     public void setCurrentPos(BlockPos pos) {
@@ -61,7 +62,7 @@ public class CurrentBlockInfo {
             return;
         }
         blockState = level.getBlockState(pos);
-        blockEntity = level.getBlockEntity(pos);
+        blockEntityReference = new WeakReference<>(level.getBlockEntity(pos));
         resolvedBlockEntity = true;
     }
 
@@ -70,7 +71,7 @@ public class CurrentBlockInfo {
         ret.level = level;
         ret.pos = pos;
         ret.blockState = blockState;
-        ret.blockEntity = blockEntity;
+        ret.blockEntityReference = blockEntityReference;
         return ret;
     }
 }

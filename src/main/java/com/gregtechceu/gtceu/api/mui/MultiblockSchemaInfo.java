@@ -4,10 +4,10 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
@@ -93,7 +93,7 @@ public class MultiblockSchemaInfo {
     private final Map<BlockPos, BlockInfo> structureBlocks = new HashMap<>();
 
     @Getter
-    private @Nullable AbstractStructureHelper structureHelper;
+    private @Nullable StructureHelper structureHelper;
 
     public MultiblockSchemaInfo(MultiblockMachineDefinition definition) {
         this.definition = definition;
@@ -121,7 +121,7 @@ public class MultiblockSchemaInfo {
     public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
                               Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
 
         if (this.structureHelper == null) {
             if (pattern instanceof BlockPattern blockPattern) {
@@ -131,16 +131,16 @@ public class MultiblockSchemaInfo {
                     }
                 }
                 // reinterpret slider values as slice repeats?
-                this.structureHelper = AbstractStructureHelper.blockPattern(this.userSliceRepeats);
+                this.structureHelper = StructureHelper.blockPattern(this.userSliceRepeats);
 
             } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                if (this.userDimensions.isEmpty()) {
+                if (this.userDimensions.isEmpty() && expandablePattern.getBoundsConstraints() != null) {
                     expandablePattern.getBoundsConstraints().apply().stream()
                             .mapToInt(Pair::left)
                             .forEach(this.userDimensions::add);
                 }
                 // reinterpret slider values as bounds?
-                this.structureHelper = AbstractStructureHelper.expandable(this.userDimensions);
+                this.structureHelper = StructureHelper.expandable(this.userDimensions);
 
             } else {
                 // throw? log?

@@ -4,21 +4,16 @@ import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 
-public class OriginOffset {
-
-    private int x, y, z;
-
-    public static final OriginOffset ZERO = new OriginOffset();
+public class OriginOffset extends Vec3i {
 
     public OriginOffset() {
         this(0, 0, 0);
     }
 
     public OriginOffset(int x, int y, int z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
+        super(x, y, z);
     }
 
     public static OriginOffset of(int xi, int yi, int zi) {
@@ -39,14 +34,14 @@ public class OriginOffset {
     }
 
     public OriginOffset move(RelativeDirection dir, int amount) {
-        amount *= dir.ordinal() % 2 == 0 ? 1 : -1;
-        switch (dir.ordinal()) {
-            case 0, 1 -> y += amount;
-            case 2, 3 -> x += amount;
-            case 4, 5 -> z += amount;
-            default -> throw new IllegalStateException("Unexpected value: " + dir.ordinal());
-        }
+        Direction absolute = dir.getAbsoluteValue();
 
+        amount *= absolute.getAxisDirection().getStep();
+        switch (absolute.getAxis()) {
+            case X -> this.setX(this.getX() + amount);
+            case Y -> this.setY(this.getY() + amount);
+            case Z -> this.setZ(this.getZ() + amount);
+        }
         return this;
     }
 
@@ -55,12 +50,8 @@ public class OriginOffset {
     }
 
     public int get(RelativeDirection dir) {
-        return switch (dir.ordinal()) {
-            case 0, 1 -> y * (dir.ordinal() == 0 ? 1 : -1);
-            case 2, 3 -> x * (dir.ordinal() == 2 ? 1 : -1);
-            case 4, 5 -> z * (dir.ordinal() == 4 ? 1 : -1);
-            default -> throw new IllegalStateException("Unexpected value: " + dir.ordinal());
-        };
+        Direction absolute = dir.getAbsoluteValue();
+        return super.get(absolute.getAxis()) * absolute.getNormal().get(absolute.getAxis());
     }
 
     /**
@@ -72,9 +63,9 @@ public class OriginOffset {
      * @param flip  whether to flip orientation
      */
     public void apply(BlockPos.MutableBlockPos pos, Direction front, Direction up, boolean flip) {
-        pos.move(RelativeDirection.LEFT.getRelativeFacing(front, up, flip), x);
-        pos.move(RelativeDirection.UP.getRelativeFacing(front, up, flip), y);
-        pos.move(RelativeDirection.FRONT.getRelativeFacing(front, up, flip), z);
+        pos.move(RelativeDirection.LEFT.getRelativeFacing(front, up, flip), this.getX());
+        pos.move(RelativeDirection.UP.getRelativeFacing(front, up, flip), this.getY());
+        pos.move(RelativeDirection.FRONT.getRelativeFacing(front, up, flip), this.getZ());
     }
 
     /**
@@ -82,6 +73,6 @@ public class OriginOffset {
      * @return BlockPos from values
      */
     public BlockPos toBlockPos() {
-        return new BlockPos(x, y, z);
+        return new BlockPos(this);
     }
 }

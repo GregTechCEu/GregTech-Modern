@@ -7,8 +7,8 @@ The `MultiblockControllerMachine` class has a specific ordering in how it checks
 
 1. When the controller is first placed `checkAndFormStructure()` is called.
 
-2. For every `IBlockPattern` in its definition, if that corresponding `PatternState` is not already formed:
-   1. Each `IBlockPattern` is run through `checkStructurePattern(name)` 
+2. For every `StructurePattern` in its definition, if that corresponding `PatternState` is not already formed:
+   1. Each `StructurePattern` is run through `checkStructurePattern(name)` 
    2. If that structure is valid the structure is run through `formStructure(name)`
 
 3. The `PatternState` is added to the `MultiblockWorldSavedData` for `BlockState` listening

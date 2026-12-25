@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 
 import net.minecraft.core.BlockPos;
@@ -12,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
@@ -25,29 +24,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public abstract class AbstractStructureHelper {
+public abstract class StructureHelper {
 
     public static final Direction[] DIRECTIONS_IN_ORDER = { Direction.NORTH, Direction.SOUTH, Direction.WEST,
             Direction.EAST, Direction.UP, Direction.DOWN };
 
     protected @Nullable Block controllerBlock;
 
-    public static AbstractStructureHelper blockPattern(Int2IntMap sliceRepeats) {
-        return new BlockPatternHelper(sliceRepeats);
+    public static StructureHelper blockPattern(Int2IntMap sliceRepeats) {
+        return new BlockPatternStructureHelper(sliceRepeats);
     }
 
-    public static AbstractStructureHelper expandable(IntList sliceRepeats) {
-        return new ExpandablePatternHelper(sliceRepeats);
+    public static StructureHelper expandable(IntList sliceRepeats) {
+        return new ExpandableStructureHelper(sliceRepeats);
     }
 
-    abstract protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern);
-
-    public void populate(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure, IBlockPattern pattern,
+    public void populate(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure, StructurePattern pattern,
                          @Nullable Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
                          Direction frontFacing, Direction upFacing, boolean isFlipped) {
         setup(pattern, frontFacing, upFacing, isFlipped, info.isIgnorePreviewCount());
-        Char2ObjectMap<MultiPredicate> sortedPredicates = sortPredicatesForPreferences(
-                getPredicatesFromPattern(pattern), info.getBlockPreferences());
+
+        Char2ObjectMap<MultiPredicate> sortedPredicates = sortPredicatesForPreferences(pattern.getPredicates(), info.getBlockPreferences());
         if (userBlockPreferences != null && !userBlockPreferences.isEmpty()) {
             populateWithUserBlockPreferences(info, resultStructure, pattern, sortedPredicates, userBlockPreferences,
                     frontFacing, upFacing, isFlipped);
@@ -56,74 +53,78 @@ public abstract class AbstractStructureHelper {
         fixRotationsAndFacing(resultStructure, frontFacing, upFacing, this.controllerBlock);
     }
 
-    protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
+    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
                          boolean ignorePreviewCount) {}
 
     protected abstract void populateWithUserBlockPreferences(MultiblockSchemaInfo info,
                                                              Map<BlockPos, BlockInfo> resultStructure,
-                                                             IBlockPattern pattern,
+                                                             StructurePattern pattern,
                                                              Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                              Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
                                                              Direction frontFacing, Direction upFacing,
                                                              boolean isFlipped);
 
     protected abstract void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                                IBlockPattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
+                                                StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                 Direction frontFacing, Direction upFacing, boolean isFlipped);
 
-    public abstract MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
+    public abstract MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
                                                        Direction frontFacing, Direction upFacing, boolean isFlipped);
 
-    private Pair<Boolean, MultiPredicate> sortPredicateRecursive(MultiPredicate predicate, BlockInfo preference) {
-        // Matching preds go first, both groups keep their relative ordering
-        List<BasePredicate> matchingPreds = new ArrayList<>();
-        List<BasePredicate> otherPreds = new ArrayList<>();
-        for (var basePred : predicate.predicates()) {
-            if (basePred.getCandidates().contains(preference)) {
-                matchingPreds.add(basePred);
+    /**
+     * {@return sorted copy of {@code predicate} or {@code null} if sorting couldn't be done.}
+     */
+    private @Nullable MultiPredicate sortPredicateRecursive(MultiPredicate predicate, BlockInfo preference) {
+        // Matching predicates go first, both groups keep their relative ordering
+        List<BasePredicate> matchingPredicates = new ArrayList<>();
+        List<BasePredicate> otherPredicates = new ArrayList<>();
+        for (BasePredicate basePredicate : predicate.predicates()) {
+            if (basePredicate.getCandidates().contains(preference)) {
+                matchingPredicates.add(basePredicate);
             } else {
-                otherPreds.add(basePred);
+                otherPredicates.add(basePredicate);
             }
         }
-        if (!matchingPreds.isEmpty()) {
-            matchingPreds.addAll(otherPreds);
-            return Pair.of(true, predicate.withContents(predicate.children(), matchingPreds));
+        if (!matchingPredicates.isEmpty()) {
+            matchingPredicates.addAll(otherPredicates);
+            return predicate.copyWithContents(predicate.children(), matchingPredicates);
         }
 
         // Matching children are replaced by their sorted versions and go first
         List<MultiPredicate> matchingChildren = new ArrayList<>();
         List<MultiPredicate> otherChildren = new ArrayList<>();
-        for (var child : predicate.children()) {
-            var childMatches = sortPredicateRecursive(child, preference);
-            if (childMatches.getFirst()) {
-                matchingChildren.add(childMatches.getSecond());
+        for (MultiPredicate child : predicate.children()) {
+            MultiPredicate sortedChild = sortPredicateRecursive(child, preference);
+            if (sortedChild != null) {
+                matchingChildren.add(sortedChild);
             } else {
                 otherChildren.add(child);
             }
         }
         if (!matchingChildren.isEmpty()) {
             matchingChildren.addAll(otherChildren);
-            return Pair.of(true, predicate.withContents(matchingChildren, predicate.predicates()));
+            return predicate.copyWithContents(matchingChildren, predicate.predicates());
         }
-        return Pair.of(false, predicate);
+        return null;
     }
 
     private Char2ObjectMap<MultiPredicate> sortPredicatesForPreferences(Char2ObjectMap<MultiPredicate> predicates,
                                                                         Char2ObjectMap<BlockInfo> preferences) {
         if (preferences.isEmpty()) return predicates;
+
         Char2ObjectMap<MultiPredicate> sortedMap = new Char2ObjectOpenHashMap<>(predicates.size());
         for (var entry : predicates.char2ObjectEntrySet()) {
-            var charKey = entry.getCharKey();
-            var predicate = entry.getValue().deepCopy();
-            var preference = preferences.get(charKey);
+            char key = entry.getCharKey();
+            MultiPredicate predicate = entry.getValue().deepCopy();
+            BlockInfo preference = preferences.get(key);
             // noinspection ConstantConditions - preferences.get returns null when entry isn't present
             if (preference != null) {
-                var sorted = sortPredicateRecursive(predicate, preference);
-                if (sorted.getFirst()) {
-                    predicate = sorted.getSecond();
+                MultiPredicate sorted = sortPredicateRecursive(predicate, preference);
+                if (sorted != null) {
+                    predicate = sorted;
                 }
             }
-            sortedMap.put(charKey, predicate);
+            sortedMap.put(key, predicate);
         }
         return sortedMap;
     }
@@ -148,18 +149,14 @@ public abstract class AbstractStructureHelper {
                 continue;
             }
 
-            Direction validFacing = null;
             for (Direction dir : DIRECTIONS_IN_ORDER) {
                 // make sure the machine can face this way
                 if (!machine.getRotationState().test(dir)) continue;
                 // and that there won't be a block in front of it
                 if (!resultStructure.containsKey(pos.relative(dir))) {
-                    validFacing = dir;
+                    toUpdate.put(pos, currentState.setValue(machine.getRotationState().property, dir));
                     break;
                 }
-            }
-            if (validFacing != null) {
-                toUpdate.put(pos, currentState.setValue(machine.getRotationState().property, validFacing));
             }
         }
         for (var entry : toUpdate.entrySet()) {

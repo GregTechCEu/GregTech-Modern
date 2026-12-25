@@ -141,15 +141,19 @@ public class MultiblockPatternBuilder {
         return this;
     }
 
-    public IBlockPattern build() {
+    public StructurePattern build() {
         checkMissingPredicates();
         checkGlobalConstraints();
         this.dimensions[0] = slices.size();
         if (sliceStrategy == null) sliceStrategy = new BasicSliceStrategy();
 
         sliceStrategy.finish(dimensions, directions, slices);
-        return new BlockPattern(slices.toArray(new PatternSlice[0]), sliceStrategy, dimensions,
-                directions, offset, anchorOffset, symbolMap, centerChar);
+
+        if (this.offset == null) {
+            this.offset = resolveLegacyStartOffset(centerChar);
+        }
+        return new BlockPattern(slices.toArray(PatternSlice[]::new), sliceStrategy, dimensions,
+                directions, offset, anchorOffset, symbolMap);
     }
 
     private void checkMissingPredicates() {
@@ -228,5 +232,22 @@ public class MultiblockPatternBuilder {
                 }
             }
         }
+    }
+
+    private OriginOffset resolveLegacyStartOffset(char center) {
+        OriginOffset offset = new OriginOffset();
+        if (center == 0) {
+            return offset;
+        }
+        for (int slice = 0; slice < dimensions[0]; slice++) {
+            int[] result = slices.get(slice).firstInstanceOf(center);
+            if (result != null) {
+                offset.move(directions[0], -slice);
+                offset.move(directions[1], -result[0]);
+                offset.move(directions[2], -result[1]);
+                return offset;
+            }
+        }
+        throw new IllegalStateException("Failed to find center symbol:  '" + center + "'");
     }
 }

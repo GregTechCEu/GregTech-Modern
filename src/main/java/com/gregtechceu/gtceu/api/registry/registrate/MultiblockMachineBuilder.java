@@ -10,7 +10,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -38,7 +38,7 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
                                      extends MachineBuilder<DEFINITION, MACHINE, SELF> {
 
     private boolean generator;
-    private final Map<String, Function<MultiblockMachineDefinition, IBlockPattern>> patterns;
+    private final Map<String, Function<MultiblockMachineDefinition, StructurePattern>> patterns;
     private boolean allowFlip = true;
     private final List<Supplier<ItemStack[]>> recoveryItems = new ArrayList<>();
     private PartSorter partSorter = PartSorter.DEFAULT;
@@ -66,12 +66,12 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
         return getThis();
     }
 
-    public SELF pattern(Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+    public SELF pattern(Function<MultiblockMachineDefinition, StructurePattern> pattern) {
         this.patterns.put(MultiblockControllerMachine.DEFAULT_STRUCTURE, pattern);
         return getThis();
     }
 
-    public SELF pattern(String structureName, Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+    public SELF pattern(String structureName, Function<MultiblockMachineDefinition, StructurePattern> pattern) {
         this.patterns.put(structureName, pattern);
         return getThis();
     }
@@ -120,7 +120,7 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
         if (patterns.isEmpty()) {
             throw new IllegalStateException("Missing default structure pattern for " + name);
         }
-        for (Map.Entry<String, Function<MultiblockMachineDefinition, IBlockPattern>> entry : patterns.entrySet()) {
+        for (Map.Entry<String, Function<MultiblockMachineDefinition, StructurePattern>> entry : patterns.entrySet()) {
             definition.setPattern(entry.getKey(), GTMemoizer.memoize(() -> entry.getValue().apply(definition)));
         }
 

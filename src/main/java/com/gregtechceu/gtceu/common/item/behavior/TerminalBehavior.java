@@ -10,11 +10,11 @@ import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
@@ -105,8 +105,8 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
             // Partially copy pasted from MultiblockControllerMachine#onUse.
             // TODO: Probably extract into helper function
             Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-            AbstractStructureHelper structureHelper = null;
-            IBlockPattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
+            StructureHelper structureHelper = null;
+            StructurePattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
             if (pattern instanceof BlockPattern blockPattern) {
                 Int2IntMap slices = new Int2IntArrayMap();
                 for (int i = 0; i < blockPattern.getSlices().length; i++) {
@@ -114,7 +114,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                 }
                 slices.putAll(schemaInfo.getUserSliceRepeats());
 
-                structureHelper = AbstractStructureHelper.blockPattern(slices);
+                structureHelper = StructureHelper.blockPattern(slices);
             } else if (pattern instanceof ExpandablePattern expandablePattern) {
                 IntList dims = new IntArrayList();
                 if (expandablePattern.getBoundsConstraints() != null) {
@@ -126,7 +126,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
                         dims.add(Mth.clamp(dim, bounds.leftInt(), bounds.rightInt()));
                     }
                 }
-                structureHelper = AbstractStructureHelper.expandable(dims);
+                structureHelper = StructureHelper.expandable(dims);
             }
 
             if (structureHelper != null) {
