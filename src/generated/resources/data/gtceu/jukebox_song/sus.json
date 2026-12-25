@@ -1,7 +1,7 @@
 {
   "comparator_output": 1,
   "description": {
-    "translate": "jukebox_song.gtceu.sus"
+    "translate": "item.gtceu.sus_record.desc"
   },
   "length_in_seconds": 820.0,
   "sound_event": "gtceu:sus"

@@ -16,7 +16,7 @@ public class GTJukeboxSongs {
     public static void bootstrap(BootstrapContext<JukeboxSong> ctx) {
         ctx.register(SUS, new JukeboxSong(
                 BuiltInRegistries.SOUND_EVENT.wrapAsHolder(GTSoundEntries.SUS_RECORD.value().getMainEvent()),
-                Component.translatable("jukebox_song.gtceu.sus"),
+                Component.translatable("item.gtceu.sus_record"),
                 820, 1));
     }
 

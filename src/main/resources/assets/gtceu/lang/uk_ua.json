@@ -4702,7 +4702,7 @@
   "item.gtceu.storage_cover": "Кришка сховища",
   "item.gtceu.sugar_gem": "Кубик цукру",
   "item.gtceu.sus_record": "Платівка",
-  "jukebox_song.gtceu.sus": "підозріло!",
+  "item.gtceu.sus_record.desc": "§7підозріло!",
   "item.gtceu.sword_extruder_mold.tooltip": "§7Формовий відтиск для виготовлення мечів",
   "item.gtceu.tag_filter.tooltip.0": "§7Фільтрує§f предметний§7 вхід/вихід із§f тегами§7 як§f кришка§7.",
   "item.gtceu.tag_filter.tooltip.1": "Може використовуватися як§f конвеєрний модуль§7 та покращення§f маніпулятора§7.",
