@@ -31,7 +31,7 @@ public record ItemSpoilResult(ItemStack item) implements SpoilResultProvider {
     @Override
     public Component getTooltip(ItemStack stack, SpoilableItemBehavior behavior) {
         ItemStack result = item.copyWithCount(item.getCount() * stack.getCount());
-        return Component.literal(item.getCount() * stack.getCount() + "x ").withStyle(ChatFormatting.GRAY).append(result.getHoverName());
+        return Component.literal(result.getCount() + "x ").withStyle(ChatFormatting.GRAY).append(result.getHoverName());
     }
 
     @Override
