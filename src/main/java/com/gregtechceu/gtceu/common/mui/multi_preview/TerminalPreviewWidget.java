@@ -113,7 +113,6 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         this.partsHandler.widgetProvider(() -> Flow.col()
                 .name("wrapping_parts_col")
-                // NOTE wrapped flows require a fixed size in their axis, relative/coverChildren does not work
                 .wrap()
                 .coverChildrenWidth()
                 .childPadding(1)
