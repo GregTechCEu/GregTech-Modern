@@ -20,6 +20,8 @@ import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
 
+import java.util.function.IntUnaryOperator;
+
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.LD_FLUID_PIPE;
@@ -724,16 +726,20 @@ public class MetaTileEntityMachineRecipeLoader {
     }
 
     private static void registerLaserRecipes(RecipeOutput provider) {
+        // UHV laser hatches are available even when UHV pumps, sensors and emitters are disabled.
+        IntUnaryOperator laserComponentTier = tier -> tier >= UHV && !GTCEuAPI.isHighTier() ? UV : tier;
+
         // 256A Laser Target Hatches
         for (int tier = 0; tier < LASER_INPUT_HATCH_256.length; tier++) {
             var hatch = LASER_INPUT_HATCH_256[tier];
             if (hatch == null) continue;
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_256a_laser_target_hatch")
                     .inputItems(HULL[tier])
                     .inputItems(lens, Diamond)
-                    .inputItems(GTCraftingComponents.SENSOR.get(tier))
-                    .inputItems(GTCraftingComponents.PUMP.get(tier))
+                    .inputItems(GTCraftingComponents.SENSOR.get(componentTier))
+                    .inputItems(GTCraftingComponents.PUMP.get(componentTier))
                     .inputItems(GTCraftingComponents.CABLE.get(tier), 4)
                     .circuitMeta(1)
                     .outputItems(hatch)
@@ -745,12 +751,13 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_OUTPUT_HATCH_256.length; tier++) {
             var hatch = LASER_OUTPUT_HATCH_256[tier];
             if (hatch == null) continue;
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_256a_laser_source_hatch")
                     .inputItems(HULL[tier])
                     .inputItems(lens, Diamond)
-                    .inputItems(GTCraftingComponents.EMITTER.get(tier))
-                    .inputItems(GTCraftingComponents.PUMP.get(tier))
+                    .inputItems(GTCraftingComponents.EMITTER.get(componentTier))
+                    .inputItems(GTCraftingComponents.PUMP.get(componentTier))
                     .inputItems(GTCraftingComponents.CABLE.get(tier), 4)
                     .circuitMeta(1)
                     .outputItems(hatch)
@@ -762,12 +769,13 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_INPUT_HATCH_1024.length; tier++) {
             var hatch = LASER_INPUT_HATCH_1024[tier];
             if (hatch == null) continue;
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_1024a_laser_target_hatch")
                     .inputItems(HULL[tier])
                     .inputItems(lens, Diamond, 2)
-                    .inputItems(GTCraftingComponents.SENSOR.get(tier), 2)
-                    .inputItems(GTCraftingComponents.PUMP.get(tier), 2)
+                    .inputItems(GTCraftingComponents.SENSOR.get(componentTier), 2)
+                    .inputItems(GTCraftingComponents.PUMP.get(componentTier), 2)
                     .inputItems(GTCraftingComponents.CABLE_DOUBLE.get(tier), 4)
                     .circuitMeta(2)
                     .outputItems(hatch)
@@ -779,12 +787,13 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_OUTPUT_HATCH_1024.length; tier++) {
             var hatch = LASER_OUTPUT_HATCH_1024[tier];
             if (hatch == null) continue;
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_1024a_laser_source_hatch")
                     .inputItems(HULL[tier])
                     .inputItems(lens, Diamond, 2)
-                    .inputItems(GTCraftingComponents.EMITTER.get(tier), 2)
-                    .inputItems(GTCraftingComponents.PUMP.get(tier), 2)
+                    .inputItems(GTCraftingComponents.EMITTER.get(componentTier), 2)
+                    .inputItems(GTCraftingComponents.PUMP.get(componentTier), 2)
                     .inputItems(GTCraftingComponents.CABLE_DOUBLE.get(tier), 4)
                     .circuitMeta(2)
                     .outputItems(hatch)
@@ -796,12 +805,13 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_INPUT_HATCH_4096.length; tier++) {
             var hatch = LASER_INPUT_HATCH_4096[tier];
             if (hatch == null) continue;
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_4096a_laser_target_hatch")
                     .inputItems(HULL[tier])
                     .inputItems(lens, Diamond, 4)
-                    .inputItems(GTCraftingComponents.SENSOR.get(tier), 4)
-                    .inputItems(GTCraftingComponents.PUMP.get(tier), 4)
+                    .inputItems(GTCraftingComponents.SENSOR.get(componentTier), 4)
+                    .inputItems(GTCraftingComponents.PUMP.get(componentTier), 4)
                     .inputItems(GTCraftingComponents.CABLE_QUAD.get(tier), 4)
                     .circuitMeta(3)
                     .outputItems(hatch)
@@ -813,12 +823,13 @@ public class MetaTileEntityMachineRecipeLoader {
         for (int tier = 0; tier < LASER_OUTPUT_HATCH_4096.length; tier++) {
             var hatch = LASER_OUTPUT_HATCH_4096[tier];
             if (hatch == null) continue;
+            int componentTier = laserComponentTier.applyAsInt(tier);
 
             ASSEMBLER_RECIPES.recipeBuilder(GTValues.VNL[tier] + "_4096a_laser_output_hatch")
                     .inputItems(HULL[tier])
                     .inputItems(lens, Diamond, 4)
-                    .inputItems(GTCraftingComponents.EMITTER.get(tier), 4)
-                    .inputItems(GTCraftingComponents.PUMP.get(tier), 4)
+                    .inputItems(GTCraftingComponents.EMITTER.get(componentTier), 4)
+                    .inputItems(GTCraftingComponents.PUMP.get(componentTier), 4)
                     .inputItems(GTCraftingComponents.CABLE_QUAD.get(tier), 4)
                     .circuitMeta(3)
                     .outputItems(hatch)
