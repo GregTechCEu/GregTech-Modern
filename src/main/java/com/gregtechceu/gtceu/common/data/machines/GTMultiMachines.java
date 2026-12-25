@@ -450,7 +450,7 @@ public class GTMultiMachines {
                     .where('G', blocks(CASING_GRATE.get()))
                     .where('A', blocks(CASING_ASSEMBLY_CONTROL.get()))
                     .where('R', blocks(CASING_LAMINATED_GLASS.get()))
-                    .where('T', blocks(CASING_ASSEMBLY_LINE.get()))
+                    .where('T', blocks(CASING_ASSEMBLY_UNIT.get()))
                     .where('D', blocks(CASING_GRATE.get()).and(dataHatchPredicate()))
                     .where('#', Predicates.any())
                     .build())
@@ -769,7 +769,7 @@ public class GTMultiMachines {
             "steam_large_turbine", "Large Steam Turbine",
             HV,
             GTRecipeTypes.STEAM_TURBINE_FUELS,
-            CASING_STEEL_TURBINE, CASING_STEEL_GEARBOX,
+            CASING_MAGNALIUM_TURBINE, CASING_STEEL_GEARBOX,
             GTCEu.id("block/casings/mechanic/machine_casing_turbine_steel"),
             GTCEu.id("block/multiblock/generator/large_steam_turbine"),
             false);
