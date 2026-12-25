@@ -63,5 +63,11 @@ public class GTDatagen {
         // add the original as well as the replacement lang provider type because just the original didn't work
         dataProviders.addDependency(ProviderType.LANG, ProviderType.DYNAMIC);
         dataProviders.addDependency(GTProviderTypes.EX_LANG_PROVIDER, ProviderType.DYNAMIC);
+        // server registry tags depend on server registries
+        dataProviders.addDependency(GTProviderTypes.DAMAGE_TYPE_TAGS, ProviderType.DYNAMIC);
+        dataProviders.addDependency(ProviderType.ENCHANTMENT_TAGS, ProviderType.DYNAMIC);
+        dataProviders.addDependency(GTProviderTypes.BIOME_TAGS, ProviderType.DYNAMIC);
+        // data maps might also depend on server registries
+        dataProviders.addDependency(ProviderType.DATA_MAP, ProviderType.DYNAMIC);
     }
 }
