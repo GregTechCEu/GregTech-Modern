@@ -4734,7 +4734,7 @@
     "item.gtceu.storage_cover": "存储覆盖板",
     "item.gtceu.sugar_gem": "方糖",
     "item.gtceu.sus_record": "音乐唱片",
-    "item.gtceu.sus_record.desc": "§7可疑！",
+    "jukebox_song.gtceu.sus": "可疑！",
     "item.gtceu.sword_extruder_mold.tooltip": "§7用来制作剑刃的模头",
     "item.gtceu.tag_filter.tooltip.0": "作§f覆盖板§7时以§f标签§7过滤§f物品§7的输入/输出。",
     "item.gtceu.tag_filter.tooltip.1": "亦可为§f传送带§7和§f机械臂§7提供此功能。",
