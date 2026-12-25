@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
-import com.gregtechceu.gtceu.api.fluids.FluidState;
+import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
 public final class FluidStorageKeys {
@@ -15,7 +15,7 @@ public final class FluidStorageKeys {
             m -> prefixedRegisteredName("liquid_", FluidStorageKeys.LIQUID, m),
             m -> m.hasProperty(PropertyKey.DUST) ? "material.gtceu.fluid_type.liquid_generic" :
                     "material.gtceu.fluid_type.generic",
-            FluidState.LIQUID, 0);
+            MaterialFluidState.LIQUID, 0);
 
     public static final FluidStorageKey GAS = new FluidStorageKey(GTCEu.id("gas"),
             MaterialIconType.gas,
@@ -32,13 +32,13 @@ public final class FluidStorageKeys {
                 }
                 return "material.gtceu.fluid_type.generic";
             },
-            FluidState.GAS, 0);
+            MaterialFluidState.GAS, 0);
 
     public static final FluidStorageKey PLASMA = new FluidStorageKey(GTCEu.id("plasma"),
             MaterialIconType.plasma,
             m -> m.getName() + "_plasma",
             m -> "material.gtceu.fluid_type.plasma",
-            FluidState.PLASMA, -1);
+            MaterialFluidState.PLASMA, -1);
 
     /**
      * @deprecated Use {@link #LIQUID}. Addon Support will eventually be removed and forced to use liquid.
@@ -48,7 +48,7 @@ public final class FluidStorageKeys {
             MaterialIconType.molten,
             m -> "molten_" + m.getName(),
             m -> "material.gtceu.fluid_type.molten",
-            FluidState.LIQUID, -1);
+            MaterialFluidState.LIQUID, -1);
 
     private FluidStorageKeys() {}
 

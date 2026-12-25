@@ -72,7 +72,7 @@ public final class DynamicLootHandler {
         GTMaterialBlocks.ITEM_PIPE_BLOCKS.rowMap().values().forEach((map) -> addMaterialBlockLootTables(map, helpers, serializationContext));
         addMaterialBlockLootTables(GTMaterialBlocks.SURFACE_ROCK_BLOCKS, serializationContext, (material, block) -> {
             Item tinyDust = ChemicalHelper.getItem(TagPrefix.dustTiny, material);
-            if (tinyDust != Items.AIR) {
+            if (tinyDust != null && tinyDust != Items.AIR) {
                 return helpers.createSilkTouchDispatchTable(block.get(),
                         helpers.applyExplosionDecay(block,
                                 LootItem.lootTableItem(tinyDust)
