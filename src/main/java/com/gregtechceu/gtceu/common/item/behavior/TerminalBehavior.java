@@ -68,9 +68,8 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
             return IItemUIHolder.super.useOn(context);
         }
 
-        if (!context.getLevel().dimension().equals(info.pos().dimension())) {
-            // TODO: Log errors in chat
-            return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.SUCCESS;
         }
 
         if (!(MetaMachine.getMachine(level, pos) instanceof MultiblockControllerMachine controller)) {
@@ -79,18 +78,11 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
 
         MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
 
-        if (controller.getDefinition() != info.definition()) {
-            // TODO: Log errors in chat
-            return InteractionResult.PASS;
-        }
+        Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, info);
 
-        PatternState state = controller.getDefaultPatternState();
-        if (state.isFormed()) {
-            return InteractionResult.PASS;
-        }
-
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return InteractionResult.SUCCESS;
+        if (error != null) {
+            player.displayClientMessage(error, true);
+            return InteractionResult.FAIL;
         }
 
         var result = AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
@@ -141,8 +133,12 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         if (level.isClientSide) {
             player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), false);
         } else {
+            ControllerInfo oldInfo = loadControllerInfo(itemStack);
+            if (oldInfo == null || oldInfo.definition() != controller.getDefinition()) {
+                itemStack.removeTagKey(SCHEMA_INFO_TAG);
+            }
+
             itemStack.removeTagKey(CONTROLLER_INFO_TAG);
-            itemStack.removeTagKey(SCHEMA_INFO_TAG);
             itemStack.getOrCreateTag().put(CONTROLLER_INFO_TAG,
                     ControllerInfo.CODEC.encodeStart(NbtOps.INSTANCE, new ControllerInfo(controller)).getOrThrow(false,
                             GTCEu.LOGGER::error));
@@ -159,7 +155,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         ItemStack stack = player.getItemInHand(usedHand);
 
         if (!shouldOpenUI(stack)) {
-            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), false);
+            if (level.isClientSide()) player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), false);
             return InteractionResultHolder.pass(stack);
         }
 
@@ -280,6 +276,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         }
         return null;
     }
+
 
     public record ControllerInfo(MultiblockMachineDefinition definition, GlobalPos pos, Direction facing,
                                  Direction upFace, boolean flipped) {

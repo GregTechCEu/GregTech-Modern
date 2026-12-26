@@ -109,9 +109,10 @@ public class MultiblockSchemaWidget extends SchemaWidget {
     }
 
     private void drawAdditional(PoseStack poseStack) {
-        if (selectionInfo.info() == BlockInfo.EMPTY) return;
 
-        SELECTED_HIGHLIGHT.renderHighlight(poseStack, selectionInfo.pos, Direction.UP, getSchemaRenderer().camera().pos());
+        if (selectionInfo.info() != BlockInfo.EMPTY) {
+            SELECTED_HIGHLIGHT.renderHighlight(poseStack, selectionInfo.pos, Direction.UP, getSchemaRenderer().camera().pos());
+        }
 
         if (highlightPredicate == null) return;
         BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.LIME.darker(1), true, 0.1f);

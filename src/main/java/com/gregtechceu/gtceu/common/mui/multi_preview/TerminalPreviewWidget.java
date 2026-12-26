@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
+import brachy.modularui.utils.serialization.network.ByteBufAdapters;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -25,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -523,17 +525,16 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             MultiblockSchemaInfo info = MultiblockSchemaInfo.fromBuffer(buf);
             if (!(guiData.getPlayer() instanceof ServerPlayer serverPlayer)) return;
 
-            if (!controller.pos().dimension().equals(guiData.getLevel().dimension())) {
-                return;
+            if (execute) {
+                Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, controller);
+                if (error != null) {
+                    serverPlayer.displayClientMessage(error, true);
+                    return;
+                }
             }
 
             if (!(MetaMachine.getMachine(guiData.getLevel(),
                     controller.pos().pos()) instanceof MultiblockControllerMachine multiController)) {
-                return;
-            }
-
-            PatternState state = multiController.getDefaultPatternState();
-            if (state.isFormed()) {
                 return;
             }
 

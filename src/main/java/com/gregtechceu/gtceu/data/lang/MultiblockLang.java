@@ -77,6 +77,10 @@ public class MultiblockLang {
         provider.add("gui.gtceu.terminal.no_controller", "No controller information loaded");
         provider.add("gui.gtceu.terminal.controller_bound", "Loaded controller information");
 
+        provider.add("gui.gtceu.terminal.invalid_target", "Autobuild target not valid");
+        provider.add("gui.gtceu.terminal.out_of_range", "Out of autobuild range");
+        provider.add("gui.gtceu.terminal.already_formed", "Multiblock is already formed");
+
         provider.add("gui.gtceu.terminal.bound_to_controller", "Bound to multiblock controller at (%s in %s).");
         provider.add("gui.gtceu.terminal.bound_to_me_network", "Bound to ME network. (%s in %s)");
         provider.add("gui.gtceu.terminal.not_bound_to_me_network", "Terminal is not bound to ME network.");

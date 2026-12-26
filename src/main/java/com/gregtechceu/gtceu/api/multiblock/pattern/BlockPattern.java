@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -272,7 +273,9 @@ public class BlockPattern implements IBlockPattern {
         PatternSlice[] originalSlices = this.getSlices();
         Int2IntMap slices = new Int2IntArrayMap();
         for (int i = 0; i < originalSlices.length; i++) {
-            slices.put(i, originalSlices[i].getMinRepeats());
+            PatternSlice slice = originalSlices[i];
+            slices.put(i, Mth.clamp(info.getUserSliceRepeats().getOrDefault(i, slice.getMinRepeats()),
+                slice.getMinRepeats(), slice.getMaxRepeats()));
         }
         slices.putAll(info.getUserSliceRepeats());
 

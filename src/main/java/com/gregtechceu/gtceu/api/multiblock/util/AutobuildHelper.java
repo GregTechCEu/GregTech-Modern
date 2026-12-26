@@ -1,9 +1,11 @@
 package com.gregtechceu.gtceu.api.multiblock.util;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
@@ -47,6 +49,35 @@ import java.util.Map;
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
 public class AutobuildHelper {
+
+    /**
+     * @return An error message if autobuilding cannot be attempted
+     */
+    public static @Nullable Component checkCanAutobuild(ServerPlayer player, TerminalBehavior.ControllerInfo info) {
+        if (!player.level().dimension().equals(info.pos().dimension())) {
+            return Component.translatable("gui.gtceu.terminal.out_of_range");
+        }
+
+        if (!player.blockPosition().closerThan(info.pos().pos(), 64)) {
+            return Component.translatable("gui.gtceu.terminal.out_of_range");
+        }
+
+        if (!(MetaMachine.getMachine(player.level(),
+                info.pos().pos()) instanceof MultiblockControllerMachine multiController)) {
+            return Component.translatable("gui.gtceu.terminal.invalid_target");
+        }
+
+        if (info.definition() != multiController.getDefinition()) {
+            return Component.translatable("gui.gtceu.terminal.invalid_target");
+        }
+
+        PatternState state = multiController.getDefaultPatternState();
+        if (state.isFormed()) {
+            return Component.translatable("gui.gtceu.terminal.already_formed");
+        }
+        return null;
+    }
+
 
     public static AutobuildResult tryBuildStructure(Level level, ServerPlayer player, ItemStack stack, MultiblockSchemaInfo schemaInfo,
                                                     MultiblockControllerMachine controller, boolean simulate) {
