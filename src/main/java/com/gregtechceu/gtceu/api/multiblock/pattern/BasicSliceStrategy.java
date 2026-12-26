@@ -46,6 +46,7 @@ public class BasicSliceStrategy extends SliceStrategy {
             if (result == -1) return false;
             offset += result;
         }
+        state.setPatternSlices(slices);
         return true;
     }
 
