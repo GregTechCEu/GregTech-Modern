@@ -31,17 +31,22 @@ import java.util.Optional;
  * The spoil result stack's count will multiply the amount of spoilage produced by that factor.
  * A loot item function can also be provided to modify the produced item stack.
  */
-public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction> lootFunction) implements SpoilResultProvider {
+public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction> modifier) implements SpoilResultProvider {
 
     // spotless:off
     public static final MapCodec<ItemSpoilResult> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ItemStack.CODEC.fieldOf("item").forGetter(ItemSpoilResult::item),
-            LootItemFunctions.CODEC.optionalFieldOf("loot_function").forGetter(r -> Optional.ofNullable(r.lootFunction()))
-    ).apply(instance, (i, l) -> new ItemSpoilResult(i, l.orElse(null))));
+            LootItemFunctions.CODEC.optionalFieldOf("modifier").forGetter(r -> Optional.ofNullable(r.modifier()))
+    ).apply(instance, ItemSpoilResult::new));
     // spotless:on
 
     public ItemSpoilResult(ItemStack item) {
-        this(item, null);
+        this(item, (Holder<LootItemFunction>)null);
+    }
+
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
+    public ItemSpoilResult(ItemStack item, Optional<Holder<LootItemFunction>> modifier) {
+        this(item, modifier.orElse(null));
     }
 
     @Override
@@ -50,7 +55,7 @@ public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction>
     }
 
     private ItemStack applyModifier(ItemStack stack, SpoilContext context) {
-        if (lootFunction == null) return stack;
+        if (modifier == null) return stack;
         if (context.pos() == null || !(context.level() instanceof ServerLevel serverLevel)) return stack;
 
         Entity entity = context.entity();
@@ -65,8 +70,8 @@ public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction>
                 .create(GTLootContextParamSets.SPOILAGE);
 
         LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
-        lootContext.pushVisitedElement(LootContext.createVisitedEntry(lootFunction.value()));
-        ItemStack itemstack = lootFunction.value().apply(stack, lootContext);
+        lootContext.pushVisitedElement(LootContext.createVisitedEntry(modifier.value()));
+        ItemStack itemstack = modifier.value().apply(stack, lootContext);
         itemstack.limitSize(itemstack.getMaxStackSize());
         return itemstack;
     }
