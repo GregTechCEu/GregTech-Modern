@@ -11,7 +11,7 @@ import net.neoforged.neoforge.common.Tags;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 
 public class DamageTypeTagsLoader {
-    
+
     public static void init(RegistrateTagsProvider.Impl<DamageType> provider) {
         provider.addTag(DamageTypeTags.IS_FIRE).add(GTDamageTypes.HEAT);
         provider.addTag(Tags.DamageTypes.IS_POISON).add(GTDamageTypes.CHEMICAL);
