@@ -188,6 +188,26 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
         List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
 
+        if (basePredicates.size() == 1) {
+            return new ListWidget<>()
+                    .maxSizeRel(1f)
+                    .heightRel(1)
+                    .coverChildrenWidth()
+                    .collapseDisabledChildren()
+                    .childSeparator(Icon.EMPTY_2PX)
+                    .padding(4)
+                    .children(basePredicates.get(0).getCandidates(), v -> new ButtonWidget<>()
+                            .size(20)
+                            .onMousePressed((c, i) -> {
+                                if (basePredicates.get(0).getCandidates().size() == 1) return true;
+
+                                setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), v);
+                                return true;
+                            })
+                            .tooltip(r -> r.add(v.getItemStackForm().getHoverName()))
+                            .overlay(new ItemDrawable(v.getItemStackForm()).asIcon().size(16)));
+        }
+
         return new ListWidget<>()
                 .maxSizeRel(1f)
                 .heightRel(1)
@@ -227,6 +247,9 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                     } else {
                         return new ButtonWidget<>()
                                 .onMouseTapped((ctx, i) -> {
+                                    // No point setting the user defined block info if there is only one predicate with one candidate.
+                                    if (basePredicates.size() == 1) return true;
+
                                     setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), candidates.get(0));
                                     return true;
                                 })
@@ -263,7 +286,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
             }
 
             List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
-            if (basePredicates.size() == 1) continue;
+            if (basePredicates.size() == 1 && basePredicates.get(0).getCandidates().size() == 1) continue;
 
             var menu = new ContextMenuButton<>(String.valueOf(entry.getCharKey()))
                     .overlay(overlay)

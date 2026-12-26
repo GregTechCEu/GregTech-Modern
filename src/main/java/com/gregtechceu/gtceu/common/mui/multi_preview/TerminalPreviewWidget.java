@@ -311,17 +311,14 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     }
 
     private ButtonWidget<?> makeBlockSetterBtn(BlockInfo blockInfo) {
-        Component stackName = blockInfo
-                .getItemStackForm().getHoverName();
         return new ButtonWidget<>()
                 .size(20)
                 .onMousePressed((c, i) -> {
                     setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), blockInfo);
                     return true;
                 })
-                .tooltip(r -> r.add(stackName))
-                .overlay(new ItemDrawable(
-                        blockInfo.getItemStackForm()).asIcon().size(16));
+                .tooltip(r -> r.add(blockInfo.getItemStackForm().getHoverName()))
+                .overlay(new ItemDrawable(blockInfo.getItemStackForm()).asIcon().size(16));
     }
 
     private @Nullable ListWidget<IWidget, ?> createSelectedBlockList() {
@@ -343,7 +340,16 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .collapseDisabledChildren()
                     .childSeparator(Icon.EMPTY_2PX)
                     .padding(4)
-                    .children(basePredicates.get(0).getCandidates(), this::makeBlockSetterBtn);
+                    .children(basePredicates.get(0).getCandidates(), v -> new ButtonWidget<>()
+                            .size(20)
+                            .onMousePressed((c, i) -> {
+                                if (basePredicates.get(0).getCandidates().size() == 1) return true;
+
+                                setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), v);
+                                return true;
+                            })
+                            .tooltip(r -> r.add(v.getItemStackForm().getHoverName()))
+                            .overlay(new ItemDrawable(v.getItemStackForm()).asIcon().size(16)));
         }
 
         return new ListWidget<>()
@@ -377,6 +383,9 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     } else {
                         return new ButtonWidget<>()
                                 .onMousePressed((c, i) -> {
+                                    // No point setting the user defined block info if there is only one predicate with one candidate.
+                                    if (basePredicates.size() == 1) return true;
+
                                     setUserDefinedBlockInfo(this.schema.getSelectionInfo().pos(), candidates.get(0));
                                     return true;
                                 })
@@ -412,7 +421,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             }
 
             List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
-            if (basePredicates.size() == 1) continue;
+            if (basePredicates.size() == 1 && basePredicates.get(0).getCandidates().size() == 1) continue;
 
             var menu = new ContextMenuButton<>(String.valueOf(entry.getCharKey()))
                     .overlay(overlay)
