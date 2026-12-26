@@ -235,7 +235,8 @@ public class AutobuildHelper {
                     continue;
                 }
             }
-            int remainingNeeded = whatWeWant.addTo(itemToUse, -1);
+            whatWeWant.addTo(itemToUse, -1);
+            int remainingNeeded = whatWeWant.getInt(itemToUse);
             if (remainingNeeded <= 0) {
                 whatWeWant.removeInt(itemToUse);
             }

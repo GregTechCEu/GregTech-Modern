@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
@@ -225,6 +226,18 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
         if (this.children.isEmpty()) return this.predicates;
         List<BasePredicate> expanded = new ArrayList<>(this.predicates);
         forEachChild(mp -> expanded.addAll(mp.expand()));
+        return expanded;
+    }
+
+    /**
+     * @return A flattened list of all base predicates that do not contain empty or duplicate candidates
+     */
+    public List<BasePredicate> expandUniqueCandidates() {
+        List<BasePredicate> expanded = expand().stream().filter(v -> !v.getCandidates().isEmpty()).collect(Collectors.toList());
+
+        Set<List<BlockInfo>> seen = new HashSet<>();
+        expanded.removeIf(v -> !seen.add(v.getCandidates()));
+
         return expanded;
     }
 

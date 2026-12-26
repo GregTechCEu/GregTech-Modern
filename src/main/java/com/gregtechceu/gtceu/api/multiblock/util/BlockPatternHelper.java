@@ -72,7 +72,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     }
 
     protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern) {
-        return ((BlockPattern) pattern).getPredicates();
+        return pattern.getPredicates();
     }
 
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,

@@ -516,7 +516,7 @@ public class MultiblockControllerMachine extends MetaMachine {
                 context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
             if (isRemote()) {
                 Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-                IBlockPattern pattern = getStructurePatterns().get(DEFAULT_STRUCTURE);
+                IBlockPattern pattern = getDefaultStructurePattern();
 
                 AbstractStructureHelper structureHelper = pattern.createStructureHelper();
 

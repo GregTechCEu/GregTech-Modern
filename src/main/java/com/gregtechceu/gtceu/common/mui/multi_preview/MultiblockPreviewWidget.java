@@ -185,7 +185,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
                 .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), frontFacing, upFacing,
                         multiblockSchemaInfo.isFlipped());
-        List<BasePredicate> basePredicates = predicate.expand().stream().filter(f -> !f.getCandidates().isEmpty()).toList();
+
+        List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
 
         return new ListWidget<>()
                 .maxSizeRel(1f)
@@ -261,8 +262,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 // overlay = Text.str(String.valueOf(entry.getCharKey())).asIcon().size(8).center();
             }
 
-            List<BasePredicate> basePredicates = predicate.expand().stream()
-                    .filter(f -> !f.getCandidates().isEmpty()).toList();
+            List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
+            if (basePredicates.size() == 1) continue;
 
             var menu = new ContextMenuButton<>(String.valueOf(entry.getCharKey()))
                     .overlay(overlay)

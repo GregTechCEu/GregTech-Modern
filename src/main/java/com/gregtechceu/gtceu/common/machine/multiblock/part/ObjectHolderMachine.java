@@ -116,7 +116,7 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
         var controllers = getControllers();
         for (var controller : controllers) {
             if (controller.isFormed()) {
-                PatternState patternState = controller.getPatternState(MultiblockControllerMachine.DEFAULT_STRUCTURE);
+                PatternState patternState = controller.getDefaultPatternState();
                 if (!patternState.getState().isValid()) {
                     controller.checkDefaultStructurePattern();
                 }

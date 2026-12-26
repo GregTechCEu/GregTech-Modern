@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
 import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -251,9 +252,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         var info = loadControllerInfo(stack);
         if (info != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
-                    info.pos().pos().toShortString(),
-                            Component.translatableWithFallback(info.pos().dimension().location().toLanguageKey("dimension"),
-                                    info.pos().dimension().location().toString()))
+                    info.pos().pos().toShortString(), GTUtil.getDimensionName(info.pos().dimension()))
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
         }
@@ -262,8 +261,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         if (aeBinding != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network",
                     aeBinding.pos().toShortString(),
-                    Component.translatableWithFallback(aeBinding.dimension().location().toLanguageKey("dimension"),
-                            aeBinding.dimension().location().toString()))
+                    GTUtil.getDimensionName(aeBinding.dimension()))
                     .withStyle(ChatFormatting.GOLD));
         }
     }
@@ -297,7 +295,8 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         //spotless:on
 
         public ControllerInfo(MultiblockControllerMachine machine) {
-            this(machine.getDefinition(), GlobalPos.of(machine.getLevel().dimension(), machine.getBlockPos()), machine.getFrontFacing(), machine.getUpwardsFacing(),
+            this(machine.getDefinition(), GlobalPos.of(machine.getLevel().dimension(), machine.getBlockPos()), machine.getFrontFacing(),
+                    machine.getUpwardsFacing(),
                     machine.isFlipped());
         }
     }

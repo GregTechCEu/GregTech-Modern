@@ -102,14 +102,14 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         this.multiblockSchemaInfo = schemaInfo;
         this.guiData = guiData;
 
-        refreshSchema();
-
         createAutobuildSyncHandlers();
 
         if (!GTCEu.isClientThread()) {
             this.schema = null;
             return;
         }
+
+        refreshSchema();
 
         this.partsHandler.widgetProvider(() -> Flow.col()
                 .name("wrapping_parts_col")
@@ -313,7 +313,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), controller.facing(), controller.upFace(),
                         multiblockSchemaInfo.isFlipped());
 
-        List<BasePredicate> basePredicates = predicate.expand().stream().filter(f -> !f.getCandidates().isEmpty()).toList();
+        List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
 
         if (basePredicates.size() == 1) {
             return new ListWidget<>()
@@ -391,8 +391,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 });
             }
 
-            List<BasePredicate> basePredicates = predicate.expand().stream()
-                    .filter(f -> !f.getCandidates().isEmpty()).toList();
+            List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
+            if (basePredicates.size() == 1) continue;
 
             var menu = new ContextMenuButton<>(String.valueOf(entry.getCharKey()))
                     .overlay(overlay)
@@ -527,7 +527,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 return;
             }
 
-            if (!(MetaMachine.getMachine(guiData.getLevel(), controller.pos().pos()) instanceof MultiblockControllerMachine multiController)) {
+            if (!(MetaMachine.getMachine(guiData.getLevel(),
+                    controller.pos().pos()) instanceof MultiblockControllerMachine multiController)) {
                 return;
             }
 
@@ -687,7 +688,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                             Objects.requireNonNull(autobuildPanelHandler).closePanel();
                             return true;
                         }))
-                .child(new ButtonWidget<>()
+                .childIf(!(buildData.consumedFromInventory().isEmpty() && buildData.consumedFromAE2().isEmpty()),
+                        () -> new ButtonWidget<>()
                         .padding(4)
                         .coverChildren()
                         .child(Text.lang("gui.gtceu.terminal.build_" + (buildData.success() ? "structure" : "anyway"))

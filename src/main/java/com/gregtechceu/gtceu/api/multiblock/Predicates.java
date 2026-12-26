@@ -390,10 +390,10 @@ public class Predicates {
                 .filter(Objects::nonNull)
                 .toArray(Block[]::new);
         return blocks("Frames", frameBlocks)
-                .or(framedPipes(frameMaterials));
+                .or(framedPipes(frameMaterials, frameBlocks));
     }
 
-    private static MultiPredicate framedPipes(Material[] frameMaterials) {
+    private static MultiPredicate framedPipes(Material[] frameMaterials, Block[] frameBlocks) {
         return builder("FramedPipes")
                 .predicate(ctx -> {
                     BlockEntity tileEntity = ctx.blockEntity();
@@ -402,6 +402,7 @@ public class Predicates {
                     }
                     return ArrayUtils.contains(frameMaterials, pipeNode.getFrameMaterial());
                 })
+                .candidates(Arrays.stream(frameBlocks).map(BlockInfo::new))
                 .contents(builder -> {
                     StringJoiner joiner = new StringJoiner(", ");
                     Arrays.stream(frameMaterials).forEach(mat -> joiner.add(mat.getResourceLocation().toString()));
