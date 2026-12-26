@@ -74,7 +74,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
             pState.setError(
                     new PatternStringError(
                             Component.translatable("multiblock.gtceu.pattern_error.charcoal.too_small")));
-            invalidateStructure();
+            invalidateMainStructure();
             return;
         }
         hasAir = false;

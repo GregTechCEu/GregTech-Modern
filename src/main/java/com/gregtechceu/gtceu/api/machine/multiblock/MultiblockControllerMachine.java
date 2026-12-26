@@ -371,20 +371,12 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     public void invalidateAllStructures() {
         for (String name : patternStates.keySet()) {
-            parts.removeIf(part -> {
-                if (name.equals(part.getSubstructureName())) {
-                    part.removedFromController(this);
-                    return true;
-                }
-                return false;
-            });
+            invalidateStructure(name);
         }
     }
 
-    public void invalidateStructure() {
+    public void invalidateMainStructure() {
         invalidateStructure(DEFAULT_STRUCTURE);
-        isFormed = false;
-        getSyncDataHolder().markClientSyncFieldDirty("isFormed");
     }
 
     public void invalidateStructure(String name) {
@@ -447,7 +439,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     /**
      * mark multiblockState as unload error first.
      * if it's actually cuz by block breaking.
-     * {@link #invalidateStructure()} will be called from
+     * {@link #invalidateStructure(String)} will be called from
      * {@link PatternState#onBlockStateChanged(BlockPos, BlockState, BlockState)}
      */
     public void onPartUnload() {
