@@ -135,7 +135,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
             pState.setError(
                     new PatternStringError(
                             Component.translatable("multiblock.gtceu.pattern_error.cleanroom.too_small")));
-            invalidateStructure();
+            invalidateMainStructure();
             return;
         }
 
@@ -143,7 +143,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
             pState.setError(
                     new PatternStringError(
                             Component.translatable("multiblock.gtceu.pattern_error.cleanroom.not_centered")));
-            invalidateStructure();
+            invalidateMainStructure();
             return;
         }
 

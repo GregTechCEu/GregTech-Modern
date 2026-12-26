@@ -9,3 +9,22 @@ Here we will describe commonly used (sub)structure methods and concepts you can 
 - The multiblock's main structure is called `DEFAULT_STRUCTURE` or `"main"`
 
 ## Methods
+### [MultiblockControllerMachine.java](https://github.com/GregTechCEu/GregTech-Modern/blob/1.20.1/src/main/java/com/gregtechceu/gtceu/api/machine/multiblock/MultiblockControllerMachine.java)
+- #### `public void checkAndFormStructure()`
+This method iterates through all the structures, checks if they are valid. If not, it calls `checkStructurePattern(structureName)`. Then, if the substructure's patternState is now valid, it calls `formStructure(structureName)`.  
+Call this when you want to force a structure check.
+
+- #### `public void invalidateMainStructure()`
+Invalidates the main structure, see `invalidateStructure(String name)`  
+
+- #### `public void invalidateAllStructures()`
+Invalidates the all structures, see `invalidateStructure(String name)`
+
+- #### `public void invalidateStructure(String name)`
+TODO
+
+- #### etc, add other methods here
+TODO
+
+### [PatternState.java](https://github.com/GregTechCEu/GregTech-Modern/blob/1.20.1/src/main/java/com/gregtechceu/gtceu/api/multiblock/pattern/PatternState.java)
+TODO

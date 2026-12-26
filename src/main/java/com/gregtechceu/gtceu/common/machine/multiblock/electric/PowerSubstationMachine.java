@@ -159,7 +159,7 @@ public class PowerSubstationMachine extends WorkableMultiblockMachine
             // only empty batteries found in the structure
             pState.setError(new PatternStringError(
                     Component.translatable("multiblock.gtceu.pattern_error.power_substation.missing_batteries")));
-            invalidateStructure();
+            invalidateMainStructure();
             return;
         }
         energyBank.rebuild(batteries);
