@@ -46,6 +46,7 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.block.*;
 import com.gregtechceu.gtceu.common.data.*;
+import com.gregtechceu.gtceu.common.data.data.GTDataConditions;
 import com.gregtechceu.gtceu.common.data.item.*;
 import com.gregtechceu.gtceu.common.data.loot.*;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
@@ -190,6 +191,7 @@ public class CommonProxy {
         WorldGenLayers.init();
 
         GTDatagen.initPost();
+        GTDataConditions.init(modBus);
         GTValueProviderTypes.init(modBus);
         GTFeatures.init(modBus);
         GTPlacementModifiers.init(modBus);

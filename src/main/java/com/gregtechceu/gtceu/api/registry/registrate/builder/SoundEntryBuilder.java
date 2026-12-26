@@ -9,58 +9,21 @@ import com.gregtechceu.gtceu.api.sound.WrappedSoundEntry;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataProvider;
-import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 
-import com.google.gson.JsonObject;
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.builders.AbstractBuilder;
 import com.tterrag.registrate.builders.BuilderCallback;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 @SuppressWarnings("unused")
 public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry, P, SoundEntryBuilder<P>> {
-
-    public static class SoundEntryProvider implements DataProvider {
-
-        private final PackOutput output;
-        private final String modId;
-
-        public SoundEntryProvider(PackOutput output, String modId) {
-            this.output = output;
-            this.modId = modId;
-        }
-
-        @Override
-        public CompletableFuture<?> run(CachedOutput cache) {
-            return generate(output.getOutputFolder(PackOutput.Target.RESOURCE_PACK).resolve(modId), cache);
-        }
-
-        @Override
-        public String getName() {
-            return modId + "'s Custom Sounds";
-        }
-
-        public CompletableFuture<?> generate(Path path, CachedOutput cache) {
-            JsonObject json = new JsonObject();
-            try {
-                for (SoundEntry sound : GTRegistries.SOUNDS) {
-                    if (sound.getId().getNamespace().equals(modId)) sound.write(json);
-                }
-            } catch (Exception ignored) {}
-            return DataProvider.saveStable(cache, json, path.resolve("sounds.json"));
-        }
-    }
 
     protected @Nullable String subtitleKey;
     protected @Nullable String subtitleLang = null;
@@ -122,19 +85,20 @@ public class SoundEntryBuilder<P> extends AbstractBuilder<SoundEntry, SoundEntry
     }
 
     public SoundEntryBuilder<P> playExisting(SoundEvent event) {
-        return playExisting(event, 1, 1);
+        return playExisting(event, 1.0f, 1.0f);
     }
 
     @Override
     protected SoundEntry createEntry() {
-        SoundEntry entry = wrappedEvents.isEmpty() ?
-                new CustomSoundEntry(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()), variants,
-                        subtitleKey, category, attenuationDistance) :
-                new WrappedSoundEntry(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()), subtitleKey,
-                        wrappedEvents, category, attenuationDistance);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName());
+        SoundEntry entry;
+        if (wrappedEvents.isEmpty()) {
+            entry = new CustomSoundEntry(id, variants, subtitleKey, category, attenuationDistance);
+        } else {
+            entry = new WrappedSoundEntry(id, subtitleKey, wrappedEvents, category, attenuationDistance);
+        }
         entry.prepare();
-        entry.register(
-                soundEvent -> Registry.register(BuiltInRegistries.SOUND_EVENT, soundEvent.getLocation(), soundEvent));
+        entry.register(soundEvent -> Registry.register(BuiltInRegistries.SOUND_EVENT, soundEvent.getLocation(), soundEvent));
         return entry;
     }
 

@@ -1,23 +1,27 @@
 package com.gregtechceu.gtceu.api.sound;
 
+import com.gregtechceu.gtceu.data.providers.SoundEntryProvider;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.data.SoundDefinition;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
+import static com.gregtechceu.gtceu.data.providers.SoundEntryProvider.sound;
 
 public class WrappedSoundEntry extends SoundEntry {
 
     private final List<ConfiguredSoundEvent> wrappedEvents;
-    private final List<WrappedSoundEntry.CompiledSoundEvent> compiledEvents;
+    private final List<SoundEvent> compiledEvents;
 
     public WrappedSoundEntry(ResourceLocation id, @Nullable String subtitleKey,
                              List<ConfiguredSoundEvent> wrappedEvents, SoundSource category, int attenuationDistance) {
@@ -29,23 +33,21 @@ public class WrappedSoundEntry extends SoundEntry {
     @Override
     public void prepare() {
         for (int i = 0; i < wrappedEvents.size(); i++) {
-            ConfiguredSoundEvent wrapped = wrappedEvents.get(i);
             ResourceLocation location = getIdOf(i);
-            compiledEvents.add(new WrappedSoundEntry.CompiledSoundEvent(SoundEvent.createVariableRangeEvent(location),
-                    wrapped.volume(), wrapped.pitch()));
+            compiledEvents.add(SoundEvent.createVariableRangeEvent(location));
         }
     }
 
     @Override
     public void register(Consumer<SoundEvent> registry) {
-        for (WrappedSoundEntry.CompiledSoundEvent compiledEvent : compiledEvents) {
-            registry.accept(compiledEvent.event());
+        for (SoundEvent compiledEvent : compiledEvents) {
+            registry.accept(compiledEvent);
         }
     }
 
     @Override
     public SoundEvent getMainEvent() {
-        return compiledEvents.getFirst().event();
+        return compiledEvents.getFirst();
     }
 
     protected ResourceLocation getIdOf(int i) {
@@ -53,42 +55,39 @@ public class WrappedSoundEntry extends SoundEntry {
     }
 
     @Override
-    public void write(JsonObject json) {
+    public void createDefinitions(BiConsumer<ResourceLocation, SoundDefinition> provider) {
         for (int i = 0; i < wrappedEvents.size(); i++) {
             ConfiguredSoundEvent event = wrappedEvents.get(i);
-            JsonObject entry = new JsonObject();
-            JsonArray list = new JsonArray();
-            JsonObject s = new JsonObject();
-            s.addProperty("name", event.event()
-                    .get()
-                    .getLocation()
-                    .toString());
-            s.addProperty("type", "event");
-            if (attenuationDistance != 0)
-                s.addProperty("attenuation_distance", attenuationDistance);
-            list.add(s);
-            entry.add("sounds", list);
-            if (i == 0 && hasSubtitle())
-                entry.addProperty("subtitle", getSubtitleKey());
-            json.add(getIdOf(i).getPath(), entry);
+
+            SoundDefinition definition = SoundEntryProvider.definition();
+            {
+                SoundDefinition.Sound entry = sound(event.event().get().getLocation(), SoundDefinition.SoundType.EVENT)
+                        .volume(event.volume())
+                        .pitch(event.pitch());
+                if (this.attenuationDistance != 0) entry.attenuationDistance(this.attenuationDistance);
+                definition.with(entry);
+            }
+
+            if (i == 0 && this.hasSubtitle()) {
+                definition.subtitle(this.getSubtitleKey());
+            }
+            provider.accept(getIdOf(i), definition);
         }
     }
 
     @Override
     public void play(Level world, Player entity, double x, double y, double z, float volume, float pitch) {
-        for (WrappedSoundEntry.CompiledSoundEvent event : compiledEvents) {
-            world.playSound(entity, x, y, z, event.event(), category, event.volume() * volume,
-                    event.pitch() * pitch);
+        for (SoundEvent event : compiledEvents) {
+            world.playSound(entity, x, y, z, event, category, volume, pitch);
         }
     }
 
     @Override
     public void playAt(Level world, double x, double y, double z, float volume, float pitch, boolean fade) {
-        for (WrappedSoundEntry.CompiledSoundEvent event : compiledEvents) {
-            world.playLocalSound(x, y, z, event.event(), category, event.volume() * volume,
-                    event.pitch() * pitch, fade);
+        for (SoundEvent event : compiledEvents) {
+            world.playLocalSound(x, y, z, event, category, volume, pitch, fade);
         }
     }
 
-    private record CompiledSoundEvent(SoundEvent event, float volume, float pitch) {}
+    private record CompiledSoundEvent(SoundEvent event) {}
 }
