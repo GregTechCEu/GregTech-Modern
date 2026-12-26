@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 import brachy.modularui.api.GuiAxis;
@@ -74,7 +75,11 @@ public class PatternConstraintWidget extends Flow {
 
                 textField
                         .setNumbers(value.leftInt(), value.rightInt())
-                        .tooltipDynamic(r -> r.addLine(RelativeDirection.VALUES[index].getName()))
+                        .tooltipDynamic(r -> {
+                            r.addLine(RelativeDirection.VALUES[index].getName());
+                            r.addLine(Component.translatable("gui.gtceu.multi_preview.constraint_range",
+                                    value.leftInt(), value.rightInt()));
+                        })
                         .value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()),
                                 s -> syncValue.setIntValue(Mth.clamp(Integer.parseInt(s), value.leftInt(), value.rightInt()))));
 
@@ -120,9 +125,12 @@ public class PatternConstraintWidget extends Flow {
                     }
                 };
 
-                textField.value(new StringValue.Dynamic(() -> String.valueOf(syncValue.getIntValue()), $ -> {}));
+                textField.value(new StringValue.Dynamic(syncValue::getStringValue, syncValue::setStringValue));
 
-                child(textField.width(20).setNumbers(patternSlice.getMinRepeats(), patternSlice.getMaxRepeats()));
+                child(textField.width(20)
+                        .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.multi_preview.constraint_range",
+                                patternSlice.getMinRepeats(), patternSlice.getMaxRepeats())))
+                        .setNumbers(patternSlice.getMinRepeats(), patternSlice.getMaxRepeats()));
             }
             repeatSliceIndex++;
         }

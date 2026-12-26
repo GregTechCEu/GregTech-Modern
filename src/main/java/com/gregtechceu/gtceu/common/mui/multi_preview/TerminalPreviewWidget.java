@@ -1,13 +1,11 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
-import brachy.modularui.utils.serialization.network.ByteBufAdapters;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
@@ -26,7 +24,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -42,6 +39,7 @@ import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.utils.Alignment;
 import brachy.modularui.utils.Color;
+import brachy.modularui.utils.serialization.network.ByteBufAdapters;
 import brachy.modularui.value.BoolValue;
 import brachy.modularui.value.sync.DynamicLinkedSyncHandler;
 import brachy.modularui.value.sync.GenericSyncValue;
@@ -87,6 +85,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     private final MultiblockSchemaWidget schema;
 
     private @Nullable IPanelHandler autobuildPanelHandler = null;
+    private @Nullable GenericSyncValue<@Nullable Component> autobuildErrorSyncValue = null;
 
     @Setter
     private @Nullable Runnable onSchemaRefresh;
@@ -105,6 +104,9 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         this.guiData = guiData;
 
         createAutobuildSyncHandlers();
+
+        DynamicLinkedSyncHandler<GenericSyncValue<@Nullable Component>> linkedSyncHandler = new DynamicLinkedSyncHandler<>(
+                autobuildErrorSyncValue);
 
         if (!GTCEu.isClientThread()) {
             this.schema = null;
@@ -144,61 +146,77 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         schema.getSchemaRenderer().camera().setPosAndLookAt(0, 0, 0, this.multiblockSchemaInfo.getMapSchema().getCenter());
 
+        Flow topRow = Flow.row()
+                .widthRel(1f)
+                .marginBottom(2)
+                .coverChildrenHeight()
+                .child(createLeftSideButtons().leftRel(0))
+                .child(createPatternConfigurationWidgets(mainPattern).horizontalCenter())
+                .child(createRightSideButtons().rightRel(0));
+
+        Flow mainRow = Flow.row()
+                .name("schema_widgets")
+                .crossAxisAlignment(Alignment.CrossAxis.START)
+                .coverChildren()
+                .childPadding(2)
+                .marginBottom(2)
+                .child(new DynamicWidget<>()
+                        .name("selected_block")
+                        .background(GTGuiTextures.BACKGROUND)
+                        .heightRel(1)
+                        .coverChildrenWidth(28)
+                        .clientOnlyHandler(this.selectedBlockHandler))
+                .child(new ParentWidget<>()
+                        .coverChildren()
+                        .background(GTGuiTextures.BACKGROUND_INVERSE)
+                        .padding(3)
+                        .child(this.schema)
+                        .child(new DynamicWidget<>()
+                                .posRel(Alignment.BottomCenter)
+                                .clientOnlyHandler(structureErrorHandler)))
+                .child(new DynamicWidget<>()
+                        .background(GTGuiTextures.BACKGROUND)
+                        .coverChildrenWidth()
+                        .heightRel(1f)
+                        .name("parts_view")
+                        .clientOnlyHandler(partsHandler));
+
+        linkedSyncHandler.widgetProvider((psm, v) -> {
+            Component value = v.getValue();
+            if (value == null) return new ButtonWidget<>()
+                    .coverChildren().padding(4)
+                    .child(Text.lang("gui.gtceu.terminal.build_structure").asWidget()
+                            .color(Color.WHITE.main)
+                            .shadow(true))
+                    .onMouseTapped((ctx, b) -> {
+                        if (guiData.getPlayer().isCreative()) {
+                            autobuild();
+                        } else {
+                            openAutobuildPanel();
+                        }
+                        return true;
+                    });
+
+            return new TextWidget<>(value.copy().withStyle(ChatFormatting.RED))
+                    .padding(4);
+        });
+
+        Flow buttonRow = Flow.row()
+                .widthRel(1f)
+                .coverChildrenHeight()
+                .child(new DynamicWidget<>()
+                        .syncHandler(linkedSyncHandler)
+                        .coverChildren()
+                        .rightRel(0));
+
         this.coverChildren()
                 .padding(7)
                 .child(Flow.col()
                         .name("main")
                         .coverChildren()
-                        .child(Flow.row()
-                                .widthRel(1f)
-                                .marginBottom(2)
-                                .coverChildrenHeight()
-                                .child(createLeftSideButtons().leftRel(0))
-                                .child(createPatternConfigurationWidgets(mainPattern).horizontalCenter())
-                                .child(createRightSideButtons().rightRel(0)))
-                        .child(Flow.row()
-                                .name("schema_widgets")
-                                .crossAxisAlignment(Alignment.CrossAxis.START)
-                                .coverChildren()
-                                .childPadding(2)
-                                .marginBottom(2)
-                                .child(new DynamicWidget<>()
-                                        .name("selected_block")
-                                        .background(GTGuiTextures.BACKGROUND)
-                                        .heightRel(1)
-                                        .coverChildrenWidth(28)
-                                        .clientOnlyHandler(this.selectedBlockHandler))
-                                .child(new ParentWidget<>()
-                                        .coverChildren()
-                                        .background(GTGuiTextures.BACKGROUND_INVERSE)
-                                        .padding(3)
-                                        .child(this.schema)
-                                        .child(new DynamicWidget<>()
-                                                .posRel(Alignment.BottomCenter)
-                                                .clientOnlyHandler(structureErrorHandler)))
-                                .child(new DynamicWidget<>()
-                                        .background(GTGuiTextures.BACKGROUND)
-                                        .coverChildrenWidth()
-                                        .heightRel(1f)
-                                        .name("parts_view")
-                                        .clientOnlyHandler(partsHandler)))
-                        .child(Flow.row()
-                                .widthRel(1f)
-                                .coverChildrenHeight()
-                                .child(new ButtonWidget<>()
-                                        .coverChildren().padding(4)
-                                        .rightRel(0)
-                                        .child(Text.lang("gui.gtceu.terminal.build_structure").asWidget()
-                                                .color(Color.WHITE.main)
-                                                .shadow(true))
-                                        .onMouseTapped((ctx, b) -> {
-                                            if (guiData.getPlayer().isCreative()) {
-                                                autobuild();
-                                            } else {
-                                                openAutobuildPanel();
-                                            }
-                                            return true;
-                                        }))));
+                        .child(topRow)
+                        .child(mainRow)
+                        .child(buttonRow));
     }
 
     private Flow createPatternConfigurationWidgets(IBlockPattern pattern) {
@@ -498,6 +516,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
     private void createAutobuildSyncHandlers() {
         AtomicReference<AutobuildHelper.@Nullable AutobuildResult> currentResult = new AtomicReference<>(null);
+
         GenericSyncValue<AutobuildHelper.@Nullable AutobuildResult> autobuildResultSyncValue = GenericSyncValue
                 .builder(AutobuildHelper.AutobuildResult.class)
                 .nullable()
@@ -507,10 +526,27 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .deserializer(AutobuildHelper.AutobuildResult::fromBuffer)
                 .build();
 
+        this.autobuildErrorSyncValue = GenericSyncValue.builder(Component.class)
+                .nullable()
+                .adapter(ByteBufAdapters.COMPONENT)
+                .getter(() -> {
+                    if (guiData.getPlayer() instanceof ServerPlayer sPlayer) {
+                        return AutobuildHelper.checkCanAutobuild(sPlayer, controller);
+                    }
+                    return null;
+                })
+                .build();
+
         syncManager.syncValue("autobuildResult", autobuildResultSyncValue);
+        syncManager.syncValue("errorComponent", autobuildErrorSyncValue);
 
         var linkedSyncHandler = new DynamicLinkedSyncHandler<>(autobuildResultSyncValue)
-                .widgetProvider((psm, r) -> createAutobuildPanelContent(r.getValue()));
+                .widgetProvider((psm, r) -> {
+                    if (r.getValue() == null) {
+                        return new ParentWidget<>();
+                    }
+                    return createAutobuildPanelContent(r.getValue());
+                });
 
         this.autobuildPanelHandler = syncManager.syncedPanel("autobuildPanel", true, (psm, h) -> new ModularPanel<>("autobuildPanel")
                 .coverChildren()
@@ -525,12 +561,13 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             MultiblockSchemaInfo info = MultiblockSchemaInfo.fromBuffer(buf);
             if (!(guiData.getPlayer() instanceof ServerPlayer serverPlayer)) return;
 
-            if (execute) {
-                Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, controller);
-                if (error != null) {
-                    serverPlayer.displayClientMessage(error, true);
-                    return;
-                }
+            if (AutobuildHelper.checkCanAutobuild(serverPlayer, controller) != null) {
+                return;
+            }
+
+            if (execute && !AutobuildHelper.isInAutobuildRange(serverPlayer, controller)) {
+                serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.terminal.out_of_range"), true);
+                return;
             }
 
             if (!(MetaMachine.getMachine(guiData.getLevel(),
@@ -547,9 +584,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         });
     }
 
-    private ParentWidget<?> createAutobuildPanelContent(@Nullable AutobuildHelper.AutobuildResult buildData) {
-        if (buildData == null) return new ParentWidget<>();
-
+    private ParentWidget<?> createAutobuildPanelContent(AutobuildHelper.AutobuildResult buildData) {
         ItemStack controllerItem = controller.definition().asStack();
 
         Flow col = Flow.col()
@@ -691,15 +726,15 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         }))
                 .childIf(!(buildData.consumedFromInventory().isEmpty() && buildData.consumedFromAE2().isEmpty()),
                         () -> new ButtonWidget<>()
-                        .padding(4)
-                        .coverChildren()
-                        .child(Text.lang("gui.gtceu.terminal.build_" + (buildData.success() ? "structure" : "anyway"))
-                                .asWidget().color(Color.WHITE.main).shadow(true))
-                        .right(2)
-                        .onMousePressed((ctx, b) -> {
-                            autobuild();
-                            return true;
-                        })
+                                .padding(4)
+                                .coverChildren()
+                                .child(Text.lang("gui.gtceu.terminal.build_" + (buildData.success() ? "structure" : "anyway"))
+                                        .asWidget().color(Color.WHITE.main).shadow(true))
+                                .right(2)
+                                .onMousePressed((ctx, b) -> {
+                                    autobuild();
+                                    return true;
+                                })
 
                 ));
 

@@ -72,6 +72,8 @@ public class MultiblockLang {
         provider.add("gui.gtceu.multi_preview.clear_multiblock", "Clear Multiblock");
         provider.add("gui.gtceu.multi_preview.ignore_preview_count", "Ignore Preview Count");
 
+        provider.add("gui.gtceu.multi_preview.constraint_range", "Min: %s, Max: %s");
+
         provider.add("gui.gtceu.terminal.build_structure", "Build Structure");
         provider.add("gui.gtceu.terminal.build_anyway", "Build Anyway");
         provider.add("gui.gtceu.terminal.no_controller", "No controller information loaded");

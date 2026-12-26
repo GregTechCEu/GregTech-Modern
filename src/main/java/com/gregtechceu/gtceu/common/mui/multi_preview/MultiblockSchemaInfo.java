@@ -1,9 +1,7 @@
 package com.gregtechceu.gtceu.common.mui.multi_preview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -18,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.google.common.collect.HashBasedTable;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.chars.Char2ObjectArrayMap;
@@ -73,9 +70,6 @@ public class MultiblockSchemaInfo {
     private boolean ignorePreviewCount;
     @Getter
     protected final Char2ObjectMap<BlockInfo> blockPreferences = new Char2ObjectArrayMap<>();
-    @Getter
-    protected final HashBasedTable<MultiPredicate, BasePredicate, IntIntPair> minMaxPreferences = HashBasedTable
-            .create();
 
     @Getter
     private Int2IntMap userSliceRepeats;

@@ -15,12 +15,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -52,7 +54,9 @@ class TestablePredicate extends BasePredicate {
                       ErrorHandler onError) {
         this.name = name;
         this.predicate = predicate;
-        this.candidates = candidates;
+        this.candidates = candidates.stream()
+                .sorted(Comparator.comparingInt(v -> Block.BLOCK_STATE_REGISTRY.getId(v.getBlockState()))).toList();
+
         this.contents = contents;
         this.onError = onError;
     }

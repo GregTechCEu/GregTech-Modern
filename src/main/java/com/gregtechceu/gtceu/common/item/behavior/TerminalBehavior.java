@@ -7,7 +7,6 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
-import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
@@ -78,6 +77,11 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
 
         MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
 
+        if (!AutobuildHelper.isInAutobuildRange(serverPlayer, info)) {
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.out_of_range"), true);
+            return InteractionResult.FAIL;
+        }
+
         Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, info);
 
         if (error != null) {
@@ -131,7 +135,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         }
 
         if (level.isClientSide) {
-            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), false);
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), true);
         } else {
             ControllerInfo oldInfo = loadControllerInfo(itemStack);
             if (oldInfo == null || oldInfo.definition() != controller.getDefinition()) {
@@ -155,7 +159,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         ItemStack stack = player.getItemInHand(usedHand);
 
         if (!shouldOpenUI(stack)) {
-            if (level.isClientSide()) player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), false);
+            if (level.isClientSide()) player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), true);
             return InteractionResultHolder.pass(stack);
         }
 
@@ -276,7 +280,6 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         }
         return null;
     }
-
 
     public record ControllerInfo(MultiblockMachineDefinition definition, GlobalPos pos, Direction facing,
                                  Direction upFace, boolean flipped) {

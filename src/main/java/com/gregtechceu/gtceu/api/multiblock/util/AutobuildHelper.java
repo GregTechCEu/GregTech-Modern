@@ -54,14 +54,6 @@ public class AutobuildHelper {
      * @return An error message if autobuilding cannot be attempted
      */
     public static @Nullable Component checkCanAutobuild(ServerPlayer player, TerminalBehavior.ControllerInfo info) {
-        if (!player.level().dimension().equals(info.pos().dimension())) {
-            return Component.translatable("gui.gtceu.terminal.out_of_range");
-        }
-
-        if (!player.blockPosition().closerThan(info.pos().pos(), 64)) {
-            return Component.translatable("gui.gtceu.terminal.out_of_range");
-        }
-
         if (!(MetaMachine.getMachine(player.level(),
                 info.pos().pos()) instanceof MultiblockControllerMachine multiController)) {
             return Component.translatable("gui.gtceu.terminal.invalid_target");
@@ -78,6 +70,13 @@ public class AutobuildHelper {
         return null;
     }
 
+    public static boolean isInAutobuildRange(ServerPlayer player, TerminalBehavior.ControllerInfo info) {
+        if (!player.level().dimension().equals(info.pos().dimension())) {
+            return false;
+        }
+
+        return player.blockPosition().closerThan(info.pos().pos(), 64);
+    }
 
     public static AutobuildResult tryBuildStructure(Level level, ServerPlayer player, ItemStack stack, MultiblockSchemaInfo schemaInfo,
                                                     MultiblockControllerMachine controller, boolean simulate) {
