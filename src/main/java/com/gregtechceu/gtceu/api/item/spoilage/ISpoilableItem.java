@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
@@ -38,7 +37,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
  * in your own implementation of the {@link ISpoilableItem} interface.
  * </p>
  * <p>
- * To make an item spoilable, you can simply use {@link SpoilableBehavior#attachTo(ItemLike)}.
+ * To make an item spoilable, see {@link SpoilableItemBehavior}.
  * </p>
  */
 public interface ISpoilableItem {

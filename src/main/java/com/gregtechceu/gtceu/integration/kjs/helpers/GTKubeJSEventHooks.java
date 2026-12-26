@@ -1,10 +1,8 @@
 package com.gregtechceu.gtceu.integration.kjs.helpers;
 
 import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
-import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
 import com.gregtechceu.gtceu.integration.kjs.events.CraftingComponentsEventJS;
-import com.gregtechceu.gtceu.integration.kjs.events.RegisterSpoilablesEventJS;
 import com.gregtechceu.gtceu.integration.kjs.events.modification.*;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -18,10 +16,6 @@ public class GTKubeJSEventHooks {
 
     public static void craftingComponentModification() {
         GTCEuStartupEvents.CRAFTING_COMPONENTS.post(new CraftingComponentsEventJS());
-    }
-
-    public static void registerSpoilables(RegisterSpoilablesEvent event) {
-        GTCEuStartupEvents.REGISTER_SPOILABLES.post(new RegisterSpoilablesEventJS(event));
     }
 
     public static void machineModification(ContentModificationEvent.Machine event) {

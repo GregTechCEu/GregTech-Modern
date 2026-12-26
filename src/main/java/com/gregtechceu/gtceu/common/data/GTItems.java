@@ -83,7 +83,6 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -2482,35 +2481,24 @@ public class GTItems {
             .onRegister(attach(new GuiModuleBehaviour()))
             .register();
 
-    public static @Nullable ItemEntry<Item> SPOILABLE_1;
-    public static @Nullable ItemEntry<Item> SPOILABLE_2;
-    public static @Nullable ItemEntry<Item> SPOILABLE_3;
-    public static @Nullable ItemEntry<Item> SPOILABLE_4;
-    public static @Nullable ItemEntry<Item> SPOILABLE_5;
-    public static @Nullable ItemEntry<Item> ENTITY_SPOILABLE;
-
-    static {
-        if (GTCEu.isDev()) {
-            SPOILABLE_1 = REGISTRATE.item("spoilable_1", Item::new)
-                    .lang("Spoilable 1")
-                    .register();
-            SPOILABLE_2 = REGISTRATE.item("spoilable_2", Item::new)
-                    .lang("Spoilable 2")
-                    .register();
-            SPOILABLE_3 = REGISTRATE.item("spoilable_3", Item::new)
-                    .lang("Spoilable 3")
-                    .register();
-            SPOILABLE_4 = REGISTRATE.item("spoilable_4", Item::new)
-                    .lang("Spoilable 4")
-                    .register();
-            SPOILABLE_5 = REGISTRATE.item("spoilable_5", Item::new)
-                    .lang("Spoilable 5")
-                    .register();
-            ENTITY_SPOILABLE = REGISTRATE.item("entity_spoilable", Item::new)
-                    .lang("Entity Spoilable")
-                    .register();
-        }
-    }
+    public static final ItemEntry<Item> SPOILABLE_1 = REGISTRATE.item("spoilable_1", Item::new)
+            .lang("Spoilable 1")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_2 = REGISTRATE.item("spoilable_2", Item::new)
+            .lang("Spoilable 2")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_3 = REGISTRATE.item("spoilable_3", Item::new)
+            .lang("Spoilable 3")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_4 = REGISTRATE.item("spoilable_4", Item::new)
+            .lang("Spoilable 4")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_5 = REGISTRATE.item("spoilable_5", Item::new)
+            .lang("Spoilable 5")
+            .register();
+    public static final ItemEntry<Item> ENTITY_SPOILABLE = REGISTRATE.item("entity_spoilable", Item::new)
+            .lang("Entity Spoilable")
+            .register();
 
     public static ItemEntry<ComponentItem> MAGNETIC_GOLDEN_CARROT = REGISTRATE
             .item("magnetic_golden_carrot", ComponentItem::new)

@@ -17,6 +17,8 @@ import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.IndicatorGenerator;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerator;
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilDurationProvider;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilResultProvider;
 import com.gregtechceu.gtceu.api.item.tool.behavior.ToolBehaviorType;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternErrorType;
@@ -75,6 +77,10 @@ public final class GTRegistries {
         public static final ResourceKey<Registry<MapCodec<? extends IndicatorGenerator>>> INDICATOR_GENERATOR = makeRegistryKey(GTCEu.id("indicator_generator"));
         public static final ResourceKey<Registry<VeinGenerator.VeinGeneratorType<?>>> VEIN_GENERATOR = makeRegistryKey(GTCEu.id("vein_generator"));
 
+        // Spoilage function registries
+        public static final ResourceKey<Registry<MapCodec<? extends SpoilResultProvider>>> SPOIL_RESULT_PROVIDER_TYPE = makeRegistryKey(GTCEu.id("spoil_result_provider_type"));
+        public static final ResourceKey<Registry<MapCodec<? extends SpoilDurationProvider>>> SPOIL_DURATION_PROVIDER_TYPE = makeRegistryKey(GTCEu.id("spoil_duration_provider_type"));
+
         // Other registries
 
         public static final ResourceKey<Registry<CoverDefinition>> COVER = makeRegistryKey(GTCEu.id("cover"));
@@ -120,6 +126,9 @@ public final class GTRegistries {
     public static final Registry<MapCodec<? extends IndicatorGenerator>> INDICATOR_GENERATORS = makeRegistry(Keys.INDICATOR_GENERATOR);
     public static final Registry<VeinGenerator.VeinGeneratorType<?>> VEIN_GENERATORS = makeRegistry(Keys.VEIN_GENERATOR);
     public static final Registry<ItemModule> ITEM_MODULES = makeRegistry(Keys.ITEM_MODULE);
+
+    public static final Registry<MapCodec<? extends SpoilResultProvider>> SPOIL_RESULT_PROVIDER_TYPES = makeRegistry(Keys.SPOIL_RESULT_PROVIDER_TYPE);
+    public static final Registry<MapCodec<? extends SpoilDurationProvider>> SPOIL_DURATION_PROVIDER_TYPES = makeRegistry(Keys.SPOIL_DURATION_PROVIDER_TYPE);
 
     // spotless:on
 
