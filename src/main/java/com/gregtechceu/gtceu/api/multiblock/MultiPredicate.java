@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
@@ -120,7 +121,9 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
     public List<List<BlockInfo>> getCandidates() {
         List<List<BlockInfo>> result = new ArrayList<>();
         for (BasePredicate predicate : predicates()) {
-            result.add(predicate.getCandidates());
+            List<BlockInfo> innerPredicates = predicate.getCandidates();
+            if (innerPredicates.isEmpty()) continue;
+            result.add(innerPredicates);
         }
         for (MultiPredicate child : children()) {
             result.addAll(child.getCandidates());
@@ -163,6 +166,10 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
 
     public boolean isAny() {
         return this.isAny;
+    }
+
+    public boolean hasNoCandidates() {
+        return getCandidates().isEmpty() || getCandidates().stream().allMatch(List::isEmpty);
     }
 
     private MultiPredicate isAir(boolean b) {
@@ -219,6 +226,18 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
         if (this.children.isEmpty()) return this.predicates;
         List<BasePredicate> expanded = new ArrayList<>(this.predicates);
         forEachChild(mp -> expanded.addAll(mp.expand()));
+        return expanded;
+    }
+
+    /**
+     * @return A flattened list of all base predicates that do not contain empty or duplicate candidates
+     */
+    public List<BasePredicate> expandUniqueCandidates() {
+        List<BasePredicate> expanded = expand().stream().filter(v -> !v.getCandidates().isEmpty()).collect(Collectors.toList());
+
+        Set<List<BlockInfo>> seen = new HashSet<>();
+        expanded.removeIf(v -> !seen.add(v.getCandidates()));
+
         return expanded;
     }
 
@@ -538,6 +557,7 @@ public abstract class MultiPredicate implements SettingsHolder<MultiPredicate> {
     public static MultiPredicate any() {
         BasePredicate predicate = new PredicateBuilder("Any")
                 .predicate(ctx -> true)
+                .candidates(BlockInfo.EMPTY)
                 .build().markImmutable();
         return Logic.OR.makePredicate(List.of(), List.of(predicate), false)
                 .isAny(true).markImmutable();

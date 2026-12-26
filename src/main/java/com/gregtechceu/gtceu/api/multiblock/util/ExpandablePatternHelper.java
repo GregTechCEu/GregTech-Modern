@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.api.multiblock.util;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -254,11 +254,14 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
             return false;
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateKey);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateKey)) {
+            toInsert = info.getBlockPreferences().get(predicateKey);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);
@@ -330,11 +333,14 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
             predicateChain.remove(predicateChain.size() - 1);
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateKey);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateKey)) {
+            toInsert = info.getBlockPreferences().get(predicateKey);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);
@@ -346,18 +352,15 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
     }
 
     @Override
-    public MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
-                                              Direction frontFacing, Direction upFacing, boolean isFlipped) {
+    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing,
+                                                       boolean isFlipped) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
-        Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped)
-                .absolutes();
+        Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped).absolutes();
         // Reverse the absolute->relative transform (transpose of orthogonal rotation matrix)
         int relX = getOffsetFromDirection(absolutes[0], pos);
         int relY = getOffsetFromDirection(absolutes[1], pos);
         int relZ = getOffsetFromDirection(absolutes[2], pos);
-        char key = expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ).mutable(),
-                userRepeats);
-        return expandablePattern.getSymbolMap().get(key);
+        return expandablePattern.getPredicateProvider().getPredicateKey(new BlockPos(relX, relY, relZ), userRepeats);
     }
 
     private static int getOffsetFromDirection(Direction dir, BlockPos pos) {

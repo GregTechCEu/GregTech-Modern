@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderHelper;
 import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.common.block.BoilerFireboxType;
@@ -131,6 +132,7 @@ public class GTMultiMachines {
                     .where('#', air())
                     .where('&', air()
                             .or(builder("SnowPredicate")
+                                    .candidates(BlockInfo.EMPTY)
                                     .predicate(ctx -> GTUtil.isBlockSnow(ctx.state()))
                                     .toMultiPredicate()
                                     // todo lang
@@ -384,7 +386,7 @@ public class GTMultiMachines {
                                 .and(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
                                 .and(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1)
                                         .setMaxGlobalLimited(2))
-                                .and(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1))
+                                .and(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1).setPreviewCount(1))
                                 .and(maint))
                         .where('Z', blocks(CASING_STAINLESS_CLEAN.get())
                                 .and(exportPredicate)

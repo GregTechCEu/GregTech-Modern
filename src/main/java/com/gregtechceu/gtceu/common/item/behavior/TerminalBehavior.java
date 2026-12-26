@@ -7,17 +7,13 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
-import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
-import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multi_preview.TerminalPreviewWidget;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
 import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -27,7 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -38,27 +34,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 
-import brachy.modularui.factory.ClientGUI;
 import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.factory.inventory.InventoryTypes;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.ints.*;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
-import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
-
-public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddInformation {
+public class TerminalBehavior implements IInteractionItem, IAddInformation, IItemUIHolder {
 
     public static final String ACCESS_POINT_TAG = "access_pos";
     private static final String CONTROLLER_INFO_TAG = "controller";
@@ -71,96 +59,65 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
-        CompoundTag tag = stack.getOrCreateTag();
-
-        if (player == null || !player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
-        }
-
-        if (!(MetaMachine.getMachine(level, pos) instanceof MultiblockControllerMachine controller)) {
-            return InteractionResult.PASS;
-        }
 
         var info = loadControllerInfo(stack);
         if (info == null) return InteractionResult.PASS;
 
-        if (controller.getDefinition() != info.definition()) {
-            // TODO: Log errors in chat
-            return InteractionResult.PASS;
+        if (player == null || !player.isShiftKeyDown()) {
+            return IItemUIHolder.super.useOn(context);
         }
 
-        PatternState state = controller.getDefaultPatternState();
-        if (state.isFormed()) {
-            return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.SUCCESS;
         }
 
-        Direction frontFacing = controller.getFrontFacing();
-        Direction upFacing = controller.getUpwardsFacing();
-
-        if (!level.isClientSide) {
-            MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
-            boolean flipped = schemaInfo.isFlipped();
-
-            ServerPlayer serverPlayer = (ServerPlayer) player;
-            // Partially copy pasted from MultiblockControllerMachine#onUse.
-            // TODO: Probably extract into helper function
-            Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-            AbstractStructureHelper structureHelper = null;
-            IBlockPattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
-            if (pattern instanceof BlockPattern blockPattern) {
-                Int2IntMap slices = new Int2IntArrayMap();
-                for (int i = 0; i < blockPattern.getSlices().length; i++) {
-                    slices.put(i, blockPattern.getSlices()[i].getMinRepeats());
-                }
-                slices.putAll(schemaInfo.getUserSliceRepeats());
-
-                structureHelper = AbstractStructureHelper.blockPattern(slices);
-            } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                IntList dims = new IntArrayList();
-                if (expandablePattern.getBoundsConstraints() != null) {
-                    IntList userDims = schemaInfo.getUserDimensions();
-                    List<IntIntPair> constraints = expandablePattern.getBoundsConstraints().apply();
-                    for (int i = 0; i < constraints.size(); i++) {
-                        IntIntPair bounds = constraints.get(i);
-                        int dim = i < userDims.size() ? userDims.getInt(i) : bounds.leftInt();
-                        dims.add(Mth.clamp(dim, bounds.leftInt(), bounds.rightInt()));
-                    }
-                }
-                structureHelper = AbstractStructureHelper.expandable(dims);
-            }
-
-            if (structureHelper != null) {
-                structureHelper.populate(schemaInfo, resultStructure, pattern,
-                        schemaInfo.getUserGlobalBlockPreferences(), frontFacing,
-                        upFacing,
-                        flipped);
-            }
-
-            // Extract controller block offset
-            Block controllerBlock = controller.getDefinition().getBlock();
-            BlockPos schemaControllerPos = BlockPos.ZERO;
-            for (var entry : resultStructure.entrySet()) {
-                if (entry.getValue().getBlockState().is(controllerBlock)) {
-                    schemaControllerPos = entry.getKey();
-                    break;
-                }
-            }
-
-            BlockPos controllerOffset = controller.getBlockPos().subtract(schemaControllerPos);
-            if (player.isCreative()) {
-                for (var entry : resultStructure.entrySet()) {
-                    level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
-                }
-            } else if (structureHelper != null) {
-                AutobuildHelper.autobuild(serverPlayer, context.getItemInHand(), controller.getDefinition(), controller,
-                        resultStructure, structureHelper, flipped);
-            }
-
-            // needed to force the multiblock to do a clean check, kinda sus
-            controller.getDefaultPatternState().getCache().clear();
-            controller.checkAndFormStructure();
+        if (!(MetaMachine.getMachine(level, pos) instanceof MultiblockControllerMachine controller)) {
+            return IItemUIHolder.super.useOn(context);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+
+        MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
+
+        if (!AutobuildHelper.isInAutobuildRange(serverPlayer, info)) {
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.out_of_range"), true);
+            return InteractionResult.FAIL;
+        }
+
+        Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, info);
+
+        if (error != null) {
+            player.displayClientMessage(error, true);
+            return InteractionResult.FAIL;
+        }
+
+        var result = AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
+
+        if (!result.success() && result.ae2LinkError() != null) {
+            serverPlayer.displayClientMessage(result.ae2LinkError(), true);
+        }
+
+        if (!result.consumedFromAE2().isEmpty()) {
+            AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA),
+                    result.consumedFromAE2(), player);
+        }
+
+        if (!result.missingItems().isEmpty()) {
+            AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.missing_blocks").withStyle(ChatFormatting.RED),
+                    result.missingItems(), player);
+        }
+
+        if (!result.obstructedPositions().isEmpty()) {
+            serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.autobuild.unplaced_blocks").withStyle(ChatFormatting.RED),
+                    false);
+            GTNetwork.sendToPlayer(serverPlayer, new SPacketAutobuildHighlight(result.obstructedPositions().toLongArray()));
+        }
+
+        if (result.success()) {
+            SoundType soundType = controller.getBlockState().getSoundType();
+            level.playSound(null, player.blockPosition(), soundType.getPlaceSound(), SoundSource.BLOCKS,
+                    (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+        }
+
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -178,10 +135,14 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         }
 
         if (level.isClientSide) {
-            player.displayClientMessage(Component.literal("Loaded controller information"), false);
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), true);
         } else {
+            ControllerInfo oldInfo = loadControllerInfo(itemStack);
+            if (oldInfo == null || oldInfo.definition() != controller.getDefinition()) {
+                itemStack.removeTagKey(SCHEMA_INFO_TAG);
+            }
+
             itemStack.removeTagKey(CONTROLLER_INFO_TAG);
-            itemStack.removeTagKey(SCHEMA_INFO_TAG);
             itemStack.getOrCreateTag().put(CONTROLLER_INFO_TAG,
                     ControllerInfo.CODEC.encodeStart(NbtOps.INSTANCE, new ControllerInfo(controller)).getOrThrow(false,
                             GTCEu.LOGGER::error));
@@ -195,51 +156,45 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
 
     @Override
     public InteractionResultHolder<ItemStack> use(Item item, Level level, Player player, InteractionHand usedHand) {
-        if (!shouldOpenUI(player.getItemInHand(usedHand))) {
-            if (level.isClientSide)
-                player.displayClientMessage(Component.literal("No controller information loaded"), false);
-            return InteractionResultHolder.pass(player.getItemInHand(usedHand));
+        ItemStack stack = player.getItemInHand(usedHand);
+
+        if (!shouldOpenUI(stack)) {
+            if (level.isClientSide()) player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), true);
+            return InteractionResultHolder.pass(stack);
         }
 
-        if (level.isClientSide) {
-            PlayerInventoryGuiData<?> guiData = PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null,
-                    usedHand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().selected);
-            Optional<ModularPanel<?>> clientPanel = clientPanel(player.getItemInHand(usedHand), usedHand);
-            if (clientPanel.isEmpty()) {
-                return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), true);
-            }
-            ClientGUI.open(createScreen(guiData, clientPanel.get()));
-        }
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), level.isClientSide);
+        return IItemUIHolder.super.use(item, level, player, usedHand);
     }
 
-    private Optional<ModularPanel<?>> clientPanel(ItemStack item, InteractionHand hand) {
-        var controllerInfo = loadControllerInfo(item);
-        if (controllerInfo == null) return Optional.empty();
+    @Override
+    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
+        ItemStack stack = data.getUsedItemStack();
+        InteractionHand hand = data.getSlotIndex() == Inventory.SLOT_OFFHAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 
-        MultiblockSchemaInfo schemaInfo = loadSchemaInfo(item, controllerInfo);
+        var controllerInfo = TerminalBehavior.loadControllerInfo(stack);
 
-        MultiblockPreviewWidget previewWidget = new MultiblockPreviewWidget(controllerInfo.definition(), schemaInfo,
-                200, 200, true)
-                .setControllerPos(controllerInfo.pos())
-                .setFrontFacing(controllerInfo.facing()).setUpFacing(controllerInfo.upFace())
-                .setFlipped(schemaInfo.isFlipped());
-        previewWidget.refreshSchema();
+        // This shouldn't happen
+        if (controllerInfo == null) return new ModularPanel<>("terminal");
 
-        return Optional.of(ModularPanel.defaultPanel("terminal")
+        MultiblockSchemaInfo schemaInfo = TerminalBehavior.loadSchemaInfo(stack, controllerInfo);
+
+        TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo, schemaInfo, data, syncManager, 200, 200);
+
+        return ModularPanel.defaultPanel("terminal")
                 .coverChildren()
                 .child(previewWidget)
-                .onCloseAction(w -> writeMultiblockInfo(controllerInfo.definition(), hand, previewWidget)));
+                .onCloseAction(w -> {
+                    if (!syncManager.isClient()) return;
+                    TerminalBehavior.writeMultiblockInfo(hand, previewWidget);
+                });
     }
 
-    private void writeMultiblockInfo(MultiblockMachineDefinition definition, InteractionHand hand,
-                                     MultiblockPreviewWidget previewWidget) {
+    public static void writeMultiblockInfo(InteractionHand hand,
+                                           TerminalPreviewWidget previewWidget) {
         MultiblockSchemaInfo schemaInfo = previewWidget.getMultiblockSchemaInfo();
 
-        GTNetwork.sendToServer(new CPacketTerminalSettings(hand, definition, schemaInfo.getUserSliceRepeats(),
-                schemaInfo.getUserDimensions(), schemaInfo.getUserGlobalBlockPreferences(),
-                schemaInfo.getBlockPreferences(), previewWidget.isFlipped(), previewWidget.isClearMulti(),
-                previewWidget.isClearPreferences(), schemaInfo.isIgnorePreviewCount()));
+        GTNetwork.sendToServer(
+                new CPacketTerminalSettings(hand, schemaInfo, previewWidget.isClearMulti(), previewWidget.isClearPreferences()));
     }
 
     public static void applyUserPreferences(ItemStack item, MultiblockSchemaInfo schemaInfo,
@@ -268,7 +223,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         return schemaInfo;
     }
 
-    public MultiblockSchemaInfo loadSchemaInfo(ItemStack stack, ControllerInfo controllerInfo) {
+    public static MultiblockSchemaInfo loadSchemaInfo(ItemStack stack, ControllerInfo controllerInfo) {
         CompoundTag tag = stack.getOrCreateTag();
         if (tag.contains(SCHEMA_INFO_TAG)) {
             try {
@@ -283,7 +238,7 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         }
     }
 
-    public @Nullable ControllerInfo loadControllerInfo(ItemStack stack) {
+    public static @Nullable ControllerInfo loadControllerInfo(ItemStack stack) {
         CompoundTag tag = stack.getOrCreateTag();
         if (!tag.contains(CONTROLLER_INFO_TAG)) return null;
         return ControllerInfo.CODEC
@@ -292,26 +247,21 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
     }
 
     @Override
-    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
-        return null;
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
         var info = loadControllerInfo(stack);
         if (info != null) {
             tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
-                    info.pos().getX(), info.pos().getY(), info.pos().getZ())
+                    info.pos().pos().toShortString(), GTUtil.getDimensionName(info.pos().dimension()))
                     .withStyle(ChatFormatting.GOLD));
             tooltipComponents.add(info.definition().getBlock().getName());
         }
 
         GlobalPos aeBinding = getLinkedPos(stack);
         if (aeBinding != null) {
-            tooltipComponents.add(Component
-                    .translatable("gui.gtceu.terminal.bound_to_me_network", aeBinding.dimension(),
-                            aeBinding.pos().getX(), aeBinding.pos().getY(), aeBinding.pos().getZ())
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network",
+                    aeBinding.pos().toShortString(),
+                    GTUtil.getDimensionName(aeBinding.dimension()))
                     .withStyle(ChatFormatting.GOLD));
         }
     }
@@ -331,13 +281,13 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         return null;
     }
 
-    public record ControllerInfo(MultiblockMachineDefinition definition, BlockPos pos, Direction facing,
+    public record ControllerInfo(MultiblockMachineDefinition definition, GlobalPos pos, Direction facing,
                                  Direction upFace, boolean flipped) {
 
         // spotless:off
         public static final Codec<ControllerInfo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 MultiblockMachineDefinition.CODEC.fieldOf("definition").forGetter(ControllerInfo::definition),
-                BlockPos.CODEC.fieldOf("pos").forGetter(ControllerInfo::pos),
+                GlobalPos.CODEC.fieldOf("pos").forGetter(ControllerInfo::pos),
                 Direction.CODEC.fieldOf("facing").forGetter(ControllerInfo::facing),
                 Direction.CODEC.fieldOf("up").forGetter(ControllerInfo::upFace),
                 Codec.BOOL.fieldOf("flipped").forGetter(ControllerInfo::flipped)
@@ -345,7 +295,8 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         //spotless:on
 
         public ControllerInfo(MultiblockControllerMachine machine) {
-            this(machine.getDefinition(), machine.getBlockPos(), machine.getFrontFacing(), machine.getUpwardsFacing(),
+            this(machine.getDefinition(), GlobalPos.of(machine.getLevel().dimension(), machine.getBlockPos()), machine.getFrontFacing(),
+                    machine.getUpwardsFacing(),
                     machine.isFlipped());
         }
     }

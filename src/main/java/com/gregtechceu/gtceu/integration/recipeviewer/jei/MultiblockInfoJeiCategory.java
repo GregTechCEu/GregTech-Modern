@@ -5,10 +5,11 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
 import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +44,7 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
     private final IDrawable icon;
 
     public MultiblockInfoJeiCategory(IJeiHelpers helpers) {
-        super(v -> new MultiblockPreviewWidget(v, null, 200, 180, false), MachineDefinition::getId);
+        super(v -> new MultiblockPreviewWidget(v, null), MachineDefinition::getId);
         IGuiHelper guiHelper = helpers.getGuiHelper();
         this.icon = guiHelper.createDrawableItemStack(GTMultiMachines.ELECTRIC_BLAST_FURNACE.asStack());
     }
@@ -68,12 +69,12 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
 
     @Override
     public int getMaxWidth() {
-        return 200;
+        return MultiblockPreviewWidget.MAX_WIDTH;
     }
 
     @Override
     public int getMaxHeight() {
-        return 180;
+        return MultiblockPreviewWidget.MAX_HEIGHT;
     }
 
     @Override
@@ -87,6 +88,7 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
         var recipeUI = ((MultiblockPreviewWidget) ((Function<MultiblockMachineDefinition, IWidget>) ((ModularUIJeiRecipeAccessor) this)
                 .getRecipeUI()).apply(definition));
         if (recipeUI.getMultiblockSchemaInfo() == null) return;
+        recipeUI.getMultiblockSchemaInfo().refreshSchema(definition, Direction.NORTH, Direction.UP, false, null);
         var blockCounts = recipeUI.getMultiblockSchemaInfo().getBlockCounts();
         blockCounts.forEach((block, count) -> containedBlocks.add(new ItemStack(block.asItem(), count)));
 

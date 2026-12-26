@@ -148,7 +148,7 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
     private PanelFactory ui = null;
     @Getter
     private String themeId = ThemeAPI.DEFAULT_ID;
-    private Supplier<BlockState> appearance;
+    private @Nullable Supplier<BlockState> appearance;
 
     @Getter // getter for KJS
     @Nullable

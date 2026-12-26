@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -27,7 +26,7 @@ import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerM
 public class MutableSchema implements ISchema {
 
     @Getter
-    protected final Level level = new SchemaLevel();
+    protected final SchemaLevel level = new SchemaLevel();
     @Getter
     protected @NotNull BlockPos origin = BlockPos.ZERO;
     @Getter
