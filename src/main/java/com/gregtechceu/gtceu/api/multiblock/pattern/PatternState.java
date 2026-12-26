@@ -49,6 +49,9 @@ public class PatternState {
     protected final PredicateContext context = new PredicateContext(this);
     @Getter
     protected final Long2ObjectMap<BlockInfo> cache = new Long2ObjectOpenHashMap<>();
+    @Setter
+    @Getter
+    protected List<PatternSlice> patternSlices = new ArrayList<>();
 
     public void setController(MultiblockControllerMachine controller, BlockPos controllerPos) {
         this.controller = controller;

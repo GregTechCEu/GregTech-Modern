@@ -3832,6 +3832,7 @@
   "machine.gtceu.substation_hatch.output.tooltip": "Energy Output for the Power Substation",
   "machine.gtceu.tank_valve.tooltip": "Use to fill and drain multiblock tanks. Auto outputs when facing down.",
   "machine.gtceu.test_mui": "Test Mui",
+  "machine.gtceu.test_multi": "Test Multi",
   "machine.gtceu.titanium_crate": "Titanium Crate",
   "machine.gtceu.titanium_drum": "Titanium Drum",
   "machine.gtceu.titanium_large_boiler": "Large Titanium Boiler",
