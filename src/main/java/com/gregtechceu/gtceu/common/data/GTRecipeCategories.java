@@ -43,7 +43,7 @@ public class GTRecipeCategories {
             .langValue("Scrap Remelting")
             .setIcon(new CategoryIcon(GTCEu.id("textures/gui/icon/category/extractor_recycling.png")));
 
-    public static GTRecipeCategory register(String categoryName, @NotNull GTRecipeType recipeType) {
+    private static GTRecipeCategory register(String categoryName, @NotNull GTRecipeType recipeType) {
         return register(GTCEu.id(categoryName), recipeType);
     }
 
