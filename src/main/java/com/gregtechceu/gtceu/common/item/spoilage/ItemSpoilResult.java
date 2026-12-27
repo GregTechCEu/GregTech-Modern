@@ -75,6 +75,11 @@ public record ItemSpoilResult(ItemStack item, Optional<Holder<LootItemFunction>>
     @Override
     public Component getTooltip(ItemStack stack, SpoilableItemBehavior behavior) {
         ItemStack result = item.copyWithCount(item.getCount() * stack.getCount());
+        if (result.isEmpty()) {
+            return Component.empty();
+        } else if (result.getCount() == 1) {
+            return result.getHoverName();
+        }
         return Component.literal(result.getCount() + "x ").withStyle(ChatFormatting.GRAY).append(result.getHoverName());
     }
 
