@@ -39,6 +39,9 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     private boolean allowFlip;
     @Getter
     @Setter
+    private boolean renderWorldPreview;
+    @Getter
+    @Setter
     private boolean renderXEIPreview;
     @Setter
     @Getter
