@@ -4,10 +4,10 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,8 +89,8 @@ public class AutobuildHelper {
         Direction upFacing = controller.getUpwardsFacing();
 
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
-        AbstractStructureHelper structureHelper = pattern.createStructureHelperFromSchemaInfo(schemaInfo);
+        StructurePattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
+        StructureHelper structureHelper = pattern.createStructureHelperFromSchemaInfo(schemaInfo);
 
         structureHelper.populate(schemaInfo, resultStructure, pattern,
                 schemaInfo.getUserGlobalBlockPreferences(), frontFacing,
@@ -150,9 +150,9 @@ public class AutobuildHelper {
      * - if the candidate does not exist, add to blocksMissing(for later reporting)
      */
 
-    public static AutobuildResult autobuild(ServerPlayer player, ItemStack item,
-                                            MultiblockControllerMachine controller, Map<BlockPos, BlockInfo> blocksToPlace,
-                                            AbstractStructureHelper structureHelper, boolean isFlipped, boolean simulate) {
+    public static AutobuildResult autobuild(ServerPlayer player, ItemStack item, MultiblockControllerMachine controller,
+                                            Map<BlockPos, BlockInfo> blocksToPlace, StructureHelper structureHelper, boolean isFlipped,
+                                            boolean simulate) {
         Long2ObjectMap<BlockState> alreadyValidPlaced = new Long2ObjectOpenHashMap<>();
         Long2ObjectMap<BlockState> positionsToSet = new Long2ObjectOpenHashMap<>();
         LongSet obstructedPositions = new LongArraySet();

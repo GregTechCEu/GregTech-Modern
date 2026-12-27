@@ -1,7 +1,7 @@
 ---
 title: Predicates
 ---
-`MultiPredicate`s are the main system of turning some potential block in a multiblock `IBlockPattern` into a valid or invalid state.
+`MultiPredicate`s are the main system of turning some potential block in a multiblock `StructurePattern` into a valid or invalid state.
 
 ## Predicate Helpers  
 There are several helper methods to make various MultiPredicates:

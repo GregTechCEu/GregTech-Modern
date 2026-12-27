@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.api.machine;
 import com.gregtechceu.gtceu.api.machine.multiblock.AdditionalDisplayWidgetProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.resources.ResourceLocation;
@@ -12,7 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import lombok.Getter;
-import lombok.NonNull;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,8 +31,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     @Setter
     private boolean generator;
     @Getter
-    @NonNull
-    private Map<String, Supplier<IBlockPattern>> structurePatterns = new HashMap<>();
+    private final Map<String, Supplier<StructurePattern>> structurePatterns = new HashMap<>();
     @Getter
     @Setter
     private boolean allowFlip;
@@ -58,7 +56,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
         super(id);
     }
 
-    public void setPattern(String structureName, Supplier<IBlockPattern> pattern) {
+    public void setPattern(String structureName, Supplier<StructurePattern> pattern) {
         structurePatterns.put(structureName, pattern);
     }
 }

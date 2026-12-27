@@ -11,8 +11,8 @@ import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.*;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -24,7 +24,7 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMac
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.common.mui.GTMultiblockTextUtil;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
 
@@ -45,7 +45,6 @@ import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.ListWidget;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
-import it.unimi.dsi.fastutil.ints.*;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -84,7 +83,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     @SyncToClient
     protected boolean isFlipped;
 
-    protected static final Table<MultiblockMachineDefinition, String, IBlockPattern> structurePatterns = HashBasedTable
+    protected static final Table<MultiblockMachineDefinition, String, StructurePattern> structurePatterns = HashBasedTable
             .create();
     protected final Object2ObjectMap<String, PatternState> patternStates = new Object2ObjectOpenHashMap<>();
 
@@ -113,7 +112,7 @@ public class MultiblockControllerMachine extends MetaMachine {
         invalidateAllStructures();
     }
 
-    public Map<String, IBlockPattern> getStructurePatterns() {
+    public Map<String, StructurePattern> getStructurePatterns() {
         return structurePatterns.row(this.getDefinition());
     }
 
@@ -250,7 +249,7 @@ public class MultiblockControllerMachine extends MetaMachine {
      * Get structure pattern.
      * You can override it to create dynamic patterns.
      */
-    public IBlockPattern getDefaultStructurePattern() {
+    public StructurePattern getDefaultStructurePattern() {
         return getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get();
     }
 
@@ -277,7 +276,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     public PatternState checkStructurePattern(String structureName) {
-        IBlockPattern pattern = getSubstructurePattern(structureName);
+        StructurePattern pattern = getSubstructurePattern(structureName);
         PatternState state = getPatternState(structureName);
         if (pattern == null || !state.shouldUpdate() || getLevel() == null) return state;
 
@@ -421,7 +420,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     @Nullable
-    public IBlockPattern getSubstructurePattern(String name) {
+    public StructurePattern getSubstructurePattern(String name) {
         return structurePatterns.get(this.getDefinition(), name);
     }
 
@@ -516,9 +515,8 @@ public class MultiblockControllerMachine extends MetaMachine {
                 context.getPlayer().getItemInHand(context.getHand()).isEmpty()) {
             if (isRemote()) {
                 Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-                IBlockPattern pattern = getDefaultStructurePattern();
-
-                AbstractStructureHelper structureHelper = pattern.createStructureHelper();
+                StructurePattern pattern = getDefaultStructurePattern();
+                StructureHelper structureHelper = pattern.createStructureHelper();
 
                 var info = new MultiblockSchemaInfo(this.getDefinition());
                 info.setIgnorePreviewCount(true);

@@ -1,9 +1,9 @@
-package com.gregtechceu.gtceu.common.mui.multi_preview;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
@@ -57,7 +57,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         this.frontFace = frontFacing;
         this.upFace = upFacing;
 
-        IBlockPattern mainPattern = info.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern mainPattern = info.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
         PredicateContext context = new PredicateContext(null);
 
@@ -116,7 +116,8 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         if (highlightPredicate == null) return;
         BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.LIME.darker(1), true, 0.1f);
 
-        IBlockPattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE)
+                .get();
 
         schemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
             Character predicate = Objects.requireNonNull(schemaInfo.getStructureHelper())
