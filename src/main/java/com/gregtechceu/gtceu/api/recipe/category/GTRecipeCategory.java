@@ -15,7 +15,6 @@ import net.minecraft.world.item.Items;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,7 +40,7 @@ public class GTRecipeCategory {
     @Getter
     private @Nullable String langValue;
 
-    private GTRecipeCategory(@NotNull GTRecipeType recipeType) {
+    public GTRecipeCategory(@NotNull GTRecipeType recipeType) {
         this.recipeType = recipeType;
         this.name = recipeType.registryName.getPath();
         this.registryKey = recipeType.registryName;
@@ -64,7 +63,6 @@ public class GTRecipeCategory {
         return this;
     }
 
-    @ApiStatus.Internal
     public static GTRecipeCategory registerDefault(@NotNull GTRecipeType recipeType) {
         GTRecipeCategory category = new GTRecipeCategory(recipeType);
         GTRegistries.RECIPE_CATEGORIES.register(category.registryKey, category);
