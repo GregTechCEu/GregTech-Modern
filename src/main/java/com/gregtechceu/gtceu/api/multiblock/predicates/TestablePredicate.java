@@ -42,11 +42,11 @@ class TestablePredicate extends BasePredicate {
      * @param candidates The qualifying blocks or item stacks valid in this predicate based on information from
      *                   either the
      *                   {@link com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior#use(Item, Level, Player, InteractionHand)
-     *                   Terminal Auto-Builder},
+     *                   Terminal auto-builder},
      *                   {@link com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer#draw(PoseStack, MultiBufferSource.BufferSource, Camera, RenderLevelStageEvent.Stage, float)
-     *                   In-world Preview} or
-     *                   {@link MultiblockPreviewWidget#MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,int height)
-     *                   XEI Preview}
+     *                   in-world preview} or
+     *                   {@link MultiblockPreviewWidget#MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo)
+     *                   recipe viewer preview}
      */
     TestablePredicate(String name, Predicate<PredicateContext> predicate,
                       List<BlockInfo> candidates,
