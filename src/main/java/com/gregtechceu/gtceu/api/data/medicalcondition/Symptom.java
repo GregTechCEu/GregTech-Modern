@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.common.data.GTMobEffects;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -22,6 +23,8 @@ import java.util.StringJoiner;
 
 public class Symptom {
 
+    public static final float DAMAGE_THAT_WILL_SURELY_KILL_AND_HAS_SOME_PRECISION_LEFT = 1.0e+10f;
+
     // spotless:off
     public static final ResourceLocation SYMPTOM_HEALTH_DEBUFF_ID = GTCEu.id("health_debuff");
     public static final ResourceLocation SYMPTOM_MINING_FATIGUE_ID = GTCEu.id("attack_speed_debuff");
@@ -34,15 +37,17 @@ public class Symptom {
                     Player player = tracker.getPlayer();
                     // this should replicate the logic in LivingEntity#kill, but
                     // with the medical condition's damage type instead of `generic_kill`.
-                    player.hurt(player.level().damageSources().source(condition.getDamageType()), Float.MAX_VALUE);
+                    DamageSources damageSources = player.damageSources();
+                    player.hurt(damageSources.source(condition.getDamageType()), DAMAGE_THAT_WILL_SURELY_KILL_AND_HAS_SOME_PRECISION_LEFT);
                 }
             });
     public static final Symptom RANDOM_DAMAGE = new Symptom(defaultKey("random_damage"), 10, 0.2f, 1.0f,
             Effect.NO_OP,
             (tracker, condition, configuredSymptom, baseSymptom, stage) -> {
                 int stages = configuredSymptom.getStages();
-                if (stage > 0 && tracker.getPlayer().getRandom().nextInt(stages * 500 / stage) == 0) {
-                    tracker.getPlayer().hurt(tracker.getPlayer().damageSources().source(condition.getDamageType()), 0.5f);
+                Player player = tracker.getPlayer();
+                if (stage > 0 && player.getRandom().nextInt(stages * 500 / stage) == 0) {
+                    player.hurt(player.damageSources().source(condition.getDamageType()), 0.5f);
                 }
             });
     // default is 20, stage 10 result will be 10
