@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -24,8 +23,7 @@ import java.util.function.Function;
 
 public class GTRecipeEMICategory extends EmiRecipeCategory {
 
-    public static final Function<GTRecipeCategory, GTRecipeEMICategory> CATEGORIES = Util
-            .memoize(GTRecipeEMICategory::new);
+    public static final Function<GTRecipeCategory, GTRecipeEMICategory> CATEGORIES = Util.memoize(GTRecipeEMICategory::new);
     private final GTRecipeCategory category;
 
     private GTRecipeEMICategory(GTRecipeCategory category) {
@@ -81,7 +79,7 @@ public class GTRecipeEMICategory extends EmiRecipeCategory {
                 .toList()) {
             for (GTRecipeType type : machine.getRecipeTypes()) {
                 for (GTRecipeCategory category : type.getCategories()) {
-                    if (!category.isVisibleInRecipeViewer() && !GTCEu.isDev()) continue;
+                    if (!category.isVisibleInRecipeViewer()) continue;
                     registry.addWorkstation(machineCategory(category), EmiStack.of(machine.asStack()));
                 }
             }

@@ -89,7 +89,7 @@ public class GTRecipeCategory {
     }
 
     public boolean shouldRegisterDisplays() {
-        return (isVisibleInRecipeViewer() || GTCEu.isDev()) &&
+        return isVisibleInRecipeViewer() &&
                 this != GTRecipeTypes.FURNACE_RECIPES.getCategory();
     }
 
