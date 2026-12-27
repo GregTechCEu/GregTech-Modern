@@ -22,6 +22,7 @@ import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandableMultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
@@ -399,6 +400,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                     }
                     return true;
                 })
+                .candidates(BlockInfo.EMPTY)
                 // .errorFunction(ctx -> PLACEHOLDER)
                 .toMultiPredicate();
     }

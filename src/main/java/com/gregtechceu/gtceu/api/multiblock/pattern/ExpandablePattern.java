@@ -4,14 +4,18 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
+import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
@@ -215,5 +219,40 @@ public class ExpandablePattern implements IBlockPattern {
 
         patternState.clearErrors();
         return true;
+    }
+
+    @Override
+    public AbstractStructureHelper createStructureHelper() {
+        IntList dims = new IntArrayList();
+        if (getBoundsConstraints() != null) {
+            getBoundsConstraints().apply().stream()
+                    .mapToInt(Pair::left)
+                    .forEach(dims::add);
+        }
+        return AbstractStructureHelper.expandable(dims);
+    }
+
+    @Override
+    public AbstractStructureHelper createStructureHelperFromSchemaInfo(MultiblockSchemaInfo info) {
+        IntList dims = new IntArrayList();
+
+        if (getBoundsConstraints() != null) {
+            List<IntIntPair> constraints = getBoundsConstraints().apply();
+
+            if (info.getUserDimensions().isEmpty()) {
+                constraints.stream()
+                        .mapToInt(Pair::left)
+                        .forEach(info.getUserDimensions()::add);
+            }
+
+            IntList userDims = info.getUserDimensions();
+            for (int i = 0; i < constraints.size(); i++) {
+                IntIntPair bounds = constraints.get(i);
+                int dim = i < userDims.size() ? userDims.getInt(i) : bounds.leftInt();
+                dims.add(Mth.clamp(dim, bounds.leftInt(), bounds.rightInt()));
+            }
+        }
+
+        return AbstractStructureHelper.expandable(dims);
     }
 }
