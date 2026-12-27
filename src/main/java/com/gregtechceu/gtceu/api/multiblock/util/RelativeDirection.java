@@ -9,9 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.Locale;
 import java.util.function.BinaryOperator;
 import java.util.function.ToIntFunction;
 
@@ -20,26 +18,30 @@ import java.util.function.ToIntFunction;
  */
 public enum RelativeDirection implements StringRepresentable {
 
-    UP((f, u) -> u, "common.gtceu.direction.up"),
-    DOWN((f, u) -> u.getOpposite(), "common.gtceu.direction.down"),
-    LEFT((f, u) -> GTUtil.cross(f, u).getOpposite(), "common.gtceu.direction.relative.left"),
-    RIGHT(GTUtil::cross, "common.gtceu.direction.relative.right"),
-    FRONT((f, u) -> f, "common.gtceu.direction.relative.front"),
-    BACK((f, u) -> f.getOpposite(), "common.gtceu.direction.relative.back");
+    UP("up", Direction.UP, (f, u) -> u, "common.gtceu.direction.up"),
+    DOWN("down", Direction.DOWN, (f, u) -> u.getOpposite(), "common.gtceu.direction.down"),
+    LEFT("left", Direction.EAST, (f, u) -> GTUtil.cross(f, u).getOpposite(), "common.gtceu.direction.relative.left"),
+    RIGHT("right", Direction.WEST, GTUtil::cross, "common.gtceu.direction.relative.right"),
+    FRONT("front", Direction.SOUTH, (f, u) -> f, "common.gtceu.direction.relative.front"),
+    BACK("back", Direction.NORTH, (f, u) -> f.getOpposite(), "common.gtceu.direction.relative.back");
 
+    private final String name;
+    @Getter
+    private final Component description;
+    @Getter
+    private final Direction absoluteValue;
     private final BinaryOperator<Direction> facingFunction;
 
-    @Getter
-    private final Component name;
-
-    public static final EnumCodec<RelativeDirection> CODEC = StringRepresentable
-            .fromEnum(RelativeDirection::values);
+    @SuppressWarnings("deprecation")
+    public static final EnumCodec<RelativeDirection> CODEC = StringRepresentable.fromEnum(RelativeDirection::values);
 
     public static final RelativeDirection[] VALUES = values();
 
-    RelativeDirection(BinaryOperator<Direction> facingFunction, String nameKey) {
+    RelativeDirection(String name, Direction absolute, BinaryOperator<Direction> facingFunction, String descriptionKey) {
+        this.name = name;
+        this.absoluteValue = absolute;
         this.facingFunction = facingFunction;
-        this.name = Component.translatable(nameKey);
+        this.description = Component.translatable(descriptionKey);
     }
 
     public RelativeDirection getOpposite() {
@@ -238,7 +240,7 @@ public enum RelativeDirection implements StringRepresentable {
     }
 
     @Override
-    public @NotNull String getSerializedName() {
-        return name().toLowerCase(Locale.ROOT);
+    public String getSerializedName() {
+        return this.name;
     }
 }

@@ -1,9 +1,9 @@
-package com.gregtechceu.gtceu.common.mui.multi_preview;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
@@ -91,7 +91,7 @@ public class MultiblockSchemaInfo {
     private final Map<BlockPos, BlockInfo> structureBlocks = new HashMap<>();
 
     @Getter
-    private @Nullable AbstractStructureHelper structureHelper;
+    private @Nullable StructureHelper structureHelper;
 
     public MultiblockSchemaInfo(MultiblockMachineDefinition definition) {
         this.definition = definition;
@@ -119,7 +119,7 @@ public class MultiblockSchemaInfo {
     public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
                               Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
 
         this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 

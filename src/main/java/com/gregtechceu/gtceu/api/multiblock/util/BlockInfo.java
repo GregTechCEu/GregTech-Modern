@@ -21,6 +21,7 @@ import io.netty.buffer.ByteBuf;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.Objects;
 
 public class BlockInfo {
@@ -39,8 +40,7 @@ public class BlockInfo {
     @Getter
     private final BlockState blockState;
     private final @Nullable ItemStack itemStack;
-    @Getter
-    private final @Nullable BlockEntity blockEntity;
+    private final @Nullable WeakReference<BlockEntity> cachedBlockEntity;
 
     public BlockInfo(Block block) {
         this(block.defaultBlockState());
@@ -54,15 +54,15 @@ public class BlockInfo {
         this(blockState, null, null);
     }
 
-    public BlockInfo(BlockState blockState, @Nullable BlockEntity blockEntity) {
-        this(blockState, null, blockEntity);
+    public BlockInfo(BlockState blockState, @Nullable WeakReference<BlockEntity> cachedBlockEntity) {
+        this(blockState, null, cachedBlockEntity);
     }
 
     public BlockInfo(BlockState blockState, @Nullable ItemStack itemStack,
-                     @Nullable BlockEntity blockEntity) {
+                     @Nullable WeakReference<BlockEntity> cachedBlockEntity) {
         this.blockState = blockState;
         this.itemStack = itemStack;
-        this.blockEntity = blockEntity;
+        this.cachedBlockEntity = cachedBlockEntity;
 
         FAKE_LEVEL.setState(blockState);
     }
@@ -87,30 +87,36 @@ public class BlockInfo {
         return fromBlockState(block.defaultBlockState());
     }
 
+    public @Nullable BlockEntity getBlockEntity() {
+        return cachedBlockEntity != null ? cachedBlockEntity.get() : null;
+    }
+
     public @Nullable BlockEntity getBlockEntity(Level level, BlockPos pos) {
-        BlockEntity entity = getBlockEntity();
-        if (entity != null) {
-            entity.setLevel(level);
+        BlockEntity blockEntity = getBlockEntity();
+        if (blockEntity != null) {
+            blockEntity.setLevel(level);
         }
-        return entity;
+        return blockEntity;
     }
 
     public ItemStack getItemStackForm() {
         if (GTCEu.isClientThread()) {
             return new ItemStack(blockState.getBlock());
         }
-        return itemStack == null ? new ItemStack(blockState.getBlock()) : itemStack;
+        return this.itemStack == null ? new ItemStack(this.blockState.getBlock()) : this.itemStack;
     }
 
     public void apply(Level level, BlockPos pos) {
-        level.setBlockAndUpdate(pos, blockState);
-        if (blockEntity != null) {
-            level.setBlockEntity(blockEntity);
+        level.setBlockAndUpdate(pos, this.blockState);
+
+        BlockEntity cachedBlockEntity = getBlockEntity();
+        if (cachedBlockEntity != null) {
+            level.setBlockEntity(cachedBlockEntity);
         }
     }
 
     public boolean isAir() {
-        return blockState.getBlock() == Blocks.AIR;
+        return this.blockState.isAir();
     }
 
     public boolean nonAir() {
@@ -119,7 +125,7 @@ public class BlockInfo {
 
     @Override
     public String toString() {
-        return "BlockInfo{" + this.getBlockState() + ", hasBE=" + (this.blockEntity != null) + "}";
+        return "BlockInfo{" + this.getBlockState() + ", hasCachedBlockEntity=" + (this.cachedBlockEntity != null) + "}";
     }
 
     @Override

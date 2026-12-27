@@ -4,16 +4,14 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
@@ -23,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class BlockPattern implements IBlockPattern {
+public class BlockPattern extends StructurePattern {
 
     @Getter
     protected final RelativeDirection[] directions;
@@ -31,113 +29,27 @@ public class BlockPattern implements IBlockPattern {
     // TODO: can this be removed? Multiblocks with repeatable isles can differ in sizes
     @Getter
     protected final int[] dimensions;
-    @Getter
-    protected final OriginOffset offset;
 
-    protected final boolean hasStartOffset;
     @Getter
     protected final PatternSlice[] slices;
     @Getter
     protected final SliceStrategy sliceStrategy;
-    @Getter
-    protected final Char2ObjectMap<MultiPredicate> predicates;
 
     public BlockPattern(PatternSlice[] slices, SliceStrategy sliceStrategy,
                         int[] dimensions, RelativeDirection[] directions,
-                        @Nullable OriginOffset offset, @Nullable OriginOffset anchorOffset,
-                        Char2ObjectMap<MultiPredicate> predicates,
-                        char centerChar) {
+                        OriginOffset offset, @Nullable OriginOffset anchorOffset,
+                        Char2ObjectMap<MultiPredicate> predicates) {
+        super(predicates, offset);
         this.slices = slices;
         this.sliceStrategy = sliceStrategy;
         this.dimensions = dimensions;
         this.directions = directions;
-        this.predicates = predicates;
-        hasStartOffset = offset != null;
-
-        if (offset == null) {
-            this.offset = new OriginOffset();
-            legacyStartOffset(centerChar);
-        } else {
-            this.offset = offset;
-        }
 
         if (anchorOffset != null) { // needs to be negative cause of double offsetting
             this.offset.move(RelativeDirection.FRONT, -anchorOffset.get(RelativeDirection.FRONT));
             this.offset.move(RelativeDirection.UP, -anchorOffset.get(RelativeDirection.UP));
             this.offset.move(RelativeDirection.LEFT, -anchorOffset.get(RelativeDirection.LEFT));
         }
-    }
-
-    private void legacyStartOffset(char center) {
-        if (center == 0) return;
-        for (int sliceI = 0; sliceI < dimensions[0]; sliceI++) {
-            int[] res = slices[sliceI].firstInstanceOf(center);
-            if (res != null) {
-                moveOffset(directions[0], -sliceI);
-                moveOffset(directions[1], -res[0]);
-                moveOffset(directions[2], -res[1]);
-                return;
-            }
-        }
-        throw new IllegalStateException("Failed to find center symbol:  '" + center + "'");
-    }
-
-    @Override
-    public void checkPatternFastAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
-                                   Direction upwardsFacing, boolean allowsFlip) {
-        if (!patternState.cache.isEmpty()) {
-            boolean pass = true;
-            BlockPos.MutableBlockPos mBlockPos = new BlockPos.MutableBlockPos();
-            for (var entry : patternState.cache.long2ObjectEntrySet()) {
-                BlockPos pos = mBlockPos.set(entry.getLongKey()).immutable();
-                BlockState state = level.getBlockState(pos);
-
-                if (state != entry.getValue().getBlockState()) {
-                    pass = false;
-                    break;
-                }
-
-                BlockEntity cachedBlockEntity = entry.getValue().getBlockEntity();
-
-                if (cachedBlockEntity != null) {
-                    BlockEntity be = level.getBlockEntity(pos);
-                    if (be != cachedBlockEntity) {
-                        pass = false;
-                        break;
-                    }
-                }
-            }
-
-            if (pass) {
-                if (patternState.hasErrors()) {
-                    patternState.setState(PatternState.CheckState.INVALID_CACHED);
-                } else {
-                    patternState.setState(PatternState.CheckState.VALID_CACHED);
-                }
-
-                return;
-            }
-        }
-
-        boolean valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, false);
-        if (valid) {
-            // reaching here means the cache failed or was empty
-            patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-            patternState.setFlipped(false);
-            return;
-        }
-
-        if (allowsFlip && patternState.shouldCheckFlip()) {
-            valid = checkPatternAt(level, patternState, centerPos, frontFacing, upwardsFacing, true);
-        }
-        if (!valid) {
-            // maybe empty the block info part of the cache?
-            patternState.setState(PatternState.CheckState.INVALID_UNCACHED);
-            return;
-        }
-
-        patternState.setState(PatternState.CheckState.VALID_UNCACHED);
-        patternState.setFlipped(true);
     }
 
     @Override
@@ -253,17 +165,17 @@ public class BlockPattern implements IBlockPattern {
     }
 
     @Override
-    public AbstractStructureHelper createStructureHelper() {
+    public StructureHelper createStructureHelper() {
         PatternSlice[] originalSlices = this.getSlices();
         Int2IntMap slices = new Int2IntArrayMap();
         for (int i = 0; i < originalSlices.length; i++) {
             slices.put(i, originalSlices[i].getMinRepeats());
         }
-        return AbstractStructureHelper.blockPattern(slices);
+        return StructureHelper.blockPattern(slices);
     }
 
     @Override
-    public AbstractStructureHelper createStructureHelperFromSchemaInfo(MultiblockSchemaInfo info) {
+    public StructureHelper createStructureHelperFromSchemaInfo(MultiblockSchemaInfo info) {
         if (info.getUserSliceRepeats().isEmpty()) {
             for (int i = 0; i < getSlices().length; i++) {
                 info.getUserSliceRepeats().put(i, getSlices()[i].getMinRepeats());
@@ -278,7 +190,7 @@ public class BlockPattern implements IBlockPattern {
                     slice.getMinRepeats(), slice.getMaxRepeats()));
         }
 
-        return AbstractStructureHelper.blockPattern(slices);
+        return StructureHelper.blockPattern(slices);
     }
 
     public int getRepetitionCount(int sliceIndex) {

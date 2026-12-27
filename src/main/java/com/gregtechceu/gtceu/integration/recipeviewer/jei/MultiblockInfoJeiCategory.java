@@ -5,7 +5,7 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockPreviewWidget;
 import com.gregtechceu.gtceu.core.mixins.mui.ModularUIJeiRecipeAccessor;
 
 import net.minecraft.MethodsReturnNonnullByDefault;

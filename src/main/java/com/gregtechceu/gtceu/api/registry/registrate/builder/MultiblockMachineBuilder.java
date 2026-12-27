@@ -11,7 +11,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 
@@ -47,13 +47,13 @@ public class MultiblockMachineBuilder<MACHINE extends MultiblockControllerMachin
         return getThis();
     }
 
-    public MultiblockMachineBuilder<MACHINE> pattern(Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+    public MultiblockMachineBuilder<MACHINE> pattern(Function<MultiblockMachineDefinition, StructurePattern> pattern) {
         getProperties().patterns().put(MultiblockControllerMachine.DEFAULT_STRUCTURE, pattern);
         return getThis();
     }
 
     public MultiblockMachineBuilder<MACHINE> pattern(String structureName,
-                                                     Function<MultiblockMachineDefinition, IBlockPattern> pattern) {
+                                                     Function<MultiblockMachineDefinition, StructurePattern> pattern) {
         getProperties().patterns().put(structureName, pattern);
         return getThis();
     }

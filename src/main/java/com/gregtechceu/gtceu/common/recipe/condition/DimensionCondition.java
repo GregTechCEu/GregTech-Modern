@@ -69,7 +69,8 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
     public RecipeUIModifier modifyUI() {
         return (recipe, widget) -> {
             DimensionMarker dimMarker = GTRegistries.DIMENSION_MARKERS.getOptional(this.dimension.location())
-                    .orElseGet(() -> new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER, GTUtil.getDimensionName(this.dimension)));
+                    .orElseGet(() -> new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER,
+                            GTUtil.getDimensionName(this.dimension)));
             ItemStack icon = dimMarker.getIcon();
             String dimTier = "T" + (dimMarker.tier >= DimensionMarker.MAX_TIER ? "?" : dimMarker.tier);
 

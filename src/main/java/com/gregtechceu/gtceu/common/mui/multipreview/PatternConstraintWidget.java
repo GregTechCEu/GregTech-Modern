@@ -1,8 +1,8 @@
-package com.gregtechceu.gtceu.common.mui.multi_preview;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
 import net.minecraft.network.chat.Component;
@@ -25,7 +25,7 @@ public class PatternConstraintWidget extends Flow {
     @Getter
     private final Runnable refreshCallback;
 
-    public PatternConstraintWidget(IBlockPattern pattern, MultiblockSchemaInfo info, Runnable refreshCallback) {
+    public PatternConstraintWidget(StructurePattern pattern, MultiblockSchemaInfo info, Runnable refreshCallback) {
         super(GuiAxis.Y);
         coverChildren(0);
 
@@ -76,7 +76,7 @@ public class PatternConstraintWidget extends Flow {
                 textField
                         .setNumbers(value.leftInt(), value.rightInt())
                         .tooltipDynamic(r -> {
-                            r.addLine(RelativeDirection.VALUES[index].getName());
+                            r.addLine(RelativeDirection.VALUES[index].getDescription());
                             r.addLine(Component.translatable("gui.gtceu.multi_preview.constraint_range",
                                     value.leftInt(), value.rightInt()));
                         })

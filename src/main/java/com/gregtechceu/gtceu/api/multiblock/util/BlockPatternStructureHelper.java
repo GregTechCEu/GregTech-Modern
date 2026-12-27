@@ -3,10 +3,10 @@ package com.gregtechceu.gtceu.api.multiblock.util;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class BlockPatternHelper extends AbstractStructureHelper {
+public class BlockPatternStructureHelper extends StructureHelper {
 
     private final Int2IntMap sliceRepeats;
     private char[][][] flattenedBlockPattern = new char[0][][];
@@ -37,13 +37,13 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     private final Table<MultiPredicate, Integer, Integer> predicateSliceCount = HashBasedTable.create();
     private final Table<BasePredicate, Integer, Integer> basePredicateSliceCount = HashBasedTable.create();
 
-    protected BlockPatternHelper(Int2IntMap sliceRepeats) {
+    protected BlockPatternStructureHelper(Int2IntMap sliceRepeats) {
         this.sliceRepeats = sliceRepeats;
     }
 
     @Override
-    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing,
-                                                       boolean isFlipped) {
+    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
+                                                       Direction frontFacing, Direction upFacing, boolean isFlipped) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         char[][][] flattenedBlockPattern = flattenBlockPattern(blockPattern);
         char[][][] adjustedBlockPattern = rotateAndFlipPattern(flattenedBlockPattern, blockPattern.getDirections(),
@@ -57,7 +57,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         return adjustedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
     }
 
-    protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
+    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
                          boolean ignorePreviewCount) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         this.flattenedBlockPattern = rotateAndFlipPattern(flattenBlockPattern(blockPattern),
@@ -71,12 +71,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
-    protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern) {
-        return pattern.getPredicates();
-    }
-
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                                    IBlockPattern pattern,
+                                                    StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                     Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
                                                     Direction frontFacing, Direction upFacing, boolean isFlipped) {
@@ -108,7 +104,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     }
 
     protected void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                       IBlockPattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
+                                       StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
                                        Direction frontFacing, Direction upFacing, boolean isFlipped) {
         // spotless:off
         // 4. Iterate slice by slice (a slice == one "slice"), then over the other two axes within the slice,
