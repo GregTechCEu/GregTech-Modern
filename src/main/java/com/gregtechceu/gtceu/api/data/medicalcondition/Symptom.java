@@ -4,7 +4,9 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.medicalcondition.MedicalConditionTracker;
 import com.gregtechceu.gtceu.common.data.GTMobEffects;
 
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSources;
@@ -31,7 +33,7 @@ public class Symptom {
     public static final ResourceLocation SYMPTOM_WEAKNESS_ID = GTCEu.id("weakness_debuff");
     public static final ResourceLocation SYMPTOM_SLOWNESS_ID = GTCEu.id("slowness_debuff");
 
-    public static final Symptom DEATH = new Symptom(defaultKey("death"), 1, 1.0f, 1.0f,
+    public static final Symptom DEATH = new Symptom(GTCEu.id("death"), 1, 1.0f, 1.0f,
             (tracker, condition, configuredSymptom, baseSymptom, stage) -> {
                 if (stage > 0) {
                     Player player = tracker.getPlayer();
@@ -41,7 +43,7 @@ public class Symptom {
                     player.hurt(damageSources.source(condition.getDamageType()), DAMAGE_THAT_WILL_SURELY_KILL_AND_HAS_SOME_PRECISION_LEFT);
                 }
             });
-    public static final Symptom RANDOM_DAMAGE = new Symptom(defaultKey("random_damage"), 10, 0.2f, 1.0f,
+    public static final Symptom RANDOM_DAMAGE = new Symptom(GTCEu.id("random_damage"), 10, 0.2f, 1.0f,
             Effect.NO_OP,
             (tracker, condition, configuredSymptom, baseSymptom, stage) -> {
                 int stages = configuredSymptom.getStages();
@@ -52,7 +54,7 @@ public class Symptom {
             });
     // default is 20, stage 10 result will be 10
     // the health debuff stage is a special case because it has to resync the player's current health to the client
-    public static final Symptom HEALTH_DEBUFF = new Symptom(defaultKey("health_debuff"), 10, 0.0f, 1.0f,
+    public static final Symptom HEALTH_DEBUFF = new Symptom(GTCEu.id("health_debuff"), 10, 0.0f, 1.0f,
             (tracker, $1, $2, symptom, stage) -> {
                 Player player = tracker.getPlayer();
                 AttributeInstance instance = player.getAttribute(Attributes.MAX_HEALTH);
@@ -71,17 +73,17 @@ public class Symptom {
                 }
             });
     // default is 4, stage 10 result will be 1.6
-    public static final Symptom MINING_FATIGUE = Symptom.ofAttributeModifier(defaultKey("mining_fatigue"), 10, 0.0f, 1.0f,
+    public static final Symptom MINING_FATIGUE = Symptom.ofAttributeModifier(GTCEu.id("mining_fatigue"), 10, 0.0f, 1.0f,
             0.04f, Attributes.ATTACK_SPEED, SYMPTOM_MINING_FATIGUE_ID);
     // default is 2, stage 10 result will be 0.5
-    public static final Symptom WEAKNESS = Symptom.ofAttributeModifier(defaultKey("weakness"), 10, 0.0f, 1.0f,
+    public static final Symptom WEAKNESS = Symptom.ofAttributeModifier(GTCEu.id("weakness"), 10, 0.0f, 1.0f,
             0.025f, Attributes.ATTACK_DAMAGE, SYMPTOM_WEAKNESS_ID);
     // default is 0.1, stage 7 result will be 0.065
     // REMEMBER TO UPDATE TESTS IF YOU CHANGE THIS
-    public static final Symptom SLOWNESS = Symptom.ofAttributeModifier(defaultKey("slowness"), 7, 0.0f, 1.0f,
+    public static final Symptom SLOWNESS = Symptom.ofAttributeModifier(GTCEu.id("slowness"), 7, 0.0f, 1.0f,
             0.05f, Attributes.MOVEMENT_SPEED, SYMPTOM_SLOWNESS_ID);
     // default is 300, stage 10 result will be 200
-    public static final Symptom AIR_SUPPLY_DEBUFF = new Symptom(defaultKey("air_supply_debuff"), 10, 0.0f, 1.0f,
+    public static final Symptom AIR_SUPPLY_DEBUFF = new Symptom(GTCEu.id("air_supply_debuff"), 10, 0.0f, 1.0f,
             (tracker, condition, configuredSymptom, baseSymptom, stage) -> {
                 if (stage != 0) {
                     tracker.getPlayer().gtceu$setMaxAirSupply(tracker.getPlayer().gtceu$getOriginalMaxAirSupply() - 10 * stage);
@@ -90,17 +92,19 @@ public class Symptom {
                 }
             });
 
-    public static final Symptom BLINDNESS = Symptom.ofEffect(defaultKey("blindness"), 10, 0.0f, 1.0f, MobEffects.BLINDNESS);
-    public static final Symptom DARKNESS = Symptom.ofEffect(defaultKey("darkness"), 10, 0.0f, 1.0f, MobEffects.DARKNESS);
-    public static final Symptom NAUSEA = Symptom.ofEffect(defaultKey("nausea"), 1, 0.95f, 1.0f, MobEffects.CONFUSION);
-    public static final Symptom WITHER = Symptom.ofEffect(defaultKey("wither"), 1, 1.0f, 1.0f, MobEffects.WITHER);
-    public static final Symptom WEAK_POISONING = Symptom.ofEffect(defaultKey("weak_poisoning"), 10, 0.0f, 1.0f, GTMobEffects.WEAK_POISON);
-    public static final Symptom POISONING = Symptom.ofEffect(defaultKey("poisoning"), 10, 0.0f, 1.0f, MobEffects.POISON);
-    public static final Symptom HUNGER = Symptom.ofEffect(defaultKey("hunger"), 5, 0.0f, 1.0f, MobEffects.HUNGER);
+    public static final Symptom BLINDNESS = Symptom.ofEffect(GTCEu.id("blindness"), 10, 0.0f, 1.0f, MobEffects.BLINDNESS);
+    public static final Symptom DARKNESS = Symptom.ofEffect(GTCEu.id("darkness"), 10, 0.0f, 1.0f, MobEffects.DARKNESS);
+    public static final Symptom NAUSEA = Symptom.ofEffect(GTCEu.id("nausea"), 1, 0.95f, 1.0f, MobEffects.CONFUSION);
+    public static final Symptom WITHER = Symptom.ofEffect(GTCEu.id("wither"), 1, 1.0f, 1.0f, MobEffects.WITHER);
+    public static final Symptom WEAK_POISONING = Symptom.ofEffect(GTCEu.id("weak_poisoning"), 10, 0.0f, 1.0f, GTMobEffects.WEAK_POISON);
+    public static final Symptom POISONING = Symptom.ofEffect(GTCEu.id("poisoning"), 10, 0.0f, 1.0f, MobEffects.POISON);
+    public static final Symptom HUNGER = Symptom.ofEffect(GTCEu.id("hunger"), 5, 0.0f, 1.0f, MobEffects.HUNGER);
     // spotless:on
 
-    public final String name;
-    public final int defaultStages;
+    private final ResourceLocation id;
+    @Getter
+    private final Component description;
+    private final int defaultStages;
     /**
      * The (relative) threshold this symptom will start occurring at.<br>
      * The range is [0.0,1.0], with 0.0 meaning "as soon as the player gains the condition"
@@ -115,7 +119,7 @@ public class Symptom {
      * This symptom will start occurring when the player has had the condition for 100 seconds.
      * </p>
      */
-    public final float minThreshold;
+    private final float minThreshold;
     /**
      * The (relative) threshold at which this symptom will be reach its maximum potential.<br>
      * The range is [0.0,1.0], with 0.0 meaning "as soon as the player gains the condition"
@@ -130,14 +134,15 @@ public class Symptom {
      * This symptom will reach its peak when the player has had the condition for 150 seconds.
      * </p>
      */
-    public final float maxThreshold;
+    private final float maxThreshold;
 
     private final Effect progressionEffect;
     private final Effect tickEffect;
 
-    public Symptom(String name, int defaultStages, float minThreshold, float maxThreshold,
+    public Symptom(ResourceLocation id, int defaultStages, float minThreshold, float maxThreshold,
                    Effect progressionEffect, Effect tickEffect) {
-        this.name = name;
+        this.id = id;
+        this.description = Component.translatable(Util.makeDescriptionId("symptom", id));
         this.defaultStages = defaultStages;
         this.minThreshold = minThreshold;
         this.maxThreshold = maxThreshold;
@@ -145,8 +150,8 @@ public class Symptom {
         this.tickEffect = tickEffect;
     }
 
-    public Symptom(String name, int defaultStages, float minThreshold, float maxThreshold, Effect progressionEffect) {
-        this(name, defaultStages, minThreshold, maxThreshold, progressionEffect, Effect.NO_OP);
+    public Symptom(ResourceLocation id, int defaultStages, float minThreshold, float maxThreshold, Effect progressionEffect) {
+        this(id, defaultStages, minThreshold, maxThreshold, progressionEffect, Effect.NO_OP);
     }
 
     /**
@@ -154,16 +159,16 @@ public class Symptom {
      * @param attribute  Attribute to modify
      * @param id         AttributeModifier ID
      */
-    public static Symptom ofAttributeModifier(String name, int defaultStages, float minThreshold, float maxThreshold,
-                                              float multiplier, Holder<Attribute> attribute, ResourceLocation id) {
-        return new Symptom(name, defaultStages, minThreshold, maxThreshold,
+    public static Symptom ofAttributeModifier(ResourceLocation id, int defaultStages, float minThreshold, float maxThreshold,
+                                              float multiplier, Holder<Attribute> attribute, ResourceLocation attributeModifierId) {
+        return new Symptom(id, defaultStages, minThreshold, maxThreshold,
                 (tracker, condition, symptom, baseSymptom, stage) -> {
                     Player player = tracker.getPlayer();
                     AttributeInstance instance = player.getAttribute(attribute);
                     if (instance == null) {
                         return;
                     }
-                    instance.removeModifier(id);
+                    instance.removeModifier(attributeModifierId);
 
                     if (stage != 0) {
                         instance.addPermanentModifier(new AttributeModifier(id,
@@ -176,9 +181,9 @@ public class Symptom {
      * @param mobEffect           effect to apply
      * @param amplifierMultiplier amplifier added to effect every progression tick
      */
-    public static Symptom ofEffect(String name, int defaultStages, float minThreshold, float maxThreshold,
+    public static Symptom ofEffect(ResourceLocation id, int defaultStages, float minThreshold, float maxThreshold,
                                    Holder<MobEffect> mobEffect, int amplifierMultiplier) {
-        return new Symptom(name, defaultStages, minThreshold, maxThreshold,
+        return new Symptom(id, defaultStages, minThreshold, maxThreshold,
                 (tracker, $1, $2, $3, stage) -> {
                     tracker.setMobEffect(mobEffect, amplifierMultiplier * stage);
                     if (stage == 0) {
@@ -190,9 +195,9 @@ public class Symptom {
     /**
      * @param mobEffect effect to apply
      */
-    public static Symptom ofEffect(String name, int defaultStages, float minThreshold, float maxThreshold,
+    public static Symptom ofEffect(ResourceLocation id, int defaultStages, float minThreshold, float maxThreshold,
                                    Holder<MobEffect> mobEffect) {
-        return ofEffect(name, defaultStages, minThreshold, maxThreshold, mobEffect, 1);
+        return ofEffect(id, defaultStages, minThreshold, maxThreshold, mobEffect, 1);
     }
 
     public void applyProgression(MedicalConditionTracker subject, MedicalCondition condition,
@@ -207,7 +212,7 @@ public class Symptom {
 
     @Override
     public String toString() {
-        return this.name;
+        return this.id.toString();
     }
 
     public static class ConfiguredSymptom {
@@ -299,7 +304,7 @@ public class Symptom {
 
             Preconditions.checkArgument(minThreshold <= maxThreshold,
                     "minProgressThreshold must be <= maxProgressThreshold for symptom %s (%s) of condition %s (min %s > max %s)",
-                    index, symptom.name, condition.id.toString(), minThreshold, maxThreshold);
+                    index, symptom.id, condition.id.toString(), minThreshold, maxThreshold);
         }
 
         @Override
@@ -330,9 +335,5 @@ public class Symptom {
          */
         void apply(MedicalConditionTracker tracker, MedicalCondition condition,
                    ConfiguredSymptom configuredSymptom, Symptom baseSymptom, int stage);
-    }
-
-    private static String defaultKey(String name) {
-        return "symptom.gtceu." + name;
     }
 }

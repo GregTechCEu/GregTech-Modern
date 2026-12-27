@@ -142,7 +142,7 @@ public class MedicalConditionCommands {
         for (Symptom.ConfiguredSymptom symptom : tracker.getActiveSymptoms().keySet()) {
             source.sendSuccess(() -> {
                 return Component.translatable("command.gtceu.medical_condition.get.symptoms.element",
-                        Component.translatable(symptom.getSymptom().name));
+                        symptom.getSymptom().getDescription());
             }, false);
         }
         return symptoms;
