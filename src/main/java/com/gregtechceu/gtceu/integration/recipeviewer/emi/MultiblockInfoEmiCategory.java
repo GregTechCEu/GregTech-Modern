@@ -31,7 +31,7 @@ public class MultiblockInfoEmiCategory extends ModularUIEmiCategory {
         GTRegistries.MACHINES.values().stream()
                 .filter(MultiblockMachineDefinition.class::isInstance)
                 .map(MultiblockMachineDefinition.class::cast)
-                .filter(MultiblockMachineDefinition::isRenderXEIPreview)
+                .filter(MultiblockMachineDefinition::renderRecipeViewerPreview)
                 .map(MultiblockInfoEmiWrapper::new)
                 .forEach(registry::addRecipe);
     }

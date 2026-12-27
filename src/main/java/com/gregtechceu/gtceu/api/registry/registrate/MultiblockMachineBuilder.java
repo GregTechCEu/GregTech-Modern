@@ -44,7 +44,7 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
     private PartSorter partSorter = PartSorter.DEFAULT;
     private PartAppearanceProvider partAppearance = PartAppearanceProvider.DEFAULT;
     private boolean renderWorldPreview = true;
-    private boolean renderXEIPreview = true;
+    private boolean renderRecipeViewerPreview = true;
 
     @Getter
     private AdditionalDisplayWidgetProvider additionalDisplay = AdditionalDisplayWidgetProvider.DEFAULT;
@@ -82,19 +82,19 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
         return getThis();
     }
 
-    public SELF renderWorldPreview(boolean renderWorldPreview) {
-        this.renderWorldPreview = renderWorldPreview;
-        return getThis();
-    }
-
-    public SELF renderXEIPreview(boolean renderXEIPreview) {
-        this.renderXEIPreview = renderXEIPreview;
-        return getThis();
-    }
-
-    public SELF previewRenderer(boolean worldPreview, boolean xeiPreview) {
+    public SELF renderWorldPreview(boolean worldPreview) {
         this.renderWorldPreview = worldPreview;
-        this.renderXEIPreview = xeiPreview;
+        return getThis();
+    }
+
+    public SELF renderRecipeViewerPreview(boolean recipeViewerPreview) {
+        this.renderRecipeViewerPreview = recipeViewerPreview;
+        return getThis();
+    }
+
+    public SELF previewRenderer(boolean worldPreview, boolean recipeViewerPreview) {
+        this.renderWorldPreview = worldPreview;
+        this.renderRecipeViewerPreview = recipeViewerPreview;
         return getThis();
     }
 
@@ -143,7 +143,7 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
 
         definition.setAllowFlip(allowFlip);
         definition.setRenderWorldPreview(renderWorldPreview);
-        definition.setRenderXEIPreview(renderXEIPreview);
+        definition.setRenderRecipeViewerPreview(renderRecipeViewerPreview);
         if (!recoveryItems.isEmpty()) {
             definition.setRecoveryItems(
                     () -> recoveryItems.stream().map(Supplier::get).flatMap(Arrays::stream).toArray(ItemStack[]::new));

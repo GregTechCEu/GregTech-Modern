@@ -42,7 +42,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     private boolean renderWorldPreview;
     @Getter
     @Setter
-    private boolean renderXEIPreview;
+    private boolean renderRecipeViewerPreview;
     @Setter
     @Getter
     @Nullable
@@ -63,5 +63,13 @@ public class MultiblockMachineDefinition extends MachineDefinition {
 
     public void setPattern(String structureName, Supplier<IBlockPattern> pattern) {
         structurePatterns.put(structureName, pattern);
+    }
+
+    public boolean renderWorldPreview() {
+        return renderWorldPreview;
+    }
+
+    public boolean renderRecipeViewerPreview() {
+        return renderRecipeViewerPreview;
     }
 }
