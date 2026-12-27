@@ -17,11 +17,13 @@ public class DamageTypeTagLoader {
         provider.addTag(DamageTypeTags.WITHER_IMMUNE_TO).add(GTDamageTypes.RADIATION);
 
         provider.addTag(Tags.DamageTypes.IS_PHYSICAL)
-                .add(GTDamageTypes.HEAT, GTDamageTypes.TURBINE);
+                .add(GTDamageTypes.HEAT);
         provider.addTag(Tags.DamageTypes.IS_ENVIRONMENT)
-                .add(GTDamageTypes.RADIATION, GTDamageTypes.CHEMICAL, GTDamageTypes.ELECTRIC);
+                .add(GTDamageTypes.RADIATION, GTDamageTypes.CHEMICAL, GTDamageTypes.ELECTRIC, GTDamageTypes.TURBINE);
 
-        var bypassesArmor = provider.addTag(DamageTypeTags.BYPASSES_ARMOR)
-                .add(GTDamageTypes.HEAT, GTDamageTypes.CHEMICAL, GTDamageTypes.RADIATION, GTDamageTypes.TURBINE);
+        provider.addTag(DamageTypeTags.BYPASSES_ARMOR)
+                .add(GTDamageTypes.RADIATION, GTDamageTypes.TURBINE);
+        provider.addTag(DamageTypeTags.BYPASSES_SHIELD)
+                .add(GTDamageTypes.ELECTRIC, GTDamageTypes.TURBINE);
     }
 }
