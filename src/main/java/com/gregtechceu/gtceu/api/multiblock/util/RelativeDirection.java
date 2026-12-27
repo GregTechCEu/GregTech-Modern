@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.function.BinaryOperator;
 import java.util.function.ToIntFunction;

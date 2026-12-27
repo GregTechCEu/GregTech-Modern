@@ -116,7 +116,8 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         if (highlightPredicate == null) return;
         BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.LIME.darker(1), true, 0.1f);
 
-        StructurePattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE)
+                .get();
 
         schemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
             Character predicate = Objects.requireNonNull(schemaInfo.getStructureHelper())
