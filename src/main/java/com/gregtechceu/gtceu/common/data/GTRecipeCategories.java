@@ -10,7 +10,6 @@ import com.gregtechceu.gtceu.integration.kjs.GTRegistryInfo;
 import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.ModLoader;
 
 import org.jetbrains.annotations.NotNull;
@@ -43,12 +42,8 @@ public class GTRecipeCategories {
             .langValue("Scrap Remelting")
             .setIcon(new CategoryIcon(GTCEu.id("textures/gui/icon/category/extractor_recycling.png")));
 
-    private static GTRecipeCategory register(String categoryName, @NotNull GTRecipeType recipeType) {
-        return register(GTCEu.id(categoryName), recipeType);
-    }
-
-    public static GTRecipeCategory register(ResourceLocation categoryId, @NotNull GTRecipeType recipeType) {
-        GTRecipeCategory category = new GTRecipeCategory(categoryId, recipeType);
+    public static GTRecipeCategory register(String categoryName, @NotNull GTRecipeType recipeType) {
+        GTRecipeCategory category = new GTRecipeCategory(categoryName, recipeType);
         GTRegistries.RECIPE_CATEGORIES.register(category.registryKey, category);
         return category;
     }

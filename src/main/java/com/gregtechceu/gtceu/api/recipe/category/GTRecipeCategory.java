@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 public class GTRecipeCategory {
 
     // Placeholder category used if category isn't defined for a recipe for registration
-    public static final GTRecipeCategory DEFAULT = new GTRecipeCategory(GTCEu.id("default"), GTRecipeTypes.DUMMY_RECIPES);
+    public static final GTRecipeCategory DEFAULT = new GTRecipeCategory("default", GTRecipeTypes.DUMMY_RECIPES);
 
     public final ResourceLocation registryKey;
     public final String name;
@@ -56,6 +56,10 @@ public class GTRecipeCategory {
         LangGenerationHandler.forNamespace(id.getNamespace()).add(p -> {
             if (langValue != null) p.add(languageKey, langValue);
         });
+    }
+
+    public GTRecipeCategory(@NotNull String id, @NotNull GTRecipeType recipeType) {
+        this(GTCEu.id(id), recipeType);
     }
 
     public GTRecipeCategory langValue(String lang) {
