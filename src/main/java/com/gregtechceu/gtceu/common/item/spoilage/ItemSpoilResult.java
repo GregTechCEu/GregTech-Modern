@@ -41,7 +41,7 @@ public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction>
     // spotless:on
 
     public ItemSpoilResult(ItemStack item) {
-        this(item, (Holder<LootItemFunction>)null);
+        this(item, (Holder<LootItemFunction>) null);
     }
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
