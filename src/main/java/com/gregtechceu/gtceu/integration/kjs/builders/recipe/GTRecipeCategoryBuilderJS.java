@@ -15,10 +15,10 @@ import dev.latvian.mods.kubejs.client.LangEventJS;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
+@SuppressWarnings("unused")
 @Accessors(chain = true, fluent = true)
 public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
 
-    private final transient String name;
     @Setter
     private transient GTRecipeType recipeType;
     @Setter
@@ -30,7 +30,6 @@ public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
 
     public GTRecipeCategoryBuilderJS(ResourceLocation id) {
         super(id);
-        name = id.getPath();
         recipeType = null;
         icon = null;
         isVisibleInRecipeViewer = true;
@@ -56,7 +55,7 @@ public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
 
     @Override
     public GTRecipeCategory register() {
-        var category = GTRecipeCategories.register(name, recipeType)
+        var category = GTRecipeCategories.register(this.id, recipeType)
                 .setIcon(icon)
                 .setVisibleInRecipeViewer(isVisibleInRecipeViewer);
         return value = category;
