@@ -151,8 +151,8 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         return this;
     }
 
-    public GTRecipeType setXEIVisible(boolean XEIVisible) {
-        this.category.setXEIVisible(XEIVisible);
+    public GTRecipeType setVisibleInRecipeViewer(boolean visibleInRecipeViewer) {
+        this.category.setVisibleInRecipeViewer(visibleInRecipeViewer);
         return this;
     }
 

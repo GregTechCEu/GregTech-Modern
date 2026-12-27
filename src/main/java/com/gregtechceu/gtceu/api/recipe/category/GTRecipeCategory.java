@@ -35,7 +35,7 @@ public class GTRecipeCategory {
     private CategoryIcon icon = null;
     @Getter
     @Setter
-    private boolean isXEIVisible = true;
+    private boolean isVisibleInRecipeViewer = true;
 
     @Getter
     private @Nullable String langValue;
@@ -89,7 +89,7 @@ public class GTRecipeCategory {
     }
 
     public boolean shouldRegisterDisplays() {
-        return (isXEIVisible || GTCEu.isDev()) &&
+        return (isVisibleInRecipeViewer() || GTCEu.isDev()) &&
                 this != GTRecipeTypes.FURNACE_RECIPES.getCategory();
     }
 
