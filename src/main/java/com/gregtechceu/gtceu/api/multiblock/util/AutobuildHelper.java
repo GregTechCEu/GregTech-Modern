@@ -55,7 +55,7 @@ public class AutobuildHelper {
      */
     public static @Nullable Component checkCanAutobuild(ServerPlayer player, TerminalBehavior.ControllerInfo info) {
         if (!info.pos().dimension().equals(player.level().dimension()) ||
-                player.serverLevel().hasChunkAt(info.pos().pos())) {
+                !player.serverLevel().hasChunkAt(info.pos().pos())) {
             return Component.translatable("gui.gtceu.terminal.out_of_range");
         }
         if (!(MetaMachine.getMachine(player.level(),
