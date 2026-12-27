@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -113,6 +115,10 @@ public abstract class StructurePattern {
      */
     protected abstract boolean checkPatternAt(Level level, PatternState patternState, BlockPos centerPos,
                                               Direction frontFacing, Direction upwardsFacing, boolean isFlipped);
+
+    public abstract StructureHelper createStructureHelper();
+
+    public abstract StructureHelper createStructureHelperFromSchemaInfo(MultiblockSchemaInfo info);
 
     public void moveOffset(RelativeDirection dir, int amount) {
         getOffset().move(dir, amount);

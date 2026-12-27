@@ -2,10 +2,11 @@ package com.gregtechceu.gtceu.api.multiblock.util;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
+import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -68,8 +69,15 @@ public abstract class StructureHelper {
                                                 StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                 Direction frontFacing, Direction upFacing, boolean isFlipped);
 
-    public abstract MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
-                                                       Direction frontFacing, Direction upFacing, boolean isFlipped);
+    public abstract @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
+                                                                Direction frontFacing, Direction upFacing, boolean isFlipped);
+
+    public MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
+                                              Direction frontFacing, Direction upFacing, boolean isFlipped) {
+        Character predicateChar = getPredicateCharFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
+        if (predicateChar == null) return Predicates.any();
+        return pattern.getPredicates().get(predicateChar.charValue());
+    }
 
     /**
      * {@return sorted copy of {@code predicate} or {@code null} if sorting couldn't be done.}

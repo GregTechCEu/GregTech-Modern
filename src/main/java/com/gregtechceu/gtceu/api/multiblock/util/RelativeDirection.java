@@ -5,9 +5,11 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
 import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.function.BinaryOperator;
 import java.util.function.ToIntFunction;
@@ -17,14 +19,16 @@ import java.util.function.ToIntFunction;
  */
 public enum RelativeDirection implements StringRepresentable {
 
-    UP("up", Direction.UP, (f, u) -> u),
-    DOWN("down", Direction.DOWN, (f, u) -> u.getOpposite()),
-    LEFT("left", Direction.EAST, (f, u) -> GTUtil.cross(f, u).getOpposite()),
-    RIGHT("right", Direction.WEST, GTUtil::cross),
-    FRONT("front", Direction.SOUTH, (f, u) -> f),
-    BACK("back", Direction.NORTH, (f, u) -> f.getOpposite());
+    UP("up", Direction.UP, (f, u) -> u, "common.gtceu.direction.up"),
+    DOWN("down", Direction.DOWN, (f, u) -> u.getOpposite(), "common.gtceu.direction.down"),
+    LEFT("left", Direction.EAST, (f, u) -> GTUtil.cross(f, u).getOpposite(), "common.gtceu.direction.relative.left"),
+    RIGHT("right", Direction.WEST, GTUtil::cross, "common.gtceu.direction.relative.right"),
+    FRONT("front", Direction.SOUTH, (f, u) -> f, "common.gtceu.direction.relative.front"),
+    BACK("back", Direction.NORTH, (f, u) -> f.getOpposite(), "common.gtceu.direction.relative.back");
 
     private final String name;
+    @Getter
+    private final Component description;
     @Getter
     private final Direction absoluteValue;
     private final BinaryOperator<Direction> facingFunction;
@@ -34,10 +38,11 @@ public enum RelativeDirection implements StringRepresentable {
 
     public static final RelativeDirection[] VALUES = values();
 
-    RelativeDirection(String name, Direction absolute, BinaryOperator<Direction> facingFunction) {
+    RelativeDirection(String name, Direction absolute, BinaryOperator<Direction> facingFunction, String descriptionKey) {
         this.name = name;
         this.absoluteValue = absolute;
         this.facingFunction = facingFunction;
+        this.description = Component.translatable(descriptionKey);
     }
 
     public RelativeDirection getOpposite() {

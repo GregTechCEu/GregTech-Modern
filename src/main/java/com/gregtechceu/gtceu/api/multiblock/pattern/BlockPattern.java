@@ -4,13 +4,18 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
+import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -171,6 +176,35 @@ public class BlockPattern extends StructurePattern {
         }
 
         return true;
+    }
+
+    @Override
+    public StructureHelper createStructureHelper() {
+        PatternSlice[] originalSlices = this.getSlices();
+        Int2IntMap slices = new Int2IntArrayMap();
+        for (int i = 0; i < originalSlices.length; i++) {
+            slices.put(i, originalSlices[i].getMinRepeats());
+        }
+        return StructureHelper.blockPattern(slices);
+    }
+
+    @Override
+    public StructureHelper createStructureHelperFromSchemaInfo(MultiblockSchemaInfo info) {
+        if (info.getUserSliceRepeats().isEmpty()) {
+            for (int i = 0; i < getSlices().length; i++) {
+                info.getUserSliceRepeats().put(i, getSlices()[i].getMinRepeats());
+            }
+        }
+
+        PatternSlice[] originalSlices = this.getSlices();
+        Int2IntMap slices = new Int2IntArrayMap();
+        for (int i = 0; i < originalSlices.length; i++) {
+            PatternSlice slice = originalSlices[i];
+            slices.put(i, Mth.clamp(info.getUserSliceRepeats().getOrDefault(i, slice.getMinRepeats()),
+                    slice.getMinRepeats(), slice.getMaxRepeats()));
+        }
+
+        return StructureHelper.blockPattern(slices);
     }
 
     public int getRepetitionCount(int sliceIndex) {
