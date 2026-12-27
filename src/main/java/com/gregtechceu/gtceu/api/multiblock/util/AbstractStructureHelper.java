@@ -78,7 +78,7 @@ public abstract class AbstractStructureHelper {
     public MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
                                               Direction frontFacing, Direction upFacing, boolean isFlipped) {
         Character predicateChar = getPredicateCharFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
-        if (predicateChar == null) return Predicates.air();
+        if (predicateChar == null) return Predicates.any();
         return pattern.getPredicates().get(predicateChar.charValue());
     }
 
