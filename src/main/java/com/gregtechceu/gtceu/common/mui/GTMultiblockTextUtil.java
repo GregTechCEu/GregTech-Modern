@@ -54,9 +54,8 @@ public class GTMultiblockTextUtil {
         BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
                 () -> new BooleanSyncValue(controller::isFormed));
         BooleanSyncValue hasSyncError = syncManager.getOrCreateSyncHandler("hasSyncError", BooleanSyncValue.class,
-                () -> new BooleanSyncValue(
-                        () -> controller.getPatternState(MultiblockControllerMachine.DEFAULT_STRUCTURE).getErrors() !=
-                                null));
+                () -> new BooleanSyncValue(() -> controller.getDefaultPatternState().hasErrors()));
+
         GenericListSyncHandler<FriendlyByteBuf, PatternError> patternErrors = syncManager.getOrCreateSyncHandler(
                 "patternErrors",
                 GenericListSyncHandler.class,

@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.util.FakeBlockTintGetter;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -45,6 +46,10 @@ public class BlockInfo {
         this(block.defaultBlockState());
     }
 
+    public BlockInfo(Holder<Block> block) {
+        this(block.value().defaultBlockState());
+    }
+
     public BlockInfo(BlockState blockState) {
         this(blockState, null, null);
     }
@@ -64,6 +69,10 @@ public class BlockInfo {
 
     public static BlockInfo fromFluid(Fluid fluid) {
         return fromFluidState(fluid.defaultFluidState());
+    }
+
+    public static BlockInfo fromFluid(Holder<Fluid> fluid) {
+        return fromFluidState(fluid.value().defaultFluidState());
     }
 
     public static BlockInfo fromFluidState(FluidState fluidState) {

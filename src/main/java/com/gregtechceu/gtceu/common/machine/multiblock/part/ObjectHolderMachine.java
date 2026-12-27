@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.common.machine.multiblock.part;
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
@@ -114,7 +113,7 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
         var controllers = getControllers();
         for (var controller : controllers) {
             if (controller.isFormed()) {
-                PatternState patternState = controller.getPatternState(MultiblockControllerMachine.DEFAULT_STRUCTURE);
+                PatternState patternState = controller.getDefaultPatternState();
                 if (!patternState.getState().isValid()) {
                     controller.checkDefaultStructurePattern();
                 }

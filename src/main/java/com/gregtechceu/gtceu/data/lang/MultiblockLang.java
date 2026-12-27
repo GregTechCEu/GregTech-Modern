@@ -65,14 +65,39 @@ public class MultiblockLang {
 
         // Autobuilding, Multiblock Preview & Terminal
 
+        provider.add("gui.gtceu.multi_preview.display_in_world", "Press to display preview in world.");
+        provider.add("gui.gtceu.multi_preview.flip_structure", "Press to flip structure.");
+        provider.add("gui.gtceu.multi_preview.layer_selection", "Layer Selection");
         provider.add("gui.gtceu.multi_preview.clear_preferences", "Clear Preferences");
         provider.add("gui.gtceu.multi_preview.clear_multiblock", "Clear Multiblock");
+        provider.add("gui.gtceu.multi_preview.ignore_preview_count", "Ignore Preview Count");
 
-        provider.add("gui.gtceu.terminal.bound_to_controller", "Bound to multiblock controller at (%s, %s, %s).");
-        provider.add("gui.gtceu.terminal.bound_to_me_network", "Bound to ME network. (%s, %s, %s, %s)");
+        provider.add("gui.gtceu.multi_preview.constraint_range", "Min: %s, Max: %s");
+
+        provider.add("gui.gtceu.terminal.build_structure", "Build Structure");
+        provider.add("gui.gtceu.terminal.build_anyway", "Build Anyway");
+        provider.add("gui.gtceu.terminal.no_controller", "No controller information loaded");
+        provider.add("gui.gtceu.terminal.controller_bound", "Loaded controller information");
+
+        provider.add("gui.gtceu.terminal.invalid_target", "Autobuild target not valid");
+        provider.add("gui.gtceu.terminal.out_of_range", "Out of autobuild range");
+        provider.add("gui.gtceu.terminal.already_formed", "Multiblock is already formed");
+
+        provider.add("gui.gtceu.terminal.bound_to_controller", "Bound to multiblock controller at (%s in %s).");
+        provider.add("gui.gtceu.terminal.bound_to_me_network", "Bound to ME network. (%s in %s)");
         provider.add("gui.gtceu.terminal.not_bound_to_me_network", "Terminal is not bound to ME network.");
 
-        provider.add("gui.gtceu.terminal.me_network_invalid", "Cannot access ME network.");
+        provider.add("gui.gtceu.terminal.me_network_invalid", "Bound to invalid ME network.");
+        provider.add("gui.gtceu.terminal.me_network_missing", "Cannot access ME network.");
+
+        provider.add("gui.gtceu.terminal_autobuild.cannot_build", "Cannot build full structure.");
+        provider.add("gui.gtceu.terminal_autobuild.build_preview", "Building %s at %s");
+        provider.add("gui.gtceu.terminal_autobuild.obstructed", "Some build positions are obstructed.");
+        provider.add("gui.gtceu.terminal_autobuild.show_obstructed", "Show obstructed positions");
+        provider.add("gui.gtceu.terminal_autobuild.already_placed", "Already Placed");
+        provider.add("gui.gtceu.terminal_autobuild.in_inventory", "In Inventory");
+        provider.add("gui.gtceu.terminal_autobuild.in_ae2", "In ME Network");
+        provider.add("gui.gtceu.terminal_autobuild.missing_blocks", "Missing Blocks");
 
         provider.add("gui.gtceu.autobuild.ae_blocks", "The following blocks are in AE:");
         provider.add("gui.gtceu.autobuild.placed_blocks", "The following blocks were placed:");

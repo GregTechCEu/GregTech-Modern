@@ -5,8 +5,10 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -18,22 +20,26 @@ import java.util.function.ToIntFunction;
  */
 public enum RelativeDirection implements StringRepresentable {
 
-    UP((f, u) -> u),
-    DOWN((f, u) -> u.getOpposite()),
-    LEFT((f, u) -> GTUtil.cross(f, u).getOpposite()),
-    RIGHT(GTUtil::cross),
-    FRONT((f, u) -> f),
-    BACK((f, u) -> f.getOpposite());
+    UP((f, u) -> u, "common.gtceu.direction.up"),
+    DOWN((f, u) -> u.getOpposite(), "common.gtceu.direction.down"),
+    LEFT((f, u) -> GTUtil.cross(f, u).getOpposite(), "common.gtceu.direction.relative.left"),
+    RIGHT(GTUtil::cross, "common.gtceu.direction.relative.right"),
+    FRONT((f, u) -> f, "common.gtceu.direction.relative.front"),
+    BACK((f, u) -> f.getOpposite(), "common.gtceu.direction.relative.back");
 
     private final BinaryOperator<Direction> facingFunction;
+
+    @Getter
+    private final Component name;
 
     public static final EnumCodec<RelativeDirection> CODEC = StringRepresentable
             .fromEnum(RelativeDirection::values);
 
     public static final RelativeDirection[] VALUES = values();
 
-    RelativeDirection(BinaryOperator<Direction> facingFunction) {
+    RelativeDirection(BinaryOperator<Direction> facingFunction, String nameKey) {
         this.facingFunction = facingFunction;
+        this.name = Component.translatable(nameKey);
     }
 
     public RelativeDirection getOpposite() {
