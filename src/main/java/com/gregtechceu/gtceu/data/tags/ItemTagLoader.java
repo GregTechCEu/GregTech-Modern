@@ -23,7 +23,7 @@ import java.util.Objects;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 
-@SuppressWarnings({ "SameParameterValue", "DataFlowIssue" })
+@SuppressWarnings("SameParameterValue")
 public class ItemTagLoader {
 
     public static void init(RegistrateItemTagsProvider provider) {
@@ -128,70 +128,6 @@ public class ItemTagLoader {
                 .addTag(CustomTags.UV_BATTERIES)
                 .addTag(CustomTags.UHV_BATTERIES);
 
-        // Add highTierContent items as optional entries so it doesn't error
-        provider.addTag(CustomTags.ELECTRIC_MOTORS)
-                .addOptional(GTItems.ELECTRIC_MOTOR_UHV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_UEV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_UIV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_UXV.getId())
-                .addOptional(GTItems.ELECTRIC_MOTOR_OpV.getId());
-
-        provider.addTag(CustomTags.ELECTRIC_PUMPS)
-                .addOptional(GTItems.ELECTRIC_PUMP_UHV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_UEV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_UIV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_UXV.getId())
-                .addOptional(GTItems.ELECTRIC_PUMP_OpV.getId());
-
-        provider.addTag(CustomTags.FLUID_REGULATORS)
-                .addOptional(GTItems.FLUID_REGULATOR_UHV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_UEV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_UIV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_UXV.getId())
-                .addOptional(GTItems.FLUID_REGULATOR_OpV.getId());
-
-        provider.addTag(CustomTags.CONVEYOR_MODULES)
-                .addOptional(GTItems.CONVEYOR_MODULE_UHV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_UEV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_UIV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_UXV.getId())
-                .addOptional(GTItems.CONVEYOR_MODULE_OpV.getId());
-
-        provider.addTag(CustomTags.ELECTRIC_PISTONS)
-                .addOptional(GTItems.ELECTRIC_PISTON_UHV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_UEV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_UIV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_UXV.getId())
-                .addOptional(GTItems.ELECTRIC_PISTON_OpV.getId());
-
-        provider.addTag(CustomTags.ROBOT_ARMS)
-                .addOptional(GTItems.ROBOT_ARM_UHV.getId())
-                .addOptional(GTItems.ROBOT_ARM_UEV.getId())
-                .addOptional(GTItems.ROBOT_ARM_UIV.getId())
-                .addOptional(GTItems.ROBOT_ARM_UXV.getId())
-                .addOptional(GTItems.ROBOT_ARM_OpV.getId());
-
-        provider.addTag(CustomTags.FIELD_GENERATORS)
-                .addOptional(GTItems.FIELD_GENERATOR_UHV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_UEV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_UIV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_UXV.getId())
-                .addOptional(GTItems.FIELD_GENERATOR_OpV.getId());
-
-        provider.addTag(CustomTags.EMITTERS)
-                .addOptional(GTItems.EMITTER_UHV.getId())
-                .addOptional(GTItems.EMITTER_UEV.getId())
-                .addOptional(GTItems.EMITTER_UIV.getId())
-                .addOptional(GTItems.EMITTER_UXV.getId())
-                .addOptional(GTItems.EMITTER_OpV.getId());
-
-        provider.addTag(CustomTags.SENSORS)
-                .addOptional(GTItems.SENSOR_UHV.getId())
-                .addOptional(GTItems.SENSOR_UEV.getId())
-                .addOptional(GTItems.SENSOR_UIV.getId())
-                .addOptional(GTItems.SENSOR_UXV.getId())
-                .addOptional(GTItems.SENSOR_OpV.getId());
-
         provider.addTag(CustomTags.TOOLS_IGNITER)
                 .addTag(ItemTags.CREEPER_IGNITERS);
 
@@ -208,14 +144,6 @@ public class ItemTagLoader {
                 .add(GTItems.RUBBER_GLOVES.get());
         provider.addTag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("curios", "head")))
                 .add(GTItems.FACE_MASK.get());
-
-        provider.addTag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
-                .add(GTItems.SPOILABLE_1.get())
-                .add(GTItems.SPOILABLE_2.get())
-                .add(GTItems.SPOILABLE_3.get())
-                .add(GTItems.SPOILABLE_4.get())
-                .add(GTItems.SPOILABLE_5.get())
-                .add(GTItems.ENTITY_SPOILABLE.get());
     }
 
     private static IntrinsicHolderTagsProvider.IntrinsicTagAppender<Item> addTag(RegistrateItemTagsProvider provider,

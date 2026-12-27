@@ -769,8 +769,9 @@ public class GTItems {
         var builder = REGISTRATE
                 .item("%s_electric_motor".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Electric Motor".formatted(GTValues.VN[tier]))
-                .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_MOTORS);
+                .onRegister(attach(new TieredBehaviour(tier)))
+                .tag(CustomTags.ELECTRIC_MOTORS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -810,8 +811,9 @@ public class GTItems {
                 .onRegister(attach(new TooltipBehavior(t -> {
                     t.tooltip(Component.translatable("item.gtceu.electric_pump.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.fluidTransferRate(PumpCover.PUMP_SCALING.applyAsInt(tier)));
-                })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_PUMPS);
+                })))
+                .tag(CustomTags.ELECTRIC_PUMPS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -850,8 +852,9 @@ public class GTItems {
                 .onRegister(attach(new TooltipBehavior(t -> {
                     t.tooltip(Component.translatable("item.gtceu.fluid_regulator.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.fluidTransferRate(PumpCover.PUMP_SCALING.applyAsInt(tier)));
-                })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.FLUID_REGULATORS);
+                })))
+                .tag(CustomTags.FLUID_REGULATORS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -891,8 +894,9 @@ public class GTItems {
                 .onRegister(attach(new TooltipBehavior(t -> {
                     t.tooltip(Component.translatable("item.gtceu.conveyor_module.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.itemTransferRate(ConveyorCover.CONVEYOR_SCALING.applyAsInt(tier)));
-                })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.CONVEYOR_MODULES);
+                })))
+                .tag(CustomTags.CONVEYOR_MODULES);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -927,8 +931,9 @@ public class GTItems {
         var builder = REGISTRATE
                 .item("%s_electric_piston".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Electric Piston".formatted(GTValues.VN[tier]))
-                .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_PISTONS);
+                .onRegister(attach(new TieredBehaviour(tier)))
+                .tag(CustomTags.ELECTRIC_PISTONS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -967,8 +972,9 @@ public class GTItems {
                 .onRegister(attach(new TooltipBehavior(t -> {
                     t.tooltip(Component.translatable("item.gtceu.robot_arm.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.itemTransferRate(ConveyorCover.CONVEYOR_SCALING.applyAsInt(tier)));
-                })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ROBOT_ARMS);
+                })))
+                .tag(CustomTags.ROBOT_ARMS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -1001,8 +1007,9 @@ public class GTItems {
         var builder = REGISTRATE
                 .item("%s_field_generator".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Field Generator".formatted(GTValues.VN[tier]))
-                .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.FIELD_GENERATORS);
+                .onRegister(attach(new TieredBehaviour(tier)))
+                .tag(CustomTags.FIELD_GENERATORS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -1031,8 +1038,9 @@ public class GTItems {
     private static ItemEntry<ComponentItem> registerEmitter(int tier) {
         var builder = REGISTRATE.item("%s_emitter".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Emitter".formatted(GTValues.VN[tier]))
-                .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.EMITTERS);
+                .onRegister(attach(new TieredBehaviour(tier)))
+                .tag(CustomTags.EMITTERS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -1059,8 +1067,9 @@ public class GTItems {
     private static ItemEntry<ComponentItem> registerSensor(int tier) {
         var builder = REGISTRATE.item("%s_sensor".formatted(GTValues.VNL[tier]), ComponentItem::new)
                 .lang("%s Sensor".formatted(GTValues.VN[tier]))
-                .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.SENSORS);
+                .onRegister(attach(new TieredBehaviour(tier)))
+                .tag(CustomTags.SENSORS);
+        if (tier > GTValues.UV) builder.asOptional();
         return builder.register();
     }
 
@@ -2484,21 +2493,27 @@ public class GTItems {
 
     public static final ItemEntry<Item> SPOILABLE_1 = REGISTRATE.item("spoilable_1", Item::new)
             .lang("Spoilable 1")
+            .tag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
             .register();
     public static final ItemEntry<Item> SPOILABLE_2 = REGISTRATE.item("spoilable_2", Item::new)
             .lang("Spoilable 2")
+            .tag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
             .register();
     public static final ItemEntry<Item> SPOILABLE_3 = REGISTRATE.item("spoilable_3", Item::new)
             .lang("Spoilable 3")
+            .tag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
             .register();
     public static final ItemEntry<Item> SPOILABLE_4 = REGISTRATE.item("spoilable_4", Item::new)
             .lang("Spoilable 4")
+            .tag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
             .register();
     public static final ItemEntry<Item> SPOILABLE_5 = REGISTRATE.item("spoilable_5", Item::new)
             .lang("Spoilable 5")
+            .tag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
             .register();
     public static final ItemEntry<Item> ENTITY_SPOILABLE = REGISTRATE.item("entity_spoilable", Item::new)
             .lang("Entity Spoilable")
+            .tag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
             .register();
 
     public static ItemEntry<ComponentItem> MAGNETIC_GOLDEN_CARROT = REGISTRATE
