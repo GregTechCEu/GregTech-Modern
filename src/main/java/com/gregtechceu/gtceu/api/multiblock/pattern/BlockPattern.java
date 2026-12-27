@@ -52,20 +52,6 @@ public class BlockPattern extends StructurePattern {
         }
     }
 
-    private void legacyStartOffset(char center) {
-        if (center == 0) return;
-        for (int sliceI = 0; sliceI < dimensions[0]; sliceI++) {
-            int[] res = slices[sliceI].firstInstanceOf(center);
-            if (res != null) {
-                moveOffset(directions[0], -sliceI);
-                moveOffset(directions[1], -res[0]);
-                moveOffset(directions[2], -res[1]);
-                return;
-            }
-        }
-        throw new IllegalStateException("Failed to find center symbol:  '" + center + "'");
-    }
-
     @Override
     public boolean checkPatternAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
                                   Direction upwardsFacing,
