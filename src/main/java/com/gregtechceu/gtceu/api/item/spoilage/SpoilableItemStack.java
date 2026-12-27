@@ -189,8 +189,9 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
             tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_total",
                     Component.literal(FormattingUtil.formatTime(getSpoilTicks()))
                             .withStyle(ChatFormatting.GREEN)));
-            if (getCreationTick() != Long.MAX_VALUE)
+            if (getCreationTick() != Long.MAX_VALUE) {
                 tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.creation_tick", getCreationTick()));
+            }
         }
     }
 

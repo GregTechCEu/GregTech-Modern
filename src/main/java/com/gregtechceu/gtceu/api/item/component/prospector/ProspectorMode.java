@@ -54,8 +54,7 @@ import java.util.*;
 @SuppressWarnings("deprecation")
 public abstract class ProspectorMode<T> {
 
-    public static ProspectorMode<Either<Material, BlockState>> ORE = new ProspectorMode<>(
-            "item.prospector.mode.ores", 16) {
+    public static ProspectorMode<Either<Material, BlockState>> ORE = new ProspectorMode<>("item.prospector.mode.ores", 16) {
 
         private static final String MATERIAL_PREFIX = "material_";
 
@@ -309,9 +308,7 @@ public abstract class ProspectorMode<T> {
 
     public record BedrockOreInfo(Material material, int weight, int left, int yield) {}
 
-    public static ProspectorMode<BedrockOreInfo> BEDROCK_ORE = new ProspectorMode<>(
-            "item.prospector.mode.bedrock_ore",
-            1) {
+    public static ProspectorMode<BedrockOreInfo> BEDROCK_ORE = new ProspectorMode<>("item.prospector.mode.bedrock_ore", 1) {
 
         @Override
         public void scan(BedrockOreInfo[][][] storage, LevelChunk chunk) {

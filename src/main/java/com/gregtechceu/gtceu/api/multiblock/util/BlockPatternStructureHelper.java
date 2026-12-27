@@ -1,13 +1,12 @@
 package com.gregtechceu.gtceu.api.multiblock.util;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
-import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class BlockPatternHelper extends AbstractStructureHelper {
+public class BlockPatternStructureHelper extends StructureHelper {
 
     private final Int2IntMap sliceRepeats;
     private char[][][] flattenedBlockPattern = new char[0][][];
@@ -38,12 +37,13 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     private final Table<MultiPredicate, Integer, Integer> predicateSliceCount = HashBasedTable.create();
     private final Table<BasePredicate, Integer, Integer> basePredicateSliceCount = HashBasedTable.create();
 
-    protected BlockPatternHelper(Int2IntMap sliceRepeats) {
+    protected BlockPatternStructureHelper(Int2IntMap sliceRepeats) {
         this.sliceRepeats = sliceRepeats;
     }
 
-    public MultiPredicate getPredicateFromPos(IBlockPattern pattern, BlockPos pos,
-                                              Direction frontFacing, Direction upFacing, boolean isFlipped) {
+    @Override
+    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
+                                                       Direction frontFacing, Direction upFacing, boolean isFlipped) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         char[][][] flattenedBlockPattern = flattenBlockPattern(blockPattern);
         char[][][] adjustedBlockPattern = rotateAndFlipPattern(flattenedBlockPattern, blockPattern.getDirections(),
@@ -52,13 +52,12 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         if (pos.getX() < 0 || pos.getX() >= dimensions.getX() ||
                 pos.getY() < 0 || pos.getY() >= dimensions.getY() ||
                 pos.getZ() < 0 || pos.getZ() >= dimensions.getZ()) {
-            return Predicates.air();
+            return null;
         }
-        char c = adjustedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
-        return blockPattern.getPredicates().get(c);
+        return adjustedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
     }
 
-    protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
+    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
                          boolean ignorePreviewCount) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         this.flattenedBlockPattern = rotateAndFlipPattern(flattenBlockPattern(blockPattern),
@@ -72,12 +71,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
-    protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern) {
-        return ((BlockPattern) pattern).getPredicates();
-    }
-
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                                    IBlockPattern pattern,
+                                                    StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                     Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
                                                     Direction frontFacing, Direction upFacing, boolean isFlipped) {
@@ -93,17 +88,15 @@ public class BlockPatternHelper extends AbstractStructureHelper {
             if (pos.getX() >= dimensions.getX() ||
                     pos.getY() >= dimensions.getY() ||
                     pos.getZ() >= dimensions.getZ()) {
-                GTCEu.LOGGER.error(
-                        "BlockPos preference " + pos + "is outside of bounds for pattern of size " +
-                                dimensions.getX() + "," + dimensions.getY() + "," + dimensions.getZ());
+                GTCEu.LOGGER.error("BlockPos preference {}is outside of bounds for pattern of size {},{},{}", pos, dimensions.getX(),
+                        dimensions.getY(), dimensions.getZ());
             }
             int offset = pos.get(sliceAxis);
             char c = this.flattenedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
             MultiPredicate predicate = sortedPredicates.get(c);
             var basePair = getBasePredicateRoute(new ArrayList<>(List.of(predicate)), blockInfo);
             if (basePair == null) {
-                GTCEu.LOGGER.error("Invalid preference " + blockInfo.getBlockState().getBlock().getName() +
-                        " for position " + pos);
+                GTCEu.LOGGER.error("Invalid preference {} for position {}", blockInfo.getBlockState().getBlock().getName(), pos);
             }
             resultStructure.put(pos, blockInfo);
             incrementPredicate(basePair.value(), basePair.key(), offset);
@@ -111,7 +104,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     }
 
     protected void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                       IBlockPattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
+                                       StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
                                        Direction frontFacing, Direction upFacing, boolean isFlipped) {
         // spotless:off
         // 4. Iterate slice by slice (a slice == one "slice"), then over the other two axes within the slice,
@@ -157,8 +150,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
                     if (tryMinCount(info, resultStructure, predicate, c, pos, sliceCoord, chain)) continue;
                     if (tryMaxCount(info, resultStructure, predicate, c, pos, sliceCoord, chain)) continue;
                     // If we arrive here, there's nothing we can place that doesn't overflow a max count!
-                    GTCEu.LOGGER.error(
-                            "Could not place a block without breaking maxCount requirements for character " + c);
+                    GTCEu.LOGGER.error("Could not place a block without breaking maxCount requirements for character {}", c);
                 }
             }
         }
@@ -288,11 +280,14 @@ public class BlockPatternHelper extends AbstractStructureHelper {
             return false;
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateChar);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateChar)) {
+            toInsert = info.getBlockPreferences().get(predicateChar);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);
@@ -388,11 +383,14 @@ public class BlockPatternHelper extends AbstractStructureHelper {
             predicateChain.remove(predicateChain.size() - 1);
         }
 
-        BlockInfo toInsert = info.getBlockPreferences().get(predicateChar);
-        if (toInsert == null) {
+        BlockInfo toInsert;
+        if (info.getBlockPreferences().containsKey(predicateChar)) {
+            toInsert = info.getBlockPreferences().get(predicateChar);
+        } else {
             // TODO filtering?
-            toInsert = predicate.getCandidates().get(0).get(0);
+            toInsert = predicate.hasNoCandidates() ? BlockInfo.EMPTY : predicate.getCandidates().get(0).get(0);
         }
+
         var basePair = getBasePredicateRoute(predicateChain, toInsert);
         if (basePair == null) return false;
         resultStructure.put(pos, toInsert);

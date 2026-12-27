@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.machine.trait.ExhaustVentMachineTrait;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
@@ -52,10 +53,8 @@ public class ExhaustVentBlockProvider extends MachineTraitProvider<ExhaustVentMa
             }
 
             if (compoundTag.getBoolean("needsVenting")) {
-                iTooltip.append(Component.literal(" ("));
-                iTooltip.append(Component.translatable("integration.gtceu.jade.exhaust_vent_blocked")
-                        .withStyle(ChatFormatting.RED)
-                        .append(Component.literal(")").withStyle(ChatFormatting.GRAY)));
+                iTooltip.append(GTCommonComponents.parenthesize(Component.translatable("integration.gtceu.jade.exhaust_vent_blocked")
+                        .withStyle(ChatFormatting.RED)));
             }
         }
     }

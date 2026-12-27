@@ -26,6 +26,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -39,6 +40,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -749,17 +751,12 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
                     miningSpeedComp).withStyle(ChatFormatting.LIGHT_PURPLE));
 
             int harvestLevel = tool.getTotalHarvestLevel(stack);
-            String harvestName = "tool.gtceu.tooltip.harvest_level_name." + harvestLevel;
-            if (Language.getInstance().has(harvestName)) { // if there's a defined name for the harvest level, use it
+            Component harvestLevelName = Component.translatable("tool.gtceu.tooltip.harvest_level_name." + harvestLevel);
+            if (ComponentUtils.isTranslationResolvable(harvestLevelName)) {
+                // if there's a defined name for the harvest level, use it
                 tooltip.add(Component.empty()
-                        .append(Component.translatable("tool.gtceu.tooltip.harvest_level", harvestLevel)
-                                .withStyle(ChatFormatting.YELLOW))
-                        .append(" (")
-                        .append(Component.translatable(harvestName))
-                        .append(")"));
-            } else {
-                tooltip.add(Component.translatable("tool.gtceu.tooltip.harvest_level", harvestLevel)
-                        .withStyle(ChatFormatting.YELLOW));
+                        .append(Component.translatable("tool.gtceu.tooltip.harvest_level", harvestLevel).withStyle(ChatFormatting.YELLOW))
+                        .append(GTCommonComponents.parenthesize(harvestLevelName)));
             }
         }
 
@@ -789,8 +786,9 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
 
         // unique tooltip
 
-        if (Language.getInstance().has(getToolType().getUnlocalizedName() + ".tooltip")) {
-            tooltip.add(Component.translatable(getToolType().getUnlocalizedName() + ".tooltip"));
+        Component defaultTooltip = Component.translatable(getToolType().getUnlocalizedName() + ".tooltip");
+        if (ComponentUtils.isTranslationResolvable(defaultTooltip)) {
+            tooltip.add(defaultTooltip);
         }
 
         var defaultEnchants = getDefaultEnchantments(stack);

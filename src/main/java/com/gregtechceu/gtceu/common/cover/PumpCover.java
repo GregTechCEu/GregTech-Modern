@@ -38,6 +38,7 @@ import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widgets.TextWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
@@ -288,7 +289,7 @@ public class PumpCover extends CoverBehavior implements IIOCover, IMuiCover, ICo
                 .coverChildrenHeight()
                 .widthRel(1.0f)
                 .child(GTMuiWidgets.createIOCycleButton(ioSync, false)).left(0)
-                .child(Text.comp(Component.translatable(IO.getTitle())).asWidget().verticalCenter().rightRel(0.f)));
+                .child(new TextWidget<>(IO.getEnumTitle()).verticalCenter().rightRel(0.f)));
 
         column.child(GTMuiWidgets.createFilterRow(filterHandler, data, syncManager, settings,
                 f -> f.tooltip(r -> r.addLine(Text.lang("gui.gtceu.cover.filter_slot").withStyle(ChatFormatting.GRAY)))));

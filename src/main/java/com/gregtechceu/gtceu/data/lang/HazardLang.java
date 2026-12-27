@@ -35,12 +35,10 @@ public class HazardLang {
         provider.add("tooltip.gtceu.hazard_trigger.none", "Nothing");
 
         // Antidote
-        provider.add("antidote.gtceu.description", "§aAntidote §7Hold Shift to show details");
-        provider.add("antidote.gtceu.description_shift", "§aCures these conditions:");
-        provider.add("antidote.gtceu.description.effect_removed",
-                "Removes %s%% of current conditions' effects");
-        provider.add("antidote.gtceu.description.effect_removed.all",
-                "Removes all of current conditions' effects");
+        provider.add("item.gtceu.antidote.description", "§aAntidote §7Hold Shift to show details");
+        provider.add("item.gtceu.antidote.description_shift", "§aCures these conditions:");
+        provider.add("item.gtceu.antidote.description.effect_removed", "Removes %s%% of current conditions' effects");
+        provider.add("item.gtceu.antidote.description.effect_removed.all", "Removes all of current conditions' effects");
 
         // Potion
         provider.add("potion.gtceu.tooltip.header", "§6Contains effects:");
