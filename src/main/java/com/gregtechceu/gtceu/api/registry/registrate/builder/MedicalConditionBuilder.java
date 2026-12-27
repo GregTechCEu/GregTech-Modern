@@ -43,7 +43,7 @@ public class MedicalConditionBuilder<P> extends
 
     @Getter
     @Setter
-    private boolean canBePermenant = false;
+    private boolean canBePermanent = false;
 
     @Getter
     @Setter
@@ -102,7 +102,7 @@ public class MedicalConditionBuilder<P> extends
     @Override
     protected MedicalCondition createEntry() {
         return new MedicalCondition(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()),
-                color, maxProgression, progressionType, progressionRate, canBePermenant, recipeModifier,
+                color, maxProgression, progressionType, progressionRate, canBePermanent, recipeModifier,
                 symptoms.toArray(Symptom.ConfiguredSymptom[]::new));
     }
 }

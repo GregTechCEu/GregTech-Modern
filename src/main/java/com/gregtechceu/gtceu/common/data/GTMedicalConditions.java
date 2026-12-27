@@ -36,7 +36,7 @@ public class GTMedicalConditions {
     // heals 2 seconds' worth of progression every second when not holding those items
     public static final RegistryEntry<MedicalCondition, MedicalCondition> POISON = REGISTRATE.medicalCondition("poison")
             .lang("Poisonous", "Poisoning")
-            .color(0xA36300).maxProgression(600).progressionRate(2).canBePermenant(true)
+            .color(0xA36300).maxProgression(600).progressionRate(2).canBePermanent(true)
             .progressionType(MedicalCondition.IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(SulfurTrioxide.getFluid(1000)))
             .symptom(Symptom.WEAK_POISONING)
@@ -96,7 +96,7 @@ public class GTMedicalConditions {
      */
     public static final DeferredHolder<MedicalCondition, MedicalCondition> CARCINOGEN = REGISTRATE.medicalCondition("carcinogen")
             .lang("Carcinogenic", "Cancer")
-            .color(0x0f570f).maxProgression(36000).progressionRate(0).canBePermenant(true)
+            .color(0x0f570f).maxProgression(36000).progressionRate(0).canBePermanent(true)
             .symptom(Symptom.DEATH)
             .symptom(Symptom.HEALTH_DEBUFF, 10800, 21600)
             .symptom(Symptom.AIR_SUPPLY_DEBUFF, 7200, 18000)
@@ -108,7 +108,7 @@ public class GTMedicalConditions {
     // Material specific Conditions
     public static final DeferredHolder<MedicalCondition, MedicalCondition> ASBESTOSIS = REGISTRATE.medicalCondition("asbestosis")
             .lang("Asbestosis")
-            .color(0xe3e3e3).maxProgression(5000).progressionRate(1).canBePermenant(true)
+            .color(0xe3e3e3).maxProgression(5000).progressionRate(1).canBePermanent(true)
             .progressionType(MedicalCondition.IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Asbestos, 4))
             .symptom(Symptom.WEAKNESS, 1200, 5000)
@@ -116,7 +116,7 @@ public class GTMedicalConditions {
 
     public static final DeferredHolder<MedicalCondition, MedicalCondition> ARSENICOSIS = REGISTRATE.medicalCondition("arsenicosis")
             .lang("Arsenicosis")
-            .color(0xbd4b15).maxProgression(1000).progressionRate(1).canBePermenant(true)
+            .color(0xbd4b15).maxProgression(1000).progressionRate(1).canBePermanent(true)
             .progressionType(MedicalCondition.IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Arsenic, 4))
             .symptom(Symptom.WITHER)
@@ -127,7 +127,7 @@ public class GTMedicalConditions {
 
     public static final DeferredHolder<MedicalCondition, MedicalCondition> METHANOL_POISONING = REGISTRATE.medicalCondition("methanol_poisoning")
             .lang("Methanol Poisoning")
-            .color(0xaa8800).maxProgression(600).progressionRate(0.5f).canBePermenant(true)
+            .color(0xaa8800).maxProgression(600).progressionRate(0.5f).canBePermanent(true)
             .progressionType(MedicalCondition.IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(Methanol.getFluid(1000)))
             .symptom(Symptom.POISONING)
@@ -138,7 +138,7 @@ public class GTMedicalConditions {
 
     public static final DeferredHolder<MedicalCondition, MedicalCondition> CARBON_MONOXIDE_POISONING = REGISTRATE.medicalCondition("carbon_monoxide_poisoning")
             .lang("Carbon Monoxide Poisoning")
-            .color(0x041525).maxProgression(200).progressionRate(1).canBePermenant(true)
+            .color(0x041525).maxProgression(200).progressionRate(1).canBePermanent(true)
             .progressionType(MedicalCondition.IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(1000)))
             .symptom(Symptom.DEATH)
