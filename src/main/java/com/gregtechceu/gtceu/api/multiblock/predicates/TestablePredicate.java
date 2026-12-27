@@ -46,7 +46,7 @@ class TestablePredicate extends BasePredicate {
      *                   {@link com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer#draw(PoseStack, MultiBufferSource.BufferSource, Camera, RenderLevelStageEvent.Stage, float)
      *                   In-world Preview} or
      *                   {@link MultiblockPreviewWidget#MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,int height)
-     *                   XEI Preview}
+     *                   recipe viewer preview}
      */
     TestablePredicate(String name, Predicate<PredicateContext> predicate,
                       List<BlockInfo> candidates,

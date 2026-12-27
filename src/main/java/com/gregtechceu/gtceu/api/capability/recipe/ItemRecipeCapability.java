@@ -357,7 +357,7 @@ public class ItemRecipeCapability extends RecipeCapability<Ingredient> {
         }
     }
 
-    // Maps ingredients to an ItemEntryList for XEI: either an ItemTagList or an ItemStackList
+    // Maps ingredients to an ItemEntryList for recipe viewers: either an ItemTagList or an ItemStackList
     public static ItemEntryList mapIngredientToEntryList(final Ingredient ingredient) {
         if (ingredient instanceof SizedIngredient sizedIngredient) {
             final int amount = sizedIngredient.getAmount();

@@ -340,9 +340,9 @@ public class GTRecipeType implements RecipeType<GTRecipe> {
         GTRecipe createCustomRecipe(IRecipeCapabilityHolder holder);
 
         /**
-         * Build all representative recipes in this method, then add them to the appropriate recipe category.
-         * These are added to XEI to demonstrate the custom logic.
-         * Not required, can NOOP if unneeded.
+         * Build all representative recipes and add them to the appropriate recipe category in this method.
+         * These are added to recipe viewers to demonstrate the custom logic.
+         * Not required, can no-op if unneeded.
          */
         default void buildRepresentativeRecipes() {}
     }
