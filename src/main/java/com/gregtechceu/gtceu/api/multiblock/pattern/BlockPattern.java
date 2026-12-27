@@ -277,7 +277,6 @@ public class BlockPattern implements IBlockPattern {
             slices.put(i, Mth.clamp(info.getUserSliceRepeats().getOrDefault(i, slice.getMinRepeats()),
                     slice.getMinRepeats(), slice.getMaxRepeats()));
         }
-        slices.putAll(info.getUserSliceRepeats());
 
         return AbstractStructureHelper.blockPattern(slices);
     }

@@ -75,14 +75,22 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
             return IItemUIHolder.super.useOn(context);
         }
 
-        MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, info);
+        ControllerInfo clickedInfo = new ControllerInfo(controller);
 
-        if (!AutobuildHelper.isInAutobuildRange(serverPlayer, info)) {
+        if (clickedInfo.definition() != info.definition() || clickedInfo.flipped() != info.flipped() ||
+                clickedInfo.facing() != info.facing() || clickedInfo.upFace() != info.upFace()) {
+            serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.terminal.invalid_target"), true);
+            return InteractionResult.FAIL;
+        }
+
+        MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, clickedInfo);
+
+        if (!AutobuildHelper.isInAutobuildRange(serverPlayer, clickedInfo)) {
             player.displayClientMessage(Component.translatable("gui.gtceu.terminal.out_of_range"), true);
             return InteractionResult.FAIL;
         }
 
-        Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, info);
+        Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, clickedInfo);
 
         if (error != null) {
             player.displayClientMessage(error, true);
@@ -138,7 +146,10 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
             player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), true);
         } else {
             ControllerInfo oldInfo = loadControllerInfo(itemStack);
-            if (oldInfo == null || oldInfo.definition() != controller.getDefinition()) {
+            // TODO make the schema be rotation agnostic so the real multi controller doesn't need the exact same rotation as the terminal
+            // preview rotation
+            if (oldInfo == null || oldInfo.definition() != controller.getDefinition() || oldInfo.facing() != controller.getFrontFacing() ||
+                    oldInfo.upFace() != controller.getUpwardsFacing() || oldInfo.flipped() != controller.isFlipped()) {
                 itemStack.removeTagKey(SCHEMA_INFO_TAG);
             }
 

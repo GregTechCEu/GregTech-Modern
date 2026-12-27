@@ -54,6 +54,10 @@ public class AutobuildHelper {
      * @return An error message if autobuilding cannot be attempted
      */
     public static @Nullable Component checkCanAutobuild(ServerPlayer player, TerminalBehavior.ControllerInfo info) {
+        if (!info.pos().dimension().equals(player.level().dimension()) ||
+                player.serverLevel().hasChunkAt(info.pos().pos())) {
+            return Component.translatable("gui.gtceu.terminal.out_of_range");
+        }
         if (!(MetaMachine.getMachine(player.level(),
                 info.pos().pos()) instanceof MultiblockControllerMachine multiController)) {
             return Component.translatable("gui.gtceu.terminal.invalid_target");
