@@ -1,4 +1,4 @@
-package com.gregtechceu.gtceu.common.mui.multi_preview;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;

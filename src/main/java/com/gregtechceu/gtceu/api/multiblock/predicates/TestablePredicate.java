@@ -4,8 +4,8 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
