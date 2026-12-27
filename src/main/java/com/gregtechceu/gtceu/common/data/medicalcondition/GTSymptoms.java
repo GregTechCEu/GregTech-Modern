@@ -5,8 +5,11 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.SimpleEntry;
 import com.gregtechceu.gtceu.common.data.GTMobEffects;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -34,7 +37,9 @@ public interface GTSymptoms {
                     // this should replicate the logic in LivingEntity#kill, but
                     // with the medical condition's damage type instead of `generic_kill`.
                     DamageSources damageSources = player.damageSources();
-                    player.hurt(damageSources.source(condition.getDamageType()), Symptom.DAMAGE_THAT_WILL_SURELY_KILL_AND_HAS_SOME_PRECISION_LEFT);
+                    ResourceKey<DamageType> damageType = condition.getDamageType();
+                    DamageSource source = damageType != null ? damageSources.source(damageType) : damageSources.generic();
+                    player.hurt(source, Symptom.DAMAGE_THAT_WILL_SURELY_KILL_AND_HAS_SOME_PRECISION_LEFT);
                 }
             })
             .register();
@@ -48,7 +53,10 @@ public interface GTSymptoms {
                 int stages = configuredSymptom.getStages();
                 Player player = tracker.getPlayer();
                 if (player.getRandom().nextInt(stages * 500 / stage) == 0) {
-                    player.hurt(player.damageSources().source(condition.getDamageType()), 0.5f);
+                    DamageSources damageSources = player.damageSources();
+                    ResourceKey<DamageType> damageType = condition.getDamageType();
+                    DamageSource source = damageType != null ? damageSources.source(damageType) : damageSources.generic();
+                    player.hurt(source, 0.5f);
                 }
             })
             .register();

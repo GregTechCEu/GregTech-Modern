@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.*;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.medicalcondition.*;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MedicalConditionEntry;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverRenderer;
 import com.gregtechceu.gtceu.client.renderer.cover.SimpleCoverRenderer;
 import com.gregtechceu.gtceu.core.mixins.registrate.AbstractRegistrateAccessor;
@@ -48,6 +49,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.builders.Builder;
 import com.tterrag.registrate.builders.NoConfigBuilder;
+import com.tterrag.registrate.providers.DataProviderInitializer;
 import com.tterrag.registrate.util.OneTimeEventReceiver;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.RegistryEntry;
@@ -171,6 +173,12 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
             OneTimeEventReceiver.addModListener(this, GatherDataEvent.class, this::onData);
         }
         return this;
+    }
+
+    protected void addAdditionalDataProviders() {
+        DataProviderInitializer initializer = getDataGenInitializer();
+
+        initializer.add(Registries.DAMAGE_TYPE, ctx -> MedicalConditionEntry.DamageTypeProvider.registerDamageTypes(this, ctx));
     }
 
     /// Machine Builders

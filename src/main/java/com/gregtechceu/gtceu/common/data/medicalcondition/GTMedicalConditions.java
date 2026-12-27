@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.data.medicalcondition;
 import com.gregtechceu.gtceu.api.data.medicalcondition.*;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import com.tterrag.registrate.util.entry.RegistryEntry;
@@ -30,6 +31,7 @@ public interface GTMedicalConditions {
             .recipeModifier(builder -> builder
                     .outputFluids(DilutedHydrochloricAcid.getFluid(500))
                     .outputFluids(DilutedSulfuricAcid.getFluid(750)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.WEAKNESS)
             .register();
 
@@ -41,6 +43,7 @@ public interface GTMedicalConditions {
             .color(0xA36300).maxProgression(600).progressionRate(2).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(SulfurTrioxide.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.WEAK_POISONING)
             .symptom(GTSymptoms.WEAKNESS, 300, 600)
             .register();
@@ -52,6 +55,7 @@ public interface GTMedicalConditions {
             .lang("Weakly Poisonous", "Minor poisoning")
             .color(0x6D7917).maxProgression(1800).progressionRate(0)
             .recipeModifier(builder -> builder.outputFluids(NitricOxide.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.WEAK_POISONING, 6, 1800)
             .register();
 
@@ -99,6 +103,8 @@ public interface GTMedicalConditions {
     DeferredHolder<MedicalCondition, MedicalCondition> CARCINOGEN = REGISTRATE.medicalCondition("carcinogen")
             .lang("Carcinogenic", "Cancer")
             .color(0x0f570f).maxProgression(36000).progressionRate(0).canBePermanent(true)
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_WITHER, Tags.DamageTypes.NO_FLINCH)
+                    .removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.DEATH)
             .symptom(GTSymptoms.HEALTH_DEBUFF, 10800, 21600)
             .symptom(GTSymptoms.AIR_SUPPLY_DEBUFF, 7200, 18000)
@@ -113,6 +119,7 @@ public interface GTMedicalConditions {
             .color(0xe3e3e3).maxProgression(5000).progressionRate(1).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Asbestos, 4))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.NO_FLINCH))
             .symptom(GTSymptoms.WEAKNESS, 1200, 5000)
             .register();
 
@@ -121,6 +128,8 @@ public interface GTMedicalConditions {
             .color(0xbd4b15).maxProgression(1000).progressionRate(1).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Arsenic, 4))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_WITHER, Tags.DamageTypes.NO_FLINCH)
+                    .removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.WITHER)
             .symptom(GTSymptoms.NAUSEA)
             .symptom(GTSymptoms.SLOWNESS, 2, 500, 1000)
@@ -132,6 +141,7 @@ public interface GTMedicalConditions {
             .color(0xaa8800).maxProgression(600).progressionRate(0.5f).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(Methanol.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.POISONING)
             .symptom(GTSymptoms.BLINDNESS, 2, 450, 600)
             .symptom(GTSymptoms.WEAKNESS, 2, 300, 600)
@@ -143,6 +153,7 @@ public interface GTMedicalConditions {
             .color(0x041525).maxProgression(200).progressionRate(1).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.DEATH)
             .symptom(GTSymptoms.NAUSEA)
             .symptom(GTSymptoms.SLOWNESS, 2, 1500, 2000)
