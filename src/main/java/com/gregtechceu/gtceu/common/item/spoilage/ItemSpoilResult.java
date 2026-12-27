@@ -22,7 +22,6 @@ import net.minecraft.world.phys.Vec3;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -31,22 +30,17 @@ import java.util.Optional;
  * The spoil result stack's count will multiply the amount of spoilage produced by that factor.
  * A loot item function can also be provided to modify the produced item stack.
  */
-public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction> modifier) implements SpoilResultProvider {
+public record ItemSpoilResult(ItemStack item, Optional<Holder<LootItemFunction>> modifier) implements SpoilResultProvider {
 
     // spotless:off
     public static final MapCodec<ItemSpoilResult> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ItemStack.CODEC.fieldOf("item").forGetter(ItemSpoilResult::item),
-            LootItemFunctions.CODEC.optionalFieldOf("modifier").forGetter(r -> Optional.ofNullable(r.modifier()))
+            LootItemFunctions.CODEC.optionalFieldOf("modifier").forGetter(ItemSpoilResult::modifier)
     ).apply(instance, ItemSpoilResult::new));
     // spotless:on
 
     public ItemSpoilResult(ItemStack item) {
-        this(item, (Holder<LootItemFunction>) null);
-    }
-
-    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-    public ItemSpoilResult(ItemStack item, Optional<Holder<LootItemFunction>> modifier) {
-        this(item, modifier.orElse(null));
+        this(item, Optional.empty());
     }
 
     @Override
@@ -55,8 +49,10 @@ public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction>
     }
 
     private ItemStack applyModifier(ItemStack stack, SpoilContext context) {
-        if (modifier == null) return stack;
+        if (modifier.isEmpty()) return stack;
         if (context.pos() == null || !(context.level() instanceof ServerLevel serverLevel)) return stack;
+
+        LootItemFunction modifierFunc = modifier.get().value();
 
         Entity entity = context.entity();
         Vec3 pos = entity != null ? entity.position() : context.pos().getCenter();
@@ -70,8 +66,8 @@ public record ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction>
                 .create(GTLootContextParamSets.SPOILAGE);
 
         LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
-        lootContext.pushVisitedElement(LootContext.createVisitedEntry(modifier.value()));
-        ItemStack itemstack = modifier.value().apply(stack, lootContext);
+        lootContext.pushVisitedElement(LootContext.createVisitedEntry(modifierFunc));
+        ItemStack itemstack = modifierFunc.apply(stack, lootContext);
         itemstack.limitSize(itemstack.getMaxStackSize());
         return itemstack;
     }
