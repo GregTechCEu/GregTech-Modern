@@ -16,9 +16,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.IndicatorGenerators;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerators;
-import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
-import com.gregtechceu.gtceu.api.item.spoilage.SpoilableBehavior;
-import com.gregtechceu.gtceu.api.item.spoilage.SpoilageEventListeners;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
 import com.gregtechceu.gtceu.api.mui.factory.MachineUIFactory;
 import com.gregtechceu.gtceu.api.mui.modular_item.ModularArmorUIFactory;
@@ -57,9 +55,7 @@ import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
 
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.crafting.CraftingHelper;
@@ -108,7 +104,8 @@ public class CommonProxy {
         GTCommandArguments.init(eventBus);
         GTMobEffects.init(eventBus);
         GTParticleTypes.init(eventBus);
-        SpoilageEventListeners.init(eventBus);
+        SpoilUtils.initSpoilage(eventBus);
+        GTLootContextParamSets.init();
 
         eventBus.addListener(AlloyBlastPropertyAddition::addAlloyBlastProperties);
     }
@@ -167,7 +164,6 @@ public class CommonProxy {
         CustomBlockRotations.init();
         SyncedKeyMappings.init();
         MachineOwner.init();
-        SpoilableBehavior.init();
 
         FusionReactorMachine.registerFusionTier(GTValues.LuV, " (MKI)");
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, " (MKII)");
@@ -209,44 +205,6 @@ public class CommonProxy {
         // Freeze Material Registry before processing Items, Blocks, and Fluids
         GTRegistries.MATERIALS.freeze();
         /* End Material Registration */
-    }
-
-    @SubscribeEvent
-    public void registerSpoilables(RegisterSpoilablesEvent event) {
-        if (GTCEu.isDev()) {
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_2)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_1);
-            event.getBuilder()
-                    .ticks(40)
-                    .result(GTItems.SPOILABLE_3)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_2);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_4)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_3);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_5)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_4);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(Items.DRAGON_EGG)
-                    .result(EntityType.PIG)
-                    .multiplyResult(3)
-                    .build()
-                    .attachTo(GTItems.ENTITY_SPOILABLE);
-        }
-        event.getBuilder()
-                .ticks(20 * 60 * 30)
-                .result(Items.GOLDEN_CARROT)
-                .build()
-                .attachTo(GTItems.MAGNETIC_GOLDEN_CARROT);
     }
 
     @SubscribeEvent
@@ -295,6 +253,8 @@ public class CommonProxy {
 
             // Register Flammable blocks
             FlammableBlocksHandler.register();
+
+            SpoilUtils.registerSpoilables();
 
             if (GTCEu.Mods.isCCTweakedLoaded()) {
                 GTCEu.LOGGER.info("CC: Tweaked found. Enabling integration...");

@@ -12,38 +12,37 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
 
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
- * This class is a basic implementation of the {@link ISpoilableItem} capability,
- * to be attached to an item in an {@link AttachCapabilitiesEvent<ItemStack>} listener.
- * It leaves some methods unimplemented, such as {@link ISpoilableItem#getSpoilTicks()} and
- * {@link ISpoilableItem#getSpoilResult(SpoilContext, long, boolean)}.
+ * This class is a basic implementation of the {@link ISpoilableItem} capability.
  *
- * @see SpoilableBehavior
- * @see SpoilableBehavior#attachTo(ItemLike)
+ * @see SpoilableItemBehavior
  */
-public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformation,
-                                         ICapabilityProvider {
+public class SpoilableItemStack implements ISpoilableItem, IAddInformation,
+                                ICapabilityProvider {
 
     public static final String FROZEN_TICKS_KEY = "frozenRemainingTicks";
     public static final String CREATION_TICK_KEY = "creationTick";
 
     @Getter
     private final ItemStack stack;
+    @Getter
+    private final SpoilableItemBehavior spoilableBehavior;
 
     public SpoilableItemStack(ItemStack stack) {
         this.stack = stack;
+        this.spoilableBehavior = SpoilUtils.SPOILABLES.get(stack.getItem());
+        Objects.requireNonNull(spoilableBehavior, "Item passed to SpoilableItemStack has no spoilable behaviour: " + stack.getItem());
     }
 
     public long getCreationTick() {
@@ -168,6 +167,22 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
     }
 
     @Override
+    public long getSpoilTicks() {
+        return spoilableBehavior.durationProvider().getTicks(this.stack, this.spoilableBehavior);
+    }
+
+    @Override
+    public ItemStack getSpoilResult(SpoilContext spoilContext, long ticksOverdue, boolean simulate) {
+        ItemStack currentResult = ItemStack.EMPTY;
+        for (var resultProvider : spoilableBehavior.resultProviders()) {
+            ItemStack newStack = resultProvider.getSpoilResult(stack, currentResult, spoilableBehavior,
+                    spoilContext, ticksOverdue, simulate);
+            if (newStack != null) currentResult = newStack;
+        }
+        return currentResult;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
         long time = getTicksUntilSpoiled();
@@ -182,8 +197,13 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
         } else {
             timeTooltip = Component.literal(FormattingUtil.formatTime(time)).withStyle(ChatFormatting.DARK_AQUA);
         }
-        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_remaining", timeTooltip));
-        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoils_into", getSpoilResultTooltip()));
+        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_remaining", timeTooltip)
+                .withStyle(ChatFormatting.GOLD));
+        tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoils_into").withStyle(ChatFormatting.GOLD));
+        for (var resultProvider : spoilableBehavior.resultProviders()) {
+            Component tooltip = resultProvider.getTooltip(this.stack, this.spoilableBehavior);
+            if (tooltip != null) tooltipComponents.add(Component.literal("  ").append(tooltip));
+        }
 
         if (isAdvanced.isAdvanced()) {
             tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.spoil_time_total",
@@ -193,10 +213,6 @@ public abstract class SpoilableItemStack implements ISpoilableItem, IAddInformat
                 tooltipComponents.add(Component.translatable("tooltip.gtceu.spoilage.creation_tick", getCreationTick()));
             }
         }
-    }
-
-    protected Component getSpoilResultTooltip() {
-        return getSpoilResult(SpoilContext.EMPTY, -1, false).getDisplayName();
     }
 
     private final LazyOptional<ISpoilableItem> capability = LazyOptional.of(() -> this);
