@@ -44,7 +44,11 @@ public class GTRecipeCategories {
             .setIcon(new CategoryIcon(GTCEu.id("textures/gui/icon/category/extractor_recycling.png")));
 
     public static GTRecipeCategory register(String categoryName, @NotNull GTRecipeType recipeType) {
-        GTRecipeCategory category = new GTRecipeCategory(GTCEu.id(categoryName), recipeType);
+        return register(GTCEu.id(categoryName), recipeType);
+    }
+
+    public static GTRecipeCategory register(ResourceLocation categoryId, @NotNull GTRecipeType recipeType) {
+        GTRecipeCategory category = new GTRecipeCategory(categoryId, recipeType);
         GTRegistries.RECIPE_CATEGORIES.register(category.registryKey, category);
         return category;
     }
