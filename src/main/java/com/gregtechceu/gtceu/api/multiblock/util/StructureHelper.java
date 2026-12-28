@@ -198,18 +198,28 @@ public abstract class StructureHelper {
                 }
             }
 
+            Direction validFacing = null;
             for (Direction dir : DIRECTIONS_IN_ORDER) {
                 // make sure the machine can face this way
                 if (!machine.getRotationState().test(dir)) continue;
                 // and that there won't be a block in front of it
                 if (!resultStructure.containsKey(pos.relative(dir))) {
-                    toUpdate.put(pos, currentState.setValue(rotationProperty, dir));
+                    validFacing = dir;
                     break;
                 }
             }
+            if (validFacing != null) {
+                BlockState newState = currentState.setValue(rotationProperty, validFacing);
+                if (newState.hasProperty(GTBlockStateProperties.UPWARDS_FACING)) {
+                    Direction newUp = RelativeDirection.simulateAxisRotation(validFacing, currentState.getValue(rotationProperty),
+                            currentState.getValue(GTBlockStateProperties.UPWARDS_FACING));
+                    newState = newState.setValue(GTBlockStateProperties.UPWARDS_FACING, newUp);
+                }
+                toUpdate.put(pos, newState);
+            }
         }
         for (var entry : toUpdate.entrySet()) {
-            resultStructure.put(entry.getKey(), BlockInfo.fromBlockState(entry.getValue()));
+            resultStructure.put(entry.getKey(), resultStructure.get(entry.getKey()).withBlockState(entry.getValue()));
         }
     }
 }
