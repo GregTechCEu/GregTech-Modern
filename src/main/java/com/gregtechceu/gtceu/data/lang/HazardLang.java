@@ -57,7 +57,6 @@ public class HazardLang {
         provider.add("death.attack.medical_condition.gtceu.carcinogen", "%1$s got leukemia");
         provider.add("death.attack.medical_condition.gtceu.irritant", "%1$s got a §n§lREALLY§r bad rash");
         provider.add("death.attack.medical_condition.gtceu.methanol_poisoning", "%1$s tried to drink moonshine during the prohibition");
-        provider.add("death.attack.medical_condition.gtceu.nausea", "%1$s spun until their head exploded");
         provider.add("death.attack.medical_condition.gtceu.none", "%1$s died of... nothing?");
         provider.add("death.attack.medical_condition.gtceu.carbon_monoxide_poisoning", "%1$s left the stove on");
 

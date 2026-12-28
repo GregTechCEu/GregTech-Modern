@@ -26,6 +26,7 @@ import com.tterrag.registrate.builders.BuilderCallback;
 import com.tterrag.registrate.providers.ProviderType;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,7 +53,7 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
     private final List<ConfiguredSymptom.Unresolved> symptoms = new ArrayList<>();
 
     private Consumer<DamageTypeBuilder> damageTypeBuilder;
-    private ResourceKey<DamageType> damageType;
+    private @Nullable ResourceKey<DamageType> damageType;
     private boolean usesExistingDamageType;
 
     public MedicalConditionBuilder(AbstractRegistrate<?> owner, P parent, String name, BuilderCallback callback) {
@@ -122,12 +123,16 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
         return this;
     }
 
-    public MedicalConditionBuilder<P> useExistingDamageType(ResourceKey<DamageType> damageType) {
+    public MedicalConditionBuilder<P> useExistingDamageType(@Nullable ResourceKey<DamageType> damageType) {
         this.damageType = damageType;
         // disable default damage type tag addition if we're using an existing damage type
         this.damageTypeBuilder = b -> {};
         this.usesExistingDamageType = true;
         return this;
+    }
+
+    public MedicalConditionBuilder<P> noDamageType() {
+        return useExistingDamageType(null);
     }
 
     @Override

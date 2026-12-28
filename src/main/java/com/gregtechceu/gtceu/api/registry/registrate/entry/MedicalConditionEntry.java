@@ -36,6 +36,9 @@ public class MedicalConditionEntry extends RegistryEntry<MedicalCondition, Medic
                 if (!(e instanceof MedicalConditionEntry entry)) return;
 
                 MedicalCondition condition = entry.value();
+                // the condition doesn't have a damage type, skip it
+                if (condition.getDamageType() == null) return;
+
                 DamageTypeBuilder builder = new DamageTypeBuilder(registrate, condition.getDamageType());
                 // always configure the damage type builder (even if it isn't registered) so people can add tags to existing damage types
                 entry.damageTypeBuilder.accept(builder);

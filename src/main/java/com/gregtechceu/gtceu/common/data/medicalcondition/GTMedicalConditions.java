@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.*;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MedicalConditionEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
-import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.neoforge.common.Tags;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -81,7 +80,7 @@ public interface GTMedicalConditions {
             .color(0x1D4A00).maxProgression(600).progressionRate(5)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(50)))
-            .useExistingDamageType(DamageTypes.GENERIC)
+            .noDamageType()
             .symptom(GTSymptoms.NAUSEA, 1, 420, 600)
             .register();
 
@@ -164,11 +163,11 @@ public interface GTMedicalConditions {
             .symptom(GTSymptoms.WEAKNESS, 2, 500, 2000)
             .register();
 
-    public static final MedicalConditionEntry REALLY_REALLY_LIGHT = REGISTRATE.medicalCondition("really_really_light")
+    MedicalConditionEntry REALLY_REALLY_LIGHT = REGISTRATE.medicalCondition("really_really_light")
             .lang("Lightweight. No, seriously. Really, really light. Believe me.", "Levitation")
             .color(0xFFFFFF).maxProgression(32).progressionRate(128)
             .progressionType(MedicalCondition.IdleProgressionType.HEAL)
-            .useExistingDamageType(DamageTypes.GENERIC)
+            .noDamageType()
             .symptom(GTSymptoms.LEVITATION, 2, 4, 32)
             .register();
     // spotless:on

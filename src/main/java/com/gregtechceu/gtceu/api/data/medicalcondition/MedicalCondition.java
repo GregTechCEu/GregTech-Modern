@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -50,11 +51,11 @@ public final class MedicalCondition {
     @Getter
     public final Consumer<GTRecipeBuilder> recipeModifier;
     @Getter
-    private final ResourceKey<DamageType> damageType;
+    private final @Nullable ResourceKey<DamageType> damageType;
 
     public MedicalCondition(ResourceLocation id, int color,
                             float maxProgression, IdleProgressionType progressionType, float progressionRate,
-                            boolean canBePermanent, Consumer<GTRecipeBuilder> recipeModifier, ResourceKey<DamageType> damageType,
+                            boolean canBePermanent, Consumer<GTRecipeBuilder> recipeModifier, @Nullable ResourceKey<DamageType> damageType,
                             ConfiguredSymptom... symptoms) {
         this.id = id;
         this.color = color;
