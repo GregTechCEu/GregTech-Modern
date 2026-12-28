@@ -21,10 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class DamageSourceMixin {
 
     @Inject(method = "getLocalizedDeathMessage",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;has(Lnet/minecraft/core/component/DataComponentType;)Z"))
+            at = @At(value = "INVOKE",
+                     target = "Lnet/minecraft/world/item/ItemStack;has(Lnet/minecraft/core/component/DataComponentType;)Z"))
     private void gtceu$replaceUsingItemDeathMessage(LivingEntity victim, CallbackInfoReturnable<Component> ci,
-                                                      @Local ItemStack item,
-                                                      @Local(ordinal = 0, name = "s") LocalRef<String> key) {
+                                                    @Local ItemStack item,
+                                                    @Local(ordinal = 0, name = "s") LocalRef<String> key) {
         String replacementMessage = IGTTool.toolDeathMessageOrNull(item);
         if (replacementMessage != null) {
             key.set(replacementMessage);
