@@ -48,6 +48,7 @@ import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.player.PlayerHeartTypeEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -170,8 +171,14 @@ public class ClientEventListener {
 
     @SubscribeEvent
     public static void onRenderPlayerHearts(PlayerHeartTypeEvent event) {
-        if (event.getEntity().hasEffect(GTMobEffects.WEAK_POISON)) {
-            event.setType(Gui.HeartType.POISIONED);
+        Player player = event.getEntity();
+        // only do the checks if the hearts aren't already using the poison textures
+        if (event.getType() != Gui.HeartType.POISIONED) {
+            if (event.getEntity().hasEffect(GTMobEffects.WEAK_POISON)) {
+                event.setType(Gui.HeartType.POISIONED);
+            } else if (player.getLastDamageSource() != null && player.getLastDamageSource().is(Tags.DamageTypes.IS_POISON)) {
+                event.setType(Gui.HeartType.POISIONED);
+            }
         }
     }
 
