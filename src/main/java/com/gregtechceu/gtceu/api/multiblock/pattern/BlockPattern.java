@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
 import com.gregtechceu.gtceu.api.multiblock.state.BlockPatternState;
-import com.gregtechceu.gtceu.api.multiblock.state.ExpandablePatternState;
 import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
@@ -66,7 +65,7 @@ public class BlockPattern extends StructurePattern {
                                   boolean isFlipped) {
         Objects.requireNonNull(patternStateSuper, "PatternState not set");
 
-        if(!(patternStateSuper instanceof BlockPatternState patternState))
+        if (!(patternStateSuper instanceof BlockPatternState patternState))
             throw new IllegalStateException("PatternState passed to BlockPattern.checkPatternAt was not a BlockPatternState");
 
         PredicateContext context = patternState.resetContext(true);

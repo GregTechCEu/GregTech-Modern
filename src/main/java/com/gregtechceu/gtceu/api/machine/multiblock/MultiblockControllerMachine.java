@@ -44,8 +44,6 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.ListWidget;
-import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.Table;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -84,16 +82,12 @@ public class MultiblockControllerMachine extends MetaMachine {
     @SyncToClient
     protected boolean isFlipped;
 
-    protected static final Table<MultiblockMachineDefinition, String, StructurePattern> structurePatterns = HashBasedTable
-            .create();
     protected final Object2ObjectMap<String, PatternState> patternStates = new Object2ObjectOpenHashMap<>();
 
     public MultiblockControllerMachine(BlockEntityCreationInfo info) {
         super(info);
-        getDefinition().getStructurePatterns().forEach((name, unresolvedPattern) -> {
-            var pattern= unresolvedPattern.get();
+        getStructurePatterns().forEach((name, pattern) -> {
             patternStates.put(name, pattern.createState());
-            structurePatterns.put(this.getDefinition(), name, pattern);
         });
     }
 
@@ -118,7 +112,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     public Map<String, StructurePattern> getStructurePatterns() {
-        return structurePatterns.row(this.getDefinition());
+        return getDefinition().getStructurePatterns();
     }
 
     public void setFlipped(boolean flipped) {
@@ -237,7 +231,7 @@ public class MultiblockControllerMachine extends MetaMachine {
      * @return set of substructures used by controller
      */
     public Set<String> getStructureNames() {
-        return structurePatterns.row(this.getDefinition()).keySet();
+        return getStructurePatterns().keySet();
     }
 
     /**
@@ -251,11 +245,11 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     /**
-     * Get structure pattern.
-     * You can override it to create dynamic patterns.
+     * Get the default structure pattern.
+     * Do not override this, override getStructurePatterns instead
      */
-    public StructurePattern getDefaultStructurePattern() {
-        return getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+    public final StructurePattern getDefaultStructurePattern() {
+        return getStructurePatterns().get(DEFAULT_STRUCTURE);
     }
 
     public PatternState getDefaultPatternState() {
@@ -408,7 +402,7 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     @Nullable
     public StructurePattern getSubstructurePattern(String name) {
-        return structurePatterns.get(this.getDefinition(), name);
+        return getStructurePatterns().get(name);
     }
 
     protected final boolean forEachMultiPart(String name, Predicate<MultiblockPartMachine> action) {

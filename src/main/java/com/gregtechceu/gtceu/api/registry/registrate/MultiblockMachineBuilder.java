@@ -121,7 +121,7 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
             throw new IllegalStateException("Missing default structure pattern for " + name);
         }
         for (Map.Entry<String, Function<MultiblockMachineDefinition, StructurePattern>> entry : patterns.entrySet()) {
-            definition.setPattern(entry.getKey(), GTMemoizer.memoize(() -> entry.getValue().apply(definition)));
+            definition.setPatternSupplier(entry.getKey(), GTMemoizer.memoize(() -> entry.getValue().apply(definition)));
         }
 
         definition.setAllowFlip(allowFlip);

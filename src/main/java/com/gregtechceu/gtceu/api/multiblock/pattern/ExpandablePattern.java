@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
-import com.gregtechceu.gtceu.api.multiblock.state.BlockPatternState;
 import com.gregtechceu.gtceu.api.multiblock.state.ExpandablePatternState;
 import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
@@ -82,7 +81,7 @@ public class ExpandablePattern extends StructurePattern {
         IntList bounds = boundsProvider.apply(level, centerPos.mutable(), frontFacing, upwardsFacing);
         if (bounds.isEmpty()) return false;
 
-        if(!(patternStateSuper instanceof ExpandablePatternState patternState))
+        if (!(patternStateSuper instanceof ExpandablePatternState patternState))
             throw new IllegalStateException("PatternState passed to ExpandablePattern.checkPatternAt was not an ExpandablePatternState");
         PredicateContext context = patternState.resetContext(false);
 

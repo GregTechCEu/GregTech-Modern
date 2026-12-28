@@ -91,7 +91,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         this.selectedBlockHandler.widgetProvider(this::createSelectedBlockList);
         this.structureErrorHandler.widgetProvider(() -> MultiPreviewWidgets.createCurrentErrorWidget(multiblockSchemaInfo));
 
-        StructurePattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE);
 
         this.schema = new MultiblockSchemaWidget(multiblockSchemaInfo, frontFacing, upFacing);
         schema.width(150).heightRel(1);
@@ -181,7 +181,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         ItemStack selected = this.schema.getSelectionInfo().stack();
         if (selected.isEmpty()) return null;
 
-        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE);
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
                 .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), frontFacing, upFacing,
                         multiblockSchemaInfo.isFlipped());

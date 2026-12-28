@@ -1,50 +1,27 @@
 package com.gregtechceu.gtceu.api.machine.multiblock;
 
-import brachy.modularui.api.drawable.Text;
+import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
+import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
+
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.ButtonWidget;
 import brachy.modularui.widgets.CycleButtonWidget;
-import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
-import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.multiblock.Predicates;
-import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
-import com.gregtechceu.gtceu.api.multiblock.error.SimplePatternError;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
-import com.gregtechceu.gtceu.integration.map.ButtonState;
 import lombok.Getter;
-import lombok.Setter;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.pattern.BlockPatternBuilder;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
+
 public class SliceMultiblock extends WorkableElectricMultiblockMachine {
+
     @Getter
     private int multiTier = 0;
 
     public void setMultiTier(int tier) {
         this.multiTier = tier;
-
-        if (multiTier == 1) {
-            structurePatterns.put(this.getDefinition(), DEFAULT_STRUCTURE, MultiblockPatternBuilder.start()
-                    .slice("ACA")
-                    .where('C', Predicates.controller(this.getDefinition()))
-                    .where('A', Predicates.blocks(Blocks.COBBLESTONE))
-                    .build());
-        } else if (multiTier == 2) {
-            structurePatterns.put(this.getDefinition(), DEFAULT_STRUCTURE, MultiblockPatternBuilder.start()
-                    .slice("ACA")
-                    .where('C', Predicates.controller(this.getDefinition()))
-                    .where('A', Predicates.blocks(Blocks.DIRT))
-                    .build());
-        }
-
         checkAndFormStructure();
     }
 
@@ -57,10 +34,8 @@ public class SliceMultiblock extends WorkableElectricMultiblockMachine {
     }
 
     @Override
-    public IBlockPattern getDefaultStructurePattern() {
-
-
-        return super.getDefaultStructurePattern();
+    public Map<String, StructurePattern> getStructurePatterns() {
+        return super.getStructurePatterns();
     }
 
     @Override

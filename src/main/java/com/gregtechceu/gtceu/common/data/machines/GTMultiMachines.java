@@ -970,10 +970,10 @@ public class GTMultiMachines {
             .recipeType(MACERATOR_RECIPES)
             .appearanceBlock(CASING_ALUMINIUM_FROSTPROOF)
             .pattern(def -> MultiblockPatternBuilder.start()
-            .slice("ACA")
+                    .slice("ACA")
                     .where('C', Predicates.controller(def))
-            .where('A', Predicates.blocks(Blocks.OAK_WOOD))
-            .build())
+                    .where('A', Predicates.blocks(Blocks.OAK_WOOD))
+                    .build())
             .model(createWorkableCasingMachineModel(
                     GTCEu.id("block/casings/solid/machine_casing_frost_proof"),
                     GTCEu.id("block/multiblock/central_monitor")))

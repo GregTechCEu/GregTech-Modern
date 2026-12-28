@@ -7,6 +7,7 @@ import lombok.Setter;
 
 @NoArgsConstructor
 public class ExpandablePatternState extends PatternState {
+
     @Getter
     @Setter
     private IntList bounds;

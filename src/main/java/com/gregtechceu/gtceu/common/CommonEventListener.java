@@ -23,6 +23,7 @@ import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.TieredAttributeItemModule;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.capability.EnvironmentalHazardSavedData;
 import com.gregtechceu.gtceu.common.capability.LocalizedHazardSavedData;
@@ -644,6 +645,23 @@ public class CommonEventListener {
             // mimic how AttributeInstance handles MULTIPLY_BASE modifiers
             event.setNewSpeed(event.getNewSpeed() + event.getNewSpeed() * miningFatigueModifier);
         }
+    }
+
+    @SubscribeEvent
+    public static void onTagsUpdated(TagsUpdatedEvent event) {
+        if (!event.shouldUpdateStaticData()) return;
+
+        IllegalStateException error = null;
+        for (var def : GTRegistries.MACHINES.values()) {
+            if (!(def instanceof MultiblockMachineDefinition multiDef)) continue;
+            try {
+                multiDef.resolvePatterns();
+            } catch (Exception e) {
+                if (error == null) error = new IllegalStateException("Invalid multiblock patterns");
+                error.addSuppressed(new IllegalStateException(multiDef.getId().toString(), e));
+            }
+        }
+        if (error != null) throw error;
     }
 
     /** Migrate Legacy GT Molten fluids, strictly blind to addons to allow them to fail loudly. */

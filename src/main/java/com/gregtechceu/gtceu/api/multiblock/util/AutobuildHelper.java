@@ -4,8 +4,8 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
-import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
+import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
@@ -173,7 +173,7 @@ public class AutobuildHelper {
             var blockState = level.getBlockState(pos);
 
             var predicate = structureHelper.getPredicateFromPos(
-                    controller.getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get(),
+                    controller.getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE),
                     entry.getKey(), controller.getFrontFacing(), controller.getUpwardsFacing(), isFlipped);
 
             cxt.updatePos(pos);
