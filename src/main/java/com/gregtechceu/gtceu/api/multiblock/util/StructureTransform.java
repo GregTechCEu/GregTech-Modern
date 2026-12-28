@@ -7,15 +7,6 @@ import net.minecraft.core.Vec3i;
 import lombok.Getter;
 
 /**
- * Moves positions from one orientation and anchor to another: the source anchor lands on the target anchor and the
- * rest of the structure is rotated (and flipped) around it.
- * <p>
- * Where each side's +X, +Y and +Z axes point on the other side is worked out once. Converting a position either way
- * is then the offset from that side's anchor dotted with the other side's axes, which reads the rotation matrix by rows
- * in one direction and by columns (its transpose, which is its inverse) in the other.
- */
-
-/**
  * Move blockPoses from one Orientation to another Orientation, used in autobuilding and StructureBlockMap
  */
 public final class StructureTransform {

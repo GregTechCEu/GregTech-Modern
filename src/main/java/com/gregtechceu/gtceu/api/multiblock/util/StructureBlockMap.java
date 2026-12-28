@@ -78,13 +78,6 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
         return positions;
     }
 
-    /**
-     * Copies this structure into another orientation and anchor. Every block's state is rotated with
-     * {@link PatternOrientation#transformState}, done once per entry in {@link #getBlockInfoList()} rather than once per
-     * block. Facings are not fixed up, see {@link StructureHelper#reorient}.
-     *
-     * @return a new structure whose box is this box transformed, which is still axis-aligned
-     */
     public StructureBlockMap reorient(StructureTransform transform) {
         Vec3i targetSize = transform.targetSize(getBoxSize());
         if (indices.length == 0) {
