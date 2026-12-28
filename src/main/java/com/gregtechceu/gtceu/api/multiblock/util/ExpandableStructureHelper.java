@@ -35,16 +35,13 @@ public class ExpandableStructureHelper extends StructureHelper {
     }
 
     @Override
-    protected void setup(StructurePattern pattern, PatternOrientation orientation,
-                         boolean ignorePreviewCount) {
+    protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {
         this.predicateCount.clear();
         this.basePredicateCount.clear();
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
-    private static CornerData getCorners(IntList bounds,
-                                         ExpandablePattern pattern,
-                                         PatternOrientation orientation) {
+    private static CornerData getCorners(IntList bounds, ExpandablePattern pattern, PatternOrientation orientation) {
         BlockPos.MutableBlockPos negCorner = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos posCorner = new BlockPos.MutableBlockPos();
 
@@ -345,8 +342,7 @@ public class ExpandableStructureHelper extends StructureHelper {
     }
 
     @Override
-    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
-                                                       PatternOrientation orientation) {
+    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos, PatternOrientation orientation) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
         Direction[] absolutes = orientation.absolute(expandablePattern.getDirections());
         // Reverse the absolute->relative transform (transpose of orthogonal rotation matrix)

@@ -49,8 +49,7 @@ public abstract class StructureHelper {
 
         Char2ObjectMap<MultiPredicate> sortedPredicates = sortPredicatesForPreferences(pattern.getPredicates(), info.getBlockPreferences());
         if (userBlockPreferences != null && !userBlockPreferences.isEmpty()) {
-            populateWithUserBlockPreferences(info, resultStructure, pattern, sortedPredicates, userBlockPreferences,
-                    orientation);
+            populateWithUserBlockPreferences(info, resultStructure, pattern, sortedPredicates, userBlockPreferences, orientation);
         }
         populateFromPattern(info, resultStructure, pattern, sortedPredicates, orientation);
         fixRotationsAndFacing(resultStructure, orientation, this.controllerBlock, false);
@@ -69,11 +68,9 @@ public abstract class StructureHelper {
                                                 StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                 PatternOrientation orientation);
 
-    public abstract @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
-                                                                PatternOrientation orientation);
+    public abstract @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos, PatternOrientation orientation);
 
-    public MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
-                                              PatternOrientation orientation) {
+    public MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos, PatternOrientation orientation) {
         Character predicateChar = getPredicateCharFromPos(pattern, pos, orientation);
         if (predicateChar == null) return Predicates.any();
         return pattern.getPredicates().get(predicateChar.charValue());

@@ -501,10 +501,12 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         BlockPos controllerPos = controller.pos().pos();
         PatternOrientation schemaOrientation = info.getOrientation();
-        PatternOrientation worldOrientation = (MetaMachine.getMachine(guiData.getLevel(),
-                controllerPos) instanceof MultiblockControllerMachine worldController) ?
-                        PatternOrientation.of(worldController, info.isFlipped()) :
-                        new PatternOrientation(controller.facing(), controller.upFace(), info.isFlipped());
+        PatternOrientation worldOrientation;
+        if (MetaMachine.getMachine(guiData.getLevel(), controllerPos) instanceof MultiblockControllerMachine worldController) {
+            worldOrientation = PatternOrientation.of(worldController, info.isFlipped());
+        } else {
+            worldOrientation = new PatternOrientation(controller.facing(), controller.upFace(), info.isFlipped());
+        }
         BlockPos schemaControllerPos = info.getMapSchema().getControllerPos();
 
         Map<BlockPos, BlockInfo> oriented = structureHelper.reorient(info.getStructureBlocks(), schemaControllerPos, schemaOrientation,
