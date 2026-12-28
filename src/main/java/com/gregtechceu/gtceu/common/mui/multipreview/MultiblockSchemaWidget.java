@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,7 @@ import brachy.modularui.utils.Color;
 import brachy.modularui.widgets.SchemaWidget;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Pair;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
@@ -32,6 +34,9 @@ import java.util.Objects;
 public class MultiblockSchemaWidget extends SchemaWidget {
 
     private static final BlockHighlight SELECTED_HIGHLIGHT = new BlockHighlight(Color.RED.main, true, 0.05f);
+
+    private static final float DEFAULT_PITCH = 25 * Mth.DEG_TO_RAD;
+    private static final float HALF_FOV = 30 * Mth.DEG_TO_RAD;
 
     @Getter
     private int yLevelFilter = Integer.MAX_VALUE;
@@ -47,6 +52,9 @@ public class MultiblockSchemaWidget extends SchemaWidget {
     @Getter
     @Setter
     private @Nullable Character highlightPredicate = null;
+
+    private float aspectRatio = 1;
+    private float fitDistance;
 
     public MultiblockSchemaWidget(MultiblockSchemaInfo info) {
         super(new MultiblockSchemaRenderer(info.getMapSchema()));
@@ -78,6 +86,36 @@ public class MultiblockSchemaWidget extends SchemaWidget {
                 }
             }
         });
+    }
+
+    public void resetCamera(float aspectRatio) {
+        this.aspectRatio = aspectRatio;
+        PatternOrientation orientation = schemaInfo.getOrientation();
+        Direction front = orientation.front();
+        boolean vertical = front.getAxis() == Direction.Axis.Y;
+        Direction side = vertical ? orientation.upwards().getOpposite() : front;
+
+        offset(0, 0, 0);
+        yaw((float) Mth.atan2(side.getStepZ(), side.getStepX()));
+        pitch(vertical ? front.getStepY() * Mth.HALF_PI : DEFAULT_PITCH);
+
+        this.fitDistance = calculateFitDistance();
+        scale(this.fitDistance);
+    }
+
+    public void refitCamera() {
+        float newDistance = calculateFitDistance();
+        if (newDistance == this.fitDistance) return;
+        scale(getScale() * newDistance / this.fitDistance);
+        this.fitDistance = newDistance;
+    }
+
+    private float calculateFitDistance() {
+        Pair<BlockPos, BlockPos> bounds = schemaInfo.getMapSchema().getBounds();
+        BlockPos size = bounds.getSecond().subtract(bounds.getFirst()).offset(1, 1, 1);
+        float radius = Mth.sqrt(size.getX() * size.getX() + size.getY() * size.getY() + size.getZ() * size.getZ()) / 2;
+        float halfAngle = (float) Math.atan(Math.tan(HALF_FOV) * Math.min(1, aspectRatio));
+        return radius / Mth.sin(halfAngle);
     }
 
     public void setYLevelFilter(int yLevel) {

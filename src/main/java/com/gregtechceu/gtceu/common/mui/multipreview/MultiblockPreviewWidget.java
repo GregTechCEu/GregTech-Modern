@@ -90,7 +90,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         schema.width(150).heightRel(1);
         this.schema.setOnSelectionChanged(selectedBlockHandler::notifyUpdate);
 
-        schema.getSchemaRenderer().camera().setPosAndLookAt(0, 0, 0, this.multiblockSchemaInfo.getMapSchema().getCenter());
+        this.schema.resetCamera(150 / 200f);
 
         this.coverChildrenWidth()
                 .height(200)
@@ -354,6 +354,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     private void notifyWidgetHandlers() {
         partsHandler.notifyUpdate();
         structureErrorHandler.notifyUpdate();
+        schema.refitCamera();
         schema.getSchemaRenderer().notifyRecompile();
     }
 
