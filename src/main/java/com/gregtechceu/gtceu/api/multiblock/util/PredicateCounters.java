@@ -85,11 +85,13 @@ final class PredicateCounters {
         }
 
         private int total(T predicate) {
-            return totals[id(predicate)];
+            int id = id(predicate);
+            return totals[id];
         }
 
         private int inSlice(T predicate, int slice) {
-            return sliceTotals[id(predicate) * sliceCount + checkSlice(slice)];
+            int id = id(predicate);
+            return sliceTotals[id * sliceCount + checkSlice(slice)];
         }
 
         private int checkSlice(int slice) {

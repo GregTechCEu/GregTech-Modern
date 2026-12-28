@@ -1,8 +1,11 @@
 package com.gregtechceu.gtceu.api.multiblock.util;
 
+import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,6 +13,7 @@ import java.util.AbstractMap;
 import java.util.AbstractSet;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -30,6 +34,9 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
 
     private final List<BlockInfo> blockInfoList = new ArrayList<>();
     private final Reference2IntOpenHashMap<BlockInfo> infoIds = new Reference2IntOpenHashMap<>();
+    private final BitSet machineInfoIds = new BitSet();
+    /** indices currently holding a machine, so facing fixes and controller lookups don't scan the whole box */
+    private final IntOpenHashSet machineIndices = new IntOpenHashSet();
 
     private int size;
     private @Nullable Set<Entry<BlockPos, BlockInfo>> entrySet;
@@ -60,6 +67,63 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
         return Collections.unmodifiableList(blockInfoList);
     }
 
+    /**
+     * @return the positions currently holding a {@link MetaMachineBlock}, in index order
+     */
+    public List<BlockPos> getMachinePositions() {
+        int[] machines = machineIndices.toIntArray();
+        Arrays.sort(machines);
+        List<BlockPos> positions = new ArrayList<>(machines.length);
+        for (int index : machines) positions.add(posAt(index));
+        return positions;
+    }
+
+    /**
+     * Copies this structure into another orientation and anchor. Every block's state is rotated with
+     * {@link PatternOrientation#transformState}, done once per entry in {@link #getBlockInfoList()} rather than once per
+     * block. Facings are not fixed up, see {@link StructureHelper#reorient}.
+     *
+     * @return a new structure whose box is this box transformed, which is still axis-aligned
+     */
+    public StructureBlockMap reorient(StructureTransform transform) {
+        Vec3i targetSize = transform.targetSize(getBoxSize());
+        if (indices.length == 0) {
+            return new StructureBlockMap(transform.toTarget(getMin()), targetSize);
+        }
+
+        BlockPos cornerA = transform.toTarget(getMin());
+        BlockPos cornerB = transform.toTarget(getMin().offset(sizeX - 1, sizeY - 1, sizeZ - 1));
+        BlockPos targetMin = new BlockPos(Math.min(cornerA.getX(), cornerB.getX()),
+                Math.min(cornerA.getY(), cornerB.getY()), Math.min(cornerA.getZ(), cornerB.getZ()));
+        StructureBlockMap result = new StructureBlockMap(targetMin, targetSize);
+
+        PatternOrientation from = transform.getFrom();
+        PatternOrientation to = transform.getTo();
+        for (BlockInfo info : blockInfoList) {
+            BlockInfo rotated = info.withBlockState(from.transformState(info.getBlockState(), to));
+            result.blockInfoList.add(rotated);
+            result.infoIds.put(rotated, result.blockInfoList.size());
+        }
+        result.machineInfoIds.or(machineInfoIds);
+
+        int index = 0;
+        for (int dz = 0; dz < sizeZ; dz++) {
+            for (int dy = 0; dy < sizeY; dy++) {
+                for (int dx = 0; dx < sizeX; dx++, index++) {
+                    short id = indices[index];
+                    if (id == NO_BLOCK) continue;
+                    int x = minX + dx, y = minY + dy, z = minZ + dz;
+                    int tx = transform.targetX(x, y, z), ty = transform.targetY(x, y, z), tz = transform.targetZ(x, y, z);
+                    int targetIndex = result.indexOf(tx, ty, tz);
+                    result.indices[targetIndex] = id;
+                    if (machineInfoIds.get(id)) result.machineIndices.add(targetIndex);
+                }
+            }
+        }
+        result.size = size;
+        return result;
+    }
+
     private int indexOf(int x, int y, int z) {
         int dx = x - minX, dy = y - minY, dz = z - minZ;
         if (dx < 0 || dx >= sizeX || dy < 0 || dy >= sizeY || dz < 0 || dz >= sizeZ) return -1;
@@ -85,11 +149,13 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
         int id = infoIds.getInt(info);
         if (id == NO_BLOCK) {
             if (blockInfoList.size() >= MAX_INFOS_SIZE) {
-                throw new IllegalStateException("Structure palette is full (" + MAX_INFOS_SIZE + " entries)");
+                throw new IllegalStateException("Structure block map is full (" + MAX_INFOS_SIZE + " entries)");
             }
             blockInfoList.add(info);
             id = blockInfoList.size();
             infoIds.put(info, id);
+            if (info.getBlockState().getBlock() instanceof MetaMachineBlock)
+                machineInfoIds.set(id);
         }
         return (short) id;
     }
@@ -126,7 +192,13 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
         }
         BlockInfo previous = infoAt(index);
         if (previous == null) size++;
-        indices[index] = infoId(info);
+        short id = infoId(info);
+        indices[index] = id;
+        if (machineInfoIds.get(id)) {
+            machineIndices.add(index);
+        } else if (previous != null) {
+            machineIndices.remove(index);
+        }
         return previous;
     }
 
@@ -137,6 +209,7 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
         BlockInfo previous = infoAt(index);
         if (previous != null) {
             indices[index] = NO_BLOCK;
+            machineIndices.remove(index);
             size--;
         }
         return previous;
@@ -147,6 +220,8 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
         Arrays.fill(indices, NO_BLOCK);
         blockInfoList.clear();
         infoIds.clear();
+        machineInfoIds.clear();
+        machineIndices.clear();
         size = 0;
     }
 
@@ -208,6 +283,7 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
                 public void remove() {
                     if (last < 0) throw new IllegalStateException();
                     indices[last] = NO_BLOCK;
+                    machineIndices.remove(last);
                     size--;
                     last = -1;
                 }
