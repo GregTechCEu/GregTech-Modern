@@ -49,8 +49,8 @@ public class GTDatagen {
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.FLUID_TAGS, FluidTagLoader::init);
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.ENTITY_TAGS, EntityTypeTagLoader::init);
         GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.TAG_PREFIX_TAGS, TagPrefixTagLoader::init);
-        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.DAMAGE_TYPE_TAGS, DamageTypeTagsLoader::init);
-        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.BIOME_TAGS, BiomeTagsLoader::init);
+        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.DAMAGE_TYPE_TAGS, DamageTypeTagLoader::init);
+        GTRegistration.REGISTRATE.addDataGenerator(GTProviderTypes.BIOME_TAGS, BiomeTagLoader::init);
 
         GTRegistration.REGISTRATE.addDataGenerator(ProviderType.LOOT, lootTableProvider -> {
             lootTableProvider.addLootAction(LootContextParamSets.CHEST, GTChestLoot::generate);

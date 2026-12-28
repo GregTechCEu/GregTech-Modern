@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.Tags;
 
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 
-public class DamageTypeTagsLoader {
+public class DamageTypeTagLoader {
 
     public static void init(RegistrateTagsProvider.Impl<DamageType> provider) {
         provider.addTag(DamageTypeTags.IS_FIRE).add(GTDamageTypes.HEAT);

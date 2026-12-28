@@ -9,7 +9,7 @@ import net.neoforged.neoforge.common.Tags;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 
 @SuppressWarnings("unchecked")
-public class BiomeTagsLoader {
+public class BiomeTagLoader {
 
     public static void init(RegistrateTagsProvider.Impl<Biome> provider) {
         provider.addTag(CustomTags.HAS_RUBBER_TREE)
