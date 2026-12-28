@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.mui.multipreview;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
@@ -10,7 +11,6 @@ import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 import com.gregtechceu.gtceu.utils.codec.GTStreamCodecUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -115,16 +115,19 @@ public class MultiblockSchemaInfo {
         this.blockPreferences.putAll(blockPreferenceMap);
     }
 
+    public PatternOrientation getOrientation() {
+        return PatternOrientation.of(definition, flipped);
+    }
+
     @ApiStatus.Internal
-    public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
-                              Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
+    public void refreshSchema(@Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
 
         this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 
         this.structureHelper.populate(this, resultStructure, pattern, this.userGlobalBlockPreferences,
-                frontFacing, upFacing, isFlipped);
+                getOrientation());
 
         Long2ReferenceMap<BlockState> schemaMap = new Long2ReferenceOpenHashMap<>();
         this.blockCounts.clear();

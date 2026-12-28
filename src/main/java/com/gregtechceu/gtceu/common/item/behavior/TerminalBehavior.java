@@ -78,8 +78,8 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
 
         ControllerInfo clickedInfo = new ControllerInfo(controller);
 
-        if (clickedInfo.definition() != info.definition() || clickedInfo.flipped() != info.flipped() ||
-                clickedInfo.facing() != info.facing() || clickedInfo.upFace() != info.upFace()) {
+        // schema is orientation independent, so autobuilding is valid or rotated controllers
+        if (clickedInfo.definition() != info.definition()) {
             serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.terminal.invalid_target"), true);
             return InteractionResult.FAIL;
         }
@@ -147,10 +147,8 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
             player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), true);
         } else {
             ControllerInfo oldInfo = itemStack.get(GTDataComponents.TERMINAL_CONTROLLER_INFO);
-            // TODO make the schema be rotation agnostic so the real multi controller doesn't need the exact same rotation as the terminal
-            // preview rotation
-            if (oldInfo == null || oldInfo.definition() != controller.getDefinition() || oldInfo.facing() != controller.getFrontFacing() ||
-                    oldInfo.upFace() != controller.getUpwardsFacing() || oldInfo.flipped() != controller.isFlipped()) {
+
+            if (oldInfo == null || oldInfo.definition() != controller.getDefinition()) {
                 itemStack.remove(GTDataComponents.MULTI_SCHEMA_INFO);
             }
 

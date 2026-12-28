@@ -67,6 +67,10 @@ public class BlockInfo {
         FAKE_LEVEL.setState(blockState);
     }
 
+    public BlockInfo withBlockState(BlockState state) {
+        return state == this.blockState ? this : new BlockInfo(state, itemStack, cachedBlockEntity);
+    }
+
     public static BlockInfo fromFluid(Fluid fluid) {
         return fromFluidState(fluid.defaultFluidState());
     }

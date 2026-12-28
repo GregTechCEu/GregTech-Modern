@@ -9,6 +9,9 @@ import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
+import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.client.renderer.AABBHighlightRenderer;
 import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
@@ -27,6 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 
 import brachy.modularui.api.GuiAxis;
 import brachy.modularui.api.IPanelHandler;
@@ -34,6 +38,7 @@ import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.*;
+import brachy.modularui.drawable.schema.RenderFilter;
 import brachy.modularui.factory.PlayerInventoryGuiData;
 import brachy.modularui.integration.recipeviewer.RecipeSlotRole;
 import brachy.modularui.screen.ModularPanel;
@@ -52,6 +57,8 @@ import brachy.modularui.widgets.dynamic.DynamicHandler;
 import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.menu.ContextMenuButton;
+import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
+import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -141,7 +148,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         StructurePattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
-        this.schema = new MultiblockSchemaWidget(schemaInfo, controller.facing(), controller.upFace());
+        this.schema = new MultiblockSchemaWidget(schemaInfo);
         this.schema.size(width, height);
         this.schema.setOnSelectionChanged(selectedBlockHandler::notifyUpdate);
 
@@ -248,16 +255,8 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         .tooltip(r -> r.addLine(Text.lang("gui.gtceu.multi_preview.display_in_world")))
                         .size(20)
                         .onMousePressed((c, b) -> {
-                            if (!this.getMultiblockSchemaInfo().getStructureBlocks().isEmpty()) {
-                                BlockPos origin = controller.pos().pos().offset(
-                                        this.getMultiblockSchemaInfo().getMapSchema().getControllerPos().multiply(-1));
-                                if (!guiData.getLevel().dimension().equals(controller.pos().dimension())) return false;
-
-                                PatternPreviewRenderer.INSTANCE.showPreview(origin,
-                                        this.getMultiblockSchemaInfo().getMapSchema(),
-                                        schema.getSchemaRenderer().renderFilter(),
-                                        ConfigHolder.INSTANCE.client.inWorldPreviewDuration * 20);
-                            }
+                            if (!guiData.getLevel().dimension().equals(controller.pos().dimension())) return false;
+                            showInWorldPreview();
                             return true;
                         }))
                 // todo serialize these values as part of the schema nbt
@@ -328,8 +327,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
 
         StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
-                .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), controller.facing(), controller.upFace(),
-                        multiblockSchemaInfo.isFlipped());
+                .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), multiblockSchemaInfo.getOrientation());
 
         List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
 
@@ -498,11 +496,38 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                         }));
     }
 
+    private void showInWorldPreview() {
+        MultiblockSchemaInfo info = getMultiblockSchemaInfo();
+        StructureHelper structureHelper = info.getStructureHelper();
+        if (info.getStructureBlocks().isEmpty() || structureHelper == null) return;
+
+        BlockPos controllerPos = controller.pos().pos();
+        PatternOrientation schemaOrientation = info.getOrientation();
+        PatternOrientation worldOrientation;
+        if (MetaMachine.getMachine(guiData.getLevel(), controllerPos) instanceof MultiblockControllerMachine worldController) {
+            worldOrientation = PatternOrientation.of(worldController, info.isFlipped());
+        } else {
+            worldOrientation = new PatternOrientation(controller.facing(), controller.upFace(), info.isFlipped());
+        }
+        BlockPos schemaControllerPos = info.getMapSchema().getControllerPos();
+
+        Map<BlockPos, BlockInfo> oriented = structureHelper.reorient(info.getStructureBlocks(), schemaControllerPos, schemaOrientation,
+                BlockPos.ZERO, worldOrientation);
+        Long2ReferenceMap<BlockState> blocks = new Long2ReferenceOpenHashMap<>(oriented.size());
+        oriented.forEach((pos, blockInfo) -> blocks.put(pos.asLong(), blockInfo.getBlockState()));
+
+        RenderFilter schemaFilter = schema.getSchemaRenderer().renderFilter();
+        RenderFilter worldFilter = (pos, state) -> schemaFilter.shouldRender(
+                StructureHelper.reorientPos(pos, BlockPos.ZERO, worldOrientation, schemaControllerPos, schemaOrientation), state);
+
+        PatternPreviewRenderer.INSTANCE.showPreview(controllerPos, new MutableSchema(blocks), worldFilter,
+                ConfigHolder.INSTANCE.client.inWorldPreviewDuration * 20);
+    }
+
     /// ==== Schema setup ====
     @ApiStatus.Internal
     public void refreshSchema() {
-        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, controller.facing(), controller.upFace(),
-                multiblockSchemaInfo.isFlipped(), onSchemaRefresh);
+        this.multiblockSchemaInfo.refreshSchema(onSchemaRefresh);
     }
 
     private void notifyWidgetHandlers() {

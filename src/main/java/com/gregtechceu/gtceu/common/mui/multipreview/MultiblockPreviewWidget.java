@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
@@ -11,7 +10,6 @@ import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,13 +54,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     @Getter
     private final MultiblockSchemaWidget schema;
 
-    private final Direction frontFacing;
-    private final Direction upFacing;
-
     public MultiblockPreviewWidget(MultiblockMachineDefinition definition, @Nullable MultiblockSchemaInfo schemaInfo) {
         this.multiblockDefinition = definition;
-        this.frontFacing = definition.getRotationState().defaultDirection;
-        this.upFacing = definition.getRotationState() == RotationState.Y_AXIS ? Direction.NORTH : Direction.UP;
         this.multiblockSchemaInfo = schemaInfo == null ? new MultiblockSchemaInfo(definition) : schemaInfo;
         refreshSchema();
 
@@ -93,7 +86,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
         StructurePattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
-        this.schema = new MultiblockSchemaWidget(multiblockSchemaInfo, frontFacing, upFacing);
+        this.schema = new MultiblockSchemaWidget(multiblockSchemaInfo);
         schema.width(150).heightRel(1);
         this.schema.setOnSelectionChanged(selectedBlockHandler::notifyUpdate);
 
@@ -183,8 +176,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
 
         StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
-                .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), frontFacing, upFacing,
-                        multiblockSchemaInfo.isFlipped());
+                .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), multiblockSchemaInfo.getOrientation());
 
         List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
 
@@ -356,7 +348,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     /// ==== Schema setup ====
     @ApiStatus.Internal
     public void refreshSchema() {
-        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, multiblockSchemaInfo.isFlipped(), null);
+        this.multiblockSchemaInfo.refreshSchema(null);
     }
 
     private void notifyWidgetHandlers() {

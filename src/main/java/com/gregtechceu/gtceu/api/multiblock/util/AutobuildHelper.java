@@ -89,34 +89,40 @@ public class AutobuildHelper {
         return player.blockPosition().closerThan(info.pos().pos(), 64);
     }
 
-    public static AutobuildResult tryBuildStructure(Level level, ServerPlayer player, ItemStack stack, MultiblockSchemaInfo schemaInfo,
-                                                    MultiblockControllerMachine controller, boolean simulate) {
-        boolean flipped = schemaInfo.isFlipped();
-        Direction frontFacing = controller.getFrontFacing();
-        Direction upFacing = controller.getUpwardsFacing();
+    public static AutobuildResult tryBuildStructure(Level level, ServerPlayer player, ItemStack stack,
+                                                    MultiblockSchemaInfo schemaInfo, MultiblockControllerMachine controller,
+                                                    boolean simulate) {
+        PatternOrientation schemaOrientation = schemaInfo.getOrientation();
+        PatternOrientation worldOrientation = PatternOrientation.of(controller, schemaInfo.isFlipped());
 
-        Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
         StructurePattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
         StructureHelper structureHelper = pattern.createStructureHelperFromSchemaInfo(schemaInfo);
 
-        structureHelper.populate(schemaInfo, resultStructure, pattern,
-                schemaInfo.getUserGlobalBlockPreferences(), frontFacing,
-                upFacing, flipped);
+        Map<BlockPos, BlockInfo> schemaStructure = new HashMap<>();
+        structureHelper.populate(schemaInfo, schemaStructure, pattern,
+                schemaInfo.getUserGlobalBlockPreferences(), schemaOrientation);
 
-        // Extract controller block offset
-        BlockPos controllerOffset = getControllerOffset(controller, resultStructure);
+        BlockPos schemaControllerPos = structureHelper.findControllerPos(schemaStructure);
+        if (schemaControllerPos == null) schemaControllerPos = BlockPos.ZERO;
+
+        BlockPos worldControllerPos = controller.getBlockPos();
+        Map<BlockPos, BlockInfo> worldStructure = structureHelper.reorient(schemaStructure,
+                schemaControllerPos, schemaOrientation, worldControllerPos, worldOrientation);
 
         AutobuildResult result;
         if (player.isCreative()) {
             if (!simulate) {
-                for (var entry : resultStructure.entrySet()) {
-                    level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
+                for (var entry : worldStructure.entrySet()) {
+                    level.setBlockAndUpdate(entry.getKey(), entry.getValue().getBlockState());
                 }
             }
-            result = new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(), List.of(), List.of(), Optional.empty(),
-                    List.of());
+            result = new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(),
+                    List.of(), List.of(), Optional.empty(), List.of());
         } else {
-            result = AutobuildHelper.autobuild(player, stack, controller, resultStructure, structureHelper, flipped, simulate);
+            result = AutobuildHelper.autobuild(player, stack, pattern,
+                    worldStructure, structureHelper,
+                    schemaControllerPos, schemaOrientation,
+                    worldControllerPos, worldOrientation, simulate);
         }
 
         if (!simulate) {
@@ -126,20 +132,6 @@ public class AutobuildHelper {
         }
 
         return result;
-    }
-
-    private static BlockPos getControllerOffset(MultiblockControllerMachine controller, Map<BlockPos, BlockInfo> structure) {
-        // Extract controller block offset
-        Block controllerBlock = controller.getDefinition().getBlock();
-        BlockPos schemaControllerPos = BlockPos.ZERO;
-        for (var entry : structure.entrySet()) {
-            if (entry.getValue().getBlockState().is(controllerBlock)) {
-                schemaControllerPos = entry.getKey();
-                break;
-            }
-        }
-
-        return controller.getBlockPos().subtract(schemaControllerPos);
     }
 
     /*
@@ -158,8 +150,12 @@ public class AutobuildHelper {
      * - if the candidate does not exist, add to blocksMissing(for later reporting)
      */
 
-    public static AutobuildResult autobuild(ServerPlayer player, ItemStack item, MultiblockControllerMachine controller,
-                                            Map<BlockPos, BlockInfo> blocksToPlace, StructureHelper structureHelper, boolean isFlipped,
+    public static AutobuildResult autobuild(ServerPlayer player, ItemStack item,
+                                            StructurePattern pattern,
+                                            Map<BlockPos, BlockInfo> blocksToPlace,
+                                            StructureHelper structureHelper,
+                                            BlockPos schemaControllerPos, PatternOrientation schemaOrientation,
+                                            BlockPos controllerPos, PatternOrientation worldOrientation,
                                             boolean simulate) {
         Long2ObjectMap<BlockState> alreadyValidPlaced = new Long2ObjectOpenHashMap<>();
         Long2ObjectMap<BlockState> positionsToSet = new Long2ObjectOpenHashMap<>();
@@ -169,20 +165,18 @@ public class AutobuildHelper {
 
         Level level = player.level();
 
-        BlockPos controllerOffset = getControllerOffset(controller, blocksToPlace);
-
         PredicateContext cxt = new PredicateContext(null);
         cxt.updateLevel(level);
         int checkedBlocks = 0;
 
         // Step 1. Check for existing blocks and obstructions to placement.
         for (var entry : blocksToPlace.entrySet()) {
-            BlockPos pos = entry.getKey().offset(controllerOffset);
+            BlockPos pos = entry.getKey();
             var blockState = level.getBlockState(pos);
 
-            var predicate = structureHelper.getPredicateFromPos(
-                    controller.getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get(),
-                    entry.getKey(), controller.getFrontFacing(), controller.getUpwardsFacing(), isFlipped);
+            // world -> schema mapping to have predicate lookup relative to the pattern
+            BlockPos schemaPos = StructureHelper.reorientPos(pos, controllerPos, worldOrientation, schemaControllerPos, schemaOrientation);
+            var predicate = structureHelper.getPredicateFromPos(pattern, schemaPos, schemaOrientation);
 
             cxt.updatePos(pos);
             var innerPredicate = predicate.getPredicateAtPos(cxt);
