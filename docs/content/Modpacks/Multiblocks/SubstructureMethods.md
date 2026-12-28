@@ -21,7 +21,14 @@ Invalidates the main structure, see `invalidateStructure(String name)`
 Invalidates all structures, see `invalidateStructure(String name)`
 
 - #### `public void invalidateStructure(String name)`
-TODO
+Invalidates a structure. This includes stuff like disconnecting parts, resetting recipeLogic, unforming the structure, and calling `onStructureInvalid` on traits.  
+Override this when you want to add logic that runs when a structure unforms.  
+Call this when you want to invalidate the structure and mark it as unformed.  
+
+- #### `public Map<String, StructurePattern> getStructurePatterns()`
+This returns the map of `name -> StructurePattern` of the patterns of the multiblocks.  
+Override this if you want to add custom structures that depend on state of the multi. Used primarily in formation.   
+Recipe viewers, autobuilding, terminal etc all use `definition.getStructurePatterns()` for the time being.
 
 - #### etc, add other methods here
 TODO
