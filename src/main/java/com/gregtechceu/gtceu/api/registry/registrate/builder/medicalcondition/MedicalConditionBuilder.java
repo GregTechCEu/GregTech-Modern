@@ -124,6 +124,8 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
 
     public MedicalConditionBuilder<P> useExistingDamageType(ResourceKey<DamageType> damageType) {
         this.damageType = damageType;
+        // disable default damage type tag addition if we're using an existing damage type
+        this.damageTypeBuilder = b -> {};
         this.usesExistingDamageType = true;
         return this;
     }
