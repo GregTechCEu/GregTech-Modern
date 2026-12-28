@@ -902,7 +902,7 @@ public class ElementMaterials {
                         .attackSpeed(0.5F).enchantability(33).magnetic().unbreakable().build())
                 .rotorStats(400, 250, 12.0f, 655360)
                 .fluidPipeProperties(100_000, 5000, true, true, true, true)
-                .radioactiveHazard(10));
+                .hazard(HazardProperty.HazardTrigger.ANY, GTMedicalConditions.REALLY_REALLY_LIGHT));
 
         Tritanium = REGISTRATE.material("tritanium", builder -> builder
                 .ingot(6)

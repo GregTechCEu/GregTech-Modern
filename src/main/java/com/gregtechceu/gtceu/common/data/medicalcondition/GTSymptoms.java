@@ -143,6 +143,11 @@ public interface GTSymptoms {
             .defaultStages(5)
             .progressionEffect(Symptom.Effect.mobEffect(MobEffects.HUNGER))
             .register();
+    SimpleEntry<Symptom> LEVITATION = REGISTRATE.symptom("levitation")
+            .defaultThreshold(1.0f, 1.0f)
+            .progressionEffect(Symptom.Effect.mobEffect(MobEffects.LEVITATION))
+            .register();;
+
     // spotless:on
 
     static void init() {}

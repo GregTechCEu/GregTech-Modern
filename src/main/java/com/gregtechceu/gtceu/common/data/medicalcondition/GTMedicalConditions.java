@@ -163,6 +163,14 @@ public interface GTMedicalConditions {
             .symptom(GTSymptoms.SLOWNESS, 2, 1500, 2000)
             .symptom(GTSymptoms.WEAKNESS, 2, 500, 2000)
             .register();
+
+    public static final MedicalConditionEntry REALLY_REALLY_LIGHT = REGISTRATE.medicalCondition("really_really_light")
+            .lang("Lightweight. No, seriously. Really, really light. Believe me.", "Levitation")
+            .color(0xFFFFFF).maxProgression(32).progressionRate(128)
+            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .useExistingDamageType(DamageTypes.GENERIC)
+            .symptom(GTSymptoms.LEVITATION, 2, 4, 32)
+            .register();
     // spotless:on
 
     static void init() {}
