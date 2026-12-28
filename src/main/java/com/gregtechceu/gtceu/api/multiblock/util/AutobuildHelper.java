@@ -83,8 +83,8 @@ public class AutobuildHelper {
     }
 
     public static AutobuildResult tryBuildStructure(Level level, ServerPlayer player, ItemStack stack,
-                                                    MultiblockSchemaInfo schemaInfo,
-                                                    MultiblockControllerMachine controller, boolean simulate) {
+                                                    MultiblockSchemaInfo schemaInfo, MultiblockControllerMachine controller,
+                                                    boolean simulate) {
         PatternOrientation schemaOrientation = schemaInfo.getOrientation();
         PatternOrientation worldOrientation = PatternOrientation.of(controller, schemaInfo.isFlipped());
 

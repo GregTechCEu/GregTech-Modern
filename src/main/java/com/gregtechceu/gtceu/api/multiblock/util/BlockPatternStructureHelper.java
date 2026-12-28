@@ -43,8 +43,7 @@ public class BlockPatternStructureHelper extends StructureHelper {
     }
 
     @Override
-    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
-                                                       PatternOrientation orientation) {
+    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos, PatternOrientation orientation) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         char[][][] adjustedBlockPattern = orientation.equals(this.flattenedOrientation) ? this.flattenedBlockPattern :
                 rotateAndFlipPattern(flattenBlockPattern(blockPattern), blockPattern.getDirections(), orientation);
@@ -58,8 +57,7 @@ public class BlockPatternStructureHelper extends StructureHelper {
     }
 
     @Override
-    protected void setup(StructurePattern pattern, PatternOrientation orientation,
-                         boolean ignorePreviewCount) {
+    protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         this.flattenedBlockPattern = rotateAndFlipPattern(flattenBlockPattern(blockPattern),
                 blockPattern.getDirections(), orientation);
