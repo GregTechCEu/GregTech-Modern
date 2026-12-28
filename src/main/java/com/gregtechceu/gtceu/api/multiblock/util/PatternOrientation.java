@@ -78,16 +78,15 @@ public record PatternOrientation(Direction front, Direction upwards, boolean fli
                 if (directionProperty.getPossibleValues().contains(rotated)) {
                     result = result.setValue(directionProperty, rotated);
                 }
-            } else if (property instanceof EnumProperty<?> enumProperty &&
-                    enumProperty.getValueClass() == Direction.Axis.class) {
-                        EnumProperty<Direction.Axis> axisProperty = (EnumProperty<Direction.Axis>) enumProperty;
-                        Direction positive = Direction.fromAxisAndDirection(state.getValue(axisProperty),
-                                Direction.AxisDirection.POSITIVE);
-                        Direction.Axis rotated = transformDirection(positive, target).getAxis();
-                        if (axisProperty.getPossibleValues().contains(rotated)) {
-                            result = result.setValue(axisProperty, rotated);
-                        }
-                    }
+            } else if (property instanceof EnumProperty<?> enumProperty && enumProperty.getValueClass() == Direction.Axis.class) {
+                EnumProperty<Direction.Axis> axisProperty = (EnumProperty<Direction.Axis>) enumProperty;
+                Direction positive = Direction.fromAxisAndDirection(state.getValue(axisProperty),
+                        Direction.AxisDirection.POSITIVE);
+                Direction.Axis rotated = transformDirection(positive, target).getAxis();
+                if (axisProperty.getPossibleValues().contains(rotated)) {
+                    result = result.setValue(axisProperty, rotated);
+                }
+            }
         }
         return result;
     }
