@@ -11,7 +11,8 @@ import java.util.function.IntUnaryOperator;
  * Represents a function that accepts an int-valued argument and produces a float-valued result.
  * This is the {@code int}-to-{@code float} primitive specialization for {@link Function}.
  *
- * <p>This is a functional interface whose functional method is {@link #applyAsFloat(int)}.
+ * <p>
+ * This is a functional interface whose functional method is {@link #applyAsFloat(int)}.
  *
  * @see Function
  */
@@ -51,8 +52,8 @@ public interface IntToFloatFunction extends Function<Integer, Float> {
      * result. If evaluation of either function throws an exception, it is relayed to the caller of the composed function.
      *
      * @param before the function to apply before this function is applied
-     * @return       a composed function that first applies the {@code before} function and then applies this function
-     * @throws       NullPointerException if before is null
+     * @return a composed function that first applies the {@code before} function and then applies this function
+     * @throws NullPointerException if before is null
      *
      * @see #andThen(FloatUnaryOperator)
      */
@@ -66,8 +67,8 @@ public interface IntToFloatFunction extends Function<Integer, Float> {
      * result. If evaluation of either function throws an exception, it is relayed to the caller of the composed function.
      *
      * @param after the function to apply after this function is applied
-     * @return      a composed function that first applies this function and then applies the {@code after} function
-     * @throws      NullPointerException if after is null
+     * @return a composed function that first applies this function and then applies the {@code after} function
+     * @throws NullPointerException if after is null
      *
      * @see #compose(IntUnaryOperator)
      */

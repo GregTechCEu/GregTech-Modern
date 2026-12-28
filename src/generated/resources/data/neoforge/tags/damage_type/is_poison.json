@@ -1,5 +1,9 @@
 {
   "values": [
-    "gtceu:chemical"
+    "gtceu:medical_condition/chemical_burns",
+    "gtceu:medical_condition/poison",
+    "gtceu:medical_condition/weak_poison",
+    "gtceu:medical_condition/methanol_poisoning",
+    "gtceu:medical_condition/carbon_monoxide_poisoning"
   ]
 }

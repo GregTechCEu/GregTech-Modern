@@ -17,7 +17,8 @@ public class GTMobEffects {
             GTCEu.MOD_ID);
 
     public static final DeferredHolder<MobEffect, PoisonLikeEffect> WEAK_POISON = MOB_EFFECTS.register("weak_poison",
-            () -> new PoisonLikeEffect(MobEffectCategory.HARMFUL, 0x6D7917, NeoForgeMod.POISON_DAMAGE, amplifier -> amplifier / 10.0f, false));
+            () -> new PoisonLikeEffect(MobEffectCategory.HARMFUL, 0x6D7917, NeoForgeMod.POISON_DAMAGE,
+                    amplifier -> amplifier / 10.0f, false));
 
     public static void init(IEventBus modBus) {
         MOB_EFFECTS.register(modBus);

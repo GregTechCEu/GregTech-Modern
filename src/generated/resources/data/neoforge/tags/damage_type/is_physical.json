@@ -1,6 +1,7 @@
 {
   "values": [
-    "gtceu:heat",
-    "gtceu:turbine"
+    "gtceu:medical_condition/irritant",
+    "gtceu:medical_condition/asbestosis",
+    "gtceu:medical_condition/arsenicosis"
   ]
 }
