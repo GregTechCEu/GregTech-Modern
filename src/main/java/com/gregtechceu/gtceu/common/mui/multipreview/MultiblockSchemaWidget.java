@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,9 +33,6 @@ public class MultiblockSchemaWidget extends SchemaWidget {
 
     private static final BlockHighlight SELECTED_HIGHLIGHT = new BlockHighlight(Color.RED.main, true, 0.05f);
 
-    private final Direction frontFace;
-    private final Direction upFace;
-
     @Getter
     private int yLevelFilter = Integer.MAX_VALUE;
 
@@ -50,12 +48,10 @@ public class MultiblockSchemaWidget extends SchemaWidget {
     @Setter
     private @Nullable Character highlightPredicate = null;
 
-    public MultiblockSchemaWidget(MultiblockSchemaInfo info, Direction frontFacing, Direction upFacing) {
+    public MultiblockSchemaWidget(MultiblockSchemaInfo info) {
         super(new MultiblockSchemaRenderer(info.getMapSchema()));
         getSchemaRenderer().setSchema(this);
         this.schemaInfo = info;
-        this.frontFace = frontFacing;
-        this.upFace = upFacing;
 
         StructurePattern mainPattern = info.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
@@ -74,7 +70,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
                 context.updateLevel(schemaInfo.getMapSchema().getLevel());
                 context.updatePos(hit.getBlockPos());
                 MultiPredicate root = Objects.requireNonNull(schemaInfo.getStructureHelper())
-                        .getPredicateFromPos(mainPattern, hit.getBlockPos(), frontFacing, upFacing, schemaInfo.isFlipped());
+                        .getPredicateFromPos(mainPattern, hit.getBlockPos(), schemaInfo.getOrientation());
                 root.resetLogic();
                 BasePredicate predicate = root.getPredicateAtPos(context).match();
                 if (predicate != null) {
@@ -119,9 +115,10 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         StructurePattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE)
                 .get();
 
+        PatternOrientation orientation = schemaInfo.getOrientation();
         schemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {
             Character predicate = Objects.requireNonNull(schemaInfo.getStructureHelper())
-                    .getPredicateCharFromPos(pattern, pos, frontFace, upFace, schemaInfo.isFlipped());
+                    .getPredicateCharFromPos(pattern, pos, orientation);
             if (Objects.equals(highlightPredicate, predicate)) {
                 multiPredicateHighlight.renderHighlight(poseStack, pos, Direction.UP, getSchemaRenderer().camera().pos());
             }

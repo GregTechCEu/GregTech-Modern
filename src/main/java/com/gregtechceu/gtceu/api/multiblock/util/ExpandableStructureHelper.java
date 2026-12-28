@@ -35,7 +35,7 @@ public class ExpandableStructureHelper extends StructureHelper {
     }
 
     @Override
-    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
+    protected void setup(StructurePattern pattern, PatternOrientation orientation,
                          boolean ignorePreviewCount) {
         this.predicateCount.clear();
         this.basePredicateCount.clear();
@@ -44,17 +44,14 @@ public class ExpandableStructureHelper extends StructureHelper {
 
     private static CornerData getCorners(IntList bounds,
                                          ExpandablePattern pattern,
-                                         Direction frontFacing, Direction upFacing,
-                                         boolean isFlipped) {
+                                         PatternOrientation orientation) {
         BlockPos.MutableBlockPos negCorner = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos posCorner = new BlockPos.MutableBlockPos();
 
-        Direction[] absolutes = new Direction[3];
+        Direction[] absolutes = orientation.absolute(pattern.getDirections());
 
         for (int i = 0; i < 3; i++) {
             RelativeDirection selected = pattern.getDirections()[i];
-
-            absolutes[i] = selected.getRelativeFacing(frontFacing, upFacing, isFlipped);
 
             if (i == 0) {
                 negCorner.setX(-bounds.getInt(selected.oppositeOrdinal()));
@@ -75,10 +72,10 @@ public class ExpandableStructureHelper extends StructureHelper {
                                                     StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                     Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
-                                                    Direction frontFacing, Direction upFacing, boolean isFlipped) {
+                                                    PatternOrientation orientation) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
 
-        var cornerData = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped);
+        var cornerData = getCorners(userRepeats, expandablePattern, orientation);
         BoundingBox corners = cornerData.bounds();
         Direction[] absolutes = cornerData.absolutes();
         // contains is min<=x<max, inflate to make sure all positions are inside
@@ -114,10 +111,9 @@ public class ExpandableStructureHelper extends StructureHelper {
     @Override
     public void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
                                     StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
-                                    Direction frontFacing,
-                                    Direction upFacing, boolean isFlipped) {
+                                    PatternOrientation orientation) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
-        var corners = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped);
+        var corners = getCorners(userRepeats, expandablePattern, orientation);
         Direction[] absolutes = corners.absolutes();
 
         var predicateProvider = expandablePattern.getPredicateProvider();
@@ -128,10 +124,11 @@ public class ExpandableStructureHelper extends StructureHelper {
             char key = predicateProvider.getPredicateKey(mutablePos, userRepeats);
             MultiPredicate predicate = sortedPredicates.get(key);
 
-            if (predicate == null)
-                GTCEu.LOGGER.error(
-                        "Predicate provider returned character that is not mapped to a predicate: '%s'"
-                                .formatted(key));
+            if (predicate == null) {
+                GTCEu.LOGGER.error("Predicate provider returned character that is not mapped to a predicate: '%s'"
+                        .formatted(key));
+                continue;
+            }
 
             // this basically reshuffles the coordinates into absolute form from relative form
             setFromDirection(mutablePos, absolutes[0], pos.getX());
@@ -349,9 +346,9 @@ public class ExpandableStructureHelper extends StructureHelper {
 
     @Override
     public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
-                                                       Direction frontFacing, Direction upFacing, boolean isFlipped) {
+                                                       PatternOrientation orientation) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
-        Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped).absolutes();
+        Direction[] absolutes = orientation.absolute(expandablePattern.getDirections());
         // Reverse the absolute->relative transform (transpose of orthogonal rotation matrix)
         int relX = getOffsetFromDirection(absolutes[0], pos);
         int relY = getOffsetFromDirection(absolutes[1], pos);

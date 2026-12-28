@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
@@ -22,6 +23,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,41 +44,67 @@ public abstract class StructureHelper {
 
     public void populate(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure, StructurePattern pattern,
                          @Nullable Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
-                         Direction frontFacing, Direction upFacing, boolean isFlipped) {
-        setup(pattern, frontFacing, upFacing, isFlipped, info.isIgnorePreviewCount());
+                         PatternOrientation orientation) {
+        setup(pattern, orientation, info.isIgnorePreviewCount());
 
         Char2ObjectMap<MultiPredicate> sortedPredicates = sortPredicatesForPreferences(pattern.getPredicates(), info.getBlockPreferences());
         if (userBlockPreferences != null && !userBlockPreferences.isEmpty()) {
             populateWithUserBlockPreferences(info, resultStructure, pattern, sortedPredicates, userBlockPreferences,
-                    frontFacing, upFacing, isFlipped);
+                    orientation);
         }
-        populateFromPattern(info, resultStructure, pattern, sortedPredicates, frontFacing, upFacing, isFlipped);
-        fixRotationsAndFacing(resultStructure, frontFacing, upFacing, this.controllerBlock);
+        populateFromPattern(info, resultStructure, pattern, sortedPredicates, orientation);
+        fixRotationsAndFacing(resultStructure, orientation, this.controllerBlock, false);
     }
 
-    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
-                         boolean ignorePreviewCount) {}
+    protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {}
 
     protected abstract void populateWithUserBlockPreferences(MultiblockSchemaInfo info,
                                                              Map<BlockPos, BlockInfo> resultStructure,
                                                              StructurePattern pattern,
                                                              Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                              Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
-                                                             Direction frontFacing, Direction upFacing,
-                                                             boolean isFlipped);
+                                                             PatternOrientation orientation);
 
     protected abstract void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
                                                 StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
-                                                Direction frontFacing, Direction upFacing, boolean isFlipped);
+                                                PatternOrientation orientation);
 
     public abstract @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
-                                                                Direction frontFacing, Direction upFacing, boolean isFlipped);
+                                                                PatternOrientation orientation);
 
     public MultiPredicate getPredicateFromPos(StructurePattern pattern, BlockPos pos,
-                                              Direction frontFacing, Direction upFacing, boolean isFlipped) {
-        Character predicateChar = getPredicateCharFromPos(pattern, pos, frontFacing, upFacing, isFlipped);
+                                              PatternOrientation orientation) {
+        Character predicateChar = getPredicateCharFromPos(pattern, pos, orientation);
         if (predicateChar == null) return Predicates.any();
         return pattern.getPredicates().get(predicateChar.charValue());
+    }
+
+    public @Nullable BlockPos findControllerPos(Map<BlockPos, BlockInfo> structure) {
+        if (controllerBlock == null) return null;
+        for (var entry : structure.entrySet()) {
+            if (entry.getValue().getBlockState().is(controllerBlock)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    public Map<BlockPos, BlockInfo> reorient(Map<BlockPos, BlockInfo> structure, BlockPos fromAnchor, PatternOrientation from,
+                                             BlockPos toAnchor, PatternOrientation to) {
+        Map<BlockPos, BlockInfo> result = new HashMap<>(structure.size());
+        for (var entry : structure.entrySet()) {
+            BlockPos targetPos = reorientPos(entry.getKey(), fromAnchor, from, toAnchor, to);
+            BlockState state = from.transformState(entry.getValue().getBlockState(), to);
+            result.put(targetPos, BlockInfo.fromBlockState(state));
+        }
+
+        fixRotationsAndFacing(result, to, this.controllerBlock, true);
+        return result;
+    }
+
+    public static BlockPos reorientPos(BlockPos pos, BlockPos fromAnchor, PatternOrientation from, BlockPos toAnchor,
+                                       PatternOrientation to) {
+        return toAnchor.offset(from.transformOffset(pos.subtract(fromAnchor), to));
     }
 
     /**
@@ -137,8 +165,8 @@ public abstract class StructureHelper {
         return sortedMap;
     }
 
-    protected static void fixRotationsAndFacing(Map<BlockPos, BlockInfo> resultStructure, Direction frontFacing,
-                                                Direction upFacing, @Nullable Block controllerBlock) {
+    protected static void fixRotationsAndFacing(Map<BlockPos, BlockInfo> resultStructure, PatternOrientation orientation,
+                                                @Nullable Block controllerBlock, boolean keepValidFaces) {
         Map<BlockPos, BlockState> toUpdate = new Object2ObjectOpenHashMap<>();
         for (var entry : resultStructure.entrySet()) {
             BlockPos pos = entry.getKey();
@@ -146,15 +174,28 @@ public abstract class StructureHelper {
             if (!(currentState.getBlock() instanceof MetaMachineBlock machine)) {
                 continue;
             }
-            if (!currentState.hasProperty(machine.getRotationState().property)) continue;
+            DirectionProperty rotationProperty = machine.getRotationState().property;
+            if (!currentState.hasProperty(rotationProperty)) continue;
 
             if (machine == controllerBlock) {
-                BlockState newState = currentState.setValue(machine.getRotationState().property, frontFacing);
-                if (newState.hasProperty(GTBlockStateProperties.UPWARDS_FACING)) {
-                    newState = newState.setValue(GTBlockStateProperties.UPWARDS_FACING, upFacing);
+                BlockState newState = currentState;
+                if (machine.getRotationState().test(orientation.front())) {
+                    newState = newState.setValue(rotationProperty, orientation.front());
                 }
-                toUpdate.put(pos, newState);
+                if (newState.hasProperty(GTBlockStateProperties.UPWARDS_FACING)) {
+                    newState = newState.setValue(GTBlockStateProperties.UPWARDS_FACING, orientation.upwards());
+                }
+                if (newState != currentState) {
+                    toUpdate.put(pos, newState);
+                }
                 continue;
+            }
+
+            if (keepValidFaces) {
+                Direction current = currentState.getValue(rotationProperty);
+                if (machine.getRotationState().test(current) && !resultStructure.containsKey(pos.relative(current))) {
+                    continue;
+                }
             }
 
             for (Direction dir : DIRECTIONS_IN_ORDER) {
@@ -162,7 +203,7 @@ public abstract class StructureHelper {
                 if (!machine.getRotationState().test(dir)) continue;
                 // and that there won't be a block in front of it
                 if (!resultStructure.containsKey(pos.relative(dir))) {
-                    toUpdate.put(pos, currentState.setValue(machine.getRotationState().property, dir));
+                    toUpdate.put(pos, currentState.setValue(rotationProperty, dir));
                     break;
                 }
             }
