@@ -50,21 +50,19 @@ public class HazardLang {
         provider.add("effect.gtceu.weak_poison", "Weak Poison");
 
         // Medical Deaths
-        provider.add("death.attack.gtceu.medical_condition/asbestosis", "%s got mesothelioma");
-        provider.add("death.attack.gtceu.medical_condition/chemical_burns", "%s had a chemical accident");
-        provider.add("death.attack.gtceu.medical_condition/poison",
-                "%s forgot that poisonous materials are, in fact, poisonous");
-        provider.add("death.attack.gtceu.medical_condition/silicosis",
-                "%s didn't die of tuberculosis. It was silicosis");
-        provider.add("death.attack.gtceu.medical_condition/arsenicosis", "%s got arsenic poisoning");
-        provider.add("death.attack.gtceu.medical_condition/berylliosis", "%s mined emeralds a bit too greedily");
-        provider.add("death.attack.gtceu.medical_condition/carcinogen", "%s got leukemia");
-        provider.add("death.attack.gtceu.medical_condition/irritant", "%s got a §n§lREALLY§r bad rash");
-        provider.add("death.attack.gtceu.medical_condition/methanol_poisoning",
-                "%s tried to drink moonshine during the prohibition");
-        provider.add("death.attack.gtceu.medical_condition/nausea", "%s succumbed to nausea");
-        provider.add("death.attack.gtceu.medical_condition/none", "%s died of... nothing?");
-        provider.add("death.attack.gtceu.medical_condition/weak_poison", "%s ate lead");
-        provider.add("death.attack.gtceu.medical_condition/carbon_monoxide_poisoning", "%s left the stove on");
+        provider.add("death.attack.medical_condition.gtceu.asbestosis", "%1$s succumbed to mesothelioma");
+        provider.add("death.attack.medical_condition.gtceu.silicosis", "%1$s didn't die of tuberculosis. It was silicosis");
+        provider.add("death.attack.medical_condition.gtceu.arsenicosis", "%1$s got arsenic poisoning");
+        provider.add("death.attack.medical_condition.gtceu.berylliosis", "%1$s mined emeralds a bit too greedily");
+        provider.add("death.attack.medical_condition.gtceu.carcinogen", "%1$s got leukemia");
+        provider.add("death.attack.medical_condition.gtceu.irritant", "%1$s got a §n§lREALLY§r bad rash");
+        provider.add("death.attack.medical_condition.gtceu.methanol_poisoning", "%1$s tried to drink moonshine during the prohibition");
+        provider.add("death.attack.medical_condition.gtceu.nausea", "%1$s spun until their head exploded");
+        provider.add("death.attack.medical_condition.gtceu.none", "%1$s died of... nothing?");
+        provider.add("death.attack.medical_condition.gtceu.carbon_monoxide_poisoning", "%1$s left the stove on");
+
+        provider.add("death.attack.gtceu.poison", "%1$s was poisoned");
+        provider.add("death.attack.gtceu.poison.player", "%1$s was poisoned by %2$s");
+        provider.add("death.attack.gtceu.poison.item", "%1$s was poisoned by %2$s using %3$s");
     }
 }
