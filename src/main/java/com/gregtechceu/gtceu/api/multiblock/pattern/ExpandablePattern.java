@@ -71,17 +71,19 @@ public class ExpandablePattern extends StructurePattern {
     }
 
     @Override
-    public PatternState createPattern() {
+    public PatternState createState() {
         return new ExpandablePatternState();
     }
 
     @Override
-    public boolean checkPatternAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
+    public boolean checkPatternAt(Level level, PatternState patternStateSuper, BlockPos centerPos, Direction frontFacing,
                                   Direction upwardsFacing,
                                   boolean isFlipped) {
         IntList bounds = boundsProvider.apply(level, centerPos.mutable(), frontFacing, upwardsFacing);
         if (bounds.isEmpty()) return false;
 
+        if(!(patternStateSuper instanceof ExpandablePatternState patternState))
+            throw new IllegalStateException("PatternState passed to ExpandablePattern.checkPatternAt was not an ExpandablePatternState");
         PredicateContext context = patternState.resetContext(false);
 
         if (!isFlipped) {
@@ -160,6 +162,7 @@ public class ExpandablePattern extends StructurePattern {
         }
 
         patternState.clearErrors();
+        patternState.setBounds(bounds);
         return true;
     }
 

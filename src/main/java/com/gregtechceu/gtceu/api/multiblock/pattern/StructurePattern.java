@@ -129,5 +129,5 @@ public abstract class StructurePattern {
         getOffset().move(dir);
     }
 
-    public abstract PatternState createPattern();
+    public abstract PatternState createState();
 }

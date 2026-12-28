@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.multiblock.pattern;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
+import com.gregtechceu.gtceu.api.multiblock.state.BlockPatternState;
 import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
@@ -40,7 +41,7 @@ public class BasicSliceStrategy extends SliceStrategy {
     protected final int[] result = new int[2];
 
     @Override
-    public boolean check(PatternState state, boolean flip) {
+    public boolean check(BlockPatternState state, boolean flip) {
         int offset = 0;
         for (var multiSlice : multiblockSlices) {
             int result = checkMultiSlice(state, multiSlice, offset, flip);
@@ -55,7 +56,7 @@ public class BasicSliceStrategy extends SliceStrategy {
         return multiblockSlices.get(index).actualRepeats;
     }
 
-    protected int checkMultiSlice(PatternState state, MultiblockSlice multiblockSlice, int offset, boolean flip) {
+    protected int checkMultiSlice(BlockPatternState state, MultiblockSlice multiblockSlice, int offset, boolean flip) {
         int sliceOffset = 0;
         int temp = 0;
         PredicateContext context = state.getContext();
@@ -81,7 +82,7 @@ public class BasicSliceStrategy extends SliceStrategy {
         return sliceOffset;
     }
 
-    protected int checkRepeatSlice(PatternState state, int index, int offset, boolean flip) {
+    protected int checkRepeatSlice(BlockPatternState state, int index, int offset, boolean flip) {
         PatternSlice slice = slices.get(index);
         PredicateContext context = state.getContext();
         for (int i = 1; i <= slice.maxRepeats; i++) {
