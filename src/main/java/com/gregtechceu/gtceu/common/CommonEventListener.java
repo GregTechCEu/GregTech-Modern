@@ -24,8 +24,6 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.armor.IJetpack;
 import com.gregtechceu.gtceu.common.item.behavior.ToggleEnergyConsumerBehavior;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
-import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
-import com.gregtechceu.gtceu.common.medicalcondition.MedicalConditionTracker;
 import com.gregtechceu.gtceu.common.module.AttackDamageItemModule;
 import com.gregtechceu.gtceu.common.module.AttackSpeedItemModule;
 import com.gregtechceu.gtceu.common.module.JetpackModule;

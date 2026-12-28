@@ -11,14 +11,14 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 
-public class PoisonLikeEffect extends MobEffect {
+public class PoisonLikeMobEffect extends MobEffect {
 
     private final ResourceKey<DamageType> damageType;
     private final IntToFloatFunction damagePerEffectTick;
     private final boolean canKill;
 
-    public PoisonLikeEffect(MobEffectCategory category, int color,
-                            ResourceKey<DamageType> damageType, IntToFloatFunction damagePerEffectTick, boolean canKill) {
+    public PoisonLikeMobEffect(MobEffectCategory category, int color,
+                               ResourceKey<DamageType> damageType, IntToFloatFunction damagePerEffectTick, boolean canKill) {
         super(category, color);
         this.damageType = damageType;
         this.damagePerEffectTick = damagePerEffectTick;

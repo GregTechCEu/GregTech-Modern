@@ -13,25 +13,28 @@ import java.util.stream.DoubleStream;
  * value is present, the object is considered <i>empty</i> and
  * {@code isPresent()} returns {@code false}.
  *
- * <p>Additional methods that depend on the presence or absence of a contained
+ * <p>
+ * Additional methods that depend on the presence or absence of a contained
  * value are provided, such as {@link #orElse(float) orElse()}
  * (returns a default value if no value is present) and
  * {@link #ifPresent(FloatConsumer) ifPresent()} (performs
  * an action if a value is present).
  *
- * <p>This is a <a href="{@docRoot}/java.base/java/lang/doc-files/ValueBased.html">value-based</a>
+ * <p>
+ * This is a <a href="{@docRoot}/java.base/java/lang/doc-files/ValueBased.html">value-based</a>
  * class; programmers should treat instances that are
  * {@linkplain #equals(Object) equal} as interchangeable and should not
  * use instances for synchronization, or unpredictable behavior may
  * occur. For example, in a future release, synchronization may fail.
  *
  * @apiNote
- * {@code OptionalFloat} is primarily intended for use as a method return type where
- * there is a clear need to represent "no result." A variable whose type is
- * {@code OptionalFloat} should never itself be {@code null}; it should always point
- * to an {@code OptionalFloat} instance.
+ *          {@code OptionalFloat} is primarily intended for use as a method return type where
+ *          there is a clear need to represent "no result." A variable whose type is
+ *          {@code OptionalFloat} should never itself be {@code null}; it should always point
+ *          to an {@code OptionalFloat} instance.
  */
 public final class OptionalFloat {
+
     /**
      * Common instance for {@code empty()}.
      */
@@ -47,7 +50,7 @@ public final class OptionalFloat {
      * Construct an empty instance.
      *
      * @implNote generally only one empty instance, {@link OptionalFloat#EMPTY},
-     * should exist per VM.
+     *           should exist per VM.
      */
     private OptionalFloat() {
         this.isPresent = false;
@@ -55,15 +58,15 @@ public final class OptionalFloat {
     }
 
     /**
-     * Returns an empty {@code OptionalFloat} instance.  No value is present for this {@code OptionalFloat}.
+     * Returns an empty {@code OptionalFloat} instance. No value is present for this {@code OptionalFloat}.
      *
      * @apiNote
-     * Though it may be tempting to do so, avoid testing if an object is empty
-     * by comparing with {@code ==} or {@code !=} against instances returned by
-     * {@code OptionalFloat.empty()}.  There is no guarantee that it is a singleton.
-     * Instead, use {@link #isEmpty()} or {@link #isPresent()}.
+     *          Though it may be tempting to do so, avoid testing if an object is empty
+     *          by comparing with {@code ==} or {@code !=} against instances returned by
+     *          {@code OptionalFloat.empty()}. There is no guarantee that it is a singleton.
+     *          Instead, use {@link #isEmpty()} or {@link #isPresent()}.
      *
-     *  @return an empty {@code OptionalFloat}.
+     * @return an empty {@code OptionalFloat}.
      */
     public static OptionalFloat empty() {
         return EMPTY;
@@ -116,7 +119,7 @@ public final class OptionalFloat {
     /**
      * If a value is not present, returns {@code true}, otherwise {@code false}.
      *
-     * @return  {@code true} if a value is not present, otherwise {@code false}
+     * @return {@code true} if a value is not present, otherwise {@code false}
      */
     public boolean isEmpty() {
         return !isPresent;
@@ -125,7 +128,7 @@ public final class OptionalFloat {
     /**
      * If a value is present, performs the given action with the value, otherwise does nothing.
      *
-     * @param  action the action to be performed, if a value is present
+     * @param action the action to be performed, if a value is present
      * @throws NullPointerException if value is present and the given action is {@code null}
      */
     public void ifPresent(FloatConsumer action) {
@@ -137,10 +140,10 @@ public final class OptionalFloat {
     /**
      * If a value is present, performs the given action with the value, otherwise performs the given empty-based action.
      *
-     * @param  action the action to be performed, if a value is present
-     * @param  emptyAction the empty-based action to be performed, if no value is present
+     * @param action      the action to be performed, if a value is present
+     * @param emptyAction the empty-based action to be performed, if no value is present
      * @throws NullPointerException if a value is present and the given action is {@code null}, or no value is present and the given
-     *         empty-based action is {@code null}.
+     *                              empty-based action is {@code null}.
      */
     public void ifPresentOrElse(FloatConsumer action, Runnable emptyAction) {
         if (isPresent) {
@@ -155,8 +158,9 @@ public final class OptionalFloat {
      * {@code DoubleStream}.
      *
      * @apiNote
-     * This method can be used to transform a {@code Stream} of optional floats to a {@code DoubleStream} of present floats:
-     * <pre>{@code
+     *          This method can be used to transform a {@code Stream} of optional floats to a {@code DoubleStream} of present floats:
+     * 
+     *          <pre>{@code
      *     Stream<OptionalFloat> os = ..
      *     DoubleStream s = os.flatMapToDouble(OptionalFloat::stream)
      * }</pre>
@@ -190,7 +194,7 @@ public final class OptionalFloat {
      * @return the value, if present, otherwise the result produced by the
      *         supplying function
      * @throws NullPointerException if no value is present and the supplying
-     *         function is {@code null}
+     *                              function is {@code null}
      */
     public float orElseGet(FloatSupplier supplier) {
         return isPresent ? value : supplier.getAsFloat();
@@ -216,19 +220,19 @@ public final class OptionalFloat {
      * produced by the exception supplying function.
      *
      * @apiNote
-     * A method reference to the exception constructor with an empty argument
-     * list can be used as the supplier. For example,
-     * {@code IllegalStateException::new}
+     *          A method reference to the exception constructor with an empty argument
+     *          list can be used as the supplier. For example,
+     *          {@code IllegalStateException::new}
      *
-     * @param <X> Type of the exception to be thrown
+     * @param <X>               Type of the exception to be thrown
      * @param exceptionSupplier the supplying function that produces an
-     *        exception to be thrown
+     *                          exception to be thrown
      * @return the value, if present
-     * @throws X if no value is present
+     * @throws X                    if no value is present
      * @throws NullPointerException if no value is present and the exception
-     *         supplying function is {@code null}
+     *                              supplying function is {@code null}
      */
-    public<X extends Throwable> float orElseThrow(Supplier<? extends X> exceptionSupplier) throws X {
+    public <X extends Throwable> float orElseThrow(Supplier<? extends X> exceptionSupplier) throws X {
         if (isPresent) {
             return value;
         } else {
@@ -256,10 +260,8 @@ public final class OptionalFloat {
             return true;
         }
 
-        return obj instanceof OptionalFloat other
-                && (isPresent && other.isPresent
-                ? Float.compare(value, other.value) == 0
-                : isPresent == other.isPresent);
+        return obj instanceof OptionalFloat other &&
+                (isPresent && other.isPresent ? Float.compare(value, other.value) == 0 : isPresent == other.isPresent);
     }
 
     /**
@@ -276,20 +278,18 @@ public final class OptionalFloat {
 
     /**
      * Returns a non-empty string representation of this {@code OptionalFloat}
-     * suitable for debugging.  The exact presentation format is unspecified and
+     * suitable for debugging. The exact presentation format is unspecified and
      * may vary between implementations and versions.
      *
      * @implSpec
-     * If a value is present the result must include its string representation
-     * in the result.  Empty and present {@code OptionalFloat}s must be
-     * unambiguously differentiable.
+     *           If a value is present the result must include its string representation
+     *           in the result. Empty and present {@code OptionalFloat}s must be
+     *           unambiguously differentiable.
      *
      * @return the string representation of this instance
      */
     @Override
     public String toString() {
-        return isPresent
-                ? ("OptionalFloat[" + value + "]")
-                : "OptionalFloat.empty";
+        return isPresent ? ("OptionalFloat[" + value + "]") : "OptionalFloat.empty";
     }
 }

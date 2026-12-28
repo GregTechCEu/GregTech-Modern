@@ -187,7 +187,7 @@ public class CommonProxy {
         GTIngredientTypes.init(modBus);
         GTRecipeSerializers.init(modBus);
 
-        GTMobEffects.init(modBus);
+        GTMobEffects.init();
         GTParticleTypes.init(modBus);
         WorldGenLayers.init();
 
