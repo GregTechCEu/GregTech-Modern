@@ -612,7 +612,7 @@ public class GTToolType {
     public final List<TagKey<Block>> harvestTags;
     public final Set<ItemAbility> defaultAbilities;
     public final ResourceLocation modelLocation;
-    public final Set<String> toolClassNames;
+    public final SequencedSet<String> toolClassNames;
     public final Set<GTToolType> toolClasses;
     @Nullable
     public final Holder<SoundEntry> soundEntry;
@@ -628,7 +628,7 @@ public class GTToolType {
                       Set<GTToolType> toolClasses, ToolConstructor constructor, IGTToolDefinition toolDefinition,
                       List<TagKey<Item>> itemTags, List<TagKey<Item>> matchTags, List<TagKey<Item>> craftingTags,
                       List<TagKey<Block>> harvestTags, Set<ItemAbility> defaultAbilities,
-                      Set<String> toolClassNames, ResourceLocation modelLocation,
+                      SequencedSet<String> toolClassNames, ResourceLocation modelLocation,
                       @Nullable Holder<SoundEntry> soundEntry, boolean playSoundOnBlockDestroy,
                       int electricTier, long materialAmount) {
         this.name = name;
@@ -694,7 +694,7 @@ public class GTToolType {
         private final List<TagKey<Block>> harvestTags = new ArrayList<>();
         private final Set<ItemAbility> defaultAbilities = Sets.newIdentityHashSet();
         @Setter
-        private Set<String> toolClassNames = new HashSet<>();
+        private SequencedSet<String> toolClassNames = new LinkedHashSet<>();
         private final Set<GTToolType> toolClasses = Sets.newIdentityHashSet();
         @Setter
         private IGTToolDefinition toolDefinition;

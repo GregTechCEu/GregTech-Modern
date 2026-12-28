@@ -764,8 +764,10 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
         return new HashSet<>(getToolType().toolClasses);
     }
 
-    default Set<String> getToolClassNames(ItemStack stack) {
-        return getToolClasses(stack).stream().flatMap(type -> type.toolClassNames.stream()).collect(Collectors.toSet());
+    default SequencedSet<String> getToolClassNames(ItemStack stack) {
+        return getToolClasses(stack).stream()
+                .flatMap(type -> type.toolClassNames.stream())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     default void attachCapabilities(RegisterCapabilitiesEvent event) {
