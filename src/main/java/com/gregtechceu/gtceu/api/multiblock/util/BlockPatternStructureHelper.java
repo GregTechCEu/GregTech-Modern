@@ -12,12 +12,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 
-import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.Table;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,10 +30,7 @@ public class BlockPatternStructureHelper extends StructureHelper {
     private @Nullable Layout layout;
     private boolean ignorePreviewCount;
 
-    private final Object2IntOpenHashMap<MultiPredicate> predicateCount = new Object2IntOpenHashMap<>();
-    private final Object2IntOpenHashMap<BasePredicate> basePredicateCount = new Object2IntOpenHashMap<>();
-    private final Table<MultiPredicate, Integer, Integer> predicateSliceCount = HashBasedTable.create();
-    private final Table<BasePredicate, Integer, Integer> basePredicateSliceCount = HashBasedTable.create();
+    private PredicateCounters counters = new PredicateCounters(1);
 
     protected BlockPatternStructureHelper(Int2IntMap sliceRepeats) {
         this.sliceRepeats = sliceRepeats;
@@ -55,11 +49,7 @@ public class BlockPatternStructureHelper extends StructureHelper {
     @Override
     protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {
         this.layout = new Layout((BlockPattern) pattern, sliceRepeats, orientation);
-
-        this.predicateCount.clear();
-        this.predicateSliceCount.clear();
-        this.basePredicateCount.clear();
-        this.basePredicateSliceCount.clear();
+        this.counters = new PredicateCounters(this.layout.sliceCount());
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
@@ -142,12 +132,7 @@ public class BlockPatternStructureHelper extends StructureHelper {
     }
 
     private void incrementPredicate(List<MultiPredicate> predicateChain, BasePredicate base, int offset) {
-        basePredicateCount.merge(base, 1, Integer::sum);
-        basePredicateSliceCount.column(offset).merge(base, 1, Integer::sum);
-        for (var pred : predicateChain) {
-            predicateCount.merge(pred, 1, Integer::sum);
-            predicateSliceCount.column(offset).merge(pred, 1, Integer::sum);
-        }
+        counters.increment(predicateChain, base, offset);
     }
 
     private @Nullable Pair<BasePredicate, List<MultiPredicate>> getBasePredicateRoute(List<MultiPredicate> predicateChain,
@@ -181,8 +166,8 @@ public class BlockPatternStructureHelper extends StructureHelper {
                 int baseMinSliceCount = basePredicate.getMinSliceCount();
                 if (baseMinSliceCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMinMet = baseMinCount == -1 || baseTotalAlreadyPopulated >= baseMinCount;
                 boolean baseSliceMinMet = baseMinSliceCount == -1 || baseSliceAlreadyPopulated >= baseMinSliceCount;
 
@@ -193,8 +178,8 @@ public class BlockPatternStructureHelper extends StructureHelper {
             }
         } else if (predicate.isXor()) {
             // For XOR, only one can be true. If we find any condition already satisfied, return false
-            int predTotalAlreadyPopulated = predicateCount.getInt(predicate);
-            int predSliceAlreadyPopulated = predicateSliceCount.row(predicate).getOrDefault(offset, 0);
+            int predTotalAlreadyPopulated = counters.total(predicate);
+            int predSliceAlreadyPopulated = counters.inSlice(predicate, offset);
 
             int predMinCount = predicate.getPreviewOrMinCount(ignorePreviewCount);
             int predMinSliceCount = predicate.getMinSliceCount();
@@ -211,8 +196,8 @@ public class BlockPatternStructureHelper extends StructureHelper {
                 int baseMinSliceCount = basePredicate.getMinSliceCount();
                 if (baseMinSliceCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMinMet = baseTotalAlreadyPopulated >= baseMinCount;
                 boolean baseSliceMinMet = baseSliceAlreadyPopulated >= baseMinSliceCount;
 
@@ -256,8 +241,8 @@ public class BlockPatternStructureHelper extends StructureHelper {
         int sliceMinCount = predicate.getMinSliceCount();
         if (sliceMinCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
-        int sliceAlreadyPopulated = predicateSliceCount.row(predicate).getOrDefault(offset, 0);
+        int totalAlreadyPopulated = counters.total(predicate);
+        int sliceAlreadyPopulated = counters.inSlice(predicate, offset);
 
         boolean globalMinMet = minCount == -1 || totalAlreadyPopulated >= minCount;
         boolean sliceMinMet = sliceMinCount == -1 || sliceAlreadyPopulated >= sliceMinCount;
@@ -292,8 +277,8 @@ public class BlockPatternStructureHelper extends StructureHelper {
         int maxSliceCount = predicate.getMaxSliceCount();
         if (maxSliceCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
-        int sliceAlreadyPopulated = predicateSliceCount.row(predicate).getOrDefault(offset, 0);
+        int totalAlreadyPopulated = counters.total(predicate);
+        int sliceAlreadyPopulated = counters.inSlice(predicate, offset);
 
         boolean globalMaxMet = maxCount != -1 && totalAlreadyPopulated >= maxCount;
         boolean sliceMaxMet = maxSliceCount != -1 && sliceAlreadyPopulated >= maxSliceCount;
@@ -311,8 +296,8 @@ public class BlockPatternStructureHelper extends StructureHelper {
                 int baseMaxSliceCount = basePredicate.getMaxSliceCount();
                 if (baseMaxSliceCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMaxMet = baseMaxCount != -1 && baseTotalAlreadyPopulated >= baseMaxCount;
                 boolean baseSliceMaxMet = baseMaxSliceCount != -1 && baseSliceAlreadyPopulated >= baseMaxSliceCount;
 
@@ -329,8 +314,8 @@ public class BlockPatternStructureHelper extends StructureHelper {
                 int baseMaxSliceCount = basePredicate.getMaxSliceCount();
                 if (baseMaxSliceCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMaxMet = baseTotalAlreadyPopulated >= baseMaxCount;
                 boolean baseSliceMaxMet = baseSliceAlreadyPopulated >= baseMaxSliceCount;
 

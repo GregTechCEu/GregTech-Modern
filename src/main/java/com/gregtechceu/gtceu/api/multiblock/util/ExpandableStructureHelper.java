@@ -15,7 +15,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntList;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,8 +27,7 @@ public class ExpandableStructureHelper extends StructureHelper {
     private final IntList userRepeats;
     private boolean ignorePreviewCount;
 
-    private final Object2IntOpenHashMap<MultiPredicate> predicateCount = new Object2IntOpenHashMap<>();
-    private final Object2IntOpenHashMap<BasePredicate> basePredicateCount = new Object2IntOpenHashMap<>();
+    private PredicateCounters counters = new PredicateCounters(1);
 
     protected ExpandableStructureHelper(IntList userRepeats) {
         this.userRepeats = userRepeats;
@@ -37,8 +35,7 @@ public class ExpandableStructureHelper extends StructureHelper {
 
     @Override
     protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {
-        this.predicateCount.clear();
-        this.basePredicateCount.clear();
+        this.counters = new PredicateCounters(1);
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
@@ -170,10 +167,7 @@ public class ExpandableStructureHelper extends StructureHelper {
     }
 
     private void incrementPredicate(List<MultiPredicate> predicateChain, BasePredicate base) {
-        basePredicateCount.merge(base, 1, Integer::sum);
-        for (var pred : predicateChain) {
-            predicateCount.merge(pred, 1, Integer::sum);
-        }
+        counters.increment(predicateChain, base, 0);
     }
 
     private @Nullable Pair<BasePredicate, List<MultiPredicate>> getBasePredicateRoute(List<MultiPredicate> predicateChain,
@@ -205,7 +199,7 @@ public class ExpandableStructureHelper extends StructureHelper {
                 int baseMinCount = basePredicate.getPreviewOrMinCount(ignorePreviewCount);
                 if (baseMinCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 if (baseMinCount != -1 && baseTotalAlreadyPopulated < baseMinCount) {
                     baseNotSatisfied = basePredicate;
                     break;
@@ -213,7 +207,7 @@ public class ExpandableStructureHelper extends StructureHelper {
             }
         } else if (predicate.isXor()) {
             // For XOR, only one can be true. If we find any condition already satisfied, return false
-            int predTotalAlreadyPopulated = predicateCount.getInt(predicate);
+            int predTotalAlreadyPopulated = counters.total(predicate);
             int predMinCount = predicate.getPreviewOrMinCount(ignorePreviewCount);
             if (predMinCount != -1 && predTotalAlreadyPopulated >= predMinCount) return false;
 
@@ -222,7 +216,7 @@ public class ExpandableStructureHelper extends StructureHelper {
                 int baseMinCount = basePredicate.getPreviewOrMinCount(ignorePreviewCount);
                 if (baseMinCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 // If there is a limit, and it's been met, return
                 if (baseMinCount != -1 && baseTotalAlreadyPopulated >= baseMinCount) return false;
                 // If there is a limit, and it hasn't been met, we have a predicate that needs blocks
@@ -258,7 +252,7 @@ public class ExpandableStructureHelper extends StructureHelper {
         int minCount = predicate.getPreviewOrMinCount(ignorePreviewCount);
         if (minCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
+        int totalAlreadyPopulated = counters.total(predicate);
         if (minCount == -1 || totalAlreadyPopulated >= minCount) {
             return false;
         }
@@ -288,7 +282,7 @@ public class ExpandableStructureHelper extends StructureHelper {
         int maxCount = predicate.getMaxCount();
         if (maxCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
+        int totalAlreadyPopulated = counters.total(predicate);
         if (maxCount != -1 && totalAlreadyPopulated >= maxCount) {
             return false;
         }
@@ -300,7 +294,7 @@ public class ExpandableStructureHelper extends StructureHelper {
                 int baseMaxCount = basePredicate.getMaxCount();
                 if (baseMaxCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 if (baseMaxCount == -1 || baseTotalAlreadyPopulated < baseMaxCount) {
                     baseNotSatisfied = basePredicate;
                     break;
@@ -312,7 +306,7 @@ public class ExpandableStructureHelper extends StructureHelper {
                 int baseMaxCount = basePredicate.getMaxCount();
                 if (baseMaxCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 // If there is a limit, and it's been met, return
                 if (baseMaxCount != -1 && baseTotalAlreadyPopulated >= baseMaxCount) return false;
                 // If there is no limit, or there is one that hasn't been met, we have a predicate that allows blocks
