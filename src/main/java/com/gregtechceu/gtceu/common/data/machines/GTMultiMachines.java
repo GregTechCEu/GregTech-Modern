@@ -971,6 +971,7 @@ public class GTMultiMachines {
             .appearanceBlock(CASING_ALUMINIUM_FROSTPROOF)
             .pattern(def -> MultiblockPatternBuilder.start()
                     .slice("ACA")
+                    .sliceRepeatable(0, 4, "AAA")
                     .where('C', Predicates.controller(def))
                     .where('A', Predicates.blocks(Blocks.OAK_WOOD))
                     .build())

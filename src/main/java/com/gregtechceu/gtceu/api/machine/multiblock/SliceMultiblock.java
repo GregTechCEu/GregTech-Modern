@@ -2,28 +2,20 @@ package com.gregtechceu.gtceu.api.machine.multiblock;
 
 import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
-import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
+import com.gregtechceu.gtceu.api.multiblock.state.BlockPatternState;
 
-import brachy.modularui.factory.PosGuiData;
-import brachy.modularui.screen.UISettings;
-import brachy.modularui.value.sync.IntSyncValue;
+import net.minecraft.network.chat.Component;
+
+import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.BooleanSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widget.ParentWidget;
-import brachy.modularui.widgets.CycleButtonWidget;
-import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
+import brachy.modularui.value.sync.StringSyncValue;
 
-import java.util.Map;
+import java.util.List;
+import java.util.StringJoiner;
 
 public class SliceMultiblock extends WorkableElectricMultiblockMachine {
-
-    @Getter
-    private int multiTier = 0;
-
-    public void setMultiTier(int tier) {
-        this.multiTier = tier;
-        checkAndFormStructure();
-    }
 
     public SliceMultiblock(BlockEntityCreationInfo info, RecipeLogic recipeLogic) {
         super(info, recipeLogic);
@@ -33,29 +25,24 @@ public class SliceMultiblock extends WorkableElectricMultiblockMachine {
         super(info);
     }
 
-    @Override
-    public Map<String, StructurePattern> getStructurePatterns() {
-        return super.getStructurePatterns();
+    private String getSliceCounts() {
+        var slices = ((BlockPatternState) this.getDefaultPatternState()).getPatternSlices();
+        var joiner = new StringJoiner(", ");
+        for (var slice : slices) {
+            joiner.add(String.valueOf(slice.getActualRepeats()));
+        }
+        return joiner.toString();
     }
 
     @Override
-    public void formStructure(@NotNull String substructureName) {
-        super.formStructure(substructureName);
-        var patternState = getPatternState(substructureName);
-    }
-
-    @Override
-    public void invalidateStructure(String name) {
-        super.invalidateStructure(name);
-    }
-
-    @Override
-    public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager, UISettings settings) {
-        var tierSyncField = syncManager.getOrCreateSyncHandler("tier", IntSyncValue.class,
-                () -> new IntSyncValue(this::getMultiTier, this::setMultiTier)).allowC2S();
-        mainWidget.child(
-                new CycleButtonWidget()
-                        .stateCount(3)
-                        .value(tierSyncField));
+    public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
+        BooleanSyncValue isFormed = syncManager.getOrCreateSyncHandler("isFormed", BooleanSyncValue.class,
+                () -> new BooleanSyncValue(this::isFormed));
+        StringSyncValue sliceNumbers = syncManager.getOrCreateSyncHandler("sliceCountString", StringSyncValue.class,
+                () -> new StringSyncValue(this::getSliceCounts));
+        var widgets = super.getWidgetsForDisplay(syncManager);
+        widgets.add(Text.dynamic(() -> Component.literal("Total slices: " + sliceNumbers.getStringValue())).asWidget()
+                .setEnabledIf($ -> isFormed.getBoolValue()));
+        return widgets;
     }
 }

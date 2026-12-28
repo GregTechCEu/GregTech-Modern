@@ -18,7 +18,7 @@ public class RequiredSubstructure extends WorkableElectricMultiblockMachine {
         if (substructureName.equals("mySubstructurePatternName")) {
             substructurePresent = true;
         }
-        if (substructureName.equals(DEFAULT_STRUCTURE) && getPatternState("mySubstructurePatternName").hasErrors()) { // (1)
+        if (substructureName.equals(DEFAULT_STRUCTURE) && getPatternState("mySubstructurePatternName").hasErrors()) { // (1)!
             substructurePresent = false;
             getPatternState(DEFAULT_STRUCTURE).setError(
                     new PatternStringError(Component.literal("Main pattern failing due to invalid substructure")));
@@ -31,9 +31,9 @@ public class RequiredSubstructure extends WorkableElectricMultiblockMachine {
         super.invalidateStructure(substructureName);
         if (substructureName.equals("mySubstructurePatternName")) {
             substructurePresent = false;
-            getPatternState(DEFAULT_STRUCTURE).setError( // (2)
+            getPatternState(DEFAULT_STRUCTURE).setError( // (2)!
                     new PatternStringError(Component.literal("Main pattern failing due to invalid substructure")));
-            invalidateStructure(DEFAULT_STRUCTURE); // (3)
+            invalidateStructure(DEFAULT_STRUCTURE); // (3)!
         }
     }
 
@@ -44,9 +44,9 @@ public class RequiredSubstructure extends WorkableElectricMultiblockMachine {
 
         var substructurePresentSyncField = syncManager.getOrCreateSyncHandler("substructurePresent",
                 BooleanSyncValue.class,
-                () -> new BooleanSyncValue(this::isSubstructurePresent)); // (4)
+                () -> new BooleanSyncValue(this::isSubstructurePresent)); // (4)!
         widgets.add(
-                Text.dynamic(() -> Component.literal( // (5)
+                Text.dynamic(() -> Component.literal( // (5)!
                         "Substructure present: " + (substructurePresentSyncField.getValue() ? "True" : "False")
                 )).asWidget());
 

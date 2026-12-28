@@ -16,7 +16,7 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
     @Override
     public void formStructure(String substructureName) {
         super.formStructure(substructureName);
-        var cache = patternStates.get(substructureName).getCache(); // (1)
+        var cache = patternStates.get(substructureName).getCache(); // (1)!
         ICoilType coilType = null;
         for (var entry : cache.long2ObjectEntrySet()) {
             var state = entry.getValue().getBlockState();
@@ -24,7 +24,7 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
                 if (GTCEuAPI.HEATING_COILS.containsKey(coil.coilType)) {
                     if (coilType == null) coilType = coil.coilType;
                     else {
-                        if (coilType != coil.coilType) { // (2)
+                        if (coilType != coil.coilType) { // (2)!
                             patternStates.get(substructureName).setError(
                                     new CoilMatchingError(BlockPos.of(entry.getLongKey()), coilType, coil.coilType));
                             invalidateStructure(substructureName);
@@ -35,7 +35,7 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
             }
         }
         if (coilType != null) {
-            this.coilType = coilType; // (3)
+            this.coilType = coilType; // (3)!
         }
     }
 
@@ -45,7 +45,7 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
 
         var coilTierSyncField = syncManager.getOrCreateSyncHandler("coilTier",
                 IntSyncValue.class,
-                () -> new IntSyncValue(() -> this.coilType.getTier())); // (4)
+                () -> new IntSyncValue(() -> this.coilType.getTier())); // (4)!
         widgets.add(
                 Text.dynamic(() -> Component.literal( // (5)
                         "Coil tier: " + coilTierSyncField.getValue()

@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 public class BlockPatternState extends PatternState {
 
+    // Only valid with a formed state
     @Setter
     @Getter
     protected List<PatternSlice> patternSlices = new ArrayList<>();

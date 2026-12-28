@@ -16,6 +16,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
+import java.sql.Struct;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -37,7 +38,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     // These contain the default structure patterns, to be previewed in recipe viewers etc.
     // They can be overwritten when calling MultiblockControllerMachine.getStructurePatterns
     @Getter
-    private Map<String, StructurePattern> structurePatterns = new Object2ObjectOpenHashMap<>();
+    private volatile Map<String, StructurePattern> structurePatterns = new Object2ObjectOpenHashMap<>();
     @Getter
     @Setter
     private boolean allowFlip;
@@ -67,8 +68,9 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     }
 
     public void resolvePatterns() {
-        structurePatterns = new Object2ObjectOpenHashMap<>();
-        structurePatternSuppliers.forEach((name, factory) -> structurePatterns.put(name,
+        Map<String, StructurePattern> map = new Object2ObjectOpenHashMap<>();
+        structurePatternSuppliers.forEach((name, factory) -> map.put(name,
                 Objects.requireNonNull(factory.get(), () -> "Null pattern '" + name + "'")));
+        structurePatterns = map;
     }
 }
