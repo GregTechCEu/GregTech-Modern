@@ -30,6 +30,7 @@ public class BlockPatternStructureHelper extends StructureHelper {
 
     private final Int2IntMap sliceRepeats;
     private char[][][] flattenedBlockPattern = new char[0][][];
+    private @Nullable PatternOrientation flattenedOrientation;
     private boolean ignorePreviewCount;
 
     private final Object2IntOpenHashMap<MultiPredicate> predicateCount = new Object2IntOpenHashMap<>();
@@ -42,12 +43,10 @@ public class BlockPatternStructureHelper extends StructureHelper {
     }
 
     @Override
-    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos,
-                                                       Direction frontFacing, Direction upFacing, boolean isFlipped) {
+    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos, PatternOrientation orientation) {
         BlockPattern blockPattern = (BlockPattern) pattern;
-        char[][][] flattenedBlockPattern = flattenBlockPattern(blockPattern);
-        char[][][] adjustedBlockPattern = rotateAndFlipPattern(flattenedBlockPattern, blockPattern.getDirections(),
-                frontFacing, upFacing, isFlipped);
+        char[][][] adjustedBlockPattern = orientation.equals(this.flattenedOrientation) ? this.flattenedBlockPattern :
+                rotateAndFlipPattern(flattenBlockPattern(blockPattern), blockPattern.getDirections(), orientation);
         Vec3i dimensions = getDimensions(adjustedBlockPattern);
         if (pos.getX() < 0 || pos.getX() >= dimensions.getX() ||
                 pos.getY() < 0 || pos.getY() >= dimensions.getY() ||
@@ -57,12 +56,12 @@ public class BlockPatternStructureHelper extends StructureHelper {
         return adjustedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
     }
 
-    protected void setup(StructurePattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
-                         boolean ignorePreviewCount) {
+    @Override
+    protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {
         BlockPattern blockPattern = (BlockPattern) pattern;
         this.flattenedBlockPattern = rotateAndFlipPattern(flattenBlockPattern(blockPattern),
-                blockPattern.getDirections(),
-                frontFacing, upFacing, isFlipped);
+                blockPattern.getDirections(), orientation);
+        this.flattenedOrientation = orientation;
 
         this.predicateCount.clear();
         this.predicateSliceCount.clear();
@@ -71,41 +70,45 @@ public class BlockPatternStructureHelper extends StructureHelper {
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
+    @Override
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
                                                     StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                     Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
-                                                    Direction frontFacing, Direction upFacing, boolean isFlipped) {
+                                                    PatternOrientation orientation) {
         BlockPattern blockPattern = (BlockPattern) pattern;
 
         Vec3i dimensions = getDimensions(this.flattenedBlockPattern);
-        Direction sliceDir = blockPattern.getDirections()[0].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction.Axis sliceAxis = sliceDir.getAxis();
+
+        Direction.Axis sliceAxis = orientation.absolute(blockPattern.getDirections()[0]).getAxis();
 
         for (var blockPreference : userBlockPreferences.object2ObjectEntrySet()) {
             BlockPos pos = blockPreference.getKey();
             BlockInfo blockInfo = blockPreference.getValue();
-            if (pos.getX() >= dimensions.getX() ||
-                    pos.getY() >= dimensions.getY() ||
-                    pos.getZ() >= dimensions.getZ()) {
-                GTCEu.LOGGER.error("BlockPos preference {}is outside of bounds for pattern of size {},{},{}", pos, dimensions.getX(),
-                        dimensions.getY(), dimensions.getZ());
+            if (pos.getX() < 0 || pos.getX() >= dimensions.getX() ||
+                    pos.getY() < 0 || pos.getY() >= dimensions.getY() ||
+                    pos.getZ() < 0 || pos.getZ() >= dimensions.getZ()) {
+                GTCEu.LOGGER.error("Ignoring BlockPos preference {} outside of bounds for pattern of size {},{},{}",
+                        pos, dimensions.getX(), dimensions.getY(), dimensions.getZ());
+                continue;
             }
             int offset = pos.get(sliceAxis);
             char c = this.flattenedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
             MultiPredicate predicate = sortedPredicates.get(c);
             var basePair = getBasePredicateRoute(new ArrayList<>(List.of(predicate)), blockInfo);
             if (basePair == null) {
-                GTCEu.LOGGER.error("Invalid preference {} for position {}", blockInfo.getBlockState().getBlock().getName(), pos);
+                GTCEu.LOGGER.error(" Ignoring invalid preference {} for position {}", blockInfo.getBlockState().getBlock().getName(), pos);
+                continue;
             }
             resultStructure.put(pos, blockInfo);
             incrementPredicate(basePair.value(), basePair.key(), offset);
         }
     }
 
+    @Override
     protected void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
                                        StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
-                                       Direction frontFacing, Direction upFacing, boolean isFlipped) {
+                                       PatternOrientation orientation) {
         // spotless:off
         // 4. Iterate slice by slice (a slice == one "slice"), then over the other two axes within the slice,
         // get the char at that position,
@@ -118,12 +121,10 @@ public class BlockPatternStructureHelper extends StructureHelper {
 
         BlockPattern blockPattern = (BlockPattern) pattern;
         Vec3i dimensions = getDimensions(this.flattenedBlockPattern);
-        Direction sliceDir = blockPattern.getDirections()[0].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction stringDir = blockPattern.getDirections()[1].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction charDir = blockPattern.getDirections()[2].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction.Axis sliceAxis = sliceDir.getAxis();
-        Direction.Axis stringAxis = stringDir.getAxis();
-        Direction.Axis charAxis = charDir.getAxis();
+        Direction[] absolutes = orientation.absolute(blockPattern.getDirections());
+        Direction.Axis sliceAxis = absolutes[0].getAxis();
+        Direction.Axis stringAxis = absolutes[1].getAxis();
+        Direction.Axis charAxis = absolutes[2].getAxis();
 
         for (int sliceCoord = 0; sliceCoord < dimensions.get(sliceAxis); sliceCoord++) {
             for (int stringCoord = 0; stringCoord < dimensions.get(stringAxis); stringCoord++) {
@@ -431,10 +432,11 @@ public class BlockPatternStructureHelper extends StructureHelper {
 
     private static char[][][] rotateAndFlipPattern(char[][][] localFlattenedPattern,
                                                    RelativeDirection[] patternDirections,
-                                                   Direction frontFacing, Direction upFacing, boolean isFlipped) {
-        Direction absoluteX = patternDirections[0].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction absoluteY = patternDirections[1].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction absoluteZ = patternDirections[2].getRelativeFacing(frontFacing, upFacing, isFlipped);
+                                                   PatternOrientation orientation) {
+        Direction[] absolutes = orientation.absolute(patternDirections);
+        Direction absoluteX = absolutes[0];
+        Direction absoluteY = absolutes[1];
+        Direction absoluteZ = absolutes[2];
 
         Vec3i dimensions = getDimensions(localFlattenedPattern);
         if (dimensions.getX() == 0 || dimensions.getY() == 0 || dimensions.getZ() == 0) return new char[0][0][0];

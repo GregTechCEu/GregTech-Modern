@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.*;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
@@ -520,10 +521,7 @@ public class MultiblockControllerMachine extends MetaMachine {
 
                 var info = new MultiblockSchemaInfo(this.getDefinition());
                 info.setIgnorePreviewCount(true);
-                structureHelper.populate(info, resultStructure, pattern,
-                        null,
-                        getFrontFacing(), getUpwardsFacing(),
-                        isFlipped());
+                structureHelper.populate(info, resultStructure, pattern, null, PatternOrientation.of(this));
                 Long2ReferenceMap<BlockState> blocks = new Long2ReferenceOpenHashMap<>();
                 resultStructure.forEach((pos, state) -> blocks.put(pos.asLong(), state.getBlockState()));
                 MutableSchema schema = new MutableSchema(blocks);
