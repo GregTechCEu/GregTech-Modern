@@ -17,28 +17,35 @@ import java.util.function.Supplier;
 public class MoreAttachmentBuilders {
 
     /**
-     * Create a builder for an attachment type that uses {@link INBTSerializable} for serialization and {@link ISyncableAttachment} for networking.
+     * Create a builder for an attachment type that uses {@link INBTSerializable} for
+     * serialization and {@link ISyncableAttachment} for networking.
      * Other kinds of serialization can be implemented using {@link AttachmentType#builder(Supplier)} and
      * {@link AttachmentType.Builder#serialize(IAttachmentSerializer)}.
      *
-     * <p>See {@link #serializableAndNetworkable(Function)} for attachments that want to capture a reference to their holder.
+     * <p>
+     * See {@link #serializableAndNetworkable(Function)} for attachments that want to capture a reference to their holder.
      */
-    public static <S extends Tag, T extends INBTSerializable<S> & ISyncableAttachment> AttachmentType.Builder<T> serializableAndNetworkable(Supplier<T> defaultValueSupplier) {
+    public static <S extends Tag,
+            T extends INBTSerializable<S> & ISyncableAttachment> AttachmentType.Builder<T> serializableAndNetworkable(Supplier<T> defaultValueSupplier) {
         return serializableAndNetworkable(holder -> defaultValueSupplier.get());
     }
 
     /**
-     * Create a builder for an attachment type that uses {@link INBTSerializable} for serialization and {@link ISyncableAttachment} for networking.
+     * Create a builder for an attachment type that uses {@link INBTSerializable} for
+     * serialization and {@link ISyncableAttachment} for networking.
      * Other kinds of serialization can be implemented using {@link AttachmentType#builder(Supplier)} and
      * {@link AttachmentType.Builder#serialize(IAttachmentSerializer)}.
      *
-     * <p>This overload allows capturing a reference to the {@link IAttachmentHolder} for the attachment.
+     * <p>
+     * This overload allows capturing a reference to the {@link IAttachmentHolder} for the attachment.
      * To obtain a specific subtype, the holder can be cast.
      * If the holder is of the wrong type, the constructor should throw an exception.
      * See {@link AttachmentType#serializable(Supplier)} for an overload that does not capture the holder.
      */
-    public static <S extends Tag, T extends INBTSerializable<S> & ISyncableAttachment> AttachmentType.Builder<T> serializableAndNetworkable(Function<IAttachmentHolder, T> defaultValueConstructor) {
+    public static <S extends Tag,
+            T extends INBTSerializable<S> & ISyncableAttachment> AttachmentType.Builder<T> serializableAndNetworkable(Function<IAttachmentHolder, T> defaultValueConstructor) {
         return AttachmentType.builder(defaultValueConstructor).serialize(new IAttachmentSerializer<S, T>() {
+
             @Override
             public T read(IAttachmentHolder holder, S tag, HolderLookup.Provider provider) {
                 var ret = defaultValueConstructor.apply(holder);
@@ -52,6 +59,7 @@ public class MoreAttachmentBuilders {
                 return attachment.serializeNBT(provider);
             }
         }).sync(new AttachmentSyncHandler<>() {
+
             @Override
             public void write(RegistryFriendlyByteBuf buf, T attachment, boolean initialSync) {
                 attachment.write(buf, initialSync);
