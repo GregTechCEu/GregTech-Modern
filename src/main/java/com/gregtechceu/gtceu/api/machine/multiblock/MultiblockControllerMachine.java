@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.*;
+import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
@@ -89,7 +90,11 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     public MultiblockControllerMachine(BlockEntityCreationInfo info) {
         super(info);
-        createStructurePatterns();
+        getDefinition().getStructurePatterns().forEach((name, unresolvedPattern) -> {
+            var pattern= unresolvedPattern.get();
+            patternStates.put(name, pattern.createState());
+            structurePatterns.put(this.getDefinition(), name, pattern);
+        });
     }
 
     @Override
@@ -251,16 +256,6 @@ public class MultiblockControllerMachine extends MetaMachine {
      */
     public StructurePattern getDefaultStructurePattern() {
         return getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get();
-    }
-
-    /**
-     * Creates the default pattern and pattern state and populates the state maps
-     */
-    public void createStructurePatterns() {
-        getDefinition().getStructurePatterns().forEach((name, pattern) -> {
-            patternStates.put(name, new PatternState());
-            structurePatterns.put(this.getDefinition(), name, pattern.get());
-        });
     }
 
     public PatternState getDefaultPatternState() {

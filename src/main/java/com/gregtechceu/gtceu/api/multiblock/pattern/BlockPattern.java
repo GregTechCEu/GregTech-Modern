@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
+import com.gregtechceu.gtceu.api.multiblock.state.BlockPatternState;
+import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
@@ -50,6 +52,11 @@ public class BlockPattern extends StructurePattern {
             this.offset.move(RelativeDirection.UP, -anchorOffset.get(RelativeDirection.UP));
             this.offset.move(RelativeDirection.LEFT, -anchorOffset.get(RelativeDirection.LEFT));
         }
+    }
+
+    @Override
+    public PatternState createPattern() {
+        return new BlockPatternState();
     }
 
     @Override

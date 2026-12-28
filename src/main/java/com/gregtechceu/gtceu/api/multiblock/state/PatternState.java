@@ -1,9 +1,12 @@
-package com.gregtechceu.gtceu.api.multiblock.pattern;
+package com.gregtechceu.gtceu.api.multiblock.state;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternError;
+import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.IStructureChangeIgnored;
+import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 
 import net.minecraft.core.BlockPos;
@@ -136,7 +139,7 @@ public class PatternState {
         }
     }
 
-    protected void updateCache() {
+    public void updateCache() {
         PredicateContext context = getContext();
         getCache().put(context.pos().asLong(), context.computeBlockInfo());
     }
