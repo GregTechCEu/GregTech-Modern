@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.*;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MedicalConditionEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
+import net.minecraft.world.damagesource.DamageTypes;
 import net.neoforged.neoforge.common.Tags;
 
 import org.jetbrains.annotations.ApiStatus;
@@ -30,7 +31,8 @@ public interface GTMedicalConditions {
             .recipeModifier(builder -> builder
                     .outputFluids(DilutedHydrochloricAcid.getFluid(500))
                     .outputFluids(DilutedSulfuricAcid.getFluid(750)))
-            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL)
+                    .msgId("gtceu.chemical"))
             .symptom(GTSymptoms.WEAKNESS)
             .register();
 
@@ -42,7 +44,8 @@ public interface GTMedicalConditions {
             .color(0xA36300).maxProgression(600).progressionRate(2).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(SulfurTrioxide.getFluid(1000)))
-            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL)
+                    .msgId("gtceu.poison"))
             .symptom(GTSymptoms.WEAK_POISONING)
             .symptom(GTSymptoms.WEAKNESS, 300, 600)
             .register();
@@ -54,7 +57,8 @@ public interface GTMedicalConditions {
             .lang("Weakly Poisonous", "Minor poisoning")
             .color(0x6D7917).maxProgression(1800).progressionRate(0)
             .recipeModifier(builder -> builder.outputFluids(NitricOxide.getFluid(1000)))
-            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL)
+                    .msgId("gtceu.poison"))
             .symptom(GTSymptoms.WEAK_POISONING, 6, 1800)
             .register();
 
@@ -77,6 +81,7 @@ public interface GTMedicalConditions {
             .color(0x1D4A00).maxProgression(600).progressionRate(5)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(50)))
+            .useExistingDamageType(DamageTypes.GENERIC)
             .symptom(GTSymptoms.NAUSEA, 1, 420, 600)
             .register();
 
