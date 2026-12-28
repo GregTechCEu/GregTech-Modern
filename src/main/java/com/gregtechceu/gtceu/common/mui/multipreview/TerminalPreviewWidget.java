@@ -151,7 +151,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         this.schema.size(width, height);
         this.schema.setOnSelectionChanged(selectedBlockHandler::notifyUpdate);
 
-        schema.getSchemaRenderer().camera().setPosAndLookAt(0, 0, 0, this.multiblockSchemaInfo.getMapSchema().getCenter());
+        this.schema.resetCamera((float) width / height);
 
         Flow topRow = Flow.row()
                 .widthRel(1f)
@@ -529,6 +529,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     private void notifyWidgetHandlers() {
         partsHandler.notifyUpdate();
         structureErrorHandler.notifyUpdate();
+        schema.refitCamera();
         schema.getSchemaRenderer().notifyRecompile();
     }
 
