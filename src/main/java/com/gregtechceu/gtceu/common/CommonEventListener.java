@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.cosmetics.CapeRegistry;
 import com.gregtechceu.gtceu.api.cosmetics.event.RegisterGTCapesEvent;
-import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
 import com.gregtechceu.gtceu.api.item.armor.ArmorUtils;
@@ -136,9 +135,6 @@ public class CommonEventListener {
     public static void levelTick(LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             TaskHandler.onTickUpdate(serverLevel);
-            if (ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
-                LevelEnvironmentalHazards.get(serverLevel).tick();
-            }
         }
     }
 
@@ -358,16 +354,6 @@ public class CommonEventListener {
                 amount = context.getModule().changeDamage(context, entity, amount, source);
             }
             event.setAmount(amount);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onEntityDie(LivingDeathEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            MedicalConditionTracker tracker = GTCapabilityHelper.getMedicalConditionTracker(player);
-            for (MedicalCondition condition : tracker.getMedicalConditions().keySet()) {
-                tracker.removeMedicalCondition(condition);
-            }
         }
     }
 

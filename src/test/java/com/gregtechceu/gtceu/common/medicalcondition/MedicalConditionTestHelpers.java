@@ -23,7 +23,7 @@ public class MedicalConditionTestHelpers {
                                                  Holder<MedicalCondition> condition, float counts) {
         MedicalConditionTracker tracker = getMedicalConditionTracker(helper, player);
         tracker.medicalConditions.put(condition.value(), counts);
-        tracker.updateActiveSymptoms();
+        tracker.updateActiveSymptoms(true);
     }
 
     public static void clearMedicalCondition(GameTestHelper helper, Player player, Holder<MedicalCondition> condition) {

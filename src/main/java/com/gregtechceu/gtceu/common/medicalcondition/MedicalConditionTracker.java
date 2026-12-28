@@ -9,23 +9,33 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.medicalcondition.*;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.effect.GTMobEffectUtil;
+import com.gregtechceu.gtceu.utils.GTMath;
+import com.gregtechceu.gtceu.utils.function.OptionalFloat;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 
+import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.*;
+import java.util.function.Function;
 
 public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
 
@@ -43,13 +53,30 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
     @Getter
     private final Player player;
 
-    public MedicalConditionTracker(Player player) {
+    // empty value means it was removed
+    private final Reference2ObjectMap<MedicalCondition, OptionalFloat> changedSinceLastSync = new Reference2ObjectOpenHashMap<>();
+
+    @ApiStatus.Internal
+    public static MedicalConditionTracker create(IAttachmentHolder holder) {
+        if (holder instanceof Player player) {
+            return new MedicalConditionTracker(player);
+        } else {
+            // its fineee
+            // noinspection DataFlowIssue
+            return null;
+        }
+    }
+
+    private MedicalConditionTracker(Player player) {
         this.player = player;
     }
 
-    public void tick() {
-        if (player.isCreative()) return;
+    public void removeMedicalCondition(MedicalCondition condition) {
+        removeMedicalCondition(condition, false);
+    }
 
+    @ApiStatus.Internal
+    public void serverTick() {
         for (var entry : this.activeMobEffects.entrySet()) {
             MobEffectInstance effect = entry.getValue();
             if (effect == null) {
@@ -78,23 +105,23 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
             }
         }
         if (!medicalConditions.isEmpty()) {
-            updateActiveSymptoms();
+            updateActiveSymptoms(true);
         }
     }
 
-    public void progressRelatedCondition(Material material, int count) {
-        HazardProperty materialHazard = material.getProperty(PropertyKey.HAZARD);
-        if (materialHazard == null) return;
-        float strength = (float) count * materialHazard.progressionMultiplier;
-        progressCondition(materialHazard.condition.value(), strength);
+    public void clientTick() {
+        if (!medicalConditions.isEmpty()) {
+            updateActiveSymptoms(false);
+        }
     }
 
-    public void progressRelatedCondition(MaterialEntry materialEntry, int count) {
-        HazardProperty materialHazard = materialEntry.material().getProperty(PropertyKey.HAZARD);
-        if (materialHazard == null) return;
-        float strength = (float) (materialEntry.getMaterialAmount() / GTValues.M) * count *
-                materialHazard.progressionMultiplier;
-        progressCondition(materialHazard.condition.value(), strength);
+    public void progressRelatedCondition(Either<Material, MaterialEntry> either, int count) {
+        HazardProperty property = either.map(Function.identity(), MaterialEntry::material).getProperty(PropertyKey.HAZARD);
+        if (property == null) return;
+        int amount = either.map(m -> 1, e -> GTMath.saturatedCast(e.getMaterialAmount() / GTValues.M));
+
+        float strength = count * amount * property.progressionMultiplier;
+        progressCondition(property.condition.value(), strength);
     }
 
     /**
@@ -107,18 +134,23 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
     public void progressCondition(MedicalCondition condition, float progression) {
         // if progression is negative, remove zeroed conditions as well
         if (progression < 0.0f && -progression >= medicalConditions.getFloat(condition)) {
-            removeMedicalCondition(condition);
+            removeMedicalCondition(condition, false);
         } else {
             if (player.isCreative()) return;
 
             medicalConditions.addTo(condition, progression);
+            changedSinceLastSync.put(condition, OptionalFloat.of(medicalConditions.getFloat(condition)));
         }
-        updateActiveSymptoms();
+        updateActiveSymptoms(true);
     }
 
-    public void removeMedicalCondition(MedicalCondition condition) {
+    private void removeMedicalCondition(MedicalCondition condition, boolean isClientSide) {
         flaggedForRemoval.add(condition);
         permanentConditions.remove(condition);
+
+        if (!isClientSide) {
+            changedSinceLastSync.put(condition, OptionalFloat.empty());
+        }
     }
 
     public @UnmodifiableView Object2IntMap<ConfiguredSymptom> getActiveSymptoms() {
@@ -126,7 +158,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
     }
 
     @VisibleForTesting
-    void updateActiveSymptoms() {
+    void updateActiveSymptoms(final boolean applyEffects) {
         for (var entry : medicalConditions.reference2FloatEntrySet()) {
             MedicalCondition condition = entry.getKey();
             if (flaggedForRemoval.contains(condition)) {
@@ -141,7 +173,9 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
             for (ConfiguredSymptom configured : condition.symptoms) {
                 int stage = Math.max(calculateStage(condition, progression, configured), 0);
                 Holder<Symptom> symptom = configured.getSymptom();
-                symptom.value().tick(this, condition, configured, stage);
+                if (applyEffects) {
+                    symptom.value().tick(this, condition, configured, stage);
+                }
 
                 var existingEntry = activeSymptoms.object2IntEntrySet()
                         .stream()
@@ -166,7 +200,9 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                         activeSymptoms.put(configured, stage);
                     }
 
-                    symptom.value().applyProgression(this, condition, configured, stage);
+                    if (applyEffects) {
+                        symptom.value().applyProgression(this, condition, configured, stage);
+                    }
                 }
             }
         }
@@ -180,7 +216,9 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                     .filter(condition.symptoms::contains)
                     .forEach(symptom -> {
                         // reset all symptom effects for this condition
-                        symptom.getSymptom().value().applyProgression(this, condition, symptom, 0);
+                        if (applyEffects) {
+                            symptom.getSymptom().value().applyProgression(this, condition, symptom, 0);
+                        }
                         toRemove.add(symptom);
                     });
             for (ConfiguredSymptom symptom : toRemove) {
@@ -218,6 +256,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         }
     }
 
+    @ApiStatus.Internal
     public void removeMobEffect(Holder<MobEffect> type, ConfiguredSymptom source) {
         ConfiguredSymptom currentSource = this.mobEffectSources.get(type);
         if (!this.activeSymptoms.containsKey(currentSource)) {
@@ -230,6 +269,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         }
     }
 
+    @ApiStatus.Internal
     public void applyMobEffect(MobEffectInstance effect, ConfiguredSymptom source) {
         Holder<MobEffect> type = effect.getEffect();
 
@@ -360,6 +400,60 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                     }
                 }
             }
+        }
+    }
+
+    @ApiStatus.Internal
+    public enum SyncHandler implements AttachmentSyncHandler<MedicalConditionTracker> {
+
+        INSTANCE;
+
+        @Override
+        public boolean sendToPlayer(IAttachmentHolder holder, ServerPlayer player) {
+            return holder == player;
+        }
+
+        @Override
+        public void write(RegistryFriendlyByteBuf buf, MedicalConditionTracker tracker, boolean initialSync) {
+            buf.writeVarInt(tracker.changedSinceLastSync.size());
+            for (var entry : tracker.changedSinceLastSync.entrySet()) {
+                buf.writeById(GTRegistries.MEDICAL_CONDITIONS::getId, entry.getKey());
+
+                boolean removed = entry.getValue().isEmpty();
+                buf.writeBoolean(removed);
+                if (!removed) {
+                    buf.writeFloat(entry.getValue().getAsFloat());
+                }
+            }
+            tracker.changedSinceLastSync.clear();
+        }
+
+        @Override
+        public @Nullable MedicalConditionTracker read(IAttachmentHolder holder, RegistryFriendlyByteBuf buf,
+                                                      @Nullable MedicalConditionTracker tracker) {
+            if (!(holder instanceof Player player)) {
+                return null;
+            }
+            if (tracker == null) {
+                // initial sync, create a new tracker instance for the client
+                tracker = new MedicalConditionTracker(player);
+            }
+
+            int size = buf.readVarInt();
+            for (int i = 0; i < size; i++) {
+                MedicalCondition condition = buf.readById(GTRegistries.MEDICAL_CONDITIONS::byId);
+
+                boolean removed = buf.readBoolean();
+                if (removed) {
+                    tracker.removeMedicalCondition(condition, true);
+                } else {
+                    tracker.medicalConditions.put(condition, buf.readFloat());
+                }
+            }
+            // clear the change map in case something got in it somehow (shouldn't happen, but better safe than sorry)
+            tracker.changedSinceLastSync.clear();
+
+            return tracker;
         }
     }
 }

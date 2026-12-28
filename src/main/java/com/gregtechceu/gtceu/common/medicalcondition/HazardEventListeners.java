@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.common.medicalcondition;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
@@ -10,6 +9,7 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.common.data.medicalcondition.GTSymptoms;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -17,24 +17,48 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import com.mojang.datafixers.util.Either;
-
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 @EventBusSubscriber(modid = GTCEu.MOD_ID)
 public class HazardEventListeners {
 
     @SubscribeEvent
-    public static void tickPlayerHazards(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
+    public static void levelTick(LevelTickEvent.Post event) {
+        if (!ConfigHolder.INSTANCE.gameplay.hazardsEnabled || !ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        LevelEnvironmentalHazards.get(serverLevel).tick();
+    }
+
+    @SubscribeEvent
+    public static void onEntityDie(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
         if (player.level().isClientSide) {
             return;
         }
+
+        MedicalConditionTracker tracker = GTCapabilityHelper.getMedicalConditionTracker(player);
+        for (MedicalCondition condition : tracker.getMedicalConditions().keySet()) {
+            tracker.removeMedicalCondition(condition);
+        }
+    }
+
+    @SubscribeEvent
+    public static void tickPlayerHazards(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
         // update the tracker every second, including clearing everything when the config changes.
         if (player.tickCount % 20 != 0) {
             return;
@@ -48,23 +72,29 @@ public class HazardEventListeners {
             }
             return;
         }
+        if (player.isCreative()) {
+            return;
+        }
+        if (player.level().isClientSide) {
+            tracker.clientTick();
+            return;
+        }
 
         IItemHandler inventory = player.getCapability(Capabilities.ItemHandler.ENTITY, null);
         if (inventory == null) {
             return;
         }
 
-        tracker.tick();
+        tracker.serverTick();
 
         for (int i = 0; i < inventory.getSlots(); ++i) {
             ItemStack stack = inventory.getStackInSlot(i);
-            Either<Material, MaterialEntry> hazardMaterial = HazardProperty.getValidHazardMaterial(stack);
+            var hazardMaterial = HazardProperty.getValidHazardMaterial(stack);
             if (hazardMaterial == null) {
                 continue;
             }
 
-            var material = hazardMaterial.map(UnaryOperator.identity(), MaterialEntry::material);
-            HazardProperty property = material.getProperty(PropertyKey.HAZARD);
+            HazardProperty property = hazardMaterial.map(Function.identity(), MaterialEntry::material).getProperty(PropertyKey.HAZARD);
             if (property == null) continue;
 
             if (property.hazardTrigger.protectionType().isProtected(player)) {
@@ -72,8 +102,7 @@ public class HazardEventListeners {
                 property.hazardTrigger.protectionType().damageEquipment(player, 1);
                 // don't progress this material condition if entity is protected
             } else {
-                hazardMaterial.ifLeft(m -> tracker.progressRelatedCondition(m, stack.getCount()));
-                hazardMaterial.ifRight(m -> tracker.progressRelatedCondition(m, stack.getCount()));
+                tracker.progressRelatedCondition(hazardMaterial, stack.getCount());
             }
         }
     }
@@ -99,11 +128,9 @@ public class HazardEventListeners {
             return;
         }
 
-        Material material = hazardMaterial.map(UnaryOperator.identity(), MaterialEntry::material);
-        HazardProperty property = material.getProperty(PropertyKey.HAZARD);
+        HazardProperty property = hazardMaterial.map(UnaryOperator.identity(), MaterialEntry::material).getProperty(PropertyKey.HAZARD);
         if (property != null && property.hazardTrigger == HazardProperty.HazardTrigger.CONSUMPTION) {
-            hazardMaterial.ifLeft(m -> tracker.progressRelatedCondition(m, 1));
-            hazardMaterial.ifRight(m -> tracker.progressRelatedCondition(m, 1));
+            tracker.progressRelatedCondition(hazardMaterial, 1);
         }
     }
 
