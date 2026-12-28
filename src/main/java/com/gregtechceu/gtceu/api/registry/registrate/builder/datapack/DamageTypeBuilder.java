@@ -1,11 +1,12 @@
 package com.gregtechceu.gtceu.api.registry.registrate.builder.datapack;
 
-import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.data.GTProviderTypes;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.*;
 import net.minecraft.world.entity.Entity;
+
+import com.tterrag.registrate.AbstractRegistrate;
 
 public class DamageTypeBuilder extends DatapackObjectBuilder<DamageType, DamageTypeBuilder> {
 
@@ -15,7 +16,7 @@ public class DamageTypeBuilder extends DatapackObjectBuilder<DamageType, DamageT
 	protected DamageEffects effects = DamageEffects.HURT;
 	protected DeathMessageType deathMessageType = DeathMessageType.DEFAULT;
 
-	public DamageTypeBuilder(GTRegistrate owner, ResourceKey<DamageType> key) {
+    public DamageTypeBuilder(AbstractRegistrate<?> owner, ResourceKey<DamageType> key) {
         super(owner, key, GTProviderTypes.DAMAGE_TYPE_TAGS);
 
         this.simpleMsgId();

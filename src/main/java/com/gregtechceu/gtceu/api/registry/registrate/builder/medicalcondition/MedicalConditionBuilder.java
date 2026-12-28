@@ -119,7 +119,7 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
     }
 
     public MedicalConditionBuilder<P> damageType(Consumer<DamageTypeBuilder> builderConsumer) {
-        this.damageTypeBuilder = builderConsumer;
+        this.damageTypeBuilder = this.damageTypeBuilder.andThen(builderConsumer);
         return this;
     }
 
@@ -144,7 +144,7 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
 
     @Override
     protected MedicalConditionEntry createEntryWrapper(DeferredHolder<MedicalCondition, MedicalCondition> delegate) {
-        return new MedicalConditionEntry(getOwner(), delegate, damageTypeBuilder, usesExistingDamageType);
+        return new MedicalConditionEntry(getOwner(), delegate, damageTypeBuilder, damageType, usesExistingDamageType);
     }
 
     @Override

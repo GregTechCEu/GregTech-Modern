@@ -20,6 +20,7 @@ public interface GTMedicalConditions {
     // General Conditions
     MedicalConditionEntry NONE = REGISTRATE.medicalCondition("none")
             .lang("Not Dangerous", "Nothing?")
+            .noDamageType()
             .register();
 
     // takes 5 minutes of having burn-causing items in the player's inventory for them to get the weakness effect
@@ -131,8 +132,7 @@ public interface GTMedicalConditions {
             .color(0xbd4b15).maxProgression(1000).progressionRate(1).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Arsenic, 4))
-            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_WITHER, Tags.DamageTypes.NO_FLINCH)
-                    .removeTag(Tags.DamageTypes.IS_PHYSICAL))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.NO_FLINCH))
             .symptom(GTSymptoms.WITHER)
             .symptom(GTSymptoms.NAUSEA)
             .symptom(GTSymptoms.SLOWNESS, 2, 500, 1000)

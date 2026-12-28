@@ -1,12 +1,11 @@
 package com.gregtechceu.gtceu.api.registry.registrate.builder.datapack;
 
-import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
-
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagKey;
 
+import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateTagsProvider;
 
@@ -16,14 +15,15 @@ import java.util.List;
 
 public abstract class DatapackObjectBuilder<T, S extends DatapackObjectBuilder<T, S>> {
 
-    protected final GTRegistrate owner;
+    protected final AbstractRegistrate<?> owner;
     protected final ResourceKey<T> key;
 
     protected final ProviderType<? extends RegistrateTagsProvider<T>> tagProviderType;
     protected final List<TagKey<T>> tags = new ArrayList<>();
     private boolean addedTagsToProvider = false;
 
-    public DatapackObjectBuilder(GTRegistrate owner, ResourceKey<T> key, ProviderType<? extends RegistrateTagsProvider<T>> tagProviderType) {
+    public DatapackObjectBuilder(AbstractRegistrate<?> owner, ResourceKey<T> key,
+                                 ProviderType<? extends RegistrateTagsProvider<T>> tagProviderType) {
         this.owner = owner;
         this.key = key;
         this.tagProviderType = tagProviderType;
