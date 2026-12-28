@@ -807,4 +807,20 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
         }
         return -1;
     }
+
+    static @Nullable String toolDeathMessageOrNull(ItemStack usedItem) {
+        if (usedItem.isEmpty()) return null;
+        if (!(usedItem.getItem() instanceof IGTTool tool)) {
+            return null;
+        }
+        String value = "death.attack.gtceu." + tool.getToolType().name;
+        if (Language.getInstance().has(value)) {
+            return value;
+        }
+        value = "death.attack.gtceu." + tool.getToolClassNames(usedItem).getFirst();
+        if (Language.getInstance().has(value)) {
+            return value;
+        }
+        return null;
+    }
 }
