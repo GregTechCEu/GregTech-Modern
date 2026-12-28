@@ -65,7 +65,7 @@ public class HazardProperty implements IMaterialProperty {
         public static final HazardTrigger SKIN_CONTACT = new HazardTrigger("skin_contact", ProtectionType.HANDS,
                 CustomTags.SKIN_CONTACT_TRIGGER_PREFIXES);
         public static final HazardTrigger NONE = new HazardTrigger("none", ProtectionType.NONE);
-        // special trigger that's activated when the player eats an item with a condition and this trigger
+        /// special trigger that's activated when the player eats a hazardous item with this trigger
         public static final HazardTrigger CONSUMPTION = new HazardTrigger("consumption", ProtectionType.NONE);
 
         public HazardTrigger {
