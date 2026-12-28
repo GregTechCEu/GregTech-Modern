@@ -64,6 +64,12 @@ public class BlockPatternStructureHelper extends StructureHelper {
     }
 
     @Override
+    protected StructureBlockMap createStructure(StructurePattern pattern, PatternOrientation orientation) {
+        Layout layout = Objects.requireNonNull(this.layout, "setup() must be called before populating");
+        return new StructureBlockMap(BlockPos.ZERO, layout.worldSize());
+    }
+
+    @Override
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
                                                     StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,

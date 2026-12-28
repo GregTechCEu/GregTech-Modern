@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import it.unimi.dsi.fastutil.Pair;
@@ -65,6 +66,26 @@ public class ExpandableStructureHelper extends StructureHelper {
     }
 
     @Override
+    protected StructureBlockMap createStructure(StructurePattern pattern, PatternOrientation orientation) {
+        var cornerData = getCorners(userRepeats, (ExpandablePattern) pattern, orientation);
+        BoundingBox relative = cornerData.bounds();
+        Direction[] absolutes = cornerData.absolutes();
+        int[] relativeMin = { relative.minX(), relative.minY(), relative.minZ() };
+        int[] relativeMax = { relative.maxX(), relative.maxY(), relative.maxZ() };
+
+        // populateFromPattern puts relative coordinate i on the axis of absolutes[i], negated for negative directions
+        int[] min = new int[3];
+        int[] size = new int[3];
+        for (int i = 0; i < 3; i++) {
+            int step = absolutes[i].getAxisDirection().getStep();
+            int axis = absolutes[i].getAxis().ordinal();
+            min[axis] = Math.min(step * relativeMin[i], step * relativeMax[i]);
+            size[axis] = relativeMax[i] - relativeMin[i] + 1;
+        }
+        return new StructureBlockMap(new BlockPos(min[0], min[1], min[2]), new Vec3i(size[0], size[1], size[2]));
+    }
+
+    @Override
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
                                                     StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
@@ -73,11 +94,9 @@ public class ExpandableStructureHelper extends StructureHelper {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
 
         var cornerData = getCorners(userRepeats, expandablePattern, orientation);
-        BoundingBox corners = cornerData.bounds();
+        // isInside is inclusive on both ends, so this is exactly the populated area
+        BoundingBox bounds = cornerData.bounds();
         Direction[] absolutes = cornerData.absolutes();
-        // contains is min<=x<max, inflate to make sure all positions are inside
-        // kinda gross, but it's the least invasive way I guess, maybe look for something better
-        BoundingBox bounds = corners.inflatedBy(1);
 
         var predicateProvider = expandablePattern.getPredicateProvider();
 

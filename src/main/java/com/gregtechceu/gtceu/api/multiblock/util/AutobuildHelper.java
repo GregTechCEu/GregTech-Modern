@@ -42,7 +42,6 @@ import it.unimi.dsi.fastutil.objects.*;
 import lombok.Builder;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -91,8 +90,7 @@ public class AutobuildHelper {
         StructurePattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
         StructureHelper structureHelper = pattern.createStructureHelperFromSchemaInfo(schemaInfo);
 
-        Map<BlockPos, BlockInfo> schemaStructure = new HashMap<>();
-        structureHelper.populate(schemaInfo, schemaStructure, pattern,
+        StructureBlockMap schemaStructure = structureHelper.populate(schemaInfo, pattern,
                 schemaInfo.getUserGlobalBlockPreferences(), schemaOrientation);
 
         BlockPos schemaControllerPos = structureHelper.findControllerPos(schemaStructure);

@@ -42,10 +42,11 @@ public abstract class StructureHelper {
         return new ExpandableStructureHelper(sliceRepeats);
     }
 
-    public void populate(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure, StructurePattern pattern,
-                         @Nullable Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
-                         PatternOrientation orientation) {
+    public StructureBlockMap populate(MultiblockSchemaInfo info, StructurePattern pattern,
+                                      @Nullable Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
+                                      PatternOrientation orientation) {
         setup(pattern, orientation, info.isIgnorePreviewCount());
+        StructureBlockMap resultStructure = createStructure(pattern, orientation);
 
         Char2ObjectMap<MultiPredicate> sortedPredicates = sortPredicatesForPreferences(pattern.getPredicates(), info.getBlockPreferences());
         if (userBlockPreferences != null && !userBlockPreferences.isEmpty()) {
@@ -53,9 +54,12 @@ public abstract class StructureHelper {
         }
         populateFromPattern(info, resultStructure, pattern, sortedPredicates, orientation);
         fixRotationsAndFacing(resultStructure, orientation, this.controllerBlock, false);
+        return resultStructure;
     }
 
     protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {}
+
+    protected abstract StructureBlockMap createStructure(StructurePattern pattern, PatternOrientation orientation);
 
     protected abstract void populateWithUserBlockPreferences(MultiblockSchemaInfo info,
                                                              Map<BlockPos, BlockInfo> resultStructure,
