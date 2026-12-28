@@ -108,7 +108,19 @@ public class MultiblockControllerMachine extends MetaMachine {
                 MultiblockWorldSavedData.getOrCreate(serverLevel).removeMapping(pattern);
             }
         }
-        invalidateAllStructures();
+        detachParts();
+    }
+
+    private void detachParts() {
+        for (String name : patternStates.keySet()) {
+            parts.removeIf(part -> {
+                if (name.equals(part.getSubstructureName())) {
+                    part.removedFromController(this);
+                    return true;
+                }
+                return false;
+            });
+        }
     }
 
     public Map<String, StructurePattern> getStructurePatterns() {
