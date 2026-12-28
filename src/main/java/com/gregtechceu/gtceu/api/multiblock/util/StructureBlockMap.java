@@ -19,19 +19,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
-/**
- * A structure stored as a fixed-size box of palette indices instead of a map entry per block.
- * <p>
- * Each position in the box holds a {@code short} that is either {@link #NO_BLOCK} or one more than an index into
- * {@link #blockInfoList}. The palette deduplicates {@link BlockInfo}s by identity, so blocks that came from the same
- * predicate candidate share one entry, and infos that only differ by item stack or block entity stay distinct.
- * <p>
- * Keys are not stored. {@link #put} copies the coordinates, so callers can pass a {@link BlockPos.MutableBlockPos},
- * and iteration creates a new {@link BlockPos} for each entry it returns.
- * <p>
- * Lookups outside the box behave like missing keys, but {@link #put} outside it throws, because the box is sized
- * from the pattern before populating and anything outside it is a bug in the caller.
- */
 public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
 
     private static final short NO_BLOCK = 0;
@@ -69,10 +56,6 @@ public final class StructureBlockMap extends AbstractMap<BlockPos, BlockInfo> {
         return new Vec3i(sizeX, sizeY, sizeZ);
     }
 
-    /**
-     * @return the distinct block infos in this structure, in the order they were first added. May contain infos
-     *         that were later overwritten.
-     */
     public List<BlockInfo> getBlockInfoList() {
         return Collections.unmodifiableList(blockInfoList);
     }

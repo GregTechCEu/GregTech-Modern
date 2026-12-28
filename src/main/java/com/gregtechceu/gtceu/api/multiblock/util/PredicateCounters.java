@@ -71,7 +71,6 @@ final class PredicateCounters {
                 if (id >= totals.length) {
                     int capacity = totals.length * 2;
                     totals = Arrays.copyOf(totals, capacity);
-                    // id-major layout, so growing keeps existing slice counts in place
                     sliceTotals = Arrays.copyOf(sliceTotals, capacity * sliceCount);
                 }
             }

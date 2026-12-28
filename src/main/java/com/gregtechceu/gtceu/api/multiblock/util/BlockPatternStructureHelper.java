@@ -335,7 +335,7 @@ public class BlockPatternStructureHelper extends StructureHelper {
         if (baseNotSatisfied != null) {
             BasePredicate finalBaseNotSatisfied = baseNotSatisfied;
             BlockInfo toInsert = baseNotSatisfied.getFirstCandidate().orElseGet(() -> {
-                GTCEu.LOGGER.warn("Predicate\n\t{}\nhas no candidates to chose from!", finalBaseNotSatisfied);
+                GTCEu.LOGGER.warn("Predicate {} has no candidates to chose from!", finalBaseNotSatisfied);
                 return BlockInfo.EMPTY;
             });
             incrementPredicate(predicateChain, baseNotSatisfied, offset);
@@ -372,16 +372,11 @@ public class BlockPatternStructureHelper extends StructureHelper {
         return true;
     }
 
-    /**
-     * Maps between pattern-local coordinates (slice, string, char) and schema positions for one orientation, without
-     * materializing the rotated pattern. Slice coordinates count repeated slices individually.
-     */
     private static final class Layout {
 
         private final BlockPattern pattern;
         private final PatternOrientation orientation;
         private final Direction sliceDir, stringDir, charDir;
-        /** pattern slice index for each repeated slice */
         private final int[] sliceIndices;
         private final int strings, chars;
         private final BlockPos min;
@@ -412,7 +407,6 @@ public class BlockPatternStructureHelper extends StructureHelper {
             this.strings = dimensions[1];
             this.chars = dimensions[2];
 
-            // each local axis contributes to exactly one world axis, either from 0 up or from 0 down
             int lastSlice = Math.max(totalSlices - 1, 0), lastString = Math.max(strings - 1, 0),
                     lastChar = Math.max(chars - 1, 0);
             this.min = new BlockPos(
@@ -475,7 +469,6 @@ public class BlockPatternStructureHelper extends StructureHelper {
                     charCoord >= 0 && charCoord < chars;
         }
 
-        /** Only valid for positions where {@link #isInBounds(BlockPos)} is true. */
         private char charAt(BlockPos pos) {
             return slice(localCoord(sliceDir, pos, min))
                     .charAt(localCoord(stringDir, pos, min), localCoord(charDir, pos, min));
