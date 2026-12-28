@@ -22,7 +22,6 @@ public record PatternOrientation(Direction front, Direction upwards, boolean fli
 
     public static PatternOrientation of(MultiblockMachineDefinition definition, boolean flipped) {
         RotationState rotState = definition.getRotationState();
-        // TODO fix when rotation state is broken between 2 values
         Direction front = rotState.defaultDirection;
         Direction up = rotState == RotationState.Y_AXIS ? Direction.NORTH : Direction.UP;
         return new PatternOrientation(front, up, flipped);
