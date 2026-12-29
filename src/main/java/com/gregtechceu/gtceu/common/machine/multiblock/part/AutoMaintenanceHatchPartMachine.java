@@ -12,7 +12,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public class AutoMaintenanceHatchPartMachine extends MaintenanceHatchPartMachine {
 
     public AutoMaintenanceHatchPartMachine(BlockEntityCreationInfo info) {
-        super(info, GTValues.HV, false);
+        super(info, GTValues.HV);
     }
 
     @Override
