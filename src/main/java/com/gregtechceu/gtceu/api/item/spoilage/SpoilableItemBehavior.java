@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 import com.google.common.base.Preconditions;
@@ -75,6 +76,10 @@ public record SpoilableItemBehavior(SpoilDurationProvider durationProvider, List
 
         public Builder result(ItemStack result) {
             return result(new ItemSpoilResult(result));
+        }
+
+        public Builder result(ItemStack result, LootItemFunction modifier) {
+            return result(new ItemSpoilResult(result, modifier));
         }
 
         public Builder result(ItemLike result, int count) {

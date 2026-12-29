@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -39,8 +40,16 @@ public record ItemSpoilResult(ItemStack item, Optional<Holder<LootItemFunction>>
     ).apply(instance, ItemSpoilResult::new));
     // spotless:on
 
+    public ItemSpoilResult(ItemStack item, @Nullable Holder<LootItemFunction> modifier) {
+        this(item, Optional.ofNullable(modifier));
+    }
+
+    public ItemSpoilResult(ItemStack item, LootItemFunction modifier) {
+        this(item, Holder.direct(modifier));
+    }
+
     public ItemSpoilResult(ItemStack item) {
-        this(item, Optional.empty());
+        this(item, (Holder<LootItemFunction>) null);
     }
 
     @Override
