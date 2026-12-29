@@ -244,7 +244,7 @@ public abstract class RecipeCapability<T> {
      * @see getRecipeViewerStacks(Content, Class)
      */
     protected List<Class<?>> getRecipeViewerStackTypes() {
-        return List.of(ItemStack.class);
+        return List.of();
     }
 
     /**

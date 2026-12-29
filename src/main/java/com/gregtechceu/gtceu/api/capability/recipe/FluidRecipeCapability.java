@@ -22,6 +22,7 @@ import com.gregtechceu.gtceu.utils.GTMath;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraftforge.fluids.FluidStack;
 
+import brachy.modularui.integration.recipeviewer.entry.EntryList;
 import brachy.modularui.integration.recipeviewer.entry.fluid.FluidEntryList;
 import brachy.modularui.integration.recipeviewer.entry.fluid.FluidStackList;
 import brachy.modularui.integration.recipeviewer.entry.fluid.FluidTagList;
@@ -394,5 +395,15 @@ public class FluidRecipeCapability extends RecipeCapability<FluidIngredient> {
     public List<NotifiableFluidTank> getCapabilityHandlers(MetaMachine machine, IO io) {
         return getCapabilityHandlers(machine).stream()
                 .filter(v -> v.getHandlerIO() == io).toList();
+    }
+
+    @Override
+    protected List<Class<?>> getRecipeViewerStackTypes() {
+        return List.of(FluidStack.class);
+    }
+
+    @Override
+    protected EntryList<?> getRecipeViewerStacks(Content content, Class<?> type) {
+        return mapIngredientToEntryList(of(content.content()));
     }
 }
