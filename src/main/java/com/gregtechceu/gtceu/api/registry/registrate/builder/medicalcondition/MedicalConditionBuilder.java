@@ -24,10 +24,8 @@ import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.builders.AbstractBuilder;
 import com.tterrag.registrate.builders.BuilderCallback;
 import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.util.entry.RegistryEntry;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.experimental.Tolerate;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,6 +48,7 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
     private boolean canBePermanent = false;
     @Setter
     private Consumer<GTRecipeBuilder> recipeModifier = $ -> {};
+
     private final List<ConfiguredSymptom.Unresolved> symptoms = new ArrayList<>();
 
     private Consumer<DamageTypeBuilder> damageTypeBuilder;
@@ -78,8 +77,7 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
         });
     }
 
-    @Tolerate
-    public MedicalConditionBuilder<P> symptoms(ConfiguredSymptom.Unresolved... symptoms) {
+    public MedicalConditionBuilder<P> symptom(ConfiguredSymptom.Unresolved... symptoms) {
         this.symptoms.addAll(Arrays.asList(symptoms));
         return this;
     }
