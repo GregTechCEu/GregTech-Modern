@@ -105,7 +105,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
 
     public void refitCamera() {
         float newDistance = calculateFitDistance();
-        if (newDistance == this.fitDistance) return;
+        if (Mth.equal(newDistance, this.fitDistance)) return;
         scale(getScale() * newDistance / this.fitDistance);
         this.fitDistance = newDistance;
     }
