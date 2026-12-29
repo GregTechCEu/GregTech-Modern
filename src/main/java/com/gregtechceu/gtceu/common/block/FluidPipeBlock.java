@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.block;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.MaterialPipeBlock;
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProperties;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
@@ -12,13 +13,13 @@ import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvid
 import com.gregtechceu.gtceu.client.model.pipe.PipeModel;
 import com.gregtechceu.gtceu.common.blockentity.FluidPipeBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTBlockEntities;
-import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.pipelike.fluidpipe.FluidPipeType;
 import com.gregtechceu.gtceu.common.pipelike.fluidpipe.LevelFluidPipeNet;
 import com.gregtechceu.gtceu.utils.EntityDamageUtil;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -93,27 +94,34 @@ public class FluidPipeBlock extends MaterialPipeBlock<FluidPipeType, FluidPipePr
         super.appendHoverText(stack, level, tooltip, flag);
         FluidPipeProperties properties = createProperties(defaultBlockState(), stack);
 
-        tooltip.add(Component.translatable("gtceu.universal.tooltip.fluid_transfer_rate", properties.getThroughput()));
-        tooltip.add(Component.translatable("gtceu.fluid_pipe.max_temperature",
-                FormattingUtil.formatTemperature(properties.getMaxFluidTemperature())));
+        tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.throughput",
+                GTCommonComponents.mbPerTick(properties.getThroughput()).withStyle(ChatFormatting.WHITE)));
+        tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.max_temperature",
+                GTCommonComponents.temperature(properties.getMaxFluidTemperature()).withStyle(ChatFormatting.WHITE)));
 
         if (properties.getChannels() > 1) {
-            tooltip.add(Component.translatable("gtceu.fluid_pipe.channels", properties.getChannels()));
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.channels",
+                    GTCommonComponents.formattedNumber(properties.getChannels()).withStyle(ChatFormatting.WHITE)));
         }
 
         if (!GTUtil.isShiftDown()) {
-            tooltip.add(Component.translatable("gtceu.tooltip.fluid_pipe_hold_shift"));
+            tooltip.add(Component.translatable("common.gtceu.tooltip.hold_shift.fluid_pipe")
+                    .withStyle(ChatFormatting.GRAY));
             return;
         }
 
         if (properties.isGasProof())
-            tooltip.add(Component.translatable("gtceu.fluid_pipe.gas_proof"));
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.gas_proof").withStyle(ChatFormatting.GOLD));
         else
-            tooltip.add(Component.translatable("gtceu.fluid_pipe.not_gas_proof"));
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.not_gas_proof")
+                    .withStyle(ChatFormatting.DARK_RED));
 
-        if (properties.isAcidProof()) tooltip.add(Component.translatable("gtceu.fluid_pipe.acid_proof"));
-        if (properties.isCryoProof()) tooltip.add(Component.translatable("gtceu.fluid_pipe.cryo_proof"));
-        if (properties.isPlasmaProof()) tooltip.add(Component.translatable("gtceu.fluid_pipe.plasma_proof"));
+        if (properties.isAcidProof())
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.acid_proof").withStyle(ChatFormatting.GOLD));
+        if (properties.isCryoProof())
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.cryo_proof").withStyle(ChatFormatting.GOLD));
+        if (properties.isPlasmaProof())
+            tooltip.add(Component.translatable("tooltip.gtceu.fluid_pipe.plasma_proof").withStyle(ChatFormatting.GOLD));
     }
 
     @Override
@@ -124,9 +132,9 @@ public class FluidPipeBlock extends MaterialPipeBlock<FluidPipeType, FluidPipePr
             GTCEu.LOGGER.error("Pipe was null");
             return;
         }
-        if (!pipeNode.getFrameMaterial().isNull()) {
-            BlockState frameState = GTMaterialBlocks.MATERIAL_BLOCKS.get(TagPrefix.frameGt, pipeNode.getFrameMaterial())
-                    .getDefaultState();
+        if (pipeNode.getFrameMaterial() != null) {
+            BlockState frameState = ChemicalHelper.getBlockOrThrow(TagPrefix.frameGt, pipeNode.getFrameMaterial())
+                    .defaultBlockState();
             frameState.getBlock().entityInside(frameState, level, pos, entity);
             return;
         }

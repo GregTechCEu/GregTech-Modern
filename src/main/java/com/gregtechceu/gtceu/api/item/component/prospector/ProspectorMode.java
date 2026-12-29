@@ -12,8 +12,8 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.mui.drawable.CycleDrawable;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.core.mixins.BlockStateAccessor;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,8 +54,7 @@ import java.util.*;
 @SuppressWarnings("deprecation")
 public abstract class ProspectorMode<T> {
 
-    public static ProspectorMode<Either<Material, BlockState>> ORE = new ProspectorMode<>(
-            "behavior.prospector.mode.ores", 16) {
+    public static ProspectorMode<Either<Material, BlockState>> ORE = new ProspectorMode<>("item.prospector.mode.ores", 16) {
 
         private static final String MATERIAL_PREFIX = "material_";
 
@@ -75,7 +74,7 @@ public abstract class ProspectorMode<T> {
 
                         Either<Material, BlockState> item = BLOCK_CACHE.computeIfAbsent(state, blockState -> {
                             MaterialEntry entry = ChemicalHelper.getMaterialEntry(blockState.getBlock());
-                            if (!entry.isEmpty()) {
+                            if (entry != null) {
                                 return Either.left(entry.material());
                             }
                             return Either.right(blockState);
@@ -106,6 +105,7 @@ public abstract class ProspectorMode<T> {
                     return oreItems;
                 }, state -> {
                     MaterialEntry entry = ChemicalHelper.getMaterialEntry(state.getBlock());
+                    if (entry == null) return new ArrayList<>();
                     List<ItemLike> oreItems = ChemicalHelper.getItems(entry);
                     if (oreItems.isEmpty()) {
                         oreItems = List.of(state.getBlock().asItem());
@@ -223,7 +223,7 @@ public abstract class ProspectorMode<T> {
         }
     }
 
-    public static ProspectorMode<FluidInfo> FLUID = new ProspectorMode<>("behavior.prospector.mode.fluid", 1) {
+    public static ProspectorMode<FluidInfo> FLUID = new ProspectorMode<>("item.prospector.mode.fluid", 1) {
 
         @Override
         public void scan(FluidInfo[][][] storage, LevelChunk chunk) {
@@ -297,19 +297,18 @@ public abstract class ProspectorMode<T> {
                 return;
             }
             FluidInfo item = items[0];
-            float filled = item.left / Math.max(Math.min(item.left, 100.0f), 1.0f);
+            // left is a percentage of the vein's operations that are left
+            float filled = Math.min(Math.max(item.left, 0), 100) / 100.0f;
 
             GuiDraw.drawFluidTexture(context.getGraphics(), item.asStack(),
-                    x * width, y + (1.0f - filled) * height, width, height * filled,
+                    x, y + (1.0f - filled) * height, width, height * filled,
                     context.getCurrentDrawingZ());
         }
     };
 
     public record BedrockOreInfo(Material material, int weight, int left, int yield) {}
 
-    public static ProspectorMode<BedrockOreInfo> BEDROCK_ORE = new ProspectorMode<>(
-            "behavior.prospector.mode.bedrock_ore",
-            1) {
+    public static ProspectorMode<BedrockOreInfo> BEDROCK_ORE = new ProspectorMode<>("item.prospector.mode.bedrock_ore", 1) {
 
         @Override
         public void scan(BedrockOreInfo[][][] storage, LevelChunk chunk) {
@@ -382,7 +381,7 @@ public abstract class ProspectorMode<T> {
                     float chance = (float) item.weight / totalWeight * 100;
                     tooltips.add(Component.empty().append(getDescription(item))
                             .append(" (")
-                            .append(Component.translatable("gtceu.gui.content.chance_base",
+                            .append(Component.translatable("gui.gtceu.recipe_content.chance_base",
                                     FormattingUtil.formatNumber2Places(chance)))
                             .append(") --- %s (%s%%)".formatted(item.yield, item.left)));
                 }

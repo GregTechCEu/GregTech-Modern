@@ -101,7 +101,7 @@ public class DummyRecipeUtils {
         @Override
         public @NotNull List<Ingredient> handleRecipeInner(IO io, GTRecipe recipe, List<Ingredient> left,
                                                            boolean simulate) {
-            return NotifiableItemStackHandler.handleRecipe(io, recipe, left, simulate, handlerIO, storage);
+            return NotifiableItemStackHandler.handleRecipe(io, recipe, left, simulate, handlerIO, storage, null);
         }
 
         @Override
@@ -140,6 +140,8 @@ public class DummyRecipeUtils {
         protected final Map<IO, List<RecipeHandlerList>> capabilitiesProxy;
         @Getter
         protected final Map<IO, Map<RecipeCapability<?>, List<IRecipeHandler<?>>>> capabilitiesFlat;
+        @Getter
+        protected final RecipeCapabilityVersions recipeVersions = new RecipeCapabilityVersions();
         @Getter
         protected final Map<RecipeCapability<?>, Object2IntMap<?>> cacheChances = new IdentityHashMap<>();
 

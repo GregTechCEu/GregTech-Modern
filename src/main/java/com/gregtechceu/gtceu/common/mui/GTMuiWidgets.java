@@ -3,33 +3,42 @@ package com.gregtechceu.gtceu.common.mui;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.cover.CoverBehavior;
+import com.gregtechceu.gtceu.api.cover.IMuiCover;
 import com.gregtechceu.gtceu.api.cover.filter.FilterHandler;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.mui.DescriptiveEnum;
 import com.gregtechceu.gtceu.common.cover.data.BucketMode;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
-import com.gregtechceu.gtceu.common.machine.trait.BatterySlotTrait;
 import com.gregtechceu.gtceu.common.machine.trait.ProgrammableCircuitSlotTrait;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.fluids.FluidStack;
 
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.IDrawable;
 import brachy.modularui.api.drawable.Text;
 import brachy.modularui.drawable.*;
 import brachy.modularui.drawable.text.TextRenderer;
+import brachy.modularui.factory.GuiData;
 import brachy.modularui.factory.SidedPosGuiData;
 import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.screen.RichTooltip;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.theme.ThemeAPI;
 import brachy.modularui.utils.Alignment;
@@ -38,6 +47,7 @@ import brachy.modularui.utils.MouseData;
 import brachy.modularui.value.BoolValue;
 import brachy.modularui.value.sync.*;
 import brachy.modularui.widget.ParentWidget;
+import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.*;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.layout.Grid;
@@ -45,21 +55,35 @@ import brachy.modularui.widgets.slot.FluidSlot;
 import brachy.modularui.widgets.slot.ItemSlot;
 import brachy.modularui.widgets.slot.ModularSlot;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
+import com.demonwav.mcdev.annotations.Translatable;
 import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.*;
 
 public class GTMuiWidgets {
 
+    public static void addWrappedModuleDescription(RichTooltip tooltip,
+                                                   Component description) {
+        var minecraft = Minecraft.getInstance();
+        int width = Math.max(1, Math.min(220, minecraft.getWindow().getGuiScaledWidth() - 24));
+        for (var line : minecraft.font.getSplitter().splitLines(description, width,
+                Style.EMPTY)) {
+            var wrapped = Component.empty();
+            line.visit((style, text) -> {
+                wrapped.append(Component.literal(text).withStyle(style));
+                return Optional.empty();
+            }, Style.EMPTY);
+            tooltip.addLine(wrapped);
+        }
+    }
+
     public static Flow createTitleBar(MachineDefinition definition, int panelWidth) {
         UITexture background = GTGuiTextures.BACKGROUND;
         if (!definition.getThemeId().equals(ThemeAPI.DEFAULT_ID)) {
-            background = (UITexture) ThemeAPI.INSTANCE.getTheme(definition.getThemeId()).getPanelTheme().theme()
+            background = (UITexture) ThemeAPI.INSTANCE.getTheme(definition.getThemeId()).getPanelThemeEntry().theme()
                     .getBackground();
         }
         if (background == null) {
@@ -74,44 +98,61 @@ public class GTMuiWidgets {
     }
 
     public static Flow createTitleBar(Supplier<ItemStack> stackSupplier, int panelWidth, UITexture background) {
-        ItemStack stack = stackSupplier.get();
-        var name = stack.getHoverName().getString();
-        name = name.replaceAll("§.", "").trim();
-        return createTitleBar(new ItemDrawable(stack).asIcon(), name, panelWidth, background);
+        return createTitleBarWithEnd(stackSupplier, panelWidth, background, null);
     }
 
-    public static Flow createTitleBar(Icon icon, String text, int panelWidth, UITexture background) {
-        int borderRadius = 5;
-        int iconSize = 16;
-        int minPanelWidth = (int) (panelWidth * 0.9f) - (iconSize + (borderRadius * 3));
+    public static Flow createTitleBar(@Nullable Icon icon, Component title, int panelWidth, UITexture background) {
+        return createTitleBarWithEnd(icon, title, panelWidth, background, null);
+    }
+
+    public static Flow createTitleBar(Component title, int panelWidth, UITexture background) {
+        return createTitleBarWithEnd(null, title, panelWidth, background, null);
+    }
+
+    public static Flow createTitleBarWithEnd(Supplier<ItemStack> stackSupplier, int panelWidth, UITexture background,
+                                             @Nullable Widget<?> end) {
+        ItemStack stack = stackSupplier.get();
+        return createTitleBarWithEnd(new ItemDrawable(stack).asIcon(), stack.getHoverName(), panelWidth, background,
+                end);
+    }
+
+    public static Flow createTitleBarWithEnd(@Nullable Icon icon, Component text, int panelWidth, UITexture background,
+                                             @Nullable Widget<?> end) {
+        int sidePadding = 3;
+        int topPadding = 3;
+
+        int iconSize = 12;
+
+        int endWidth = 0;
+        if (end != null) {
+            endWidth = end.resizer().getFixedPixelWidth() + sidePadding;
+        }
+        int minPanelWidth = (int) (panelWidth * 0.9f) - (iconSize + endWidth + (sidePadding * 3));
         int textTitleWidth = GTCEu.isClientThread() ? TextRenderer.getFont().width(text) : 1;
 
         int textRows = (int) Math.ceil((double) textTitleWidth / minPanelWidth);
         int textHeightPerRow = GTCEu.isClientThread() ? (int) (Text.renderer.getFontHeight()) : 9;
-        int textHeight = textHeightPerRow * textRows + borderRadius;
+        int textHeight = textHeightPerRow * textRows + topPadding;
 
-        int rowWidth = Math.min((int) (0.9 * panelWidth), (iconSize + (borderRadius * 4) + textTitleWidth));
+        int rowWidth = Math.min((int) (0.9 * panelWidth), (iconSize + endWidth + (sidePadding * 4) + textTitleWidth));
 
         return Flow.row()
                 .decoration()
-                .coverChildrenHeight()
                 .mainAxisAlignment(Alignment.MainAxis.CENTER)
                 .crossAxisAlignment(Alignment.CrossAxis.CENTER)
-                .width(rowWidth)
-                .top(-(textHeight + borderRadius))
+                .paddingTop(topPadding)
+                .size(rowWidth, textHeight + topPadding)
+                .childPadding(2)
+                .top(-(textHeight + topPadding))
                 .horizontalCenter()
                 .background(background.getSubArea(0f, 0f, 1.0f, 0.75f))
-                .child(icon.size(iconSize)
-                        .asWidget()
-                        .marginLeft(borderRadius))
-                .child(Text.str(text)
-                        .asWidget()
-                        .margin(borderRadius, borderRadius, borderRadius, 1)
-                        .size(Math.min(minPanelWidth, textTitleWidth), textHeight));
+                .childIf(icon != null, () -> Objects.requireNonNull(icon).size(iconSize).asWidget().size(iconSize))
+                .child(Text.of(text).asWidget().size(Math.min(minPanelWidth, textTitleWidth), textHeight))
+                .childIf(end != null, () -> Objects.requireNonNull(end).rightRel(0f));
     }
 
     public static ToggleButton createToggleButton(BooleanSupplier getter, BooleanConsumer setter, UITexture texture,
-                                                  String langKey) {
+                                                  @Translatable(suffix = ".enabled") String langKey) {
         var value = new BooleanSyncValue(getter, setter).allowC2S();
         return new ToggleButton()
                 .value(value)
@@ -122,7 +163,8 @@ public class GTMuiWidgets {
     }
 
     public static ToggleButton createToggleButton(BooleanSupplier getter, BooleanConsumer setter, UITexture background,
-                                                  UITexture selectedBackground, String langKey) {
+                                                  UITexture selectedBackground,
+                                                  @Translatable(suffix = ".enabled") String langKey) {
         var value = new BooleanSyncValue(getter, setter).allowC2S();
         return new ToggleButton()
                 .value(value)
@@ -139,7 +181,7 @@ public class GTMuiWidgets {
                 recipeLogicMachine::setWorkingEnabled,
                 GTGuiTextures.BUTTON_POWER[0],
                 GTGuiTextures.BUTTON_POWER[1],
-                "behaviour.soft_hammer");
+                "common.gtceu.workable");
     }
 
     public static ToggleButton createPowerButton(IControllable workable) {
@@ -148,18 +190,11 @@ public class GTMuiWidgets {
                 workable::setWorkingEnabled,
                 GTGuiTextures.BUTTON_POWER[0],
                 GTGuiTextures.BUTTON_POWER[1],
-                "behaviour.soft_hammer");
+                "common.gtceu.workable");
     }
 
     public static FluidSlot createTankWidget() {
         return new FluidSlot().size(20, 58).alwaysShowFull(false);
-    }
-
-    public static ItemSlot createBatterySlot(BatterySlotTrait batterySlot, PanelSyncManager syncManager) {
-        ItemSlotSyncHandler battery = new ItemSlotSyncHandler(
-                new ModularSlot(batterySlot.getStorage(), 0).singletonSlotGroup(10));
-        syncManager.syncValue("battery", battery);
-        return new ItemSlot().syncHandler("battery").background(GTGuiTextures.SLOT, GTGuiTextures.CHARGER_OVERLAY);
     }
 
     public static CycleButtonWidget createVoidingButton(IVoidable voidable) {
@@ -170,41 +205,44 @@ public class GTMuiWidgets {
                 .overlay(new DynamicDrawable(() -> GTGuiTextures.BUTTON_VOID_MULTIBLOCK[value.getIntValue()]))
                 .value(value)
                 .tooltipBuilder(
-                        r -> r.addLine(Text.dynamic(() -> Component.translatable(value.getValue().getTooltip()))));
+                        r -> {
+                            r.addLine(Text.dynamic(() -> Component.translatable(value.getValue().getTooltip())));
+                            r.addLine(Text.lang("common.gtceu.voiding_mode.info").withStyle(ChatFormatting.GRAY));
+                        });
     }
 
     public static ToggleButton createDistinctnessButton(IDistinctPart distinct) {
         return createToggleButton(distinct::isDistinct, distinct::setDistinct, GTGuiTextures.BUTTON_DISTINCT[0],
                 GTGuiTextures.BUTTON_DISTINCT[1],
-                "gtceu.multiblock.universal.distinct");
+                "gui.gtceu.machine.distinct");
     }
 
     public static ToggleButton createBatchModeButton(WorkableElectricMultiblockMachine workableElectricMultiblockMachine) {
         return createToggleButton(workableElectricMultiblockMachine::isBatchEnabled,
                 workableElectricMultiblockMachine::setBatchEnabled,
-                GTGuiTextures.BUTTON_BATCH[0], GTGuiTextures.BUTTON_BATCH[1], "gtceu.machine.batching");
+                GTGuiTextures.BUTTON_BATCH[0], GTGuiTextures.BUTTON_BATCH[1], "machine.gtceu.batching");
     }
 
     public static ToggleButton createAutoOutputItemButton(AutoOutputTrait autoOutput) {
         return createToggleButton(autoOutput::isAutoOutputItems, autoOutput::setAllowAutoOutputItems,
-                GTGuiTextures.BUTTON_ITEM_OUTPUT, "gtceu.gui.item_auto_output");
+                GTGuiTextures.BUTTON_ITEM_OUTPUT, "gui.gtceu.auto_output.item");
     }
 
     public static ToggleButton createAutoOutputFluidButton(AutoOutputTrait autoOutput) {
         return createToggleButton(autoOutput::isAutoOutputFluids, autoOutput::setAllowAutoOutputFluids,
-                GTGuiTextures.BUTTON_FLUID_OUTPUT, "gtceu.gui.fluid_auto_output");
+                GTGuiTextures.BUTTON_FLUID_OUTPUT, "gui.gtceu.auto_output.fluid");
     }
 
     public static ToggleButton createInputFromOutputItem(AutoOutputTrait autoOutput) {
         return createToggleButton(autoOutput::allowsItemInputFromOutputSide,
                 autoOutput::setAllowItemInputFromOutputSide, GTGuiTextures.BUTTON_ITEM_ALLOW_INPUT_OUTPUT,
-                "gtceu.gui.item_input_from_output");
+                "gui.gtceu.auto_output.item.allow_input");
     }
 
     public static ToggleButton createInputFromOutputFluid(AutoOutputTrait autoOutput) {
         return createToggleButton(autoOutput::allowsFluidInputFromOutputSide,
                 autoOutput::setAllowFluidInputFromOutputSide, GTGuiTextures.BUTTON_FLUID_ALLOW_INPUT_OUTPUT,
-                "gtceu.gui.fluid_input_from_output");
+                "gui.gtceu.auto_output.fluid.allow_input");
     }
 
     public static ButtonWidget<?> createRecipeTypeButton(WorkableElectricMultiblockMachine workableMultiblock,
@@ -219,7 +257,8 @@ public class GTMuiWidgets {
                 })
                 .backgroundOverlay(GTGuiTextures.PROGRESS_MIXER[0])
                 .size(18)
-                .tooltip((tooltip) -> tooltip.add(Component.translatable("gtceu.gui.machinemode.tab_tooltip")))
+                .tooltip((tooltip) -> tooltip
+                        .add(Component.translatable("gui.gtceu.machine.active_machine_mode.tab_tooltip")))
                 .setEnabledIf((W) -> workableMultiblock.getRecipeTypes().length > 0);
     }
 
@@ -230,7 +269,7 @@ public class GTMuiWidgets {
             return IntCircuitBehaviour.getCircuitConfiguration(circuitGetter.get());
         },
                 (v) -> circuitSetter.accept(v < 0 ? ItemStack.EMPTY :
-                        IntCircuitBehaviour.stack(v)))
+                        IntCircuitBehaviour.stack(v, Math.max(1, circuitGetter.get().getCount()))))
                 .allowC2S();
     }
 
@@ -244,7 +283,7 @@ public class GTMuiWidgets {
                         .value(new BoolValue.Dynamic(() -> (i + 1) == circuitSyncValue.getIntValue(),
                                 (v) -> {
                                     if (v) circuitSyncValue.setValue(i + 1);
-                                    else circuitSyncValue.setValue(-1);
+                                    else circuitSyncValue.setValue(0);
                                 })));
 
         return new Dialog<>("circuit_panel")
@@ -310,14 +349,15 @@ public class GTMuiWidgets {
                 }))
                 .tooltipAutoUpdate(true)
                 .tooltipBuilder((r) -> r
-                        .addLine(Text.lang("metaitem.int_circuit.configuration", circuitTrait.getCurrentCircuit())));
+                        .addLine(Text.lang("item.gtceu.circuit.integrated.gui")
+                                .append(": " + circuitTrait.getCurrentCircuit())));
     }
 
     private static int nextCircuitValue(ItemStack stack, int current, double delta) {
         if (delta > 0) {
             if (current == IntCircuitBehaviour.CIRCUIT_MAX) {
                 // if at max, loop around to no circuit
-                return 0;
+                return -1;
             } else if (stack.isEmpty()) {
                 // if at no circuit, skip 0 and return 1
                 return 1;
@@ -378,8 +418,7 @@ public class GTMuiWidgets {
                 .stateOverlay(IO.IN, IO.IN.getUiTexture())
                 .stateOverlay(IO.OUT, IO.OUT.getUiTexture())
                 .value(syncVal)
-                .tooltipBuilder(
-                        r -> r.addLine(Text.dynamic(() -> Component.translatable(syncValue.getValue().getTooltip()))));
+                .tooltipDynamic(r -> r.addLine(Text.dynamic(() -> syncValue.getValue().getName())));
 
         if (allowExtendedIO) {
             cycleButton.stateOverlay(IO.BOTH, IO.BOTH.getUiTexture());
@@ -389,11 +428,33 @@ public class GTMuiWidgets {
         return cycleButton;
     }
 
+    public static ParentWidget<?> createCoverWidget(Flow flow, CoverBehavior cover, SidedPosGuiData data,
+                                                    PanelSyncManager syncManager, UISettings settings) {
+        if (!(cover instanceof IMuiCover muiCover)) return null;
+        IPanelHandler panelHandler = syncManager.syncedPanel(
+                cover.getAttachItem().getItem() + "." + cover.attachedSide.name().toLowerCase(Locale.ROOT), true,
+                (sm, sh) -> muiCover.buildUI(data, sm, settings)
+                        .closeOnOutOfBoundsClick(true));
+        return flow.child(new ButtonWidget<>()
+                .overlay(new ItemDrawable(cover.getAttachItem()).asIcon().size(14))
+                .tooltip(r -> {
+                    r.addFromItem(cover.getAttachItem());
+                    r.addLine(
+                            Component.translatable("cover.gtceu.direction", cover.attachedSide.getSerializedName())
+                                    .withStyle(ChatFormatting.DARK_PURPLE));
+                })
+                .onMousePressed((context, button) -> {
+                    panelHandler.togglePanel();
+                    return true;
+                }));
+    }
+
     public static <T> ParentWidget<?> createFilterRow(Flow existingRow,
                                                       FilterHandler<T> filterHandler,
-                                                      SidedPosGuiData data,
+                                                      GuiData data,
                                                       PanelSyncManager syncManager,
-                                                      UISettings settings) {
+                                                      UISettings settings,
+                                                      @Nullable Consumer<ItemSlot> slotConsumer) {
         var filterSlot = filterHandler.getFilterSlot();
 
         ModularSlot modSlot = new ModularSlot(filterSlot, 0)
@@ -402,32 +463,64 @@ public class GTMuiWidgets {
         ItemSlotSyncHandler filterSlotHandler = new ItemSlotSyncHandler(modSlot);
         syncManager.syncValue("filterSlotHandler", filterSlotHandler);
 
-        IPanelHandler panelHandler = syncManager.syncedPanel("filterPanel", true,
-                (sm, sh) -> filterHandler.getFilter().getPanel(data, sm, settings, false));
+        IPanelHandler panelHandler = syncManager.syncedPanel(
+                "filterPanel." + (data instanceof SidedPosGuiData pos ? pos.getSide().getSerializedName() : "null"), true,
+                (sm, sh) -> filterHandler.getFilter().getPanel(data, sm, settings, false, sh));
 
         modSlot.changeListener((oldStack, newStack, client, init) -> {
             if (init || ItemStack.isSameItem(oldStack, newStack)) return;
             panelHandler.closePanel();
             panelHandler.deleteCachedPanel();
         });
+
+        ItemSlot slot = new ItemSlot().syncHandler(filterSlotHandler)
+                .background(GTGuiTextures.SLOT, GTGuiTextures.FILTER_SLOT_OVERLAY)
+                .tooltip(r -> {
+                    if (filterHandler.getFilterableType() == ItemStack.class) {
+                        r.addLine(Component.translatable("gui.gtceu.machine.item_filter_slot"));
+                    } else if (filterHandler.getFilterableType() == FluidStack.class) {
+                        r.addLine(Component.translatable("gui.gtceu.machine.fluid_filter_slot"));
+                    }
+                });
+
+        if (slotConsumer != null) slotConsumer.accept(slot);
+
         return existingRow
-                .child(new ItemSlot().syncHandler(filterSlotHandler))
+                .child(slot)
                 .child(new ButtonWidget<>()
                         .background(GuiTextures.MC_BUTTON)
+                        .overlay(GuiTextures.GEAR)
                         .size(16)
                         .onMousePressed((c, b) -> {
                             panelHandler.togglePanel();
                             return true;
                         })
+                        .tooltip(r -> r.addLine(Component.translatable("gui.gtceu.machine.filter_edit_button")))
                         .setEnabledIf((w) -> !filterSlotHandler.getSlot().getItem().isEmpty()));
     }
 
+    public static <T> ParentWidget<?> createFilterRow(Flow existingRow,
+                                                      FilterHandler<T> filterHandler,
+                                                      GuiData data,
+                                                      PanelSyncManager syncManager,
+                                                      UISettings settings) {
+        return createFilterRow(existingRow, filterHandler, data, syncManager, settings, null);
+    }
+
     public static <T> ParentWidget<?> createFilterRow(FilterHandler<T> filterHandler,
-                                                      SidedPosGuiData data,
+                                                      GuiData data,
                                                       PanelSyncManager syncManager,
                                                       UISettings settings) {
         Flow row = Flow.row().coverChildrenHeight().childPadding(2);
         return createFilterRow(row, filterHandler, data, syncManager, settings);
+    }
+
+    public static <T> ParentWidget<?> createFilterRow(FilterHandler<T> filterHandler,
+                                                      GuiData data,
+                                                      PanelSyncManager syncManager,
+                                                      UISettings settings, @Nullable Consumer<ItemSlot> slotConsumer) {
+        Flow row = Flow.row().coverChildrenHeight().childPadding(2);
+        return createFilterRow(row, filterHandler, data, syncManager, settings, slotConsumer);
     }
 
     private static int getIncrementValue(MouseData data, int step) {
@@ -506,6 +599,8 @@ public class GTMuiWidgets {
                             syncValue.setIntValue(val, true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.decrement", createAdjustOverlay(false, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(false, step))))
                 .child(textField)
                 .child(new ButtonWidget<>()
@@ -516,6 +611,8 @@ public class GTMuiWidgets {
                             syncValue.setIntValue(val, true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(true, step))));
     }
 
@@ -557,6 +654,8 @@ public class GTMuiWidgets {
                                     true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.decrement", createAdjustOverlay(false, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(false, step))))
                 .child(textField)
                 .child(new ButtonWidget<>()
@@ -567,15 +666,19 @@ public class GTMuiWidgets {
                             long max = maxValue.getAsLong();
                             syncValue.setLongValue(value < min ? min : Math.min(value, max), true, true);
                             return true;
-                        }).onUpdateListener(w -> w.overlay(createAdjustOverlay(true, step))));
+                        })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, step).get())
+                                .withStyle(ChatFormatting.GRAY)))
+                        .onUpdateListener(w -> w.overlay(createAdjustOverlay(true, step))));
     }
 
     public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,
                                                                EnumSyncValue<BucketMode> bucketModeSyncValue,
-                                                               IntSupplier maxMB) {
+                                                               IntSupplier maxMB,
+                                                               @Nullable BiConsumer<BucketMode, RichTooltip> tooltipFunction) {
         StringSyncValue formattedValue = new StringSyncValue(
-                () -> String.valueOf(intSyncValue.getValue()),
-                (v) -> intSyncValue.setValue(Integer.parseInt(v), true,
+                () -> formattedBucketValue(intSyncValue.getIntValue(), bucketModeSyncValue.getValue()),
+                (v) -> intSyncValue.setValue(bucketsFromFormattedValue(v, bucketModeSyncValue.getValue()), true,
                         true))
                 .allowC2S();
 
@@ -596,6 +699,8 @@ public class GTMuiWidgets {
                 .value(formattedValue)
                 .background(GTGuiTextures.DISPLAY);
 
+        if (tooltipFunction != null) textField.tooltipDynamic(r -> tooltipFunction.accept(bucketModeSyncValue.getValue(), r));
+
         return Flow.row()
                 .coverChildrenHeight()
                 .widthRel(1.0f)
@@ -608,6 +713,8 @@ public class GTMuiWidgets {
                             intSyncValue.setIntValue(val, true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.decrement", createAdjustOverlay(false, 1).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(false))))
                 .child(textField)
                 .child(new ButtonWidget<>()
@@ -620,6 +727,8 @@ public class GTMuiWidgets {
                             intSyncValue.setIntValue(val, true, true);
                             return true;
                         })
+                        .tooltipDynamic(r -> r.addLine(Text.lang("common.gtceu.increment", createAdjustOverlay(true, 1).get())
+                                .withStyle(ChatFormatting.GRAY)))
                         .onUpdateListener(w -> w.overlay(createAdjustOverlay(true))))
                 .child(new CycleButtonWidget()
                         .right(0)
@@ -627,7 +736,31 @@ public class GTMuiWidgets {
                         .value(bucketModeSyncValue)
                         .background(GTGuiTextures.BUTTON)
                         .stateOverlay(0, BucketMode.BUCKET.icon.asIcon().size(16))
-                        .stateOverlay(1, BucketMode.MILLI_BUCKET.icon.asIcon().size(16)));
+                        .stateOverlay(1, BucketMode.MILLI_BUCKET.icon.asIcon().size(16))
+                        .tooltipDynamic(
+                                r -> r.addLine(Text.lang("common.gtceu.unit_select", Text.lang(bucketModeSyncValue.getValue().tooltip))
+                                        .withStyle(ChatFormatting.GRAY))));
+    }
+
+    public static ParentWidget<?> createIntInputWithBucketMode(IntSyncValue intSyncValue,
+                                                               EnumSyncValue<BucketMode> bucketModeSyncValue,
+                                                               IntSupplier maxMB) {
+        return createIntInputWithBucketMode(intSyncValue, bucketModeSyncValue, maxMB, null);
+    }
+
+    public static String formattedBucketValue(int millibuckets, BucketMode bucketMode) {
+        if (bucketMode == BucketMode.MILLI_BUCKET) return String.valueOf(millibuckets);
+        StringBuilder buckets = new StringBuilder(String.format("%04d", millibuckets));
+        buckets.insert(buckets.length() - 3, '.');
+        return buckets.toString();
+    }
+
+    public static int bucketsFromFormattedValue(String uiInput, BucketMode bucketMode) {
+        if (bucketMode == BucketMode.MILLI_BUCKET) return Integer.parseInt(uiInput);
+        if (!uiInput.contains(".")) return Integer.parseInt(uiInput) * 1000;
+        String[] splitInput = uiInput.split("\\.");
+        if (splitInput.length > 1 && splitInput[1].length() > 3) splitInput[1] = splitInput[1].substring(0, 3);
+        return (Integer.parseInt(splitInput[0]) * 1000) + Integer.parseInt(splitInput[1]);
     }
 
     public static SlotGroupWidget verticalPlayerInventory(SlotGroupWidget.SlotConsumer slotConsumer) {
@@ -653,9 +786,9 @@ public class GTMuiWidgets {
 
         private @Nullable EnumSyncValue<T> syncValue;
         private final Class<T> enumValue;
-        private @Nullable Component lang;
-        private @Nullable List<Component> langTooltip;
-        private @Nullable Function<T, Supplier<Component>> buttonTooltipSupplier;
+        private @Nullable Component title;
+        private @Nullable Consumer<RichTooltip> titleTooltip;
+        private @Nullable BiConsumer<T, RichTooltip> buttonTooltip;
         private IDrawable @Nullable [] background;
         private @Nullable IDrawable selectedBackground;
         private IDrawable @Nullable [] overlay;
@@ -664,28 +797,49 @@ public class GTMuiWidgets {
             this.enumValue = enumValue;
         }
 
+        public static <T extends Enum<T> & DescriptiveEnum> EnumRowBuilder<T> fromDescriptiveEnum(Class<T> descriptiveEnum) {
+            EnumRowBuilder<T> rowBuilder = new EnumRowBuilder<>(descriptiveEnum);
+            rowBuilder.title(descriptiveEnum.getEnumConstants()[0].getTitle().copy().withStyle(ChatFormatting.UNDERLINE));
+            rowBuilder.buttonTooltip((t, r) -> {
+                r.addLine(t.getName());
+                // r.addLine(t.getDescription());
+            });
+
+            rowBuilder.titleTooltip(r -> {
+                for (T enumVal : descriptiveEnum.getEnumConstants()) {
+                    MutableComponent nameComp = enumVal.getName().copy();
+                    if (nameComp.getStyle().getColor() == null) nameComp.withStyle(ChatFormatting.YELLOW);
+                    r.addLine(Component.empty()
+                            .append(nameComp)
+                            .append(GTCommonComponents.COLON_SPACE)
+                            .append(enumVal.getDescription()));
+                }
+            });
+
+            return rowBuilder;
+        }
+
         public EnumRowBuilder<T> value(EnumSyncValue<T> syncValue) {
             this.syncValue = syncValue;
             return this;
         }
 
-        public EnumRowBuilder<T> lang(Component lang) {
-            this.lang = lang;
+        public EnumRowBuilder<T> title(Component lang) {
+            this.title = lang;
             return this;
         }
 
-        public EnumRowBuilder<T> langTooltip(Component tooltip) {
-            this.langTooltip = Collections.singletonList(tooltip);
+        public EnumRowBuilder<T> titleTooltip(Component... tooltips) {
+            return titleTooltip(r -> Arrays.stream(tooltips).forEach(r::addLine));
+        }
+
+        public EnumRowBuilder<T> titleTooltip(Consumer<RichTooltip> tooltipConsumer) {
+            this.titleTooltip = tooltipConsumer;
             return this;
         }
 
-        public EnumRowBuilder<T> multiLangTooltip(Component... tooltips) {
-            this.langTooltip = List.of(tooltips);
-            return this;
-        }
-
-        public EnumRowBuilder<T> multiLangTooltip(List<Component> tooltips) {
-            this.langTooltip = tooltips;
+        public EnumRowBuilder<T> buttonTooltip(BiConsumer<T, RichTooltip> buttonTooltip) {
+            this.buttonTooltip = buttonTooltip;
             return this;
         }
 
@@ -709,11 +863,6 @@ public class GTMuiWidgets {
             for (int i = 0; i < overlay.length; i++) {
                 this.overlay[i] = overlay[i].asIcon().size(size);
             }
-            return this;
-        }
-
-        public EnumRowBuilder<T> buttonTooltipSupplier(Function<T, Supplier<Component>> buttonTooltipSupplier) {
-            this.buttonTooltipSupplier = buttonTooltipSupplier;
             return this;
         }
 
@@ -741,23 +890,22 @@ public class GTMuiWidgets {
                     if (this.overlay != null)
                         button.overlay(this.overlay[enumVal.ordinal()]);
 
-                    if (this.buttonTooltipSupplier != null) {
-                        button.addTooltipLine(Text.comp(buttonTooltipSupplier.apply(enumVal).get()));
-                    } else if (enumVal instanceof StringRepresentable serializable) {
-                        button.addTooltipLine(Text.lang(serializable.getSerializedName()));
+                    if (this.buttonTooltip != null) {
+                        button.tooltip(false, r -> buttonTooltip.accept(enumVal, r));
+                        button.tooltip(true, r -> buttonTooltip.accept(enumVal, r));
                     }
                     row.child(button);
                 }
             }
 
-            if (this.lang != null) {
-                TextWidget<?> text = Text.comp(lang)
+            if (this.title != null) {
+                TextWidget<?> text = Text.comp(title)
                         .asWidget()
                         .verticalCenter()
                         .rightRel(0.f)
                         .height(18);
-                if (this.langTooltip != null) {
-                    text.tooltip(r -> langTooltip.forEach(r::addLine));
+                if (this.titleTooltip != null) {
+                    text.tooltip(titleTooltip);
                 }
                 row.child(text);
             }

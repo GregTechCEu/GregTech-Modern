@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
@@ -61,8 +62,8 @@ public class ParallelLogic {
                 // Find the maximum number of recipes that can be performed from the contents of the input inventories
                 var capParallel = cap.getMaxParallelByInput(holder, recipe, parallelLimit, false);
                 if (capParallel == 0) {
-                    Component reason = Component.translatable("gtceu.recipe_logic.insufficient_in")
-                            .append(": ")
+                    Component reason = Component.translatable("gui.gtceu.recipe.insufficient_in")
+                            .append(GTCommonComponents.COLON_SPACE)
                             .append(cap.getName());
                     RecipeLogic.putFailureReason(holder, recipe, reason);
                     return 0;
@@ -77,8 +78,8 @@ public class ParallelLogic {
                 // Find the maximum number of recipes that can be performed from the contents of the input inventories
                 var capParallel = cap.getMaxParallelByInput(holder, recipe, parallelLimit, true);
                 if (capParallel == 0) {
-                    Component reason = Component.translatable("gtceu.recipe_logic.insufficient_in")
-                            .append(": ")
+                    Component reason = Component.translatable("gui.gtceu.recipe.insufficient_in")
+                            .append(GTCommonComponents.COLON_SPACE)
                             .append(cap.getName());
                     RecipeLogic.putFailureReason(holder, recipe, reason);
                     return 0;
@@ -87,9 +88,9 @@ public class ParallelLogic {
             }
         }
         if (minimum == Integer.MAX_VALUE) {
-            Component reason = Component.translatable("gtceu.recipe_logic.no_capabilities")
-                    .append(Component.literal(": "))
-                    .append(Component.translatable(IO.IN.getTooltip()));
+            Component reason = Component.translatable("gui.gtceu.recipe.no_capabilities")
+                    .append(GTCommonComponents.COLON_SPACE)
+                    .append(IO.IN.getName());
             RecipeLogic.putFailureReason(holder, recipe, reason);
             return 0;
         }
@@ -117,8 +118,8 @@ public class ParallelLogic {
                 int limit = cap.limitMaxParallelByOutput(holder, recipe, parallelLimit, false);
                 // If we are not voiding, and cannot fit any items, return 0
                 if (limit == 0) {
-                    Component reason = Component.translatable("gtceu.recipe_logic.insufficient_out")
-                            .append(": ")
+                    Component reason = Component.translatable("gui.gtceu.recipe.insufficient_out")
+                            .append(GTCommonComponents.COLON_SPACE)
                             .append(cap.getName());
                     RecipeLogic.putFailureReason(holder, recipe, reason);
                     return 0;
@@ -135,8 +136,8 @@ public class ParallelLogic {
                 int limit = cap.limitMaxParallelByOutput(holder, recipe, parallelLimit, true);
                 // If we are not voiding, and cannot fit any items, return 0
                 if (limit == 0) {
-                    Component reason = Component.translatable("gtceu.recipe_logic.insufficient_out")
-                            .append(": ")
+                    Component reason = Component.translatable("gui.gtceu.recipe.insufficient_out")
+                            .append(GTCommonComponents.COLON_SPACE)
                             .append(cap.getName());
                     RecipeLogic.putFailureReason(holder, recipe, reason);
                     return 0;

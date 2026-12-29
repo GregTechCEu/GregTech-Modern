@@ -1,16 +1,29 @@
 package com.gregtechceu.gtceu.common.item.behavior;
 
+import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
-import com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.TerminalPreviewWidget;
+import com.gregtechceu.gtceu.common.network.GTNetwork;
+import com.gregtechceu.gtceu.common.network.packets.CPacketTerminalSettings;
+import com.gregtechceu.gtceu.common.network.packets.SPacketAutobuildHighlight;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -18,71 +31,101 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SoundType;
 
-import brachy.modularui.factory.ClientGUI;
 import brachy.modularui.factory.PlayerInventoryGuiData;
-import brachy.modularui.factory.inventory.InventoryTypes;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import org.jetbrains.annotations.Nullable;
 
-public class TerminalBehavior implements IInteractionItem, IItemUIHolder {
+import java.util.List;
 
-    // FIXME these are global for all terminal items rn
-    private MultiblockMachineDefinition multiblockDefinition = null;
-    private MultiblockSchemaInfo multiblockSchemaInfo;
-    private BlockPos controllerPos;
-    private Direction frontFacing;
-    private Direction upFacing;
-    private boolean isFlipped = false;
+public class TerminalBehavior implements IInteractionItem, IAddInformation, IItemUIHolder {
 
+    public static final String ACCESS_POINT_TAG = "access_pos";
+    private static final String CONTROLLER_INFO_TAG = "controller";
+    private static final String SCHEMA_INFO_TAG = "schema";
+
+    // todo somewhere client panel warning if the structure to be built is invalid
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        ItemStack stack = context.getItemInHand();
+
+        var info = loadControllerInfo(stack);
+        if (info == null) return InteractionResult.PASS;
 
         if (player == null || !player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
+            return IItemUIHolder.super.useOn(context);
         }
 
-        if (!player.isCreative()) {
-            return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.SUCCESS;
         }
 
         if (!(MetaMachine.getMachine(level, pos) instanceof MultiblockControllerMachine controller)) {
-            return InteractionResult.PASS;
-        }
-        if (controller.getDefaultPatternState().isFormed()) {
-            return InteractionResult.PASS;
-        }
-        if (controller.getDefinition() == this.multiblockDefinition && this.multiblockSchemaInfo != null) {
-            this.refreshSchema();
-        }
-        if (this.multiblockSchemaInfo == null) {
-            return InteractionResult.PASS;
-        }
-        if (this.multiblockSchemaInfo.getStructureBlocks() == null ||
-                this.multiblockSchemaInfo.getStructureBlocks().isEmpty()) {
-            return InteractionResult.PASS;
+            return IItemUIHolder.super.useOn(context);
         }
 
-        BlockPos controllerOffset = controller.getBlockPos()
-                .offset(this.multiblockSchemaInfo.getMapSchema().getControllerPos().multiply(-1));
-        if (context.getPlayer().isCreative()) {
-            for (var entry : this.multiblockSchemaInfo.getStructureBlocks().entrySet()) {
-                level.setBlockAndUpdate(entry.getKey().offset(controllerOffset), entry.getValue().getBlockState());
-            }
+        ControllerInfo clickedInfo = new ControllerInfo(controller);
 
-            if (!level.isClientSide()) {
-                // needed to force the multiblock to do a clean check, kinda sus
-                controller.getDefaultPatternState().getCache().clear();
-                controller.checkAndFormStructure();
-            }
+        // schema is orientation independent, so autobuilding is valid or rotated controllers
+        if (clickedInfo.definition() != info.definition()) {
+            serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.terminal.invalid_target"), true);
+            return InteractionResult.FAIL;
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+
+        MultiblockSchemaInfo schemaInfo = loadSchemaInfo(stack, clickedInfo);
+
+        if (!AutobuildHelper.isInAutobuildRange(serverPlayer, clickedInfo)) {
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.out_of_range"), true);
+            return InteractionResult.FAIL;
+        }
+
+        Component error = AutobuildHelper.checkCanAutobuild(serverPlayer, clickedInfo);
+
+        if (error != null) {
+            player.displayClientMessage(error, true);
+            return InteractionResult.FAIL;
+        }
+
+        var result = AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
+
+        if (!result.success() && result.ae2LinkError() != null) {
+            serverPlayer.displayClientMessage(result.ae2LinkError(), true);
+        }
+
+        if (!result.consumedFromAE2().isEmpty()) {
+            AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA),
+                    result.consumedFromAE2(), player);
+        }
+
+        if (!result.missingItems().isEmpty()) {
+            AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.missing_blocks").withStyle(ChatFormatting.RED),
+                    result.missingItems(), player);
+        }
+
+        if (!result.obstructedPositions().isEmpty()) {
+            serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.autobuild.unplaced_blocks").withStyle(ChatFormatting.RED),
+                    false);
+            GTNetwork.sendToPlayer(serverPlayer, new SPacketAutobuildHighlight(result.obstructedPositions().toLongArray()));
+        }
+
+        if (result.success()) {
+            SoundType soundType = controller.getBlockState().getSoundType();
+            level.playSound(null, player.blockPosition(), soundType.getPlaceSound(), SoundSource.BLOCKS,
+                    (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+        }
+
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -94,64 +137,176 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder {
         if (!(MetaMachine.getMachine(level, blockPos) instanceof MultiblockControllerMachine controller)) {
             return InteractionResult.PASS;
         }
-        // always load this data (even if shifting); it's required for #useOn to work
-        if (controller.getDefinition() != this.multiblockDefinition && this.multiblockSchemaInfo != null) {
-            this.multiblockSchemaInfo = null;
-        }
-        this.multiblockDefinition = controller.getDefinition();
-        this.controllerPos = controller.getBlockPos();
-        this.frontFacing = controller.getFrontFacing();
-        this.upFacing = controller.getUpwardsFacing();
-        this.isFlipped = controller.isFlipped();
 
         if (player == null || player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
+
         if (level.isClientSide) {
-            player.displayClientMessage(Component.literal("Loaded controller information"), false);
+            player.displayClientMessage(Component.translatable("gui.gtceu.terminal.controller_bound"), true);
+        } else {
+            ControllerInfo oldInfo = loadControllerInfo(itemStack);
+
+            if (oldInfo == null || oldInfo.definition() != controller.getDefinition()) {
+                itemStack.removeTagKey(SCHEMA_INFO_TAG);
+            }
+
+            itemStack.removeTagKey(CONTROLLER_INFO_TAG);
+            itemStack.getOrCreateTag().put(CONTROLLER_INFO_TAG,
+                    ControllerInfo.CODEC.encodeStart(NbtOps.INSTANCE, new ControllerInfo(controller)).getOrThrow(false,
+                            GTCEu.LOGGER::error));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    @Override
-    public boolean shouldOpenUI() {
-        return this.multiblockDefinition != null;
+    public boolean shouldOpenUI(ItemStack item) {
+        return item.getOrCreateTag().contains(CONTROLLER_INFO_TAG);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Item item, Level level, Player player, InteractionHand usedHand) {
-        if (!shouldOpenUI()) return IItemUIHolder.super.use(item, level, player, usedHand);
+        ItemStack stack = player.getItemInHand(usedHand);
 
-        if (level.isClientSide) {
-            PlayerInventoryGuiData<?> guiData = PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null,
-                    usedHand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().selected);
-            ModularPanel<?> clientPanel = clientPanel();
-            ClientGUI.open(createScreen(guiData, clientPanel));
+        if (!shouldOpenUI(stack)) {
+            if (level.isClientSide()) player.displayClientMessage(Component.translatable("gui.gtceu.terminal.no_controller"), true);
+            return InteractionResultHolder.pass(stack);
         }
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), level.isClientSide);
-    }
 
-    private ModularPanel<?> clientPanel() {
-        MultiblockPreviewWidget previewWidget = new MultiblockPreviewWidget(this.multiblockDefinition,
-                this.multiblockSchemaInfo, 200, 200)
-                .setControllerPos(this.controllerPos)
-                .setFrontFacing(this.frontFacing).setUpFacing(this.upFacing).setFlipped(this.isFlipped);
-        previewWidget.refreshSchema();
-
-        return ModularPanel.defaultPanel("terminal")
-                .coverChildren()
-                .onCloseAction(() -> {
-                    this.multiblockSchemaInfo = previewWidget.getMultiblockSchemaInfo();
-                })
-                .child(previewWidget);
+        return IItemUIHolder.super.use(item, level, player, usedHand);
     }
 
     @Override
     public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
+        ItemStack stack = data.getUsedItemStack();
+        InteractionHand hand = data.getSlotIndex() == Inventory.SLOT_OFFHAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+
+        var controllerInfo = TerminalBehavior.loadControllerInfo(stack);
+
+        // This shouldn't happen
+        if (controllerInfo == null) return new ModularPanel<>("terminal");
+
+        MultiblockSchemaInfo schemaInfo = TerminalBehavior.loadSchemaInfo(stack, controllerInfo);
+
+        TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo, schemaInfo, data, syncManager, 200, 200);
+
+        return ModularPanel.defaultPanel("terminal")
+                .coverChildren()
+                .child(previewWidget)
+                .onCloseAction(w -> {
+                    if (!syncManager.isClient()) return;
+                    TerminalBehavior.writeMultiblockInfo(hand, previewWidget);
+                });
+    }
+
+    public static void writeMultiblockInfo(InteractionHand hand,
+                                           TerminalPreviewWidget previewWidget) {
+        MultiblockSchemaInfo schemaInfo = previewWidget.getMultiblockSchemaInfo();
+
+        GTNetwork.sendToServer(
+                new CPacketTerminalSettings(hand, schemaInfo, previewWidget.isClearMulti(), previewWidget.isClearPreferences()));
+    }
+
+    public static void applyUserPreferences(ItemStack item, MultiblockSchemaInfo schemaInfo,
+                                            boolean isClearMulti,
+                                            boolean isClearPreferences) {
+        CompoundTag tag = item.getOrCreateTag();
+        if (isClearMulti) {
+            tag.remove(CONTROLLER_INFO_TAG);
+        } else if (isClearPreferences) {
+            var controllerInfo = ControllerInfo.CODEC
+                    .parse(NbtOps.INSTANCE, tag.getCompound(CONTROLLER_INFO_TAG))
+                    .getOrThrow(false, GTCEu.LOGGER::error);
+            tag.put(SCHEMA_INFO_TAG,
+                    MultiblockSchemaInfo.CODEC
+                            .encodeStart(NbtOps.INSTANCE, defaultSchemaInfo(controllerInfo))
+                            .getOrThrow(false, GTCEu.LOGGER::error));
+        } else {
+            tag.put(SCHEMA_INFO_TAG, MultiblockSchemaInfo.CODEC.encodeStart(NbtOps.INSTANCE, schemaInfo)
+                    .getOrThrow(false, GTCEu.LOGGER::error));
+        }
+    }
+
+    private static MultiblockSchemaInfo defaultSchemaInfo(ControllerInfo controllerInfo) {
+        MultiblockSchemaInfo schemaInfo = new MultiblockSchemaInfo(controllerInfo.definition());
+        schemaInfo.setFlipped(controllerInfo.flipped());
+        return schemaInfo;
+    }
+
+    public static MultiblockSchemaInfo loadSchemaInfo(ItemStack stack, ControllerInfo controllerInfo) {
+        CompoundTag tag = stack.getOrCreateTag();
+        if (tag.contains(SCHEMA_INFO_TAG)) {
+            try {
+                return MultiblockSchemaInfo.CODEC
+                        .parse(NbtOps.INSTANCE, tag.getCompound(SCHEMA_INFO_TAG))
+                        .getOrThrow(false, GTCEu.LOGGER::error);
+            } catch (Exception e) {
+                return defaultSchemaInfo(controllerInfo);
+            }
+        } else {
+            return defaultSchemaInfo(controllerInfo);
+        }
+    }
+
+    public static @Nullable ControllerInfo loadControllerInfo(ItemStack stack) {
+        CompoundTag tag = stack.getOrCreateTag();
+        if (!tag.contains(CONTROLLER_INFO_TAG)) return null;
+        return ControllerInfo.CODEC
+                .parse(NbtOps.INSTANCE, tag.getCompound(CONTROLLER_INFO_TAG))
+                .getOrThrow(false, GTCEu.LOGGER::error);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
+                                TooltipFlag isAdvanced) {
+        var info = loadControllerInfo(stack);
+        if (info != null) {
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_controller",
+                    info.pos().pos().toShortString(), GTUtil.getDimensionName(info.pos().dimension()))
+                    .withStyle(ChatFormatting.GOLD));
+            tooltipComponents.add(info.definition().getBlock().getName());
+        }
+
+        GlobalPos aeBinding = getLinkedPos(stack);
+        if (aeBinding != null) {
+            tooltipComponents.add(Component.translatable("gui.gtceu.terminal.bound_to_me_network",
+                    aeBinding.pos().toShortString(),
+                    GTUtil.getDimensionName(aeBinding.dimension()))
+                    .withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    @Nullable
+    public static GlobalPos getLinkedPos(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains(ACCESS_POINT_TAG)) {
+            try {
+                return GlobalPos.CODEC
+                        .parse(NbtOps.INSTANCE, tag.get(ACCESS_POINT_TAG))
+                        .getOrThrow(false, GTCEu.LOGGER::error);
+            } catch (Exception e) {
+                return null;
+            }
+        }
         return null;
     }
 
-    private void refreshSchema() {
-        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, isFlipped, null);
+    public record ControllerInfo(MultiblockMachineDefinition definition, GlobalPos pos, Direction facing,
+                                 Direction upFace, boolean flipped) {
+
+        // spotless:off
+        public static final Codec<ControllerInfo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                MultiblockMachineDefinition.CODEC.fieldOf("definition").forGetter(ControllerInfo::definition),
+                GlobalPos.CODEC.fieldOf("pos").forGetter(ControllerInfo::pos),
+                Direction.CODEC.fieldOf("facing").forGetter(ControllerInfo::facing),
+                Direction.CODEC.fieldOf("up").forGetter(ControllerInfo::upFace),
+                Codec.BOOL.fieldOf("flipped").forGetter(ControllerInfo::flipped)
+        ).apply(instance, ControllerInfo::new));
+        //spotless:on
+
+        public ControllerInfo(MultiblockControllerMachine machine) {
+            this(machine.getDefinition(), GlobalPos.of(machine.getLevel().dimension(), machine.getBlockPos()), machine.getFrontFacing(),
+                    machine.getUpwardsFacing(),
+                    machine.isFlipped());
+        }
     }
 }

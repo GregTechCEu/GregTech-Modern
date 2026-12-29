@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.recipe.ActionResult;
+import com.gregtechceu.gtceu.api.recipe.ConsumedInputsData;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -21,13 +22,10 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListen
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
-import com.gregtechceu.gtceu.api.sync_system.data_transformers.ValueTransformer;
+import com.gregtechceu.gtceu.api.sync_system.data_transformers.gtceu.ChanceCacheTransformer;
 import com.gregtechceu.gtceu.common.cover.MachineControllerCover;
 import com.gregtechceu.gtceu.utils.GTMath;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -95,7 +93,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @Nullable
     @Getter
     @SaveField
-    @SyncToClient
     protected GTRecipe lastRecipe;
     @Nullable
     @Getter
@@ -112,21 +109,26 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     @SaveField
     protected GTRecipe lastOriginRecipe;
 
+    @Nullable
+    @Getter
+    protected GTRecipe startingRecipe;
+
     @Getter
     @SaveField
-    @SyncToClient
     protected int consecutiveRecipes = 0; // Consecutive recipes that have been run
 
     @SaveField
     @Getter
-    @SyncToClient
     protected int progress;
     @Getter
-    @SyncToClient
     @SaveField
     protected int duration;
     @Getter(onMethod_ = @VisibleForTesting)
     protected boolean recipeDirty;
+    protected int lastEmptySearchInputVersion = -1;
+    private int cacheableSearchTopologyVersion = -1;
+    private boolean cacheableSearch;
+    private boolean searchYieldedCandidates;
     @SaveField
     @Getter
     protected long totalContinuousRunningTime;
@@ -166,6 +168,10 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
      */
     protected boolean alwaysTryModifyRecipe = true;
 
+    @Getter
+    @SaveField
+    protected ConsumedInputsData consumedInputs = new ConsumedInputsData();
+
     public RecipeLogic() {
         super();
     }
@@ -199,6 +205,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         duration = 0;
         isActive = false;
         lastFailedMatches = null;
+        lastEmptySearchInputVersion = -1;
         clearFailureReason();
         if (status != Status.SUSPEND) {
             setStatus(Status.IDLE);
@@ -232,7 +239,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
 
     public void setProgress(int progress) {
         this.progress = progress;
-        syncDataHolder.markClientSyncFieldDirty("progress");
     }
 
     public void setProgressDelta(int delta) {
@@ -248,6 +254,26 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
      */
     public RecipeManager getRecipeManager() {
         return GTCEu.getMinecraftServer().getRecipeManager();
+    }
+
+    protected boolean canCacheRecipeSearch() {
+        int topologyVersion = getRLMachine().getRecipeVersions().topologyVersion;
+        if (cacheableSearchTopologyVersion != topologyVersion) {
+            cacheableSearchTopologyVersion = topologyVersion;
+            cacheableSearch = computeCanCacheRecipeSearch();
+        }
+        return cacheableSearch;
+    }
+
+    private boolean computeCanCacheRecipeSearch() {
+        for (var byCap : getRLMachine().getCapabilitiesFlat().values()) {
+            for (var cap : byCap.keySet()) {
+                if (!cap.canCacheRecipeSearch()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public void serverTick() {
@@ -266,7 +292,15 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
             } else if (lastRecipe != null) {
                 findAndHandleRecipe();
             } else if (!keepSubscribing || getMachine().getOffsetTimer() % 5 == 0) {
-                findAndHandleRecipe();
+                int inputVersion = getRLMachine().getRecipeVersions().inputVersion;
+                boolean searchWouldBeIdentical = lastFailedMatches == null &&
+                        lastEmptySearchInputVersion == inputVersion;
+                if (!searchWouldBeIdentical || !canCacheRecipeSearch()) {
+                    findAndHandleRecipe();
+                    if (lastRecipe == null && lastFailedMatches == null && !searchYieldedCandidates) {
+                        lastEmptySearchInputVersion = inputVersion;
+                    }
+                }
                 if (lastFailedMatches != null) {
                     for (GTRecipe match : lastFailedMatches) {
                         if (checkMatchedRecipeAvailable(match)) break;
@@ -331,7 +365,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
                 }
                 progress++;
                 totalContinuousRunningTime++;
-                syncDataHolder.markClientSyncFieldDirty("progress");
             } else {
                 setWaiting(handleTick.reason());
 
@@ -373,7 +406,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     protected void regressRecipe() {
         if (progress > 0 && regressWhenWaiting) {
             this.progress = 1;
-            syncDataHolder.markClientSyncFieldDirty("progress");
         }
     }
 
@@ -383,6 +415,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
 
     public void findAndHandleRecipe() {
         lastFailedMatches = null;
+        searchYieldedCandidates = false;
         clearFailureReason();
 
         // try to execute last recipe if possible
@@ -405,14 +438,14 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         lastUnrolledRecipe = null;
         lastOriginRecipe = null;
         handleSearchingRecipes(searchRecipe());
-        syncDataHolder.markClientSyncFieldDirty("lastRecipe");
-        syncDataHolder.markClientSyncFieldDirty("lastDisplayedRecipe");
+        syncDataHolder.markClientSyncFieldDirty("lastUnrolledRecipe");
         recipeDirty = false;
     }
 
     protected void handleSearchingRecipes(Iterator<GTRecipe> matches) {
         while (matches.hasNext()) {
             GTRecipe match = matches.next();
+            searchYieldedCandidates = true;
 
             // If a new recipe was found, cache found recipe.
             if (checkMatchedRecipeAvailable(match))
@@ -439,7 +472,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         if (lastUnrolledRecipe == null) {
             GTCEu.LOGGER.warn("Last Displayed Recipe is null! Ingredients may roll incorrectly.");
             this.lastUnrolledRecipe = lastRecipe.copy();
-            syncDataHolder.markClientSyncFieldDirty("lastDisplayedRecipe");
+            syncDataHolder.markClientSyncFieldDirty("lastUnrolledRecipe");
             markLastRecipeDirty();
         }
         GTRecipe runningRecipe = RecipeHelper.doTickPrerolls(recipe, chanceCaches, lastUnrolledRecipe);
@@ -465,8 +498,10 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
             chanceCaches.clear();
         }
         lastUnrolledRecipe = recipe.copy();
-        syncDataHolder.markClientSyncFieldDirty("lastDisplayedRecipe");
+        syncDataHolder.markClientSyncFieldDirty("lastUnrolledRecipe");
         GTRecipe runningRecipe = RecipeHelper.doPrerolls(recipe, chanceCaches);
+        startingRecipe = runningRecipe;
+        consumedInputs.clear();
         var handledIO = handleRecipeIO(runningRecipe, IO.IN);
         if (handledIO.isSuccess()) {
             if (lastRecipe != null && !runningRecipe.equals(lastRecipe)) {
@@ -483,7 +518,7 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         } else {
             lastRecipe = null;
             lastUnrolledRecipe = null;
-            syncDataHolder.markClientSyncFieldDirty("lastDisplayedRecipe");
+            syncDataHolder.markClientSyncFieldDirty("lastUnrolledRecipe");
         }
     }
 
@@ -570,21 +605,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
         return isWorking() || isWaiting() || (isSuspend() && isActive);
     }
 
-    public boolean hasCustomProgressLine() {
-        return false;
-    }
-
-    /**
-     * Show the customized progress line instead of the regular duration progress time in the machine display.
-     * <p>
-     * Must override and return {@code true} in {@link #hasCustomProgressLine()}.
-     *
-     * @return the customized progress line
-     */
-    public @Nullable Component getCustomProgressLine() {
-        return null;
-    }
-
     public void onRecipeFinish() {
         getRLMachine().afterWorking();
         if (lastRecipe != null) {
@@ -650,8 +670,6 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
             setStatus(Status.IDLE);
             progress = 0;
             duration = 0;
-            syncDataHolder.markClientSyncFieldDirty("progress");
-            syncDataHolder.markClientSyncFieldDirty("duration");
         }
     }
 
@@ -692,60 +710,8 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     }
 
     static {
-        ClassSyncData.getClassData(RecipeLogic.class)
-                .setCustomTransformerForField("chanceCaches",
-                        new ValueTransformer<IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>>>() {
-
-                            @Override
-                            public Tag serializeNBT(IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>> value,
-                                                    TransformerContext<IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>>> context) {
-                                CompoundTag chanceCache = new CompoundTag();
-                                if (context.currentValue() == null) return chanceCache;
-
-                                context.currentValue().forEach((cap, cache) -> {
-                                    ListTag cacheTag = new ListTag();
-                                    for (var entry : cache.object2IntEntrySet()) {
-                                        CompoundTag compoundTag = new CompoundTag();
-                                        var obj = cap.contentToNbt(entry.getKey());
-                                        compoundTag.put("entry", obj);
-                                        compoundTag.putInt("cached_chance", entry.getIntValue());
-                                        cacheTag.add(compoundTag);
-                                    }
-                                    chanceCache.put(cap.id.toString(), cacheTag);
-                                });
-
-                                return chanceCache;
-                            }
-
-                            @Override
-                            public @Nullable IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>> deserializeNBT(Tag tag,
-                                                                                                                   TransformerContext<IdentityHashMap<RecipeCapability<?>, Object2IntMap<?>>> context) {
-                                CompoundTag chanceCache = ValueTransformer.assertTagType(CompoundTag.class, tag,
-                                        context);
-                                if (context.currentValue() != null) {
-                                    for (String key : chanceCache.getAllKeys()) {
-                                        RecipeCapability<?> cap = GTRegistries.RECIPE_CAPABILITIES.get(GTCEu.id(key));
-                                        // Necessary since a RecipeCapability was removed when removing Create support,
-                                        // and for future
-                                        // removals
-                                        if (cap == null) continue;
-                                        // noinspection rawtypes
-                                        Object2IntMap map = context.currentValue().computeIfAbsent(cap,
-                                                RecipeCapability::makeChanceCache);
-
-                                        ListTag chanceTag = chanceCache.getList(key, Tag.TAG_COMPOUND);
-                                        for (int i = 0; i < chanceTag.size(); ++i) {
-                                            CompoundTag chanceKey = chanceTag.getCompound(i);
-                                            var entry = cap.serializer.fromNbt(chanceKey.get("entry"));
-                                            int value = chanceKey.getInt("cached_chance");
-                                            // noinspection unchecked
-                                            map.put(entry, value);
-                                        }
-                                    }
-                                }
-                                return context.currentValue();
-                            }
-                        });
+        ClassSyncData.getClassData(RecipeLogic.class).setCustomTransformerForField("chanceCaches",
+                new ChanceCacheTransformer());
     }
 
     public static void putFailureReason(Object machine, GTRecipe recipe, Component reason) {

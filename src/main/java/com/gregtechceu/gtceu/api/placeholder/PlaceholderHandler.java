@@ -8,8 +8,8 @@ import com.gregtechceu.gtceu.api.placeholder.exceptions.UnknownPlaceholderExcept
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.client.renderer.monitor.IMonitorRenderer;
 import com.gregtechceu.gtceu.common.mui.widgets.textfield.CodeEditorWidget;
-import com.gregtechceu.gtceu.data.lang.LangHandler;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -282,8 +282,10 @@ public class PlaceholderHandler {
                                         ctx.itemStackHandler().getSlots(),
                                         i -> new ItemSlot()
                                                 .slot(ctx.itemStackHandler(), i)
-                                                .addTooltipLine(
-                                                        Text.lang("gtceu.gui.computer_monitor_cover.slot_tooltip", i))))
+                                                .addTooltipLine(Text.comp(
+                                                        Text.lang("gui.gtceu.cover.computer_monitor.slot_tooltip.0"),
+                                                        Text.lang("gui.gtceu.cover.computer_monitor.slot_tooltip.1",
+                                                                i)))))
                         .child(Flow.column()
                                 .widthRel(.7f)
                                 .padding(5)
@@ -291,7 +293,8 @@ public class PlaceholderHandler {
                                         .height(20)
                                         .childIf(scaleDouble != null,
                                                 () -> new TextWidget<>(
-                                                        Text.lang("gtceu.gui.central_monitor.text_scale")))
+                                                        Text.lang(
+                                                                "gui.gtceu.machine.central_monitor.text_scale")))
                                         .childIf(scaleDouble != null, () -> new TextFieldWidget()
                                                 .setNumbersDouble(x -> Math.max(x, 0))
                                                 .setDefaultNumber(1.0)
@@ -299,7 +302,8 @@ public class PlaceholderHandler {
                                                 .marginLeft(4))
                                         .childIf(updateInterval != null,
                                                 () -> new TextWidget<>(
-                                                        Text.lang("gtceu.gui.computer_monitor_cover.update_interval")))
+                                                        Text.lang(
+                                                                "gui.gtceu.cover.computer_monitor.update_interval")))
                                         .childIf(updateInterval != null, () -> new TextFieldWidget()
                                                 .setNumbers(1, 1000)
                                                 .setDefaultNumber(1)
@@ -315,11 +319,14 @@ public class PlaceholderHandler {
                                                 .hoverBackground(false, GuiTextures.MC_BUTTON_HOVERED)
                                                 .overlay(false, GuiTextures.PAUSE)
                                                 .overlay(true, GuiTextures.PLAY)
-                                                .addTooltip(false, Text.lang("gtceu.gui.central_monitor.pause"))
-                                                .addTooltip(true, Text.lang("gtceu.gui.central_monitor.resume")))
+                                                .addTooltip(false,
+                                                        Text.lang("gui.gtceu.machine.central_monitor.pause"))
+                                                .addTooltip(true,
+                                                        Text.lang("gui.gtceu.machine.central_monitor.resume")))
                                         .childIf(runCodeOnce != null, () -> new ButtonWidget<>()
                                                 .overlay(GuiTextures.RIGHTLOAD)
-                                                .addTooltipLine(Text.lang("gtceu.gui.central_monitor.update_once"))
+                                                .addTooltipLine(Text
+                                                        .lang("gui.gtceu.machine.central_monitor.update_once"))
                                                 .syncHandler(runCodeOnce))
                                         .child(new ButtonWidget<>()
                                                 .right(0)
@@ -341,15 +348,16 @@ public class PlaceholderHandler {
                                 .fullHeight()
                                 .children(GTRegistries.PLACEHOLDERS.values()
                                         .stream()
-                                        .map(Placeholder::getName)
-                                        .sorted()
+                                        .map(Placeholder::getId)
+                                        .sorted(Comparator.comparing(ResourceLocation::getPath))
                                         .map(s -> (IWidget) Flow.row()
                                                 .coverChildren()
-                                                .child(new TextWidget<>(s).center())
+                                                .child(new TextWidget<>(s.toString().replaceAll("gtceu:", ""))
+                                                        .center())
                                                 .tooltip(new RichTooltip()
-                                                        .addDrawableLines(LangHandler
-                                                                .getSingleOrMultiLang("gtceu.placeholder_info." + s)
-                                                                .stream()
+                                                        .addDrawableLines(Arrays.stream(LangUtil
+                                                                .getSingleOrMultiLang(
+                                                                        s.toLanguageKey("placeholder")))
                                                                 .map(Text::of)
                                                                 .map(key -> (IDrawable) key)
                                                                 .toList())))
@@ -357,11 +365,16 @@ public class PlaceholderHandler {
     }
 
     public static ModularPanel<?> createHelpPanel() {
-        return new ModularPanel<>("placeholder_language_help")
+        return createHelpPanel("placeholder_language_help");
+    }
+
+    public static ModularPanel<?> createHelpPanel(String name) {
+        return new ModularPanel<>(name)
                 .size(500, 250)
                 .child(Flow.column()
                         .padding(5)
-                        .child(new TextWidget<>(Text.lang("gtceu.gui.central_monitor.text_module_help")))
+                        .children(LangUtil.getListMultiLang("gui.gtceu.machine.central_monitor.text_module_help")
+                                .stream().map(t -> (IWidget) new TextWidget<>(t)).toList())
                         .child(new CodeEditorWidget<>(LANG_DEFINITION)
                                 .padding(5)
                                 .widthRel(.95f)
@@ -404,8 +417,8 @@ public class PlaceholderHandler {
                             .withHoverEvent(new HoverEvent(
                                     HoverEvent.Action.SHOW_TEXT,
                                     unclosedBrackets == 1 ?
-                                            Component.translatable("gtceu.placeholder_editor.unclosed_bracket") :
-                                            Component.translatable("gtceu.placeholder_editor.unclosed_brackets",
+                                            Component.translatable("gui.gtceu.placeholder_editor.unclosed_bracket") :
+                                            Component.translatable("gui.gtceu.placeholder_editor.unclosed_brackets",
                                                     unclosedBrackets))));
                 }
                 if (unclosedSingleEscapes > 0) {
@@ -417,8 +430,8 @@ public class PlaceholderHandler {
                             .withHoverEvent(new HoverEvent(
                                     HoverEvent.Action.SHOW_TEXT,
                                     unclosedSingleEscapes == 1 ?
-                                            Component.translatable("gtceu.placeholder_editor.unclosed_escape") :
-                                            Component.translatable("gtceu.placeholder_editor.unclosed_escapes",
+                                            Component.translatable("gui.gtceu.placeholder_editor.unclosed_escape") :
+                                            Component.translatable("gui.gtceu.placeholder_editor.unclosed_escapes",
                                                     unclosedBrackets))));
                 }
                 return Component.empty();
@@ -453,7 +466,7 @@ public class PlaceholderHandler {
                                 .withColor(0xFF0000)
                                 .withHoverEvent(new HoverEvent(
                                         HoverEvent.Action.SHOW_TEXT,
-                                        Component.translatable("gtceu.placeholder_editor.extra_closing_bracket"))));
+                                        Component.translatable("gui.gtceu.placeholder_editor.extra_closing_bracket"))));
                     }
                     return Component.literal(s).withStyle(ChatFormatting.GOLD);
                 }
@@ -473,7 +486,7 @@ public class PlaceholderHandler {
                                 .withColor(0xFF0000)
                                 .withHoverEvent(new HoverEvent(
                                         HoverEvent.Action.SHOW_TEXT,
-                                        Component.translatable("gtceu.placeholder_editor.extra_closing_bracket"))));
+                                        Component.translatable("gui.gtceu.placeholder_editor.extra_closing_bracket"))));
                     }
                     everything.append(s);
                     if (!openPlaceholders.empty()) {
@@ -492,7 +505,7 @@ public class PlaceholderHandler {
                         return Component.literal(s)
                                 .withStyle(style -> style.withHoverEvent(new HoverEvent(
                                         HoverEvent.Action.SHOW_TEXT,
-                                        Component.translatable("gtceu.placeholder_editor.constant_value", result)))
+                                        Component.translatable("gui.gtceu.placeholder_editor.constant_value", result)))
                                         .withInsertion(""));
                     }
                     if (!viewStarts.empty()) viewStarts.pop();
@@ -517,7 +530,7 @@ public class PlaceholderHandler {
                                 .withStyle(ChatFormatting.BLUE, ChatFormatting.UNDERLINE)
                                 .withStyle(style -> style.withHoverEvent(new HoverEvent(
                                         HoverEvent.Action.SHOW_TEXT,
-                                        Component.translatable("gtceu.placeholder_editor.write_in_if"))));
+                                        Component.translatable("gui.gtceu.placeholder_editor.write_in_if"))));
                     }
                     return Component.literal(s).withStyle(ChatFormatting.BLUE);
                 } else {
@@ -526,7 +539,7 @@ public class PlaceholderHandler {
                             .withColor(0xFF0000)
                             .withHoverEvent(new HoverEvent(
                                     HoverEvent.Action.SHOW_TEXT,
-                                    Component.translatable("gtceu.placeholder_editor.no_placeholder",
+                                    Component.translatable("gui.gtceu.placeholder_editor.no_placeholder",
                                             s.replaceAll("\\n", "\\\\n")))));
                 }
             }

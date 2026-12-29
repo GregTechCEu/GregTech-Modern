@@ -6,10 +6,12 @@ import com.gregtechceu.gtceu.api.blockentity.BlockEntityCreationInfo;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapabilityVersions;
 import com.gregtechceu.gtceu.api.machine.feature.IMufflableMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
+import com.gregtechceu.gtceu.api.machine.trait.feature.IRecipeLogicModifierTrait;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.IRecipeHandlerTrait;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeHandlerList;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
@@ -60,6 +62,8 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
     protected final Map<IO, List<RecipeHandlerList>> capabilitiesProxy;
     @Getter
     protected final Map<IO, Map<RecipeCapability<?>, List<IRecipeHandler<?>>>> capabilitiesFlat;
+    @Getter
+    protected final RecipeCapabilityVersions recipeVersions;
     protected final List<ISubscription> traitSubscriptions;
     @Getter
     @SaveField
@@ -85,6 +89,7 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
         this.recipeLogic.setKeepSubscribing(false);
         this.capabilitiesProxy = new EnumMap<>(IO.class);
         this.capabilitiesFlat = new EnumMap<>(IO.class);
+        this.recipeVersions = new RecipeCapabilityVersions();
         this.traitSubscriptions = new ArrayList<>();
     }
 
@@ -95,11 +100,6 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
     public void setMuffled(boolean muffled) {
         isMuffled = muffled;
         syncDataHolder.markClientSyncFieldDirty("isMuffled");
-    }
-
-    @Override
-    public WorkableMultiblockMachine self() {
-        return this;
     }
 
     //////////////////////////////////////
@@ -137,7 +137,10 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
 
             var handlerLists = part.getRecipeHandlers();
             for (var handlerList : handlerLists) {
-                this.addHandlerList(handlerList);
+                ISubscription versionSubscription = this.addHandlerList(handlerList);
+                if (versionSubscription != null) {
+                    traitSubscriptions.add(versionSubscription);
+                }
                 traitSubscriptions.add(handlerList.subscribe(recipeLogic::updateTickSubscription));
             }
         }
@@ -150,7 +153,8 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
 
         for (var entry : ioTraits.entrySet()) {
             var handlerList = RecipeHandlerList.of(entry.getKey(), entry.getValue());
-            this.addHandlerList(handlerList);
+            ISubscription versionSubscription = this.addHandlerList(handlerList);
+            if (versionSubscription != null) traitSubscriptions.add(versionSubscription);
             traitSubscriptions.add(handlerList.subscribe(recipeLogic::updateTickSubscription));
         }
         // schedule recipe logic
@@ -186,6 +190,14 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
         recipeLogic.updateTickSubscription();
     }
 
+    @Override
+    public void onMachineDestroyed() {
+        super.onMachineDestroyed();
+        if (shouldUpdateActiveBlocks()) {
+            updateActiveBlocks(false);
+        }
+    }
+
     //////////////////////////////////////
     // ****** RECIPE LOGIC *******//
     //////////////////////////////////////
@@ -202,17 +214,27 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
 
     @Nullable
     @Override
-    public final GTRecipe doModifyRecipe(GTRecipe recipe) {
+    @MustBeInvokedByOverriders
+    public GTRecipe doModifyRecipe(GTRecipe recipe) {
+        recipe = self().getDefinition().getRecipeModifier().applyModifier(self(), recipe);
+        if (recipe == null) return null;
+
         for (MultiblockPartMachine part : getParts()) {
             recipe = part.modifyRecipe(recipe);
-            if (recipe == null) return null;
+            if (recipe == null) {
+                RecipeLogic.putFailureReason(this, recipe, part.getFailReason());
+                return null;
+            }
         }
-        return getRealRecipe(recipe);
-    }
 
-    @Nullable
-    protected GTRecipe getRealRecipe(GTRecipe recipe) {
-        return getDefinition().getRecipeModifier().applyModifier(this, recipe);
+        for (var rlTrait : self().getTraitHolder().getTraitsByInterface(IRecipeLogicModifierTrait.class)) {
+            recipe = rlTrait.modifyRecipe(recipe);
+            if (recipe == null) {
+                RecipeLogic.putFailureReason(this, recipe, rlTrait.getFailReason());
+                return null;
+            }
+        }
+        return recipe;
     }
 
     public void updateActiveBlocks(boolean active) {
@@ -318,17 +340,16 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
     @Override
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         List<IWidget> widgets = super.getWidgetsForDisplay(syncManager);
-        widgets.add(GTMultiblockTextUtil.addUnformedWarning(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addProgressLine(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addWorkingStatusLine(this, syncManager));
+        widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addRecipeTypeField(this, syncManager));
-        widgets.addAll(getDefinition().getAdditionalDisplay().apply(this, syncManager));
+        widgets.addAll(getDefinition().getAdditionalDisplay().getAdditionalWidgets(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addParallelLine(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addBatchModeLine(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addSubtickParallelsLine(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addTotalRunsLine(this, syncManager));
         widgets.add(GTMultiblockTextUtil.addOutputLines(this, syncManager));
-        widgets.addAll(GTMultiblockTextUtil.addRecipeFailReasonLines(this, syncManager));
         return widgets;
     }
 }

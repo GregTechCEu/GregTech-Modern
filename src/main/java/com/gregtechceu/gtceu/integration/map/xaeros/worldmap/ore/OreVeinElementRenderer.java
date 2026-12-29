@@ -23,6 +23,9 @@ import xaero.map.element.MapElementRenderProvider;
 import xaero.map.element.MapElementRenderer;
 import xaero.map.graphics.renderer.multitexture.MultiTextureRenderTypeRendererProvider;
 
+import static com.gregtechceu.gtceu.integration.map.ftbchunks.veins.ore.OreVeinIcon.DEPLETED_BLEND;
+import static com.gregtechceu.gtceu.integration.map.ftbchunks.veins.ore.OreVeinIcon.DEPLETED_COLOR;
+
 public class OreVeinElementRenderer extends
                                     MapElementRenderer<OreVeinElement, OreVeinElementContext, OreVeinElementRenderer> {
 
@@ -86,6 +89,7 @@ public class OreVeinElementRenderer extends
 
         Material material = OreRenderLayer.getMaterial(vein);
         int materialARGB = material.getMaterialARGB();
+        if (vein.depleted()) materialARGB = RenderUtil.interpolateColor(materialARGB, DEPLETED_COLOR, DEPLETED_BLEND);
         float[] colors = RenderUtil.floats(materialARGB);
         RenderSystem.setShaderColor(1, 1, 1, 1);
 
@@ -102,6 +106,7 @@ public class OreVeinElementRenderer extends
         oreTexture = MaterialIconType.rawOre.getItemTexturePath(material.getMaterialIconSet(), "secondary", true);
         if (oreTexture != null) {
             int materialSecondaryARGB = material.getMaterialSecondaryARGB();
+            if (vein.depleted()) materialSecondaryARGB = RenderUtil.interpolateColor(materialSecondaryARGB, DEPLETED_COLOR, DEPLETED_BLEND);
             colors = RenderUtil.floats(materialSecondaryARGB);
             var oreSprite = Minecraft.getInstance()
                     .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)

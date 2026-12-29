@@ -18,6 +18,7 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -101,7 +102,8 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine
                 } else {
                     BlockPos p = part.getBlockPos();
                     pState.setError(new PatternStringError(Component.translatable(
-                            "gtceu.predicate_error.distillery.unexpected_hatch", p.getX(), p.getY(), p.getZ())));
+                            "multiblock.gtceu.pattern_error.distillery.unexpected_hatch", p.getX(), p.getY(),
+                            p.getZ())).pos(p));
                     // GTCEu.LOGGER.error(
                     // "The Distillation Tower at {} has a fluid export hatch with an unexpected Y position",
                     // getBlockPos());
@@ -111,7 +113,8 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine
             }
         } else {
             pState.setError(
-                    new PatternStringError(Component.translatable("gtceu.predicate_error.distillery.missing_outputs")));
+                    new PatternStringError(
+                            Component.translatable("multiblock.gtceu.pattern_error.distillery.missing_outputs")));
             invalidateStructure(substructureName);
         }
     }
@@ -166,7 +169,7 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine
                 recipe.outputChanceLogics,
                 recipe.tickInputChanceLogics, recipe.tickOutputChanceLogics, recipe.conditions,
                 recipe.ingredientActions,
-                recipe.data, recipe.duration, recipe.recipeCategory, recipe.groupColor);
+                recipe.data, recipe.duration, recipe.recipeCategory, recipe.groupColor, recipe.keepSpoilingProgress);
     }
 
     public static class DistillationTowerLogic extends RecipeLogic {
@@ -219,8 +222,8 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine
             }
 
             if (!applyFluidOutputs(recipe, FluidAction.SIMULATE, getMachine().getVoidingMode())) {
-                return ActionResult.fail(Component.translatable("gtceu.recipe_logic.insufficient_out")
-                        .append(": ")
+                return ActionResult.fail(Component.translatable("gui.gtceu.recipe.insufficient_out")
+                        .append(GTCommonComponents.COLON_SPACE)
                         .append(FluidRecipeCapability.CAP.getName()), FluidRecipeCapability.CAP, IO.OUT);
             }
 
@@ -268,8 +271,8 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine
                 return ActionResult.SUCCESS;
             }
 
-            return ActionResult.fail(Component.translatable("gtceu.recipe_logic.insufficient_out")
-                    .append(": ")
+            return ActionResult.fail(Component.translatable("gui.gtceu.recipe.insufficient_out")
+                    .append(GTCommonComponents.COLON_SPACE)
                     .append(FluidRecipeCapability.CAP.getName()), FluidRecipeCapability.CAP, IO.OUT);
         }
 

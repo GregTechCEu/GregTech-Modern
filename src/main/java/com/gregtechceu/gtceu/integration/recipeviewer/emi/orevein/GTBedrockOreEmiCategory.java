@@ -42,7 +42,7 @@ public class GTBedrockOreEmiCategory extends EmiRecipeCategory {
 
     @Override
     public Component getName() {
-        return Component.translatable("gtceu.jei.bedrock_ore_diagram");
+        return Component.translatable("recipeviewer.gtceu.category.bedrock_ores");
     }
 
     public static class GTBedrockOre extends ModularUIEmiRecipe {
@@ -53,6 +53,7 @@ public class GTBedrockOreEmiCategory extends EmiRecipeCategory {
             super(ClientProxy.CLIENT_BEDROCK_ORE_VEINS.inverse().get(bedrockOre).withPrefix("/bedrock_ore_diagram/"),
                     () -> new OreVeinRecipeWidget(bedrockOre));
             this.bedrockOre = bedrockOre;
+            calculateSize();
         }
 
         @Override

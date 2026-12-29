@@ -4,11 +4,11 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
-import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
+import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
@@ -71,10 +71,7 @@ public class SmartItemFilter extends Filter<ItemStack> {
     public void onFilterLoaded(FilterHandler<ItemStack> handler) {
         if (handler.getParentSyncObject() instanceof CoverBehavior cover &&
                 cover.coverHolder instanceof MachineCoverContainer mcc) {
-            var machine = MetaMachine.getMachine(mcc.getLevel(), mcc.getBlockPos());
-            if (machine != null) {
-                setModeFromMachine(machine.getDefinition().getName());
-            }
+            setModeFromMachine(mcc.getMachine().getDefinition().getName());
         }
     }
 
@@ -89,16 +86,17 @@ public class SmartItemFilter extends Filter<ItemStack> {
                 .child(new ContextMenuButton<>("smart_filter")
                         .size(18)
                         .requiresClick()
-                        .tooltip(r -> r.add(Text.lang("cover.item_smart_filter.filtering_mode.description")))
+                        .tooltip(r -> LangUtil
+                                .getListMultiLang("cover.gtceu.smart_item_filter.filtering_mode.description")
+                                .forEach(r::addLine))
                         .openRightDown()
                         .overlay(new DynamicDrawable(() -> SmartFilteringMode.getTextures()[mode.getIntValue()]))
                         .menu(new Menu<>()
-                                .width(20)
-                                .coverChildrenHeight()
+                                .coverChildren()
                                 .padding(2)
                                 .child(new ListWidget<>()
                                         .maxSize(SmartFilteringMode.VALUES.length * 20)
-                                        .widthRel(1.f)
+                                        .coverChildrenWidth()
                                         .children(SmartFilteringMode.VALUES.length, w -> {
                                             IBoolValue<?> bsv = new BoolValue.Dynamic(() -> mode.getIntValue() == w,
                                                     bool -> mode.setIntValue(w));
@@ -111,7 +109,8 @@ public class SmartItemFilter extends Filter<ItemStack> {
                                                     .tooltip(r -> r.add(Text.comp(Component
                                                             .translatable(SmartFilteringMode.VALUES[w].getTooltip()))));
                                         }))))
-                .child(Text.lang("cover.item_smart_filter.recipe_type").asWidget().verticalCenter().rightRel(0.f));
+                .child(Text.lang("cover.gtceu.smart_item_filter.recipe_type").asWidget().verticalCenter()
+                        .rightRel(0.f));
     }
 
     @Override
@@ -174,7 +173,7 @@ public class SmartItemFilter extends Filter<ItemStack> {
         }
 
         public String getTooltip() {
-            return "cover.item_smart_filter.filtering_mode." + localeName;
+            return "cover.gtceu.smart_item_filter.filtering_mode." + localeName;
         }
 
         public static UITexture[] getTextures() {

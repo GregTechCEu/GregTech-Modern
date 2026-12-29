@@ -8,6 +8,8 @@ import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.widgets.PopupPanel;
 import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 
+import net.minecraft.ChatFormatting;
+
 import appeng.api.stacks.GenericStack;
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.drawable.Text;
@@ -82,17 +84,18 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
                 (sm, sh) -> PopupPanel.createPopupPanel("stocking_settings_panel", 140, 70)
                         .child(Flow.col()
                                 .coverChildren()
-                                .child(Text.lang("gtceu.gui.me_network.min_stack_size").asWidget())
+                                .childPadding(2)
+                                .child(Text.lang("gui.gtceu.machine.me.stocking.min_stack_size").asWidget())
                                 .child(new TextFieldWidget()
                                         .size(120, 18)
-                                        .value(SyncHandlers.intNumber(this::getMinStackSize, this::setMinStackSize)
-                                                .allowC2S())
+                                        .value(SyncHandlers.intNumber(this::getMinStackSize, this::setMinStackSize).allowC2S())
+                                        .tooltip(t -> t.addLine(Text.lang("gui.gtceu.machine.me.stocking.min_stack_size_tooltip")))
                                         .setNumbers(1, Integer.MAX_VALUE))
-                                .child(Text.lang("gtceu.gui.me_network.ticks_per_cycle").asWidget())
+                                .child(Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle").asWidget())
                                 .child(new TextFieldWidget()
                                         .size(120, 18)
-                                        .value(SyncHandlers.intNumber(this::getTicksPerCycle, this::setTicksPerCycle)
-                                                .allowC2S())
+                                        .value(SyncHandlers.intNumber(this::getTicksPerCycle, this::setTicksPerCycle).allowC2S())
+                                        .tooltip(t -> t.addLine(Text.lang("gui.gtceu.machine.me.stocking.ticks_per_cycle_tooltip")))
                                         .setNumbers(1, 200))
                                 .margin(5)));
 
@@ -102,8 +105,10 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
                             .value(new BooleanSyncValue(this::isAutoPull, this::setAutoPull).allowC2S())
                             .stateOverlay(GTGuiTextures.BUTTON_AUTO_PULL)
                             .tooltipAutoUpdate(true)
-                            .tooltipBuilder(r -> r
-                                    .addLine(Text.lang("gtceu.gui.me_network.auto_pull_toggle"))))
+                            .tooltip(r -> {
+                                r.addLine(Text.lang("gui.gtceu.machine.me_stocking.auto_pull.toggle"));
+                                r.addLine(Text.lang("gui.gtceu.me_stocking.auto_pull.info").withStyle(ChatFormatting.GRAY));
+                            }))
                             .child(new ButtonWidget<>()
                                     .size(18)
                                     .onMousePressed((context, b) -> {
@@ -111,8 +116,7 @@ public interface IMEStockingPart extends IAutoPullPart, IMuiMachine {
                                         return true;
                                     })
                                     .overlay(new ItemDrawable(GTItems.TOOL_DATA_STICK.asItem()).asIcon().size(16))
-                                    .tooltip(new RichTooltip()
-                                            .addLine(Text.lang("gtceu.gui.me_network.stocking_settings"))));
+                                    .tooltip(new RichTooltip().addLine(Text.lang("gui.gtceu.machine.me.stocking.stocking_settings"))));
 
                 });
     }

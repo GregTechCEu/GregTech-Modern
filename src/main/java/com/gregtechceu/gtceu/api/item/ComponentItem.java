@@ -56,11 +56,15 @@ public class ComponentItem extends Item implements IComponentItem, IItemUIHolder
     @Getter
     protected List<IItemComponent> components;
 
-    protected ComponentItem(Properties properties) {
+    public ComponentItem(Properties properties) {
         super(properties);
         components = new ArrayList<>();
     }
 
+    /**
+     * @deprecated use {@link #ComponentItem new ComponentItem(Properties)} instead
+     */
+    @Deprecated(forRemoval = true, since = "8.0.0")
     public static ComponentItem create(Item.Properties properties) {
         return new ComponentItem(properties);
     }

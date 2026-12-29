@@ -2,17 +2,22 @@ package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
 
+import net.minecraft.world.item.crafting.Ingredient;
+
 import brachy.modularui.integration.emi.EmiStackConverter;
 import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
+import dev.emi.emi.api.forge.ForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 public class GTEmiRecipe extends ModularUIEmiRecipe {
 
@@ -23,6 +28,7 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
         super(recipe.getId(), () -> new GTRecipeViewerWidget(recipe));
         this.category = category;
         this.recipe = recipe;
+        calculateSize();
     }
 
     @Override
@@ -43,7 +49,7 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
             var mapped = ItemRecipeCapability
                     .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
 
-            ingredients.add(EmiStackConverter.ITEM.convertTo(mapped, chance));
+            ingredients.add(EmiStackConverter.ITEM.convertTo(mapped, chance, UnaryOperator.identity()));
         }
 
         for (var fluidContent : fluids) {
@@ -52,7 +58,22 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
             var mapped = FluidRecipeCapability
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
 
-            ingredients.add(EmiStackConverter.FLUID.convertTo(mapped, chance));
+            ingredients.add(EmiStackConverter.FLUID.convertTo(mapped, chance, UnaryOperator.identity()));
+        }
+
+        for (var entry : recipe.inputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+            ingredients.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .map(Ingredient::of)
+                    .map(EmiIngredient::of)
+                    .toList());
+            ingredients.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .map(ForgeEmiStack::of)
+                    .toList());
         }
 
         return ingredients;
@@ -81,6 +102,20 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
             var fluid = mapped.getStacks().get(0);
             outputs.add(EmiStack.of(fluid.getFluid(), fluid.getAmount()).setChance(chance));
+        }
+
+        for (var entry : recipe.outputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+            outputs.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .map(EmiStack::of)
+                    .toList());
+            outputs.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .map(s -> EmiStack.of(s.getFluid(), s.getAmount()))
+                    .toList());
         }
 
         return outputs;

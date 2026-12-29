@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.GTRegistry;
 import com.gregtechceu.gtceu.api.registry.registrate.BuilderBase;
-import com.gregtechceu.gtceu.integration.kjs.built.KJSTagPrefix;
 import com.gregtechceu.gtceu.integration.kjs.events.GTRegistryEventJS;
 
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +22,8 @@ import dev.latvian.mods.kubejs.DevProperties;
 import dev.latvian.mods.kubejs.script.ScriptType;
 import dev.latvian.mods.kubejs.util.ConsoleJS;
 import dev.latvian.mods.kubejs.util.UtilsJS;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
 import java.util.*;
 import java.util.function.Supplier;
@@ -54,7 +55,7 @@ public class GTRegistryInfo<K, V> {
     public static final GTRegistryInfo<ResourceLocation, MaterialIconSet> MATERIAL_ICON_SET = add(GTRegistries.MATERIAL_ICON_SETS, MaterialIconSet.class);
     public static final GTRegistryInfo<String, MaterialIconType> MATERIAL_ICON_TYPE = add(GTCEu.id("material_icon_type"), () -> MaterialIconType.ICON_TYPES, MaterialIconType.class);
     public static final GTRegistryInfo<ResourceLocation, IWorldGenLayer> WORLD_GEN_LAYER = add(GTRegistries.WORLD_GEN_LAYERS, IWorldGenLayer.class);
-    public static final GTRegistryInfo<ResourceLocation, TagPrefix> TAG_PREFIX = add(GTRegistries.TAG_PREFIXES, KJSTagPrefix.class);
+    public static final GTRegistryInfo<ResourceLocation, TagPrefix> TAG_PREFIX = add(GTRegistries.TAG_PREFIXES, TagPrefix.class);
     public static final GTRegistryInfo<ResourceLocation, DimensionMarker> DIMENSION_MARKER = add(GTRegistries.DIMENSION_MARKERS, DimensionMarker.class);
 
     // spotless:on
@@ -152,11 +153,35 @@ public class GTRegistryInfo<K, V> {
         for (var type : POST_AT.getOrDefault(registry, List.of())) {
             type.postEvent();
 
+            AdditionalObjects toRegister = new AdditionalObjects();
+            for (var builder : type.objects.values()) {
+                builder.registerAdditional(toRegister);
+            }
+            toRegister.registerAdditions();
+
             for (var builder : type.objects.values()) {
                 if (DevProperties.get().debugInfo) {
                     ConsoleJS.STARTUP.info("+ " + registry + " | " + builder.id);
                 }
                 builder.register();
+            }
+        }
+    }
+
+    public static class AdditionalObjects {
+
+        private final Map<GTRegistryInfo<?, ?>, List<BuilderBase<?>>> toAdd = new Object2ObjectOpenHashMap<>();
+
+        public <T> void add(GTRegistryInfo<?, T> registry, BuilderBase<? extends T> builder) {
+            toAdd.putIfAbsent(registry, new ObjectArrayList<>());
+            toAdd.get(registry).add(builder);
+        }
+
+        @SuppressWarnings({ "unchecked", "rawtypes" })
+        public void registerAdditions() {
+            for (var entry : toAdd.entrySet()) {
+                var type = entry.getKey();
+                entry.getValue().forEach(v -> type.addBuilder((BuilderBase) v));
             }
         }
     }

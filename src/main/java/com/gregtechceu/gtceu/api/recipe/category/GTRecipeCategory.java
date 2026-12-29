@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.data.lang.LangGenerationHandler;
 import com.gregtechceu.gtceu.integration.recipeviewer.CategoryIcon;
 
 import net.minecraft.resources.ResourceLocation;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.Items;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public class GTRecipeCategory {
 
     // Placeholder category used if category isn't defined for a recipe for registration
-    public static final GTRecipeCategory DEFAULT = new GTRecipeCategory("default", GTRecipeTypes.DUMMY_RECIPES);
+    public static final GTRecipeCategory DEFAULT = new GTRecipeCategory(GTCEu.id("default"), GTRecipeTypes.DUMMY_RECIPES);
 
     public final ResourceLocation registryKey;
     public final String name;
@@ -36,20 +38,33 @@ public class GTRecipeCategory {
     @Setter
     private boolean isXEIVisible = true;
 
-    public GTRecipeCategory(@NotNull GTRecipeType recipeType) {
+    @Getter
+    private @Nullable String langValue;
+
+    private GTRecipeCategory(@NotNull GTRecipeType recipeType) {
         this.recipeType = recipeType;
         this.name = recipeType.registryName.getPath();
         this.registryKey = recipeType.registryName;
-        this.languageKey = recipeType.registryName.toLanguageKey();
+        this.languageKey = "recipe_type.%s".formatted(recipeType.registryName.toLanguageKey());
     }
 
-    public GTRecipeCategory(@NotNull String categoryName, @NotNull GTRecipeType recipeType) {
+    public GTRecipeCategory(@NotNull ResourceLocation id, @NotNull GTRecipeType recipeType) {
         this.recipeType = recipeType;
-        this.name = categoryName;
-        this.registryKey = GTCEu.id(categoryName);
-        this.languageKey = "%s.recipe.category.%s".formatted(GTCEu.MOD_ID, categoryName);
+        this.name = id.getPath();
+        this.registryKey = id;
+        this.languageKey = id.toLanguageKey("recipe_category");
+
+        LangGenerationHandler.forNamespace(id.getNamespace()).add(p -> {
+            if (langValue != null) p.add(languageKey, langValue);
+        });
     }
 
+    public GTRecipeCategory langValue(String lang) {
+        this.langValue = lang;
+        return this;
+    }
+
+    @ApiStatus.Internal
     public static GTRecipeCategory registerDefault(@NotNull GTRecipeType recipeType) {
         GTRecipeCategory category = new GTRecipeCategory(recipeType);
         GTRegistries.RECIPE_CATEGORIES.register(category.registryKey, category);

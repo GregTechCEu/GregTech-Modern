@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -61,7 +62,7 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("recipe.condition.dimension.tooltip", dimension);
+        return Component.translatable("recipe_condition.gtceu.dimension", GTUtil.getDimensionName(dimension));
     }
 
     @Override
@@ -75,9 +76,9 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
 
             Flow dimConditionRow = Flow.row().coverChildrenHeight().widthRel(1f);
 
-            dimConditionRow.child(Text.lang("recipe.condition.dimension.tooltip", "").asWidget());
+            dimConditionRow.child(Text.lang("recipe_condition.gtceu.dimension", "").asWidget());
 
-            RecipeViewerSlotWidget<?> displayWidget = RecipeViewerSlotWidget.create()
+            RecipeViewerSlotWidget<ItemStack, ?> displayWidget = RecipeViewerSlotWidget.create(ItemStack.class)
                     .value(icon)
                     .marginLeft(2)
                     .recipeSlotRole(RecipeSlotRole.CATALYST)

@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IDataItem;
 import com.gregtechceu.gtceu.api.item.component.IItemComponent;
 import com.gregtechceu.gtceu.api.machine.feature.IMuiMachine;
-import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
@@ -15,10 +14,12 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 
+import brachy.modularui.api.drawable.Text;
 import brachy.modularui.factory.PosGuiData;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
@@ -88,6 +89,10 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
                 .child(new ItemSlot()
                         .slot(new ModularSlot(heldItems.storage, 1).slotGroup(orbGroup))
                         .background(GTGuiTextures.SLOT, GTGuiTextures.DATA_ORB_OVERLAY)
+                        .tooltip(r -> {
+                            r.addLine(Text.lang("gui.gtceu.machine.object_holder.holder_slot.0"));
+                            r.addLine(Text.lang("gui.gtceu.machine.object_holder.holder_slot.1").withStyle(ChatFormatting.GRAY));
+                        })
                         .marginLeft(30)
                         .marginRight(30)
                         .verticalCenter())
@@ -110,7 +115,7 @@ public class ObjectHolderMachine extends MultiblockPartMachine implements IMuiMa
         var controllers = getControllers();
         for (var controller : controllers) {
             if (controller.isFormed()) {
-                PatternState patternState = controller.getPatternState(MultiblockControllerMachine.DEFAULT_STRUCTURE);
+                PatternState patternState = controller.getDefaultPatternState();
                 if (!patternState.getState().isValid()) {
                     controller.checkDefaultStructurePattern();
                 }

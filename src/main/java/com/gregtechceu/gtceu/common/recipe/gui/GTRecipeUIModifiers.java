@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.block.ICoilType;
 import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -26,14 +26,14 @@ public class GTRecipeUIModifiers {
             int temp = recipe.data.getInt("ebf_temp");
 
             widget.textComponents.child(new TextWidget<>(
-                    Text.lang("gtceu.recipe.temperature", FormattingUtil.formatTemperature(temp))));
+                    Text.lang("gui.gtceu.recipe.temperature", FormattingUtil.formatTemperature(temp))));
 
             Flow coilRow = Flow.row().coverChildrenHeight();
 
             ICoilType requiredCoil = ICoilType.getMinRequiredType(temp);
 
-            if (requiredCoil != null && !requiredCoil.getMaterial().isNull()) {
-                coilRow.child(new TextWidget<>(Text.lang("gtceu.recipe.coil.tier",
+            if (requiredCoil != null && requiredCoil.getMaterial() != null) {
+                coilRow.child(new TextWidget<>(Text.lang("gui.gtceu.recipe.coil.tier",
                         Component.translatable(requiredCoil.getMaterial().getUnlocalizedName())
                                 .getString())));
             }
@@ -42,7 +42,7 @@ public class GTRecipeUIModifiers {
                     .filter(coil -> coil.getKey().getCoilTemperature() >= temp)
                     .map(coil -> new ItemStack(coil.getValue().get())).toList();
 
-            coilRow.child(RecipeViewerSlotWidget.create()
+            coilRow.child(RecipeViewerSlotWidget.create(ItemStack.class)
                     .recipeSlotRole(RecipeSlotRole.RENDER_ONLY)
                     .value(ItemStackList.of(items))
                     .background(IDrawable.EMPTY)
@@ -57,7 +57,7 @@ public class GTRecipeUIModifiers {
             if (condition instanceof ResearchCondition researchCondition) {
                 var row = Flow.row();
                 for (var researchItem : researchCondition.getData()) {
-                    row.child(RecipeViewerSlotWidget.create()
+                    row.child(RecipeViewerSlotWidget.create(ItemStack.class)
                             .marginLeft(2)
                             .recipeSlotRole(RecipeSlotRole.CATALYST)
                             .value(researchItem.getDataItem()));
