@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.data.recipe.misc.AirScrubberRecipes;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -12,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -50,10 +50,12 @@ public final class MedicalCondition {
      */
     @Getter
     public final Consumer<GTRecipeBuilder> recipeModifier;
+    @Getter
+    private final @Nullable ResourceKey<DamageType> damageType;
 
     public MedicalCondition(ResourceLocation id, int color,
                             float maxProgression, IdleProgressionType progressionType, float progressionRate,
-                            boolean canBePermanent, Consumer<GTRecipeBuilder> recipeModifier,
+                            boolean canBePermanent, Consumer<GTRecipeBuilder> recipeModifier, @Nullable ResourceKey<DamageType> damageType,
                             ConfiguredSymptom... symptoms) {
         this.id = id;
         this.color = color;
@@ -66,18 +68,9 @@ public final class MedicalCondition {
         this.idleProgressionType = progressionType;
         this.idleProgressionRate = progressionRate;
         this.canBePermanent = canBePermanent;
+
         this.recipeModifier = recipeModifier;
-    }
-
-    public MedicalCondition(ResourceLocation id, int color,
-                            float maxProgression, IdleProgressionType progressionType, float progressionRate,
-                            boolean canBePermanent,
-                            ConfiguredSymptom... symptoms) {
-        this(id, color, maxProgression, progressionType, progressionRate, canBePermanent, $ -> {}, symptoms);
-    }
-
-    public ResourceKey<DamageType> getDamageType() {
-        return ResourceKey.create(Registries.DAMAGE_TYPE, id.withPrefix("medical_condition/"));
+        this.damageType = damageType;
     }
 
     public String getTranslationKey() {
@@ -103,7 +96,7 @@ public final class MedicalCondition {
         stringJoiner.add("color=#" + FormattingUtil.HEX_FORMAT.toHexDigits(this.color));
         stringJoiner.add("maxProgression=" + this.maxProgression);
         stringJoiner.add("symptoms=" + this.symptoms);
-        stringJoiner.add("damageType=" + this.getDamageType());
+        stringJoiner.add("damageType=" + this.damageType);
         stringJoiner.add("idleProgressionType=" + this.idleProgressionType.name().toLowerCase(Locale.ROOT));
         stringJoiner.add("idleProgressionRate=" + this.idleProgressionRate);
 

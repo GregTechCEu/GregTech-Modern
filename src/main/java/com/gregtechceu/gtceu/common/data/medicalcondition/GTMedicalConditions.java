@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.common.data.medicalcondition;
 
 import com.gregtechceu.gtceu.api.data.medicalcondition.*;
+import com.gregtechceu.gtceu.api.registry.registrate.entry.MedicalConditionEntry;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.common.Tags;
 
-import com.tterrag.registrate.util.entry.RegistryEntry;
 import org.jetbrains.annotations.ApiStatus;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
@@ -18,29 +18,34 @@ public interface GTMedicalConditions {
     // spotless:off
 
     // General Conditions
-    DeferredHolder<MedicalCondition, MedicalCondition> NONE = REGISTRATE.medicalCondition("none")
+    MedicalConditionEntry NONE = REGISTRATE.medicalCondition("none")
             .lang("Not Dangerous", "Nothing?")
+            .noDamageType()
             .register();
 
     // takes 5 minutes of having burn-causing items in the player's inventory for them to get the weakness effect
     // heals 2 seconds' worth of progression every second when not holding those items
-    RegistryEntry<MedicalCondition, MedicalCondition> CHEMICAL_BURNS = REGISTRATE.medicalCondition("chemical_burns")
+    MedicalConditionEntry CHEMICAL_BURNS = REGISTRATE.medicalCondition("chemical_burns")
             .lang("Chemical Burns")
             .color(0xbc305a).maxProgression(300).progressionRate(2).progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder
                     .outputFluids(DilutedHydrochloricAcid.getFluid(500))
                     .outputFluids(DilutedSulfuricAcid.getFluid(750)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL)
+                    .msgId("gtceu.chemical"))
             .symptom(GTSymptoms.WEAKNESS)
             .register();
 
     // takes 5 minutes of having poisonous items in the player's inventory for them to get the weakness effect
     // at 10 minutes, they get a weaker version of the poison effect
     // heals 2 seconds' worth of progression every second when not holding those items
-    RegistryEntry<MedicalCondition, MedicalCondition> POISON = REGISTRATE.medicalCondition("poison")
+    MedicalConditionEntry POISON = REGISTRATE.medicalCondition("poison")
             .lang("Poisonous", "Poisoning")
             .color(0xA36300).maxProgression(600).progressionRate(2).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(SulfurTrioxide.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL)
+                    .msgId("gtceu.poison"))
             .symptom(GTSymptoms.WEAK_POISONING)
             .symptom(GTSymptoms.WEAKNESS, 300, 600)
             .register();
@@ -48,17 +53,19 @@ public interface GTMedicalConditions {
     // having weakly poisonous items in the player's inventory gives them the weak poison effect
     // the effect ramps up in 6 "stages", getting progressively worse every stage. It caps out at Weak Poison 10.
     // does NOT heal automatically
-    RegistryEntry<MedicalCondition, MedicalCondition> WEAK_POISON = REGISTRATE.medicalCondition("weak_poison")
+    MedicalConditionEntry WEAK_POISON = REGISTRATE.medicalCondition("weak_poison")
             .lang("Weakly Poisonous", "Minor poisoning")
             .color(0x6D7917).maxProgression(1800).progressionRate(0)
             .recipeModifier(builder -> builder.outputFluids(NitricOxide.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL)
+                    .msgId("gtceu.poison"))
             .symptom(GTSymptoms.WEAK_POISONING, 6, 1800)
             .register();
 
     // takes 2.5 minutes of having irritating items in the player's inventory for them to get the weakness effect
     // at 5 minutes, they begin getting random damage every so often
     // heals 5 seconds' worth of progression every second when not holding those items
-    RegistryEntry<MedicalCondition, MedicalCondition> IRRITANT = REGISTRATE.medicalCondition("irritant")
+    MedicalConditionEntry IRRITANT = REGISTRATE.medicalCondition("irritant")
             .lang("Irritant", "Irritation")
             .color(0x02512f).maxProgression(600).progressionRate(5)
             .progressionType(IdleProgressionType.HEAL)
@@ -69,11 +76,12 @@ public interface GTMedicalConditions {
 
     // takes 5 minutes of having nauseating items in the player's inventory for them to get the nausea effect
     // heals 5 seconds' worth of progression every second when not holding those items
-    RegistryEntry<MedicalCondition, MedicalCondition> NAUSEA = REGISTRATE.medicalCondition("nausea")
+    MedicalConditionEntry NAUSEA = REGISTRATE.medicalCondition("nausea")
             .lang("Nauseating", "Nausea")
             .color(0x1D4A00).maxProgression(600).progressionRate(5)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(50)))
+            .noDamageType()
             .symptom(GTSymptoms.NAUSEA, 1, 420, 600)
             .register();
 
@@ -96,9 +104,11 @@ public interface GTMedicalConditions {
      * This condition does <strong>NOT</strong> heal automatically. You can use {@linkplain GTItems#RAD_AWAY_PILL
      * rad-away pills} to heal it.
      */
-    DeferredHolder<MedicalCondition, MedicalCondition> CARCINOGEN = REGISTRATE.medicalCondition("carcinogen")
+    MedicalConditionEntry CARCINOGEN = REGISTRATE.medicalCondition("carcinogen")
             .lang("Carcinogenic", "Cancer")
             .color(0x0f570f).maxProgression(36000).progressionRate(0).canBePermanent(true)
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_WITHER, Tags.DamageTypes.NO_FLINCH)
+                    .removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.DEATH)
             .symptom(GTSymptoms.HEALTH_DEBUFF, 10800, 21600)
             .symptom(GTSymptoms.AIR_SUPPLY_DEBUFF, 7200, 18000)
@@ -108,45 +118,57 @@ public interface GTMedicalConditions {
             .register();
 
     // Material specific Conditions
-    DeferredHolder<MedicalCondition, MedicalCondition> ASBESTOSIS = REGISTRATE.medicalCondition("asbestosis")
+    MedicalConditionEntry ASBESTOSIS = REGISTRATE.medicalCondition("asbestosis")
             .lang("Asbestosis")
             .color(0xe3e3e3).maxProgression(5000).progressionRate(1).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Asbestos, 4))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.NO_FLINCH))
             .symptom(GTSymptoms.WEAKNESS, 1200, 5000)
             .register();
 
-    DeferredHolder<MedicalCondition, MedicalCondition> ARSENICOSIS = REGISTRATE.medicalCondition("arsenicosis")
+    MedicalConditionEntry ARSENICOSIS = REGISTRATE.medicalCondition("arsenicosis")
             .lang("Arsenicosis")
             .color(0xbd4b15).maxProgression(1000).progressionRate(1).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Arsenic, 4))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.NO_FLINCH))
             .symptom(GTSymptoms.WITHER)
             .symptom(GTSymptoms.NAUSEA)
             .symptom(GTSymptoms.SLOWNESS, 2, 500, 1000)
             .symptom(GTSymptoms.WEAKNESS, 2, 330, 1000)
             .register();
 
-    DeferredHolder<MedicalCondition, MedicalCondition> METHANOL_POISONING = REGISTRATE.medicalCondition("methanol_poisoning")
+    MedicalConditionEntry METHANOL_POISONING = REGISTRATE.medicalCondition("methanol_poisoning")
             .lang("Methanol Poisoning")
             .color(0xaa8800).maxProgression(600).progressionRate(0.5f).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(Methanol.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.POISONING)
             .symptom(GTSymptoms.BLINDNESS, 2, 450, 600)
             .symptom(GTSymptoms.WEAKNESS, 2, 300, 600)
             .symptom(GTSymptoms.SLOWNESS, 1, 150, 600)
             .register();
 
-    DeferredHolder<MedicalCondition, MedicalCondition> CARBON_MONOXIDE_POISONING = REGISTRATE.medicalCondition("carbon_monoxide_poisoning")
+    MedicalConditionEntry CARBON_MONOXIDE_POISONING = REGISTRATE.medicalCondition("carbon_monoxide_poisoning")
             .lang("Carbon Monoxide Poisoning")
             .color(0x041525).maxProgression(200).progressionRate(1).canBePermanent(true)
             .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(1000)))
+            .damageType(builder -> builder.tag(Tags.DamageTypes.IS_POISON).removeTag(Tags.DamageTypes.IS_PHYSICAL))
             .symptom(GTSymptoms.DEATH)
             .symptom(GTSymptoms.NAUSEA)
             .symptom(GTSymptoms.SLOWNESS, 2, 1500, 2000)
             .symptom(GTSymptoms.WEAKNESS, 2, 500, 2000)
+            .register();
+
+    MedicalConditionEntry REALLY_REALLY_LIGHT = REGISTRATE.medicalCondition("really_really_light")
+            .lang("Lightweight. No, seriously. Really, really light. Believe me.", "Levitation")
+            .color(0xFFFFFF).maxProgression(32).progressionRate(128)
+            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .noDamageType()
+            .symptom(GTSymptoms.LEVITATION, 2, 4, 32)
             .register();
     // spotless:on
 
