@@ -10,11 +10,12 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialSt
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
-import com.gregtechceu.gtceu.api.fluids.FluidState;
+import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.RegistrateMaterialBuilderWrapper;
 import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -26,6 +27,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
+import com.tterrag.registrate.providers.ProviderType;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,6 +42,9 @@ public class MaterialBuilder {
     private final Material.MaterialInfo materialInfo;
     private final MaterialProperties properties;
     private final MaterialFlags flags;
+
+    private String langValue;
+    private final Map<Holder<TagPrefix>, String> langOverrides = new Object2ObjectOpenHashMap<>();
 
     private final @Nullable RegistrateMaterialBuilderWrapper registrateBuilder;
 
@@ -68,6 +74,21 @@ public class MaterialBuilder {
         materialInfo = new Material.MaterialInfo(id);
         properties = new MaterialProperties();
         flags = new MaterialFlags();
+
+        this.langValue = FormattingUtil.toEnglishName(name);
+        if (registrateBuilder != null) {
+            registrateBuilder.setData(ProviderType.LANG, (ctx, prov) -> {
+                ResourceLocation loc = ctx.getId();
+                Material mat = ctx.get();
+                prov.add(mat.getUnlocalizedName(), langValue);
+
+                for (var entry : langOverrides.entrySet()) {
+                    var key = String.format("item.%s.%s", loc.getNamespace(),
+                            entry.getKey().value().idPattern().formatted(loc.getPath()));
+                    prov.add(key, entry.getValue());
+                }
+            });
+        }
     }
 
     public MaterialBuilder(ResourceLocation id) {
@@ -82,7 +103,16 @@ public class MaterialBuilder {
             GTCEu.LOGGER.warn("Cannot set lang value for material if builder is not attached to registrate builder");
             return this;
         }
-        registrateBuilder.lang(Material::getUnlocalizedName, name);
+        this.langValue = name;
+        return this;
+    }
+
+    /**
+     * A custom English lang value which overrides the default tag prefix lang for this material.
+     * Generated during your addon's datagen with key {@code item.<mod_id>.<item_id>}
+     */
+    public MaterialBuilder langOverride(Holder<TagPrefix> prefix, String englishLang) {
+        langOverrides.put(prefix, englishLang);
         return this;
     }
 
@@ -122,7 +152,7 @@ public class MaterialBuilder {
      * <br>
      * See {@link #fluid(FluidStorageKey, FluidBuilder)} for setting other values.
      */
-    public MaterialBuilder fluid(FluidStorageKey key, FluidState state) {
+    public MaterialBuilder fluid(FluidStorageKey key, MaterialFluidState state) {
         return fluid(key, new FluidBuilder().state(state));
     }
 
@@ -162,7 +192,7 @@ public class MaterialBuilder {
      *                                  already been added to this Material.
      */
     public MaterialBuilder liquid() {
-        return fluid(FluidStorageKeys.LIQUID, FluidState.LIQUID);
+        return fluid(FluidStorageKeys.LIQUID, MaterialFluidState.LIQUID);
     }
 
     /**
@@ -173,7 +203,7 @@ public class MaterialBuilder {
      * @see FluidBuilder
      */
     public MaterialBuilder liquid(FluidBuilder builder) {
-        return fluid(FluidStorageKeys.LIQUID, builder.state(FluidState.LIQUID));
+        return fluid(FluidStorageKeys.LIQUID, builder.state(MaterialFluidState.LIQUID));
     }
 
     /**
@@ -207,7 +237,7 @@ public class MaterialBuilder {
      *                                  already been added to this Material.
      */
     public MaterialBuilder plasma() {
-        return fluid(FluidStorageKeys.PLASMA, FluidState.PLASMA);
+        return fluid(FluidStorageKeys.PLASMA, MaterialFluidState.PLASMA);
     }
 
     /**
@@ -218,7 +248,7 @@ public class MaterialBuilder {
      * @see FluidBuilder
      */
     public MaterialBuilder plasma(FluidBuilder builder) {
-        return fluid(FluidStorageKeys.PLASMA, builder.state(FluidState.PLASMA));
+        return fluid(FluidStorageKeys.PLASMA, builder.state(MaterialFluidState.PLASMA));
     }
 
     /**
@@ -250,7 +280,7 @@ public class MaterialBuilder {
      *                                  already been added to this Material.
      */
     public MaterialBuilder gas() {
-        return fluid(FluidStorageKeys.GAS, FluidState.GAS);
+        return fluid(FluidStorageKeys.GAS, MaterialFluidState.GAS);
     }
 
     /**
@@ -261,7 +291,7 @@ public class MaterialBuilder {
      * @see FluidBuilder
      */
     public MaterialBuilder gas(FluidBuilder builder) {
-        return fluid(FluidStorageKeys.GAS, builder.state(FluidState.GAS));
+        return fluid(FluidStorageKeys.GAS, builder.state(MaterialFluidState.GAS));
     }
 
     /**

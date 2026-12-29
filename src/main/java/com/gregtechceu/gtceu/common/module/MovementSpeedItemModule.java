@@ -30,7 +30,7 @@ public class MovementSpeedItemModule extends TieredAttributeItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable("module.gtceu.movement_speed.description", getMaxAttributeAmount() * 100,
+        return Component.translatable(getDescriptionLanguageKey(), getMaxAttributeAmount() * 100,
                 getEnergyCost());
     }
 

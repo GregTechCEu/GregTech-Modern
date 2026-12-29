@@ -144,7 +144,8 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
         this.currentRadius = maximumRadius;
         this.maximumRadius = maximumRadius;
         this.isDone = false;
-        this.pickaxeTool = GTMaterialItems.TOOL_ITEMS.get(GTMaterials.Neutronium, GTToolType.PICKAXE).get().get();
+        this.pickaxeTool = GTMaterialItems.TOOL_ITEMS.get(GTMaterials.Neutronium.value(), GTToolType.PICKAXE).get()
+                .get();
         this.capabilitiesProxy = new EnumMap<>(IO.class);
         this.capabilitiesFlat = new EnumMap<>(IO.class);
     }
@@ -227,7 +228,7 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
             } else {
                 // the miner cannot drain, therefore it is inactive
                 if (this.isWorking()) {
-                    setWaiting(Component.translatable("gtceu.recipe_logic.insufficient_out").append(": ")
+                    setWaiting(Component.translatable("gui.gtceu.recipe.insufficient_out").append(": ")
                             .append(ItemRecipeCapability.CAP.getName()));
                 }
             }
@@ -690,7 +691,8 @@ public class MinerLogic extends RecipeLogic implements IRecipeCapabilityHolder {
     @Nullable
     @Override
     public Component getCustomProgressLine() {
-        return Component.translatable("gtceu.machine.miner.progress", blocksToMineOriginalCount - blocksToMine.size(),
+        return Component.translatable("gui.gtceu.machine.miner.progress",
+                blocksToMineOriginalCount - blocksToMine.size(),
                 blocksToMineOriginalCount);
     }
 }

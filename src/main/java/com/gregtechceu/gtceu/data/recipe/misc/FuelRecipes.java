@@ -23,6 +23,7 @@ public class FuelRecipes {
                 .save(provider);
 
         STEAM_BOILER_RECIPES.recipeBuilder("gtceu_creosote")
+                .onSave(null) // The large boiler has its own burn time below.
                 .inputFluids(Creosote.getFluid(250))
                 .duration(350) // 150s -> 17.5s
                 .save(provider);

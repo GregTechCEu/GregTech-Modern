@@ -8,8 +8,8 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidPipeProperties;
 import com.gregtechceu.gtceu.api.fluids.FluidConstants;
-import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
+import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.api.fluids.attribute.FluidAttribute;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.common.item.behavior.PortableScannerBehavior;
 import com.gregtechceu.gtceu.common.pipelike.fluidpipe.FluidPipeType;
 import com.gregtechceu.gtceu.common.pipelike.fluidpipe.PipeTankList;
 import com.gregtechceu.gtceu.utils.*;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -254,21 +255,21 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
         FluidPipeProperties prop = getNodeData();
 
         boolean burning = prop.getMaxFluidTemperature() < fluid.getFluidType().getTemperature(stack);
-        boolean leaking = !prop.isGasProof() && fluid.getFluidType().getDensity(stack) < 0;
+        boolean leaking = !prop.isGasProof() && fluid.getFluidType().isLighterThanAir();
         boolean shattering = !prop.isCryoProof() &&
                 fluid.getFluidType().getTemperature(stack) < FluidConstants.CRYOGENIC_FLUID_THRESHOLD;
         boolean corroding = false;
         boolean melting = false;
 
         if (fluid instanceof GTFluid attributedFluid) {
-            FluidState state = attributedFluid.getState();
+            MaterialFluidState state = attributedFluid.getState();
             if (!prop.canContain(state)) {
-                leaking = state == FluidState.GAS;
-                melting = state == FluidState.PLASMA;
+                leaking = state == MaterialFluidState.GAS;
+                melting = state == MaterialFluidState.PLASMA;
             }
 
             // carrying plasmas which are too hot when plasma proof does not burn pipes
-            if (burning && state == FluidState.PLASMA && prop.canContain(FluidState.PLASMA)) {
+            if (burning && state == MaterialFluidState.PLASMA && prop.canContain(MaterialFluidState.PLASMA)) {
                 burning = false;
             }
 
@@ -512,7 +513,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
                         }
 
                         allTanksEmpty = false;
-                        list.add(Component.translatable("behavior.portable_scanner.tank", i,
+                        list.add(Component.translatable("item.gtceu.behavior.portable_scanner.tank", i,
                                 Component.translatable(FormattingUtil.formatNumbers(fluids[i].getAmount()))
                                         .withStyle(ChatFormatting.GREEN),
                                 Component.translatable(FormattingUtil.formatNumbers(getCapacityPerTank()))
@@ -523,7 +524,7 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
                 }
 
                 if (allTanksEmpty) {
-                    list.add(Component.translatable("behavior.portable_scanner.tanks_empty"));
+                    list.add(Component.translatable("item.gtceu.behavior.portable_scanner.tanks_empty"));
                 }
             }
         }

@@ -1,8 +1,8 @@
 package com.gregtechceu.gtceu.common.fluid.potion;
 
 import com.gregtechceu.gtceu.common.data.GTFluids;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -29,6 +29,7 @@ import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.common.util.AttributeUtil;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -64,7 +65,7 @@ public class PotionFluidHelper {
     }
 
     public static SizedFluidIngredient getPotionFluidIngredientFrom(Ingredient potion, int amount) {
-        if (potion.getCustomIngredient() instanceof DataComponentIngredient component && component.isStrict()) {
+        if (potion.getCustomIngredient() instanceof DataComponentIngredient component) {
             return new SizedFluidIngredient(DataComponentFluidIngredient.of(false,
                     DataComponents.POTION_CONTENTS,
                     component.getItems().findFirst().orElse(ItemStack.EMPTY)
@@ -72,14 +73,14 @@ public class PotionFluidHelper {
                     GTFluids.POTION.get()), amount);
         }
 
-        List<FluidStack> fluids = new ArrayList<>();
+        List<FluidIngredient> fluids = new ArrayList<>();
         for (ItemStack stack : potion.getItems()) {
             FluidStack fluidStack = getFluidFromPotionItem(stack, amount);
             if (!fluidStack.isEmpty()) {
-                fluids.add(fluidStack);
+                fluids.add(DataComponentFluidIngredient.of(false, fluidStack));
             }
         }
-        return new SizedFluidIngredient(FluidIngredient.of(fluids.toArray(FluidStack[]::new)), amount);
+        return new SizedFluidIngredient(CompoundFluidIngredient.of(fluids), amount);
     }
 
     public static FluidStack getFluidFromPotionItem(ItemStack stack, int amount) {
@@ -162,21 +163,20 @@ public class PotionFluidHelper {
             Instant start = Instant.now();
             Instant max = Instant.now().plusSeconds(time / 20);
             Duration durationMax = Duration.between(start, max);
-
-            Component unit;
+            String unitKey;
 
             if (durationMax.getSeconds() <= 60) {
                 time = GTMath.saturatedCast(durationMax.getSeconds());
-                unit = Component.translatable("item.gtceu.battery.charge_unit.second");
+                unitKey = "common.gtceu.seconds";
             } else if (durationMax.toMinutes() <= 60) {
                 time = GTMath.saturatedCast(durationMax.toMinutes());
-                unit = Component.translatable("item.gtceu.battery.charge_unit.minute");
+                unitKey = "gui.minutes";
             } else {
                 time = GTMath.saturatedCast(durationMax.toHours());
-                unit = Component.translatable("item.gtceu.battery.charge_unit.hour");
+                unitKey = "gui.hours";
             }
 
-            return Component.literal(FormattingUtil.formatNumbers(time)).append(unit);
+            return Component.translatable(unitKey, FormattingUtil.formatNumbers(time));
         }
     }
 }

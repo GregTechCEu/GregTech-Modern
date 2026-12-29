@@ -80,7 +80,7 @@ public class GTBedrockFluidInfoCategory extends
 
     @Override
     public Component getTitle() {
-        return Component.translatable("gtceu.jei.bedrock_fluid_diagram");
+        return Component.translatable("recipeviewer.gtceu.category.bedrock_fluids");
     }
 
     @Override

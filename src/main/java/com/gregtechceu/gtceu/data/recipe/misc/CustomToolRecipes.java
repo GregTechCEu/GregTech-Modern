@@ -24,7 +24,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.Blocks;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
 import it.unimi.dsi.fastutil.ints.Int2ReferenceArrayMap;
@@ -126,6 +125,9 @@ public final class CustomToolRecipes {
     }
 
     private static void registerCustomToolRecipes(@NotNull RecipeOutput provider) {
+        for (GTToolType tool : GTToolType.getTypes().values()) {
+            addNetheriteToolRecipe(provider, tool);
+        }
         registerFlintToolRecipes(provider);
         registerSoftToolRecipes(provider);
         registerElectricRecipes(provider);
@@ -137,10 +139,7 @@ public final class CustomToolRecipes {
         final MaterialEntry flint = new MaterialEntry(TagPrefix.gem, GTMaterials.Flint);
         final ItemStack stick = new ItemStack(Items.STICK);
 
-        addToolRecipe(provider, GTMaterials.Flint, GTToolType.MORTAR, false,
-                " I ", "SIS", "SSS",
-                'I', flint,
-                'S', new ItemStack(Blocks.STONE));
+        // ToolRecipeHandler handles the flint mortar recipe.
 
         addToolRecipe(provider, GTMaterials.Flint, GTToolType.SWORD, false,
                 "I", "I", "S",

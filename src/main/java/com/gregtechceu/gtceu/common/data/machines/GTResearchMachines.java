@@ -25,15 +25,11 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.DataAccessHatchMachi
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ObjectHolderMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.OpticalComputationHatchMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.OpticalDataHatchMachine;
-import com.gregtechceu.gtceu.data.lang.LangHandler;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-
-import java.util.List;
-import java.util.function.BiConsumer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -42,7 +38,6 @@ import static com.gregtechceu.gtceu.api.machine.property.GTMachineModelPropertie
 import static com.gregtechceu.gtceu.api.multiblock.Predicates.*;
 import static com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection.*;
 import static com.gregtechceu.gtceu.common.data.GTBlocks.*;
-import static com.gregtechceu.gtceu.common.data.GTMachines.CREATIVE_TOOLTIPS;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
@@ -56,7 +51,12 @@ public class GTResearchMachines {
             .rotationState(RotationState.NON_Y_AXIS)
             .recipeType(GTRecipeTypes.RESEARCH_STATION_RECIPES)
             .appearanceBlock(ADVANCED_COMPUTER_CASING)
-            .tooltips(LangHandler.getMultiLang("gtceu.machine.research_station.tooltip"))
+            .tooltipLang(
+                    "More than just a Multiblock Scanner",
+                    "Used to scan onto §fData Orbs§r and §fData Modules§r.",
+                    "Requires §fComputation§r to work.",
+                    "Providing more Computation allows the recipe to run faster.")
+            .defaultTooltip()
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XXX", "VVV", "PPP", "PPP", "PPP", "VVV", "XXX")
                     .slice("XXX", "VAV", "AAA", "AAA", "AAA", "VAV", "XXX")
@@ -83,7 +83,7 @@ public class GTResearchMachines {
 
     public static final MachineEntry<MachineDefinition> OBJECT_HOLDER = REGISTRATE
             .machine("object_holder", ObjectHolderMachine::new)
-            .langValue("Object Holder")
+            .lang("Object Holder")
             .tier(ZPM)
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.OBJECT_HOLDER)
@@ -91,21 +91,29 @@ public class GTResearchMachines {
             .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
             .model(createWorkableTieredHullMachineModel(GTCEu.id("block/machines/object_holder"))
                     .andThen((ctx, prov, model) -> model.addReplaceableTextures("bottom", "top", "side")))
+            .tooltipLang("Advanced Holding Mechanism for Research Station")
+            .defaultTooltip()
             .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> DATA_BANK = REGISTRATE
             .multiblock("data_bank", DataBankMachine::new)
-            .langValue("Data Bank")
+            .lang("Data Bank")
             .rotationState(RotationState.NON_Y_AXIS)
             .appearanceBlock(COMPUTER_CASING)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-            .tooltips(Component.translatable("gtceu.machine.data_bank.tooltip.0"),
-                    Component.translatable("gtceu.machine.data_bank.tooltip.1"),
-                    Component.translatable("gtceu.machine.data_bank.tooltip.2"),
-                    Component.translatable("gtceu.machine.data_bank.tooltip.3",
-                            FormattingUtil.formatNumbers(DataBankMachine.EUT_PER_HATCH)),
-                    Component.translatable("gtceu.machine.data_bank.tooltip.4",
-                            FormattingUtil.formatNumbers(DataBankMachine.EUT_PER_HATCH_CHAINED)))
+            .tooltipLang(
+                    "Your Personal NAS",
+                    "Bulk Data Storage. Transfer with Optical Cables.",
+                    "Data Banks can be chained together.",
+                    "Uses %s per Data/Optical Hatch normally.",
+                    "Uses %s per Data/Optical Hatch when chained.")
+            .tooltips(Component.translatable("machine.gtceu.data_bank.tooltip.0"),
+                    Component.translatable("machine.gtceu.data_bank.tooltip.1"),
+                    Component.translatable("machine.gtceu.data_bank.tooltip.2"),
+                    Component.translatable("machine.gtceu.data_bank.tooltip.3",
+                            GTCommonComponents.euPerTick(DataBankMachine.EUT_PER_HATCH).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.data_bank.tooltip.4",
+                            GTCommonComponents.euPerTick(DataBankMachine.EUT_PER_HATCH_CHAINED).withStyle(ChatFormatting.WHITE)))
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XDDDX", "XDDDX", "XDDDX")
                     .slice("XDDDX", "XAAAX", "XDDDX")
@@ -127,15 +135,19 @@ public class GTResearchMachines {
 
     public static final MachineEntry<MultiblockMachineDefinition> NETWORK_SWITCH = REGISTRATE
             .multiblock("network_switch", NetworkSwitchMachine::new)
-            .langValue("Network Switch")
+            .lang("Network Switch")
             .rotationState(RotationState.NON_Y_AXIS)
             .appearanceBlock(COMPUTER_CASING)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-            .tooltips(Component.translatable("gtceu.machine.network_switch.tooltip.0"),
-                    Component.translatable("gtceu.machine.network_switch.tooltip.1"),
-                    Component.translatable("gtceu.machine.network_switch.tooltip.2"),
-                    Component.translatable("gtceu.machine.network_switch.tooltip.3",
-                            FormattingUtil.formatNumbers(NetworkSwitchMachine.EUT_PER_HATCH)))
+            .tooltipLang("Ethernet Hub",
+                    "Used to route and distribute §fComputation§r.",
+                    "Can combine any number of Computation §fReceivers§r into any number of Computation §fTransmitters§r.",
+                    "Uses %s per Computation Data Hatch.")
+            .tooltips(Component.translatable("machine.gtceu.network_switch.tooltip.0"),
+                    Component.translatable("machine.gtceu.network_switch.tooltip.1"),
+                    Component.translatable("machine.gtceu.network_switch.tooltip.2"),
+                    Component.translatable("machine.gtceu.network_switch.tooltip.3",
+                            GTCommonComponents.euPerTick(NetworkSwitchMachine.EUT_PER_HATCH).withStyle(ChatFormatting.WHITE)))
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("XXX", "XXX", "XXX")
                     .slice("XXX", "XAX", "XXX")
@@ -154,13 +166,16 @@ public class GTResearchMachines {
 
     public static final MachineEntry<MultiblockMachineDefinition> HIGH_PERFORMANCE_COMPUTING_ARRAY = REGISTRATE
             .multiblock("high_performance_computation_array", HPCAMachine::new)
-            .langValue("High Performance Computation Array (HPCA)")
+            .lang("High Performance Computation Array (HPCA)")
             .rotationState(RotationState.NON_Y_AXIS)
             // TODO : Make a controllerAppearanceBlock() so the controller CTM's to the correct casings - Also just a
             // good API addition for packdevs
             .appearanceBlock(COMPUTER_CASING)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-            .tooltips(LangHandler.getMultiLang("gtceu.machine.high_performance_computation_array.tooltip"))
+            .tooltipLang("Just your average Supercomputer",
+                    "Used to generate §fComputation§r (and heat).",
+                    "Requires HPCA components to generate §fCWU/t§r (Compute Work Units).")
+            .defaultTooltip()
             .pattern(definition -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
                     .slice("AA", "CC", "CC", "CC", "AA")
                     .slice("VA", "XV", "XV", "XV", "VA")
@@ -189,78 +204,77 @@ public class GTResearchMachines {
             "computation_transmitter_hatch", "Computation Data Transmission Hatch",
             ZPM, (holder) -> new OpticalComputationHatchMachine(holder, true),
             "computation_data_hatch", PartAbility.COMPUTATION_DATA_TRANSMISSION)
-            .tooltips(Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
     public static final MachineEntry<MachineDefinition> COMPUTATION_HATCH_RECEIVER = registerDataHatch(
             "computation_receiver_hatch", "Computation Data Reception Hatch",
             ZPM, (holder) -> new OpticalComputationHatchMachine(holder, false),
             "computation_data_hatch", PartAbility.COMPUTATION_DATA_RECEPTION)
-            .tooltips(Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
     public static final MachineEntry<MachineDefinition> DATA_HATCH_TRANSMITTER = registerDataHatch(
             "data_transmitter_hatch", "Optical Data Transmission Hatch",
             LuV, (holder) -> new OpticalDataHatchMachine(holder, true),
             "optical_data_hatch", PartAbility.OPTICAL_DATA_TRANSMISSION)
-            .tooltips(Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
     public static final MachineEntry<MachineDefinition> DATA_HATCH_RECEIVER = registerDataHatch(
             "data_receiver_hatch", "Optical Data Reception Hatch",
             LuV, (holder) -> new OpticalDataHatchMachine(holder, false),
             "optical_data_hatch", PartAbility.OPTICAL_DATA_RECEPTION)
-            .tooltips(Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
     public static final MachineEntry<MachineDefinition> BASIC_DATA_ACCESS_HATCH = REGISTRATE
             .machine("basic_data_access_hatch", (holder) -> new DataAccessHatchMachine(holder, HV, false))
-            .langValue("Basic Data Access Hatch")
+            .lang("Basic Data Access Hatch")
             .tier(HV)
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
-            .tooltips(Component.translatable("gtceu.machine.data_access_hatch.tooltip.0"),
-                    Component.translatable("gtceu.machine.data_access_hatch.tooltip.1", 4),
-                    Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
+                    Component.translatable("machine.gtceu.data_access_hatch.tooltip.1",
+                            GTCommonComponents.formattedNumber(4).withStyle(ChatFormatting.WHITE)),
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();
 
     public static final MachineEntry<MachineDefinition> DATA_ACCESS_HATCH = REGISTRATE
             .machine("data_access_hatch", (holder) -> new DataAccessHatchMachine(holder, EV, false))
-            .langValue("Data Access Hatch")
+            .lang("Data Access Hatch")
             .tier(EV)
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
-            .tooltips(Component.translatable("gtceu.machine.data_access_hatch.tooltip.0"),
-                    Component.translatable("gtceu.machine.data_access_hatch.tooltip.1", 9),
-                    Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
+                    GTCommonComponents.formattedNumber(9).withStyle(ChatFormatting.WHITE),
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();
 
     public static final MachineEntry<MachineDefinition> ADVANCED_DATA_ACCESS_HATCH = REGISTRATE
             .machine("advanced_data_access_hatch", (holder) -> new DataAccessHatchMachine(holder, LuV, false))
-            .langValue("Advanced Data Access Hatch")
+            .lang("Advanced Data Access Hatch")
             .tier(LuV)
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
-            .tooltips(Component.translatable("gtceu.machine.data_access_hatch.tooltip.0"),
-                    Component.translatable("gtceu.machine.data_access_hatch.tooltip.1", 16),
-                    Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
+                    GTCommonComponents.formattedNumber(16).withStyle(ChatFormatting.WHITE),
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch")
             .register();
 
     public static final MachineEntry<MachineDefinition> CREATIVE_DATA_ACCESS_HATCH = REGISTRATE
             .machine("creative_data_access_hatch", (holder) -> new DataAccessHatchMachine(holder, MAX, true))
-            .langValue("Creative Data Access Hatch")
+            .lang("Creative Data Access Hatch")
             .tier(MAX)
             .rotationState(RotationState.ALL)
             .abilities(PartAbility.DATA_ACCESS)
             .modelProperty(IS_FORMED, false)
-            .tooltipBuilder((s, list) -> {
-                list.add(Component.translatable("gtceu.machine.data_access_hatch.tooltip.0"));
-                CREATIVE_TOOLTIPS.accept(s, list);
-                list.add(Component.translatable("gtceu.part_sharing.enabled"));
-            })
+            .tooltips(Component.translatable("machine.gtceu.data_access_hatch.tooltip.0"),
+                    GTCommonComponents.CREATIVE_NEEDED,
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .overlayTieredHullModel("data_access_hatch_creative")
             .register();
 
@@ -268,64 +282,70 @@ public class GTResearchMachines {
     // *********** HPCA ***********//
     //////////////////////////////////////
 
-    public static final BiConsumer<ItemStack, List<Component>> OVERHEAT_TOOLTIPS = (stack, components) -> components
-            .add(Component.translatable("gtceu.machine.hpca.component_type.damaged")
-                    .withStyle(style -> style.withColor(TooltipHelper.BLINKING_ORANGE.getCurrent())));
+    public static final Component OVERHEAT_TOOLTIP = Component
+            .translatable("machine.gtceu.hpca_component.tooltip.damaged")
+            .withStyle(style -> style.withColor(TooltipHelper.BLINKING_ORANGE.getCurrent()));
 
     public static final MachineEntry<MachineDefinition> HPCA_EMPTY_COMPONENT = registerHPCAPart(
             "hpca_empty_component", "Empty HPCA Component",
             GTMachineInstanceFactories.HPCA_EMPTY, "empty", false)
-            .tooltips(Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
     public static final MachineEntry<MachineDefinition> HPCA_COMPUTATION_COMPONENT = registerHPCAPart(
             "hpca_computation_component", "HPCA Computation Component",
             GTMachineInstanceFactories.HPCA_COMPUTATION, "computation", false)
             .tooltips(
-                    Component.translatable("gtceu.machine.hpca.component_general.upkeep_eut", GTValues.VA[GTValues.EV]),
-                    Component.translatable("gtceu.machine.hpca.component_general.max_eut", GTValues.VA[GTValues.LuV]),
-                    Component.translatable("gtceu.machine.hpca.component_type.computation_cwut", 4),
-                    Component.translatable("gtceu.machine.hpca.component_type.computation_cooling", 2),
-                    Component.translatable("gtceu.part_sharing.disabled"))
-            .tooltipBuilder(OVERHEAT_TOOLTIPS)
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.upkeep_eut",
+                            GTCommonComponents.euPerTick(GTValues.VA[GTValues.EV]).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.max_eut",
+                            GTCommonComponents.euPerTick(GTValues.VA[GTValues.LuV]).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.computation_cwut",
+                            GTCommonComponents.computationPerTick(4).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.computation_cooling", 2),
+                    OVERHEAT_TOOLTIP,
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .register();
     public static final MachineEntry<MachineDefinition> HPCA_ADVANCED_COMPUTATION_COMPONENT = registerHPCAPart(
             "hpca_advanced_computation_component", "HPCA Advanced Computation Component",
             GTMachineInstanceFactories.HPCA_COMPUTATION_ADVANCED, "advanced_computation", true)
             .tooltips(
-                    Component.translatable("gtceu.machine.hpca.component_general.upkeep_eut", GTValues.VA[GTValues.IV]),
-                    Component.translatable("gtceu.machine.hpca.component_general.max_eut", GTValues.VA[GTValues.ZPM]),
-                    Component.translatable("gtceu.machine.hpca.component_type.computation_cwut", 16),
-                    Component.translatable("gtceu.machine.hpca.component_type.computation_cooling", 4),
-                    Component.translatable("gtceu.part_sharing.disabled"))
-            .tooltipBuilder(OVERHEAT_TOOLTIPS)
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.upkeep_eut",
+                            GTCommonComponents.euPerTick(GTValues.VA[IV]).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.max_eut",
+                            GTCommonComponents.euPerTick(GTValues.VA[ZPM]).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.computation_cwut",
+                            GTCommonComponents.computationPerTick(16).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.computation_cooling", 4),
+                    OVERHEAT_TOOLTIP,
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .register();
     public static final MachineEntry<MachineDefinition> HPCA_HEAT_SINK_COMPONENT = registerHPCAPart(
             "hpca_heat_sink_component", "HPCA Heat Sink Component",
             GTMachineInstanceFactories.HPCA_HEAT_SINK, "heat_sink", false)
-            .tooltips(Component.translatable("gtceu.machine.hpca.component_type.cooler_passive"),
-                    Component.translatable("gtceu.machine.hpca.component_type.cooler_cooling", 1),
-                    Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_passive"),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_cooling", 1),
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .register();
     public static final MachineEntry<MachineDefinition> HPCA_ACTIVE_COOLER_COMPONENT = registerHPCAPart(
             "hpca_active_cooler_component", "HPCA Active Cooling Component",
             GTMachineInstanceFactories.HPCA_COOLER_ADVANCED, "active_cooler", true)
-            .tooltipBuilder((stack, components) -> {
-                components.add(Component.translatable("gtceu.machine.hpca.component_general.max_eut",
-                        GTValues.VA[GTValues.IV]));
-                components.add(Component.translatable("gtceu.machine.hpca.component_type.cooler_active"));
-                components.add(Component.translatable("gtceu.machine.hpca.component_type.cooler_active_coolant", 8,
-                        GTMaterials.PCBCoolant.value().getLocalizedName()));
-                components.add(Component.translatable("gtceu.machine.hpca.component_type.cooler_cooling", 2));
-                components.add(Component.translatable("gtceu.part_sharing.disabled"));
-            })
+            .tooltips(Component.translatable("machine.gtceu.hpca_component.tooltip.max_eut",
+                    GTCommonComponents.euPerTick(GTValues.VA[IV]).withStyle(ChatFormatting.WHITE)),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_active"),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_active_coolant",
+                            GTCommonComponents.mbPerTick(8).withStyle(ChatFormatting.WHITE),
+                            GTMaterials.PCBCoolant.getId().toLanguageKey("material")).withStyle(ChatFormatting.WHITE),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_cooling", 2),
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .register();
     public static final MachineEntry<MachineDefinition> HPCA_BRIDGE_COMPONENT = registerHPCAPart(
             "hpca_bridge_component", "HPCA Bridge Component",
             GTMachineInstanceFactories.HPCA_BRIDGE, "bridge", false)
-            .tooltips(Component.translatable("gtceu.machine.hpca.component_type.bridge"),
-                    Component.translatable("gtceu.machine.hpca.component_general.max_eut", GTValues.VA[GTValues.IV]),
-                    Component.translatable("gtceu.part_sharing.disabled"))
+            .tooltips(Component.translatable("machine.gtceu.hpca_component.tooltip.bridge"),
+                    Component.translatable("machine.gtceu.hpca_component.tooltip.max_eut",
+                            GTCommonComponents.euPerTick(GTValues.VA[IV]).withStyle(ChatFormatting.WHITE)),
+                    GTCommonComponents.PART_SHARING_DISABLED)
             .register();
 
     private static <
@@ -336,7 +356,7 @@ public class GTResearchMachines {
                                                                                                          String model,
                                                                                                          PartAbility... abilities) {
         return REGISTRATE.machine(name, constructor)
-                .langValue(displayName)
+                .lang(displayName)
                 .tier(tier)
                 .rotationState(RotationState.ALL)
                 .abilities(abilities)
@@ -350,7 +370,7 @@ public class GTResearchMachines {
                                                                                                         String texture,
                                                                                                         boolean isAdvanced) {
         return REGISTRATE.machine(name, constructor)
-                .langValue(displayName)
+                .lang(displayName)
                 .rotationState(RotationState.ALL)
                 .abilities(PartAbility.HPCA_COMPONENT)
                 .modelProperty(GTMachineModelProperties.IS_FORMED, false)

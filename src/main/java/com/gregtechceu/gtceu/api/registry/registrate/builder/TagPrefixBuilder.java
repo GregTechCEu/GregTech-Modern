@@ -1,17 +1,21 @@
 package com.gregtechceu.gtceu.api.registry.registrate.builder;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.MaterialBlock;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconType;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.tag.TagType;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.TagPrefixEntry;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.recipeviewer.widgets.GTOreByProduct;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
@@ -22,11 +26,13 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import com.google.common.collect.Table;
 import com.tterrag.registrate.builders.AbstractBuilder;
 import com.tterrag.registrate.builders.BuilderCallback;
+import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 import lombok.Getter;
 import lombok.Setter;
@@ -43,6 +49,21 @@ public class TagPrefixBuilder extends AbstractBuilder<TagPrefix, TagPrefix, GTRe
     @Getter
     @Setter
     private String idPattern = "%s_" + getName();
+
+    /**
+     * The English lang value for material items with this tag prefix. Should have a single '%s' to denote the material
+     * name.<br>
+     * Generated during your addon's datagen with key {@code tagprefix.<mod_id>.<tag_prefix_name>}
+     */
+    @Getter
+    public String lang;
+    /**
+     * An optional English lang value used instead of {@link #lang} if the material has
+     * {@link PropertyKey#POLYMER}<br>
+     * Generated during your addon's datagen with key {@code tagprefix.<mod_id>.polymer.<tag_prefix_name>}
+     */
+    @Getter
+    public @Nullable String polymerLang = null;
 
     @Getter
     @Setter
@@ -101,15 +122,22 @@ public class TagPrefixBuilder extends AbstractBuilder<TagPrefix, TagPrefix, GTRe
 
     public TagPrefixBuilder(GTRegistrate owner, String name, BuilderCallback callback) {
         super(owner, owner, name, callback, GTRegistries.Keys.TAG_PREFIX);
-        this.defaultLang();
-    }
 
-    public TagPrefixBuilder defaultLang() {
-        return lang("%s " + FormattingUtil.toEnglishName(getName()));
+        this.lang = "%s " + FormattingUtil.toEnglishName(getName());
+        setData(ProviderType.LANG, (ctx, prov) -> {
+            prov.add(ctx.getEntry().getUnlocalizedName(), lang);
+            if (polymerLang != null) prov.add(ctx.getEntry().id.toLanguageKey("tag_prefix", "polymer"), polymerLang);
+        });
     }
 
     public TagPrefixBuilder lang(String name) {
-        return lang(TagPrefix::getUnlocalizedName, name);
+        this.lang = name;
+        return this;
+    }
+
+    public TagPrefixBuilder polymerLang(String name) {
+        this.polymerLang = name;
+        return this;
     }
 
     public TagPrefixBuilder enableRecycling() {
@@ -206,6 +234,12 @@ public class TagPrefixBuilder extends AbstractBuilder<TagPrefix, TagPrefix, GTRe
 
     @Override
     protected TagPrefix createEntry() {
+        ContentModificationEvent.TagPrefix event = new ContentModificationEvent.TagPrefix(this);
+        ModLoader.postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.tagPrefixModification(event);
+        }
+
         TagPrefix newPrefix = new TagPrefix(getOwner().makeResourceLocation(getName()))
                 .idPattern(idPattern)
                 .materialAmount(materialAmount)

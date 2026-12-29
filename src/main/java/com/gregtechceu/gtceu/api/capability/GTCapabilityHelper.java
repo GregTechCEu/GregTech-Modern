@@ -1,16 +1,19 @@
 package com.gregtechceu.gtceu.api.capability;
 
-import com.gregtechceu.gtceu.api.item.component.ISpoilableItem;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
+import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
 import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
+import com.gregtechceu.gtceu.core.mixins.neoforge.BlockCapabilityAccessor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -19,7 +22,16 @@ import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
+
 public class GTCapabilityHelper {
+
+    @SuppressWarnings("unchecked")
+    public static <T, C extends @Nullable Object> boolean isBlockRegistered(BlockCapability<T, C> capability, Block block) {
+        Objects.requireNonNull(capability);
+        Objects.requireNonNull(block);
+        return ((BlockCapabilityAccessor<T, C>) (Object) capability).gtceu$getProviders().containsKey(block);
+    }
 
     @Nullable
     public static IElectricItem getElectricItem(ItemStack itemStack) {

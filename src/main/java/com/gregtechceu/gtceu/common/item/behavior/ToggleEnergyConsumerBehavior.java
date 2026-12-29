@@ -60,7 +60,7 @@ public class ToggleEnergyConsumerBehavior implements IInteractionItem, IItemLife
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("behavior.toggle_energy_consumer.tooltip"));
+        tooltipComponents.add(Component.translatable("item.gtceu.behavior.toggle_energy.tooltip"));
     }
 
     public static boolean isItemActive(ItemStack itemStack) {

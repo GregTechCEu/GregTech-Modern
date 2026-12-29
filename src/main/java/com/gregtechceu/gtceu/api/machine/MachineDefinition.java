@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.mui.factory.PanelFactory;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifierList;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder;
@@ -17,13 +18,15 @@ import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCustomTooltip;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -37,6 +40,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import brachy.modularui.theme.ThemeAPI;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import lombok.Getter;
@@ -57,17 +61,13 @@ public class MachineDefinition implements ItemLike {
 
     @Getter
     private final ResourceLocation id;
-    // This is only stored here for KJS use.
-    @Getter
-    @Nullable
-    private final String langValue;
     private final DeferredHolder<Block, ? extends MetaMachineBlock> blockHolder;
-    @Setter(onMethod_ = @ApiStatus.Internal)
-    private DeferredHolder<Item, ? extends MetaMachineItem> itemHolder;
-    @Setter
-    private Supplier<BlockEntityType<? extends MetaMachine>> blockEntityTypeSupplier;
-    @Getter
-    private final GTRecipeType[] recipeTypes;
+    private final DeferredHolder<Item, ? extends MetaMachineItem> itemHolder;
+    private final Supplier<BlockEntityType<? extends MetaMachine>> blockEntityTypeSupplier;
+
+    private GTRecipeType @Nullable [] recipeTypes = null;
+    private final List<DeferredHolder<RecipeType<?>, GTRecipeType>> unresolvedRecipeTypes;
+
     @Getter
     private final int tier;
     @Getter
@@ -94,7 +94,7 @@ public class MachineDefinition implements ItemLike {
     private final VoxelShape shape;
     private final Map<Direction, VoxelShape> cache = new EnumMap<>(Direction.class);
     @Getter
-    private final BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+    private final GTCustomTooltip<ItemStack> tooltip;
     @Getter
     private final Supplier<BlockState> appearance;
     @Getter
@@ -117,22 +117,15 @@ public class MachineDefinition implements ItemLike {
         this.id = id;
 
         this.rotationState = properties.rotationState();
-        this.langValue = properties.langValue();
         this.UI = properties.ui();
         this.themeId = properties.themeId();
-        this.recipeTypes = properties.recipeTypes();
+        this.unresolvedRecipeTypes = properties.recipeTypes();
         this.blockHolder = properties.blockHolder();
         this.itemHolder = properties.itemHolder();
         this.tier = properties.tier();
         this.recipeOutputLimits = properties.recipeOutputLimits();
         this.blockEntityTypeSupplier = properties.blockEntityTypeSupplier();
-        this.tooltipBuilder = (itemStack, components) -> {
-            properties.tooltips().forEach(t -> {
-                Component c = t.get();
-                if (c != null) components.add(c);
-            });
-            if (properties.tooltipBuilder() != null) properties.tooltipBuilder().accept(itemStack, components);
-        };
+        this.tooltip = properties.tooltip();
         this.recipeModifier = properties.recipeModifier();
         this.alwaysTryModifyRecipe = properties.alwaysTryModifyRecipe();
         this.beforeWorking = properties.beforeWorking();
@@ -142,11 +135,13 @@ public class MachineDefinition implements ItemLike {
         this.regressWhenWaiting = properties.regressWhenWaiting();
         this.allowCoverOnFront = properties.allowCoverOnFront();
 
-        for (GTRecipeType type : recipeTypes) {
-            if (type.getIconSupplier() == null) {
-                type.setIconSupplier(this::asStack);
+        for (DeferredHolder<RecipeType<?>, GTRecipeType> type : unresolvedRecipeTypes) {
+            ResourceKey<RecipeType<?>> key = type.getKey();
+            if (!GTRecipeCategory.ICON_CACHE.containsKey(key)) {
+                GTRecipeCategory.ICON_CACHE.put(key, this::asStack);
             }
         }
+
         if (properties.appearance() == null) {
             properties.appearance(() -> blockHolder.value().defaultBlockState());
         }
@@ -168,6 +163,13 @@ public class MachineDefinition implements ItemLike {
             defaultState = defaultState.setValue((Property) entry.getKey(), (Comparable) entry.getValue());
         }
         this.defaultRenderState = defaultState;
+    }
+
+    public GTRecipeType[] getRecipeTypes() {
+        if (recipeTypes != null) return recipeTypes;
+        recipeTypes = unresolvedRecipeTypes.stream().map(DeferredHolder::get).toArray(GTRecipeType[]::new);
+
+        return recipeTypes;
     }
 
     public boolean isTiered() {
@@ -210,7 +212,7 @@ public class MachineDefinition implements ItemLike {
     }
 
     public String getDescriptionId() {
-        return getBlock().getDescriptionId();
+        return id.toLanguageKey("machine");
     }
 
     public BlockState defaultBlockState() {
@@ -289,13 +291,12 @@ public class MachineDefinition implements ItemLike {
         private RotationState rotationState = RotationState.NON_Y_AXIS;
         private boolean allowExtendedFacing = false;
         private boolean hasBER = ConfigHolder.INSTANCE.client.machinesHaveBERsByDefault;
-        private GTRecipeType[] recipeTypes = new GTRecipeType[0];
+        private List<DeferredHolder<RecipeType<?>, GTRecipeType>> recipeTypes = new ObjectArrayList<>();
         private int tier = -1;
         private Reference2IntMap<RecipeCapability<?>> recipeOutputLimits = new Reference2IntOpenHashMap<>();
         private IntSupplier paintingColor = () -> ConfigHolder.INSTANCE.client.getDefaultPaintingColor();
         private PartAbility[] abilities = new PartAbility[0];
-        private final List<Supplier<? extends @Nullable Component>> tooltips = new ArrayList<>();
-        private @Nullable BiConsumer<ItemStack, List<Component>> tooltipBuilder;
+        private GTCustomTooltip<ItemStack> tooltip = new GTCustomTooltip<>();
         private RecipeModifier recipeModifier = new RecipeModifierList(GTRecipeModifiers.OC_NON_PERFECT);
         private boolean alwaysTryModifyRecipe;
         private BiPredicate<IRecipeLogicMachine, GTRecipe> beforeWorking = (machine, recipe) -> true;
@@ -308,7 +309,5 @@ public class MachineDefinition implements ItemLike {
         private PanelFactory ui = null;
         private String themeId = ThemeAPI.DEFAULT_ID;
         private @Nullable Supplier<BlockState> appearance;
-        @Nullable
-        private String langValue = null;
     }
 }

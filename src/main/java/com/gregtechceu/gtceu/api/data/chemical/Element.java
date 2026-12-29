@@ -8,8 +8,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param protons         Amount of Protons
  * @param neutrons        Amount of Neutrons
- * @param halfLifeSeconds Amount of Half Life this Material has in Seconds. -1 for stable Materials
- * @param decayTo         String representing the Elements this element decays to. Separated by an '&' Character
+ * @param halfLifeSeconds Amount of Half Life this Material has in Seconds. -1 for stable Materials. Not used in base GregTech
+ * @param decayTo         String representing the Elements this element decays to. Separated by an '&' Character. Not used in base GregTech
  * @param name            Name of the Element
  * @param symbol          Symbol of the Element
  * @param isIsotope       Is this element an isotope?

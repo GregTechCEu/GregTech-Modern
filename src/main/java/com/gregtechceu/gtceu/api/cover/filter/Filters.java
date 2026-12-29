@@ -11,7 +11,6 @@ import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widgets.layout.Flow;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import org.apache.commons.lang3.NotImplementedException;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -73,7 +72,7 @@ public class Filters {
 
             @Override
             public Flow getFilterUI(GuiData data, PanelSyncManager syncManager, UISettings settings) {
-                throw new NotImplementedException("Cannot open UI for empty filter");
+                throw new UnsupportedOperationException("Cannot open UI for empty filter");
             }
 
             @Override

@@ -172,6 +172,6 @@ public class SurfaceRockBlock extends Block {
 
     @Override
     public MutableComponent getName() {
-        return Component.translatable(getDescriptionId(), material.getLocalizedName());
+        return Component.translatable("block.gtceu.surface_rock", material.getLocalizedName());
     }
 }

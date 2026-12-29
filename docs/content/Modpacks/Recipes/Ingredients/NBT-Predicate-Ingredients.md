@@ -2,6 +2,9 @@
 title: "NBT Predicate Ingredients"
 ---
 
+!!! warning
+    NBT Predicate Ingredients (`inputItemNbtPredicate` and `NBTPredicates`) are currently disabled on 1.21.1, so the examples below will not work on this version.
+
 For some use-cases, using Partial or Strict NBT Ingredients does not give enough control. For this, we have NBT Predicate Ingredients.
 This system allows you to query NBT contents during recipe matching to validate more advanced queries on ItemStacks.
 
@@ -38,9 +41,9 @@ In Java, these are also available, as well as simpler `.[n]eq(key, [type] value)
 === "Java"
     ```java title="GTRecipes.java"
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         ASSEMBLER_RECIPES.recipeBuilder("test_nbt")
-                .inputItemNbtPredicate(new ItemStack(Items.dirt, 1), NBTPredicates.eq("charge", "23"))
+                .inputItemNbtPredicate(new ItemStack(Items.DIRT, 1), NBTPredicates.eq("charge", "23"))
                 .outputItems(new ItemStack(Items.STICK))
                 .duration(100)
                 .EUt(30)
@@ -73,9 +76,9 @@ The following number comparison operators exist:
 === "Java"
     ```java title="GTRecipes.java"
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         ASSEMBLER_RECIPES.recipeBuilder("test_nbt")
-                .inputItemNbtPredicate(new ItemStack(Items.dirt, 1), NBTPredicates.lt("charge", 23))
+                .inputItemNbtPredicate(new ItemStack(Items.DIRT, 1), NBTPredicates.lt("charge", 23))
                 .outputItems(new ItemStack(Items.STICK))
                 .duration(100)
                 .EUt(30)
@@ -111,13 +114,13 @@ The following list operators exist:
 === "Java"
     ```java title="GTRecipes.java"
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         ASSEMBLER_RECIPES.recipeBuilder("test_nbt")
-                .inputItemNbtPredicate(new ItemStack(Items.dirt, 1),
-                    NBTPredicates.all([
+                .inputItemNbtPredicate(new ItemStack(Items.DIRT, 1),
+                    NBTPredicates.all(
                         NBTPredicates.lt("charge", 23),
                         NBTPredicates.eqString("color", "blue")
-                    ]))
+                    ))
                 .outputItems(new ItemStack(Items.STICK))
                 .duration(100)
                 .EUt(30)
@@ -138,7 +141,7 @@ The negation operators exists:
 
     ServerEvents.recipes(event => {
         event.recipes.gtceu.assembler('test_nbt')
-            .inputItemNbtPredicate(new ItemStack(Items.dirt, 1),
+            .inputItemNbtPredicate('minecraft:dirt',
                 NBTPredicates.not(
                     NBTPredicates.all([
                         NBTPredicates.lt("charge", 23),
@@ -156,14 +159,14 @@ The negation operators exists:
 === "Java"
     ```java title="GTRecipes.java"
 
-    public static void init(Consumer<FinishedRecipe> provider) {
+    public static void init(RecipeOutput provider) {
         ASSEMBLER_RECIPES.recipeBuilder("test_nbt")
-                .inputItemNbtPredicate(new ItemStack(Items.dirt, 1),
+                .inputItemNbtPredicate(new ItemStack(Items.DIRT, 1),
                     NBTPredicates.not(
-                        NBTPredicates.all([
+                        NBTPredicates.all(
                             NBTPredicates.lt("charge", 23),
                             NBTPredicates.eqString("color", "blue")
-                        ])
+                        )
                     )
                 )
                 .outputItems(new ItemStack(Items.STICK))

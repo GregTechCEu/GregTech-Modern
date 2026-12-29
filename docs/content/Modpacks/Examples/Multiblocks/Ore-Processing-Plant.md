@@ -9,15 +9,16 @@ title: "Ore Processing Plant"
 
 === "Java"
     ```java title="AddonRecipeTypes.java"
-        public final static GTRecipeType ORE_PROCESSING_RECIPES = register(AddonMod.id("ore_processing_plant"), MULTIBLOCK)
+        public final static GTRecipeTypeEntry ORE_PROCESSING_RECIPES = ADDON_REGISTRATE.recipeType("ore_processing_plant", MULTIBLOCK)
             .setMaxIOSize(1, 8, 2, 1)
             .setEUIO(IO.IN)
-            .setSound(GTSoundEntries.BATH);
+            .setSound(GTSoundEntries.BATH)
+            .register();
     ```
 === "JavaScript"
     ```js title="ore_processing_plant.js"
-    GTCEuStartupEvents.registry('gtceu:recipe_type', event => {
-        event.create('ore_processing_plant')
+    GTCEuStartupEvents.registry('minecraft:recipe_type', event => {
+        event.create('ore_processing_plant', 'machine')
             .category('ore_processing_plant')
             .setEUIO('in')
             .setMaxIOSize(1, 8, 2, 1)
@@ -29,7 +30,7 @@ title: "Ore Processing Plant"
 
 === "Java"
     ```java title="MultiMachines.java"
-    public static final MultiblockMachineDefinition ORE_PROCESSING_PLANT = REGISTRATE
+    public static final MachineEntry<MultiblockMachineDefinition> ORE_PROCESSING_PLANT = REGISTRATE
             .multiblock("ore_processing_plant", WorkableElectricMultiblockMachine::new)
             .langValue("Ore Processing Plant")
             .rotationState(RotationState.NON_Y_AXIS)
@@ -42,7 +43,7 @@ title: "Ore Processing Plant"
                 .slice("AFFFA", "F P F", "F P F", "F P F", " FPF ", " FMF ", " B B ")
                 .slice("AFFFA", "FG GF", "F   F", " F F ", " FFF ", "  F  ", "  B  ")
                 .slice(" AAA ", " FFF ", " FFF ", "  F  ", "     ", "     ", "     ")
-                .where('C', Predicates.controller(Predicates.blocks(definition.get())))
+                .where('C', Predicates.controller(definition))
                 .where('F', Predicates.blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get())
                     .and(Predicates.autoAbilities(definition.getRecipeTypes()))
                     .and(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))
@@ -75,7 +76,7 @@ title: "Ore Processing Plant"
                     .slice("AFFFA", "F P F", "F P F", "F P F", " FPF ", " FMF ", " B B ")
                     .slice("AFFFA", "FG GF", "F   F", " F F ", " FFF ", "  F  ", "  B  ")
                     .slice(" AAA ", " FFF ", " FFF ", "  F  ", "     ", "     ", "     ")
-                    .where("C", Predicates.controller(Predicates.blocks(definition.get())))
+                    .where("C", Predicates.controller(definition))
                     .where("F", Predicates.blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get())
                         .and(Predicates.autoAbilities(definition.getRecipeTypes()))
                         .and(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))

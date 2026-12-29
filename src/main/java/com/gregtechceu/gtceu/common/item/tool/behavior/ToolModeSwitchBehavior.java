@@ -12,7 +12,9 @@ import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.item.GTItemAbilities;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -99,9 +101,9 @@ public class ToolModeSwitchBehavior implements IToolBehavior<ToolModeSwitchBehav
                 var newMode = itemStack.getOrDefault(GTDataComponents.TOOL_MODE, ModeType.BOTH).nextMode();
                 itemStack.set(GTDataComponents.TOOL_MODE, newMode);
 
-                player.displayClientMessage(
-                        Component.translatable("metaitem.machine_configuration.mode", newMode.getName()),
-                        true);
+                player.displayClientMessage(Component.translatable("item.gtceu.behavior.tool_mode.mode")
+                        .withStyle(ChatFormatting.GREEN).append(CommonComponents.SPACE)
+                        .append(newMode.getName()), true);
             }
             return InteractionResultHolder.success(itemStack);
         }
@@ -117,14 +119,14 @@ public class ToolModeSwitchBehavior implements IToolBehavior<ToolModeSwitchBehav
     public void addInformation(@NotNull ItemStack stack, Item.TooltipContext context, @NotNull List<Component> tooltip,
                                @NotNull TooltipFlag flag) {
         ModeType behavior = stack.getOrDefault(GTDataComponents.TOOL_MODE, ModeType.BOTH);
-        tooltip.add(Component.translatable("metaitem.machine_configuration.mode", behavior.getName()));
+        tooltip.add(Component.translatable("item.gtceu.behavior.tool_mode.mode", behavior.getName()));
     }
 
     public enum ModeType implements StringRepresentable {
 
-        ITEM("item", Component.translatable("gtceu.mode.item")),
-        FLUID("fluid", Component.translatable("gtceu.mode.fluid")),
-        BOTH("both", Component.translatable("gtceu.mode.both"));
+        ITEM("item", Component.translatable("item.gtceu.behavior.tool_mode.item")),
+        FLUID("fluid", Component.translatable("item.gtceu.behavior.tool_mode.fluid")),
+        BOTH("both", Component.translatable("item.gtceu.behavior.tool_mode.both"));
 
         public static final Codec<ModeType> CODEC = StringRepresentable.fromEnum(ModeType::values);
         public static final StreamCodec<ByteBuf, ModeType> STREAM_CODEC = ByteBufCodecs.BYTE

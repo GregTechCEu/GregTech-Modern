@@ -132,14 +132,6 @@ public class MiscRecipeLoader {
                 .EUt(VHA[HV])
                 .save(provider);
 
-        ROCK_BREAKER_RECIPES.recipeBuilder("basalt")
-                .notConsumable(Blocks.BASALT.asItem())
-                .outputItems(Blocks.BASALT.asItem())
-                .adjacentFluids(FluidTags.LAVA, FluidTags.WATER)
-                .duration(16)
-                .EUt(VHA[HV])
-                .save(provider);
-
         ROCK_BREAKER_RECIPES.recipeBuilder("blackstone")
                 .notConsumable(Blocks.BLACKSTONE.asItem())
                 .outputItems(Blocks.BLACKSTONE.asItem())

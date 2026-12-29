@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.gregtechceu.gtceu.api.multiblock.pattern.PatternBuilderUtils.checkEmptyPredicates;
 import static com.gregtechceu.gtceu.api.multiblock.pattern.PatternBuilderUtils.checkNullPredicates;
 
 /**
@@ -165,6 +166,7 @@ public class MultiblockPatternBuilder {
         }
 
         checkNullPredicates(this.symbolMap);
+        checkEmptyPredicates(this.symbolMap);
     }
 
     private void checkGlobalConstraints() {

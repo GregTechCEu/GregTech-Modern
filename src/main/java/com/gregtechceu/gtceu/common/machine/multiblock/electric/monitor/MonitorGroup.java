@@ -10,7 +10,7 @@ import com.gregtechceu.gtceu.api.item.component.IMonitorModuleItem;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.utils.GlobalPosWithRot;
-import com.gregtechceu.gtceu.utils.codec.StreamCodecUtils;
+import com.gregtechceu.gtceu.utils.codec.GTStreamCodecUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,19 +40,19 @@ public class MonitorGroup {
             .create(instance -> instance.group(
                             BlockPos.CODEC.listOf().fieldOf("monitorPositions").forGetter(g -> g.monitorPositions.stream().toList()),
                             Codec.STRING.fieldOf("name").forGetter(MonitorGroup::getName),
-                            ItemStack.CODEC.listOf().fieldOf("items").forGetter(g -> g.getItemStackHandler().toList()),
-                            ItemStack.CODEC.listOf().fieldOf("placeholderItems").forGetter(g -> g.getPlaceholderSlotsHandler().toList()),
+                            ItemStack.OPTIONAL_CODEC.listOf().fieldOf("items").forGetter(g -> g.getItemStackHandler().toList()),
+                            ItemStack.OPTIONAL_CODEC.listOf().fieldOf("placeholderItems").forGetter(g -> g.getPlaceholderSlotsHandler().toList()),
                             BlockPos.CODEC.optionalFieldOf("targetPos").forGetter(g -> Optional.ofNullable(g.getTargetRaw())),
                             Direction.CODEC.optionalFieldOf("targetSide").forGetter(g -> Optional.ofNullable(g.getTargetCoverSide())),
                             Codec.INT.fieldOf("dataSlot").forGetter(MonitorGroup::getDataSlot))
                     .apply(instance, MonitorGroup::new));
     // spotless:on
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, MonitorGroup> STREAM_CODEC = StreamCodecUtils.composite(
+    public static final StreamCodec<RegistryFriendlyByteBuf, MonitorGroup> STREAM_CODEC = GTStreamCodecUtils.composite(
             BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list()), (MonitorGroup m) -> m.monitorPositions.stream().toList(),
             ByteBufCodecs.STRING_UTF8, MonitorGroup::getName,
-            ItemStack.LIST_STREAM_CODEC, (m) -> m.getItemStackHandler().toList(),
-            ItemStack.LIST_STREAM_CODEC, (m) -> m.getPlaceholderSlotsHandler().toList(),
+            ItemStack.OPTIONAL_LIST_STREAM_CODEC, (m) -> m.getItemStackHandler().toList(),
+            ItemStack.OPTIONAL_LIST_STREAM_CODEC, (m) -> m.getPlaceholderSlotsHandler().toList(),
             ByteBufCodecs.optional(BlockPos.STREAM_CODEC), (m) -> Optional.ofNullable(m.getTargetRaw()),
             ByteBufCodecs.optional(Direction.STREAM_CODEC), (m) -> Optional.ofNullable(m.getTargetCoverSide()),
             ByteBufCodecs.INT, MonitorGroup::getDataSlot,

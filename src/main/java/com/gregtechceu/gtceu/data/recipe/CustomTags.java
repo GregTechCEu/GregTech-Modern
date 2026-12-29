@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe;
 
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.utils.TagUtil;
 
 import net.minecraft.core.registries.Registries;
@@ -14,6 +16,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.Tags;
 
 public class CustomTags {
+
+    public static final TagKey<Item> HIDDEN_FROM_RECIPE_VIEWERS = TagUtil.optionalTag(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("c", "hidden_from_recipe_viewers"));
 
     // Added Vanilla tags
     public static final TagKey<Item> PISTONS = TagUtil.createItemTag("pistons");
@@ -121,6 +126,9 @@ public class CustomTags {
     public static final TagKey<Item> SENSORS = TagUtil.createModItemTag("sensors");
 
     public static final TagKey<Item> PPE_ARMOR = TagUtil.createModItemTag("ppe_armor");
+    public static final TagKey<Item> FIRE_IMMUNE_WEARABLES = TagUtil.createModItemTag("fire_immune_wearables");
+    public static final TagKey<Item> FALL_IMMUNE_WEARABLES = TagUtil.createModItemTag("fall_immune_wearables");
+
     public static final TagKey<Item> RUBBER_LOGS = TagUtil.createModItemTag("rubber_logs");
     public static final TagKey<Item> FLUID_CELLS = TagUtil.createModItemTag("fluid_cells");
 
@@ -280,4 +288,9 @@ public class CustomTags {
             RED_LENS,
             BLACK_LENS
     };
+
+    public static final TagKey<TagPrefix> INHALATION_TRIGGER_PREFIXES = TagUtil
+            .createModTag(GTRegistries.Keys.TAG_PREFIX, "inhalation_trigger");
+    public static final TagKey<TagPrefix> SKIN_CONTACT_TRIGGER_PREFIXES = TagUtil
+            .createModTag(GTRegistries.Keys.TAG_PREFIX, "skin_contact_trigger");
 }

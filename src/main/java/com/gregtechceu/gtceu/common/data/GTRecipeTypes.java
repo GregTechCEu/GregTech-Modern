@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.common.machine.trait.LatheRecipeLogic;
 import com.gregtechceu.gtceu.common.machine.trait.customlogic.*;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
+import com.gregtechceu.gtceu.common.mui.GTRecipeTypeUIs;
 import com.gregtechceu.gtceu.common.recipe.gui.GTRecipeUIModifiers;
 import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
@@ -200,7 +201,7 @@ public class GTRecipeTypes {
                     .setItemSlotOverlay(IO.IN, 0, GTGuiTextures.CRUSHED_ORE_OVERLAY)
                     .setItemSlotsOverlay(IO.OUT, 0, 3, GTGuiTextures.DUST_OVERLAY)
                     .addRecipeUIModifier(RecipeUIModifier
-                            .textLine(Text.lang("gtceu.recipe.byproduct_tier", GTValues.VNF[GTValues.LV]))))
+                            .textLine(Text.lang("gui.gtceu.recipe.byproduct_tier", GTValues.VNC[GTValues.LV]))))
             .setIconSupplier(() -> GTMachines.MACERATOR[GTValues.LV].asStack())
             .addCustomRecipeLogic(MaceratorLogic.INSTANCE)
             .setSound(GTSoundEntries.MACERATOR)
@@ -565,9 +566,7 @@ public class GTRecipeTypes {
             .setEUIO(IO.IN)
             .setMaxSize(IO.IN, CWURecipeCapability.CAP, 1)
             .setMaxIOSize(2, 1, 0, 0)
-            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW)
-                    .setItemSlotOverlay(IO.IN, 0, GTGuiTextures.SCANNER_OVERLAY)
-                    .setItemSlotOverlay(IO.OUT, 0, GTGuiTextures.RESEARCH_STATION_OVERLAY))
+            .UI(builder -> builder.customRecipeTypeUI(GTRecipeTypeUIs.RESEARCH_STATION))
             .setScanner(true)
             .setSound(GTValues.FOOLS.getAsBoolean() ? GTSoundEntries.SCIENCE : GTSoundEntries.COMPUTATION)
             .register();
@@ -662,7 +661,7 @@ public class GTRecipeTypes {
     public static final GTRecipeTypeEntry DISTILLATION_RECIPES = REGISTRATE.recipeType("distillation_tower", MULTIBLOCK)
             .setMaxIOSize(0, 1, 1, 12).setEUIO(IO.IN)
             .setSound(GTSoundEntries.CHEMICAL)
-            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW_MULTIPLE))
+            .UI(builder -> builder.customRecipeTypeUI(GTRecipeTypeUIs.DISTILLATION_TOWER))
             .onRecipeBuild((recipeBuilder, provider) -> {
                 if (recipeBuilder.data.getBoolean("disable_distillery")) return;
                 if (recipeBuilder.output.containsKey(FluidRecipeCapability.CAP)) {
@@ -695,7 +694,7 @@ public class GTRecipeTypes {
 
                         SizedFluidIngredient dividedInputFluid = new SizedFluidIngredient(input.ingredient(),
                                 Math.max(1, input.amount() / ratio));
-                        SizedFluidIngredient dividedOutputFluid = new SizedFluidIngredient(input.ingredient(),
+                        SizedFluidIngredient dividedOutputFluid = new SizedFluidIngredient(output.ingredient(),
                                 Math.max(1, output.amount() / ratio));
 
                         if (shouldDivide && fluidsDivisible) {
@@ -773,7 +772,7 @@ public class GTRecipeTypes {
 
     public static final GTRecipeTypeEntry ASSEMBLY_LINE_RECIPES = REGISTRATE.recipeType("assembly_line", MULTIBLOCK)
             .setMaxIOSize(16, 1, 4, 0).setEUIO(IO.IN)
-            .UI(builder -> builder.setProgressBar(GTGuiTextures.PROGRESS_ARROW))
+            .UI(builder -> builder.customRecipeTypeUI(GTRecipeTypeUIs.ASSLINE))
             .setSound(GTSoundEntries.ASSEMBLER)
             .setHasResearchSlot(true)
             .onRecipeBuild(ResearchManager::createDefaultResearchRecipe)

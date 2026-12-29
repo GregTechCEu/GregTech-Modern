@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.api.item.component;
 
 import com.gregtechceu.gtceu.api.misc.forge.FilteredFluidHandlerItemStack;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -30,11 +30,8 @@ public class FilteredFluidContainer implements IItemComponent, IComponentCapabil
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        FluidStack tank = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
-        if (!tank.isEmpty()) {
-            tooltipComponents.add(Component.translatable("gtceu.universal.tooltip.fluid_stored",
-                    tank.getHoverName(), FormattingUtil.formatNumbers(tank.getAmount())));
-        }
+        FluidUtil.getFluidContained(stack).ifPresent(fluid -> tooltipComponents
+                .add(GTCommonComponents.Tooltips.fluidStored(fluid)));
     }
 
     @Override

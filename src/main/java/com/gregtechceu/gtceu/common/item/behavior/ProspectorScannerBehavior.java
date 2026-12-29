@@ -28,11 +28,12 @@ import brachy.modularui.utils.Alignment;
 import brachy.modularui.value.BoolValue;
 import brachy.modularui.value.StringValue;
 import brachy.modularui.value.sync.PanelSyncManager;
-import brachy.modularui.widgets.DynamicSyncedWidget;
 import brachy.modularui.widgets.ToggleButton;
+import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import brachy.modularui.widgets.textfield.TextFieldWidget;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
@@ -44,7 +45,7 @@ public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionIte
     private final long cost;
     private final ProspectorMode<?>[] modes;
 
-    public ProspectorScannerBehavior(int radius, long cost, ProspectorMode<?>... modes) {
+    public ProspectorScannerBehavior(int radius, long cost, @Nullable ProspectorMode<?>... modes) {
         this.radius = radius + 1;
         this.modes = Arrays.stream(modes).filter(Objects::nonNull).toArray(ProspectorMode[]::new);
         this.cost = cost;
@@ -84,7 +85,7 @@ public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionIte
             return InteractionResultHolder.sidedSuccess(heldItem, level.isClientSide);
         }
         if (!player.isCreative() && !drainEnergy(item, true)) {
-            player.sendSystemMessage(Component.translatable("behavior.prospector.not_enough_energy"));
+            player.sendSystemMessage(Component.translatable("item.gtceu.behavior.prospector.not_enough_energy"));
             return InteractionResultHolder.sidedSuccess(heldItem, level.isClientSide);
         }
         return IItemUIHolder.super.use(item, level, player, usedHand);
@@ -93,8 +94,8 @@ public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionIte
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("behavior.prospector.tooltip.radius", this.radius));
-        tooltipComponents.add(Component.translatable("behavior.prospector.tooltip.modes"));
+        tooltipComponents.add(Component.translatable("item.prospector.tooltip.radius", this.radius));
+        tooltipComponents.add(Component.translatable("item.prospector.tooltip.modes"));
         for (ProspectorMode<?> mode : this.modes) {
             tooltipComponents.add(Component.literal(" -")
                     .append(Component.translatable(mode.unlocalizedName))
@@ -108,7 +109,7 @@ public class ProspectorScannerBehavior implements IItemUIHolder, IInteractionIte
         ProspectorMode<?> mode = getMode(guiData.getPlayer().getItemInHand(InteractionHand.MAIN_HAND));
 
         StringValue searchValue = new StringValue("");
-        DynamicSyncedWidget<?> searchList = new DynamicSyncedWidget<>();
+        DynamicWidget<?> searchList = new DynamicWidget<>();
 
         ProspectorMapHandler<?> mapHandler = new ProspectorMapHandler<>(mode, this.radius, 1, searchValue, searchList,
                 panelSyncManager, guiData.getPlayer());

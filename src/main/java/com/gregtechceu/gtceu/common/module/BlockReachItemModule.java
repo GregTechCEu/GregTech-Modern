@@ -30,7 +30,7 @@ public class BlockReachItemModule extends TieredAttributeItemModule {
 
     @Override
     public Component getInfo() {
-        return Component.translatable("module.gtceu.block_reach.description", getTier() / 2d, getEnergyCost());
+        return Component.translatable(getDescriptionLanguageKey(), getTier() / 2d, getEnergyCost());
     }
 
     @Override

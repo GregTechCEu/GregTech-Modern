@@ -16,11 +16,12 @@ import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
-import com.gregtechceu.gtceu.api.events.ModifyMachineEvent;
-import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
+import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilableItemStack;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.misc.forge.QuantumFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
@@ -57,22 +58,21 @@ import com.gregtechceu.gtceu.common.fluid.potion.PotionItemFluidHandler;
 import com.gregtechceu.gtceu.common.item.DrumMachineItem;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
-import com.gregtechceu.gtceu.common.item.behavior.SpoilableBehavior;
 import com.gregtechceu.gtceu.common.item.tool.rotation.CustomBlockRotations;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.common.machine.storage.QuantumTankMachine;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.data.GregTechDatagen;
+import com.gregtechceu.gtceu.data.GTDatagen;
 import com.gregtechceu.gtceu.data.pack.GTDynamicDataPack;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 import com.gregtechceu.gtceu.data.pack.GTPackSource;
-import com.gregtechceu.gtceu.data.recipe.*;
+import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
+import com.gregtechceu.gtceu.integration.ae2.AECompat;
 import com.gregtechceu.gtceu.integration.cctweaked.CCTweakedPlugin;
 import com.gregtechceu.gtceu.integration.create.GTCreateIntegration;
-import com.gregtechceu.gtceu.integration.kjs.GTCEuStartupEvents;
-import com.gregtechceu.gtceu.integration.kjs.events.MaterialModificationEventJS;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.integration.kjs.helpers.KubeGTRegistryEventHandler;
 import com.gregtechceu.gtceu.integration.map.WaypointManager;
 import com.gregtechceu.gtceu.utils.input.SyncedKeyMappings;
@@ -81,7 +81,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -136,10 +135,9 @@ public class CommonProxy {
         REGISTRATE.registerEventListeners(modBus);
 
         // Initialize the model generator before any content is loaded so machine models can use the generated data
-        GregTechDatagen.initPre();
+        GTDatagen.initPre();
 
         GTRegistries.init();
-        REGISTRATE.registerEventListeners(modBus);
 
         GTElements.init();
         MaterialIconSet.init();
@@ -190,12 +188,13 @@ public class CommonProxy {
         GTParticleTypes.init(modBus);
         WorldGenLayers.init();
 
-        GregTechDatagen.initPost();
+        GTDatagen.initPost();
         GTValueProviderTypes.init(modBus);
         GTFeatures.init(modBus);
         GTPlacementModifiers.init(modBus);
         GTLootConditions.init(modBus);
         GTLootFunctions.init(modBus);
+        GTLootContextParamSets.init();
         GTVeinGenerators.init(modBus);
         GTIndicatorGenerators.init(modBus);
         WaypointManager.init();
@@ -203,10 +202,11 @@ public class CommonProxy {
         CustomBlockRotations.init();
         SyncedKeyMappings.init();
         MachineOwner.init();
-        SpoilableBehavior.init();
+        SpoilUtils.initSpoilage(modBus);
 
         GTCreativeModeTabs.init();
         GTAttachmentTypes.init(modBus);
+        GTDataMaps.init(modBus);
 
         FusionReactorMachine.registerFusionTier(GTValues.LuV, "MKI");
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, "MKII");
@@ -234,9 +234,9 @@ public class CommonProxy {
             // Fire Post-Material event, intended for when Materials need to be iterated over in-full before freezing
             // Block entirely new Materials from being added in the Post event
             GTCEu.LOGGER.info("Firing material register late event");
-            ModLoader.postEventWrapContainerInModOrder(new PostMaterialEvent());
+            ModLoader.postEvent(new PostMaterialEvent());
             if (GTCEu.Mods.isKubeJSLoaded()) {
-                KJSEventWrapper.materialModification();
+                GTKubeJSEventHooks.materialModification();
             }
 
             GTRegistries.MATERIALS.forEach(Material::verifyMaterialFinal);
@@ -286,46 +286,9 @@ public class CommonProxy {
     }
 
     @SubscribeEvent
-    public static void addSpoilTransferModifier(ModifyMachineEvent event) {
+    public static void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
+        if (!SpoilUtils.spoilageEnabled()) return;
         event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
-    }
-
-    @SubscribeEvent
-    public static void registerSpoilables(RegisterSpoilablesEvent event) {
-        if (GTCEu.isDev()) {
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_2)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_1);
-            event.getBuilder()
-                    .ticks(40)
-                    .result(GTItems.SPOILABLE_3)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_2);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_4)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_3);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_5)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_4);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(Items.DRAGON_EGG)
-                    .result(EntityType.PIG)
-                    .multiplyResult(3)
-                    .build()
-                    .attachTo(GTItems.ENTITY_SPOILABLE);
-        }
-        event.getBuilder()
-                .ticks(20 * 60 * 30)
-                .result(Items.GOLDEN_CARROT)
-                .build()
-                .attachTo(GTItems.MAGNETIC_GOLDEN_CARROT);
     }
 
     @SubscribeEvent
@@ -410,6 +373,10 @@ public class CommonProxy {
                 GTCEu.LOGGER.info("CC: Tweaked found. Enabling integration...");
                 CCTweakedPlugin.init();
             }
+
+            if (GTCEu.Mods.isAE2Loaded()) {
+                AECompat.init();
+            }
         });
     }
 
@@ -478,6 +445,13 @@ public class CommonProxy {
             } else if (item instanceof PotionItem) {
                 event.registerItem(Capabilities.FluidHandler.ITEM, PotionItemFluidHandler::new, item);
             }
+
+            event.registerItem(GTCapability.CAPABILITY_SPOILABLE_ITEM, (stack, $) -> {
+                if (stack.getItemHolder().getData(GTDataMaps.SPOILABLE_BEHAVIOR) != null) {
+                    return new SpoilableItemStack(stack);
+                }
+                return null;
+            }, item);
         }
     }
 
@@ -516,13 +490,6 @@ public class CommonProxy {
                 GTBlocks.RUBBER_WALL_HANGING_SIGN.get(),
                 GTBlocks.TREATED_WOOD_HANGING_SIGN.get(),
                 GTBlocks.TREATED_WOOD_WALL_HANGING_SIGN.get());
-    }
-
-    public static final class KJSEventWrapper {
-
-        public static void materialModification() {
-            GTCEuStartupEvents.MATERIAL_MODIFICATION.post(new MaterialModificationEventJS());
-        }
     }
 
     /** Migrate Legacy GT Molten fluids, strictly blind to addons to allow them to fail loudly. */

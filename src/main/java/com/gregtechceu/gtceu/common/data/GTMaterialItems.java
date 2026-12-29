@@ -97,7 +97,7 @@ public class GTMaterialItems {
     public static void generateMaterialItems() {
         REGISTRATE.creativeModeTab(MATERIAL_ITEM);
         for (TagPrefix tagPrefix : GTRegistries.TAG_PREFIXES) {
-            if (tagPrefix.doGenerateItem()) {
+            if (tagPrefix.isItemTagPrefix()) {
                 for (Material material : GTRegistries.MATERIALS) {
                     if (tagPrefix.doGenerateItem(material)) {
                         generateMaterialItem(tagPrefix, material,

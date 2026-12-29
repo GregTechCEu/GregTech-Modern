@@ -97,7 +97,7 @@ public enum MaceratorLogic implements GTRecipeType.ICustomRecipeLogic {
     @Override
     public void buildRepresentativeRecipes() {
         ItemStack stack = GTItems.TURBINE_ROTOR.asStack();
-        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("gtceu.auto_decomp.rotor"));
+        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.gtceu.turbine_rotor_generic"));
         GTRecipe rotorRecipe;
         GTRecipe pickaxeRecipe;
         float durability = 0.75f;
@@ -113,7 +113,7 @@ public enum MaceratorLogic implements GTRecipeType.ICustomRecipeLogic {
 
         // noinspection DataFlowIssue
         stack = GTMaterialItems.TOOL_ITEMS.get(GTMaterials.Iron.value(), GTToolType.PICKAXE).asStack();
-        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("gtceu.auto_decomp.tool"));
+        stack.set(DataComponents.CUSTOM_NAME, Component.translatable("item.gtceu.tool_generic"));
         stack.setDamageValue(79);
         pickaxeRecipe = applyDurabilityRecipe("tool_decomp", stack, GTMaterials.Iron.value(),
                 (float) (GTToolType.PICKAXE.materialAmount / GTValues.M), durability,

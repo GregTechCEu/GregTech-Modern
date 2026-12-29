@@ -1,6 +1,6 @@
 [versions]
 minecraft = "1.21.1"
-neoForge = "21.1.248"
+neoForge = "21.1.262"
 loader = "4"
 parchment = "2024.11.17" # https://parchmentmc.org/docs/getting-started
 shadow = "8.3.5"
@@ -10,6 +10,7 @@ lombok = "8.14"
 jetbrains-annotations = "26.0.1"
 renderNurse = "0.0.14"
 evalEx = "3.6.0"
+mcdev-annotations = "2.0.0"
 
 [libraries]
 minecraft               = { module = "com.mojang:minecraft", version.ref = "minecraft" }
@@ -18,6 +19,7 @@ testframework           = { module = "net.neoforged:testframework", version.ref 
 jetbrains-annotations   = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 renderNurse             = { module = "net.neoforged:render-nurse", version.ref = "renderNurse" }
 evalEx                  = { module = "com.ezylang:EvalEx", version.ref = "evalEx" }
+mcdev-annotations = { module = "com.demonwav.mcdev:annotations", version.ref = "mcdev-annotations" }
 
 [plugins]
 modDevGradle            = { id = "net.neoforged.moddev", version.ref = "modDevGradle" }

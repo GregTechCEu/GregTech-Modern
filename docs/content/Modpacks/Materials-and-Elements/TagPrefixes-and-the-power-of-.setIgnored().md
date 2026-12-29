@@ -42,17 +42,18 @@ The following calls are available for each TagPrefix:
 
 - `.setIgnored()` with one input parameter:  
   Takes a `Material` as input and prevents GTCEu from associating that specific TagPrefix with that Material.
-- `.setIgnored()` with two input parameters:  
-  Takes a `Material` and an `Item` or `Block` (or any class that that implements the `ItemLike` interface) as input;
-  causes GTCEu to treat the passed `ItemLike` as whatever item the TagPrefix would have originally generated for the
-  Material. An `ItemLike...` varargs in the form of a JS array may also be passed to perform the action on multiple
-  blocks and/or items at once.
+- `.setIgnored()` with two input parameters:
+  Only works for tag prefixes which generate items and not blocks.
+  Takes a `Material` and an `Item` or `Holder<Item>` as input;
+  causes GTCEu to treat the passed `Item` as whatever item the TagPrefix would have originally generated for the
+  Material. Multiple items may also be passed to perform the action on multiple items at once.
+- `.setIgnoredBlock()` with two input parameters:  
+    Only works for tag prefixes which generate blocks.
+    Takes a `Material` and an `Block` or `Holder<Block>` as input;
+    causes GTCEu to treat the passed `Block` as whatever block the TagPrefix would have originally generated for the
+    Material. Multiple blocks may also be passed to perform the action on multiple items at once.
 - `.removeIgnored()`:  
   Takes a `Material` as input and re-enables generation of the item associated with the TagPrefix for that material.
-
-!!! caution "Beware of `Item.of()`!"
-The classic way to retrieve an `Item` in KubeJS, namely the `Item.of()` wrapper, doesn't work here.  
-You will need to directly pass an `ItemLike` from a Java class for `.setIgnored()` to work correctly.
 
 A more illustrative example, using some Applied Energistics 2 items:
 
@@ -60,18 +61,20 @@ A more illustrative example, using some Applied Energistics 2 items:
     ```java title="CommonEventListeners.java"
     @SubscribeEvent
     public static void materialModification(PostMaterialEvent event) {
-        TagPrefix.gemChipped.setIgnored(GTMaterials.get("fluix_crystal"));// (2)
-        TagPrefix.rock.setIgnored(GTMaterials.get("sky_stone"), AEBlocks.SKY_STONE_BLOCK); // (3)
-        TagPrefix.ingot.removeIgnored(GTMaterials.Iron);// (4)
+        TagPrefix.gemChipped.setIgnored(AddonMaterials.FLUIX_CRYSTAL);// (2)
+        TagPrefix.rock.setIgnoredBlock(AddonMaterials.SKY_STONE, AEBlocks.SKY_STONE_BLOCK); // (3)
+        TagPrefix.ingot.get().removeIgnored(GTMaterials.Iron);// (4)
     }
     ```
 === "JavaScript"
 
     ```js title="setignored_usage_example.js"
+    const AEBlocks = Java.loadClass("appeng.core.definitions.AEBlocks")
+
     GTCEuStartupEvents.materialModification(event => { // (1)
-        TagPrefix.gemChipped.setIgnored(GTMaterials.get("fluix_crystal")) // (2)
-        TagPrefix.rock.setIgnored(GTMaterials.get("sky_stone"), AEBlocks.SKY_STONE_BLOCK) // (3)
-        TagPrefix.ingot.removeIgnored(GTMaterials.Iron) // (4)
+        TagPrefix.gemChipped.setIgnored(GTRegistries.MATERIALS.get(GTCEu.id("fluix_crystal"))) // (2)
+        TagPrefix.rock.setIgnoredBlock(GTRegistries.MATERIALS.get(GTCEu.id("sky_stone")), AEBlocks.SKY_STONE_BLOCK) // (3)
+        TagPrefix.ingot.get().removeIgnored(GTMaterials.Iron.get()) // (4)
     })
     ```
 
@@ -93,7 +96,7 @@ material is custom, this is done using `GTCEuStartupEvents.registry()`, as depic
 
 Fluids are treated differently to items, their inclusion in a material is a property rather than a TagPrefix or MaterialFlag. 
 This makes replacing the fluid of a material with a fluid that you or another mod have created require a different approach than setIgnored. 
-The way to do this is using `GTFluids.handleNonMaterialFluids()` which can be found in the [``GTFluids`` class](https://github.com/GregTechCEu/GregTech-Modern/blob/1.20.1/src/main/java/com/gregtechceu/gtceu/common/data/GTFluids.java)
+The way to do this is using `GTFluids.handleNonMaterialFluids()` which can be found in the [``GTFluids`` class](https://github.com/GregTechCEu/GregTech-Modern/blob/1.21/src/main/java/com/gregtechceu/gtceu/common/data/GTFluids.java)
 
 `GTFluids.handleNonMaterialFluids()` takes in a `Material` and a `Fluid` or `Supplier<Fluid>` to replace the liquid of the material with the provided fluid.
 Assure that the material is registered with a liquid before attempting to replace it with your new fluid. An example is below.
@@ -103,9 +106,11 @@ Assure that the material is registered with a liquid before attempting to replac
 
     ```java title="ExampleMaterials.java"
     public static void register() {
-        GLUGG_BRINE = new Material.Builder(MyMod.id("glugg_brine"))
-            .liquid(new FluidBuilder()).buildAndRegister();
-    
-        GTFluids.handleNonMaterialFluids(GLUGG_BRINE, () -> PVFluidRegistry.BRINE_FLUID_SOURCE.get());
+        GLUGG_BRINE = REGISTRATE.material("glugg_brine", builder -> builder.liquid(new FluidBuilder()));
+    }
+
+    @SubscribeEvent
+    public static void modifyMaterials(PostMaterialEvent event) {
+        GTFluids.handleNonMaterialFluids(GLUGG_BRINE.value(), () -> PVFluidRegistry.BRINE_FLUID_SOURCE.get());
     }
     ```

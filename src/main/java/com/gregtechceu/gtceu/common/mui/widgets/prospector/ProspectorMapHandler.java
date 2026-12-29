@@ -31,6 +31,7 @@ import brachy.modularui.value.sync.DynamicSyncHandler;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.*;
+import brachy.modularui.widgets.dynamic.DynamicWidget;
 import brachy.modularui.widgets.layout.Flow;
 import com.google.common.base.Strings;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -72,7 +73,7 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
     private String lastSearch = "";
 
     public ProspectorMapHandler(ProspectorMode<T> mode, int chunkRadius, int scanInterval,
-                                StringValue searchValue, DynamicSyncedWidget<?> searchListWidget,
+                                StringValue searchValue, DynamicWidget<?> searchListWidget,
                                 PanelSyncManager panelSyncManager, Player player) {
         super();
         this.mode = mode;
@@ -136,7 +137,7 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
                                         () -> Objects.equals(this.getSelected(), uniqueId),
                                         v -> this.setSelected(v ? uniqueId : null, syncManager.isClient()));
 
-                                return new ToggleButton().widgetTheme(IThemeApi.TOGGLE_BUTTON)
+                                return new ToggleButton().widgetThemeKey(IThemeApi.TOGGLE_BUTTON)
                                         .value(selected)
                                         .widthRel(1f).height(18)
                                         .background(GuiTextures.BUTTON_CLEAN)
@@ -241,7 +242,7 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
                 clickedItem.name.getString(), clickedItem.color,
                 player.level().dimension(), clickedItem.position);
         player.displayClientMessage(
-                Component.translatable("behavior.prospector.added_waypoint",
+                Component.translatable("item.gtceu.behavior.prospector.added_waypoint",
                         clickedItem.name.copy().withStyle(style -> style.withColor(clickedItem.color))),
                 false);
         this.getContext().getScreen().getMainPanel().closeIfOpen();
@@ -324,7 +325,7 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
         if (mode == ProspectorMode.ORE) {
             var veins = GTClientCache.instance.getNearbyVeins(player.level().dimension(), pos, 32);
             if (veins.isEmpty()) {
-                return new WaypointItem(pos, null, Component.translatable("gtceu.minimap.ore_vein.depleted"),
+                return new WaypointItem(pos, null, Component.translatable("minimap.gtceu.ore_vein.depleted"),
                         0xFF990000);
             }
             veins.sort((o1, o2) -> {
@@ -340,7 +341,7 @@ public class ProspectorMapHandler<T> extends Widget<ProspectorMapHandler<T>> imp
             return new WaypointItem(pos, uniqueId, name, color);
         }
 
-        return new WaypointItem(pos, null, Component.translatable("gtceu.minimap.ore_vein.depleted"), 0xFF990000);
+        return new WaypointItem(pos, null, Component.translatable("minimap.gtceu.ore_vein.depleted"), 0xFF990000);
     }
 
     private record WaypointItem(BlockPos position, @Nullable String uniqueId, Component name, int color) {}

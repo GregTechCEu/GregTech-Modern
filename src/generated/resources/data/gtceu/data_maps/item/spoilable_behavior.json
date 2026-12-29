@@ -1,0 +1,81 @@
+{
+  "values": {
+    "gtceu:entity_spoilable": {
+      "duration": 10,
+      "results": [
+        {
+          "type": "gtceu:item",
+          "item": {
+            "count": 3,
+            "id": "minecraft:dragon_egg"
+          }
+        },
+        {
+          "type": "gtceu:entity",
+          "count": 3,
+          "entity_type": "minecraft:pig"
+        }
+      ]
+    },
+    "gtceu:magnetic_golden_carrot": {
+      "duration": 36000,
+      "results": [
+        {
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "minecraft:golden_carrot"
+          }
+        }
+      ]
+    },
+    "gtceu:spoilable_1": {
+      "duration": 10,
+      "results": [
+        {
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_2"
+          }
+        }
+      ]
+    },
+    "gtceu:spoilable_2": {
+      "duration": 40,
+      "results": [
+        {
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_3"
+          }
+        }
+      ]
+    },
+    "gtceu:spoilable_3": {
+      "duration": 10,
+      "results": [
+        {
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_4"
+          }
+        }
+      ]
+    },
+    "gtceu:spoilable_4": {
+      "duration": 10,
+      "results": [
+        {
+          "type": "gtceu:item",
+          "item": {
+            "count": 1,
+            "id": "gtceu:spoilable_5"
+          }
+        }
+      ]
+    }
+  }
+}

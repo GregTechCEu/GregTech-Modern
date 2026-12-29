@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.recipe.chance.logic;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
@@ -7,13 +8,14 @@ import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.registry.GTRegistration;
 
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import lombok.Getter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +33,7 @@ public abstract class ChanceLogic {
     /**
      * Chanced Output Logic where any ingredients succeeding their roll will be produced
      */
-    public static final DeferredHolder<ChanceLogic, ChanceLogic> OR = register("or", new ChanceLogic() {
+    public static final DeferredHolder<ChanceLogic, ChanceLogic> OR = register("or", new ChanceLogic("or") {
 
         @Override
         public @Unmodifiable List<@NotNull Content> roll(RecipeCapability<?> cap,
@@ -61,22 +63,12 @@ public abstract class ChanceLogic {
             }
             return builder.build();
         }
-
-        @Override
-        public @NotNull Component getTranslation() {
-            return Component.translatable("gtceu.chance_logic.or");
-        }
-
-        @Override
-        public String toString() {
-            return "ChanceLogic{OR}";
-        }
     });
 
     /**
      * Chanced Output Logic where all ingredients must succeed their roll in order for any to be produced
      */
-    public static final DeferredHolder<ChanceLogic, ChanceLogic> AND = register("and", new ChanceLogic() {
+    public static final DeferredHolder<ChanceLogic, ChanceLogic> AND = register("and", new ChanceLogic("and") {
 
         @Override
         public @Unmodifiable List<@NotNull Content> roll(RecipeCapability<?> cap,
@@ -98,16 +90,6 @@ public abstract class ChanceLogic {
             }
             return builder.build();
         }
-
-        @Override
-        public @NotNull Component getTranslation() {
-            return Component.translatable("gtceu.chance_logic.and");
-        }
-
-        @Override
-        public String toString() {
-            return "ChanceLogic{AND}";
-        }
     });
 
     /**
@@ -115,7 +97,7 @@ public abstract class ChanceLogic {
      * Deprecated following the rewrite of XOR
      */
     @Deprecated
-    public static final DeferredHolder<ChanceLogic, ChanceLogic> FIRST = register("first", new ChanceLogic() {
+    public static final DeferredHolder<ChanceLogic, ChanceLogic> FIRST = register("first", new ChanceLogic("first") {
 
         @Override
         public @Unmodifiable List<@NotNull Content> roll(RecipeCapability<?> cap,
@@ -139,22 +121,12 @@ public abstract class ChanceLogic {
             }
             return builder.build();
         }
-
-        @Override
-        public @NotNull Component getTranslation() {
-            return Component.translatable("gtceu.chance_logic.first");
-        }
-
-        @Override
-        public String toString() {
-            return "ChanceLogic{FIRST}";
-        }
     });
 
     /**
      * Chanced Output Logic where only one of the ingredients will be output, in a manner weighted to the input chances
      */
-    public static final DeferredHolder<ChanceLogic, ChanceLogic> XOR = register("xor", new ChanceLogic() {
+    public static final DeferredHolder<ChanceLogic, ChanceLogic> XOR = register("xor", new ChanceLogic("xor") {
 
         @Override
         public @Unmodifiable List<@NotNull Content> roll(RecipeCapability<?> cap,
@@ -235,22 +207,12 @@ public abstract class ChanceLogic {
             }
             return builder.build();
         }
-
-        @Override
-        public @NotNull Component getTranslation() {
-            return Component.translatable("gtceu.chance_logic.xor");
-        }
-
-        @Override
-        public String toString() {
-            return "ChanceLogic{XOR}";
-        }
     });
 
     /**
      * Chanced Output Logic where nothing is produced
      */
-    public static final DeferredHolder<ChanceLogic, ChanceLogic> NONE = register("none", new ChanceLogic() {
+    public static final DeferredHolder<ChanceLogic, ChanceLogic> NONE = register("none", new ChanceLogic("none") {
 
         @Override
         public @Unmodifiable List<@NotNull Content> roll(RecipeCapability<?> cap,
@@ -258,17 +220,18 @@ public abstract class ChanceLogic {
                                                          @Nullable Object2IntMap<?> cache, int times) {
             return Collections.emptyList();
         }
-
-        @Override
-        public @NotNull Component getTranslation() {
-            return Component.translatable("gtceu.chance_logic.none");
-        }
-
-        @Override
-        public String toString() {
-            return "ChanceLogic{NONE}";
-        }
     });
+
+    @Getter
+    private final ResourceLocation id;
+
+    public ChanceLogic(ResourceLocation id) {
+        this.id = id;
+    }
+
+    private ChanceLogic(String id) {
+        this(GTCEu.id(id));
+    }
 
     /**
      * @param entry the entry to get the complete chance for
@@ -343,8 +306,14 @@ public abstract class ChanceLogic {
         return roll(cap, chancedEntries, null, times);
     }
 
-    @NotNull
-    public abstract Component getTranslation();
+    public String getLanguageKey() {
+        return id.toLanguageKey("chance_logic");
+    }
+
+    @Override
+    public String toString() {
+        return "ChanceLogic{%s}".formatted(id.toString());
+    }
 
     private static DeferredHolder<ChanceLogic, ChanceLogic> register(String name, ChanceLogic logic) {
         return GTRegistration.REGISTRATE.simple(name, GTRegistries.Keys.CHANCE_LOGIC, () -> logic);

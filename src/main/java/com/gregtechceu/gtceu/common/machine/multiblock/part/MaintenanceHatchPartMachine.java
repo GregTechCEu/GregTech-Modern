@@ -395,7 +395,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
         });
 
         mainWidget.child(Flow.column()
-                .size(MachineUIPanel.DEFAULT_CONTENT_WIDTH, MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
+                .coverChildren(MachineUIPanel.DEFAULT_CONTENT_WIDTH, MachineUIPanel.DEFAULT_CONTENT_HEIGHT)
                 .crossAxisAlignment(Alignment.CrossAxis.START)
                 .child(manualMaintenancePanel(buttonSyncHandler))
                 .child(new DynamicWidget<>().syncHandler(maintenanceProblemsDisplay(maintenanceProblems))));
@@ -413,7 +413,7 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                         .background(GTGuiTextures.BUTTON_MAINTENANCE)
                         .disableHoverBackground()
                         .addTooltipElement(
-                                Text.lang("gtceu.machine.maintenance_hatch_tool_slot.tooltip"))
+                                Text.lang("machine.gtceu.maintenance_hatch_tool_slot.tooltip"))
                         .syncHandler(syncHandler));
     }
 
@@ -428,8 +428,8 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                     boolean hasMaintenanceProblems = ConfigHolder.INSTANCE.machines.enableMaintenance &&
                             problemsSyncHandler.getValue() < 63;
                     column.child(new TextWidget<>(Text.dynamic(() -> hasMaintenanceProblems ?
-                            Component.translatable("gtceu.top.maintenance_broken") :
-                            Component.translatable("gtceu.top.maintenance_fixed"))))
+                                Component.translatable("gui.gtceu.machine.maintenance.broken") :
+                                Component.translatable("gui.gtceu.machine.maintenance.fixed"))))
                             .child(Flow.row()
                                     .coverChildren()
                                     .children(Stream.iterate(Byte.valueOf("0"), i -> i < 6, i -> ++i)
@@ -445,6 +445,6 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
 
     @Override
     public Component getFailReason() {
-        return Component.translatable("gtceu.multiblock.universal.has_problems");
+        return Component.translatable("gui.gtceu.machine.maintenance.broken");
     }
 }

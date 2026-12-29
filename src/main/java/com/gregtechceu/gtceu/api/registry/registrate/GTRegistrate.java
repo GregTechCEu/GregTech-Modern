@@ -315,9 +315,10 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
     public RegistryEntry<GTRecipeCategory, GTRecipeCategory> recipeCategory(String name,
                                                                             Supplier<GTRecipeType> recipeType,
                                                                             @Nullable CategoryIcon icon,
-                                                                            boolean isXEIVisible, String lang) {
+                                                                            boolean isXEIVisible,
+                                                                            String lang) {
         return generic(name, GTRegistries.Keys.RECIPE_CATEGORY,
-                () -> new GTRecipeCategory(makeResourceLocation(name), recipeType.get())
+                () -> new GTRecipeCategory(makeResourceLocation(name), recipeType)
                         .setIcon(icon)
                         .setXEIVisible(isXEIVisible))
                 .lang(GTRecipeCategory::getLanguageKey, lang)
@@ -329,7 +330,7 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
                                                                             @Nullable CategoryIcon icon,
                                                                             boolean isXEIVisible) {
         return simple(name, GTRegistries.Keys.RECIPE_CATEGORY,
-                () -> new GTRecipeCategory(makeResourceLocation(name), recipeType.get())
+                () -> new GTRecipeCategory(makeResourceLocation(name), recipeType)
                         .setIcon(icon)
                         .setXEIVisible(isXEIVisible));
     }
@@ -343,7 +344,7 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
     public RegistryEntry<GTRecipeCategory, GTRecipeCategory> recipeCategory(String name,
                                                                             Supplier<GTRecipeType> recipeType,
                                                                             @Nullable CategoryIcon icon, String lang) {
-        return recipeCategory(name, recipeType, icon, true);
+        return recipeCategory(name, recipeType, icon, true, lang);
     }
 
     public RegistryEntry<GTRecipeCategory, GTRecipeCategory> recipeCategory(String name,
@@ -354,7 +355,7 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
     public RegistryEntry<GTRecipeCategory, GTRecipeCategory> recipeCategory(String name,
                                                                             Supplier<GTRecipeType> recipeType,
                                                                             String lang) {
-        return recipeCategory(name, recipeType, null, true);
+        return recipeCategory(name, recipeType, null, true, lang);
     }
 
     // Medical Conditions

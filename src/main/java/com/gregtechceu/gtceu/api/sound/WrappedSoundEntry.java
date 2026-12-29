@@ -8,6 +8,7 @@ import net.minecraft.world.level.Level;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,9 +19,9 @@ public class WrappedSoundEntry extends SoundEntry {
     private final List<ConfiguredSoundEvent> wrappedEvents;
     private final List<WrappedSoundEntry.CompiledSoundEvent> compiledEvents;
 
-    public WrappedSoundEntry(ResourceLocation id, String subtitle,
+    public WrappedSoundEntry(ResourceLocation id, @Nullable String subtitleKey,
                              List<ConfiguredSoundEvent> wrappedEvents, SoundSource category, int attenuationDistance) {
-        super(id, subtitle, category, attenuationDistance);
+        super(id, subtitleKey, category, attenuationDistance);
         this.wrappedEvents = wrappedEvents;
         compiledEvents = new ArrayList<>();
     }

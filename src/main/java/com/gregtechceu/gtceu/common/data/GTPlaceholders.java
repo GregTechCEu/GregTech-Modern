@@ -795,7 +795,7 @@ public class GTPlaceholders {
                                 }
                             }
                             default -> throw new PlaceholderException(Component
-                                    .translatable("gtceu.computer_monitor_cover.error.bf_invalid", i).getString());
+                                    .translatable("gui.gtceu.cover.computer_monitor.error.bf_invalid", i).getString());
                         }
                     } catch (Exception ignored) {
 

@@ -208,6 +208,14 @@ public class ItemTagLoader {
                 .add(GTItems.RUBBER_GLOVES.get());
         provider.addTag(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("curios", "head")))
                 .add(GTItems.FACE_MASK.get());
+
+        provider.addTag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
+                .add(GTItems.SPOILABLE_1.get())
+                .add(GTItems.SPOILABLE_2.get())
+                .add(GTItems.SPOILABLE_3.get())
+                .add(GTItems.SPOILABLE_4.get())
+                .add(GTItems.SPOILABLE_5.get())
+                .add(GTItems.ENTITY_SPOILABLE.get());
     }
 
     private static IntrinsicHolderTagsProvider.IntrinsicTagAppender<Item> addTag(RegistrateItemTagsProvider provider,

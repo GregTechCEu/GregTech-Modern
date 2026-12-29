@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.core.config;
 
 import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.neoforge.data.loading.DatagenModLoader;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -19,6 +18,7 @@ public class GTEarlyConfig {
 
     public static final String BLOOM_SAFE_MODE = "client.bloom.safe_mode.";
     public static final String FACE_LAYER_SAFE_MODE = "client.face_layer.safe_mode.";
+    public static final String SPOILAGE = "spoilage.";
 
     private static final Logger LOGGER = LogManager.getLogger("GTEarlyConfig");
 
@@ -46,10 +46,12 @@ public class GTEarlyConfig {
                 "NOTE: uses the standard chunk render path, which may restore visual artifacts, but is considerably more stable and less prone to compatibility issues with other mods.",
                 "Requires restarting the client to take effect.");
 
+        Option spoilageOption = addMixinRule(SPOILAGE, true);
+        spoilageOption.addComment("If the spoilage system should be enabled.", "Requires restarting to take effect.");
+
         // hidden rules for dev-only mixins
         addHiddenRule("dev", !FMLLoader.isProduction());
-        // mixins that target DatagenModLoader (MixinTargetAlreadyLoadedException).
-        addHiddenRule("dev.datagen", !FMLLoader.isProduction() && DatagenModLoader.isRunningDataGen());
+        addHiddenRule("dev.datagen", !FMLLoader.isProduction() && isDataLaunchTarget());
 
         // bind non-empty parents
         for (Map.Entry<String, Option> entry : this.options.entrySet()) {
@@ -314,6 +316,11 @@ public class GTEarlyConfig {
         } else {
             return FMLLoader.getLoadingModList().getModFileById(modId) != null;
         }
+    }
+
+    private static boolean isDataLaunchTarget() {
+        String launchTarget = FMLLoader.launcherHandlerName();
+        return launchTarget != null && launchTarget.contains("data");
     }
 
     public static final boolean OPTIFINE_PRESENT;
