@@ -428,8 +428,8 @@ public class MaintenanceHatchPartMachine extends TieredPartMachine
                     boolean hasMaintenanceProblems = ConfigHolder.INSTANCE.machines.enableMaintenance &&
                             problemsSyncHandler.getValue() < 63;
                     column.child(new TextWidget<>(Text.dynamic(() -> hasMaintenanceProblems ?
-                                Component.translatable("gui.gtceu.machine.maintenance.broken") :
-                                Component.translatable("gui.gtceu.machine.maintenance.fixed"))))
+                            Component.translatable("gui.gtceu.machine.maintenance.broken") :
+                            Component.translatable("gui.gtceu.machine.maintenance.fixed"))))
                             .child(Flow.row()
                                     .coverChildren()
                                     .children(Stream.iterate(Byte.valueOf("0"), i -> i < 6, i -> ++i)
