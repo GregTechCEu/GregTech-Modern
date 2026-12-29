@@ -4764,7 +4764,7 @@
   "tool_behavior.gtceu.prospecting.ore": "Знайдено руду: %s",
   "tool_behavior.gtceu.prospecting.water": "Знайдено воду",
   "tool_behavior.gtceu.rail_rotation": "§eЗалізничний інженер:§f повертає рейки",
-  "tool_behavior.gtceu.relocate_mining": "§2Магнетизм:§f телепортує добуті блоки та дроп мобів",
+  "tool_behavior.gtceu.relocate_mining_and_mob_drops": "§2Магнетизм:§f телепортує добуті блоки та дроп мобів",
   "tool_behavior.gtceu.remove_wax": "§6Очисник:§f знімає віск",
   "tool_behavior.gtceu.scrape": "§bПолірувальник:§f видаляє окиснення",
   "tool_behavior.gtceu.shield_disable": "§cБрутал:§f знешкоджує щити",

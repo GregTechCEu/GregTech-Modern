@@ -2610,7 +2610,7 @@
     "tool_behavior.gtceu.ground_tilling": "§eФермер: Вспашка земли",
     "tool_behavior.gtceu.plunger": "§9Сантехник: §fОткачивает жидкости",
     "tool_behavior.gtceu.rail_rotation": "§eЖелезнодорожник: §fВращает рельсы",
-    "tool_behavior.gtceu.relocate_mining": "§2Магнитный: §fПеремещает добытые блоки и добычу с существ",
+    "tool_behavior.gtceu.relocate_mining_and_mob_drops": "§2Магнитный: §fПеремещает добытые блоки и добычу с существ",
     "tool_behavior.gtceu.shield_disable": "§7Брут: §fИгнорирует щиты",
     "tool_behavior.gtceu.silk_ice": "§bЛедорез: §fЩёлковое касание Льда",
     "tool_behavior.gtceu.torch_place": "§eСпелеолог: §f Установка факелов правой кнопкой мыши",

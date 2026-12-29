@@ -15,5 +15,7 @@ public class FluidTagLoader {
         provider.addTag(CustomTags.HPCA_COOLANTS).add(GTMaterials.PCBCoolant.getFluid());
 
         provider.addTag(CustomTags.MOLTEN_FLUIDS).addTag(CustomTags.FREEZABLE_FLUIDS);
+        provider.addTag(CustomTags.LIQUID_FLUIDS);
+        provider.addTag(CustomTags.PLASMA_FLUIDS);
     }
 }
