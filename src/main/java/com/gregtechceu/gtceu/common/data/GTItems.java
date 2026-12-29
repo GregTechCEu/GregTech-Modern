@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.data.tag.TagUtil;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
@@ -35,7 +34,7 @@ import com.gregtechceu.gtceu.common.item.modules.GuiModuleBehaviour;
 import com.gregtechceu.gtceu.common.item.modules.ImageModuleBehaviour;
 import com.gregtechceu.gtceu.common.item.modules.TextModuleBehaviour;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.data.recipe.CustomTags;
+import com.gregtechceu.gtceu.data.tags.GTTags;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
@@ -359,6 +358,7 @@ public class GTItems {
             .onRegister(attach(cellName(),
                     ThermalFluidStats.create(FluidType.BUCKET_VOLUME, 1800, true, false, false, false, false),
                     new ItemFluidContainer()))
+            .tag(GTTags.Items.FLUID_CELLS)
             .register();
     public static final ItemEntry<ComponentItem> FLUID_CELL_UNIVERSAL = REGISTRATE.item("universal_fluid_cell", ComponentItem::new)
             .lang("%s Universal Cell")
@@ -367,6 +367,7 @@ public class GTItems {
             .onRegister(attach(cellName(),
                     ThermalFluidStats.create(FluidType.BUCKET_VOLUME, 1800, true, false, false, false, true),
                     new ItemFluidContainer()))
+            .tag(GTTags.Items.FLUID_CELLS)
             .register();
     public static final ItemEntry<ComponentItem> FLUID_CELL_LARGE_STEEL = createFluidCell(GTMaterials.Steel, 8, 4, 64);
     public static final ItemEntry<ComponentItem> FLUID_CELL_LARGE_ALUMINIUM = createFluidCell(GTMaterials.Aluminium, 32, 4, 64);
@@ -381,14 +382,15 @@ public class GTItems {
             .onRegister(attach(cellName(),
                     ThermalFluidStats.create(FluidType.BUCKET_VOLUME, 1200, false, true, false, false, true),
                     new ItemFluidContainer()))
+            .tag(GTTags.Items.FLUID_CELLS)
             .register();
     // spotless:on
 
-    public static ItemEntry<ComponentItem> createFluidCell(Material mat, int capacity, int matSize, int stackSize) {
+    private static ItemEntry<ComponentItem> createFluidCell(Material mat, int capacity, int matSize, int stackSize) {
         return createFluidCell(mat, capacity, matSize, stackSize, "%s " + toEnglishName(mat.getName()) + " Cell");
     }
 
-    public static ItemEntry<ComponentItem> createFluidCell(Material mat, int capacity, int matSize, int stackSize, String langValue) {
+    private static ItemEntry<ComponentItem> createFluidCell(Material mat, int capacity, int matSize, int stackSize, String langValue) {
         var prop = mat.getProperty(PropertyKey.FLUID_PIPE);
         Preconditions.checkArgument(prop != null,
                 "Material { %s } does not have Fluid Pipe properties, but is being used to create a Fluid Cell",
@@ -401,7 +403,7 @@ public class GTItems {
                 .onRegister(attach(cellName(),
                         ThermalFluidStats.create(FluidType.BUCKET_VOLUME * capacity, prop, true),
                         new ItemFluidContainer()))
-                .tag(CustomTags.FLUID_CELLS)
+                .tag(GTTags.Items.FLUID_CELLS)
                 .onRegister(materialInfo(new ItemMaterialInfo(new MaterialStack(mat, GTValues.M * matSize))))
                 .register();
     }
@@ -410,7 +412,7 @@ public class GTItems {
             .lang("Matches")
             .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
             .onRegister(attach(new LighterBehavior(false, false, false)))
-            .tag(CustomTags.TOOLS_IGNITER)
+            .tag(GTTags.Items.TOOLS_IGNITER)
             .register();
 
     public static final ItemEntry<ComponentItem> TOOL_MATCHBOX = REGISTRATE.item("matchbox", ComponentItem::new)
@@ -418,7 +420,7 @@ public class GTItems {
             .properties(p -> p.stacksTo(1))
             .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
             .onRegister(attach(new LighterBehavior(false, true, false, () -> new ItemStack(Items.PAPER, 1), 16)))
-            .tag(CustomTags.TOOLS_IGNITER)
+            .tag(GTTags.Items.TOOLS_IGNITER)
             .register();
 
     public static final ItemEntry<ComponentItem> TOOL_LIGHTER_INVAR = REGISTRATE.item("invar_lighter", ComponentItem::new)
@@ -426,11 +428,11 @@ public class GTItems {
             .properties(p -> p.stacksTo(1))
             .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
             .onRegister(attach(new LighterBehavior(true, true, true)))
-            .onRegister(attach(new FilteredFluidContainer(100, true, x -> x.getFluid().is(CustomTags.LIGHTER_FLUIDS)),
+            .onRegister(attach(new FilteredFluidContainer(100, true, x -> x.getFluid().is(GTTags.Fluids.LIGHTER_FLUIDS)),
                     new ItemFluidContainer()))
             .onRegister(modelPredicate(GTCEu.id("lighter_open"),
                     (itemStack) -> itemStack.getOrCreateTag().getBoolean(LighterBehavior.LIGHTER_OPEN) ? 1.0f : 0.0f))
-            .tag(CustomTags.TOOLS_IGNITER)
+            .tag(GTTags.Items.TOOLS_IGNITER)
             .register();
     public static final ItemEntry<ComponentItem> TOOL_LIGHTER_PLATINUM = REGISTRATE
             .item("platinum_lighter", ComponentItem::new)
@@ -438,11 +440,11 @@ public class GTItems {
             .properties(p -> p.stacksTo(1).rarity(Rarity.UNCOMMON))
             .setData(ProviderType.ITEM_MODEL, NonNullBiConsumer.noop())
             .onRegister(attach(new LighterBehavior(true, true, true)))
-            .onRegister(attach(new FilteredFluidContainer(1000, true, x -> x.getFluid().is(CustomTags.LIGHTER_FLUIDS)),
+            .onRegister(attach(new FilteredFluidContainer(1000, true, x -> x.getFluid().is(GTTags.Fluids.LIGHTER_FLUIDS)),
                     new ItemFluidContainer()))
             .onRegister(modelPredicate(GTCEu.id("lighter_open"),
                     (itemStack) -> itemStack.getOrCreateTag().getBoolean(LighterBehavior.LIGHTER_OPEN) ? 1.0f : 0.0f))
-            .tag(CustomTags.TOOLS_IGNITER)
+            .tag(GTTags.Items.TOOLS_IGNITER)
             .register();
 
     public static final ItemEntry<Item> CARBON_FIBERS = REGISTRATE.item("carbon_fibers")
@@ -523,7 +525,7 @@ public class GTItems {
     public static final ItemEntry<ComponentItem> BATTERY_ULV_TANTALUM = REGISTRATE.item("tantalum_capacitor", ComponentItem::new)
             .transform(nameAndTooltip("Tantalum Capacitor", "Reusable Battery"))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1000, GTValues.ULV)))
-            .tag(CustomTags.ULV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_ULV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_LV_SODIUM = REGISTRATE.item("lv_sodium_battery", ComponentItem::new)
@@ -531,7 +533,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(80000, GTValues.LV)))
-            .tag(CustomTags.LV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_LV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_MV_SODIUM = REGISTRATE.item("mv_sodium_battery", ComponentItem::new)
@@ -539,7 +541,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(360000, GTValues.MV)))
-            .tag(CustomTags.MV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_MV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_HV_SODIUM = REGISTRATE.item("hv_sodium_battery", ComponentItem::new)
@@ -547,7 +549,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1200000, GTValues.HV)))
-            .tag(CustomTags.HV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_HV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_LV_LITHIUM = REGISTRATE.item("lv_lithium_battery", ComponentItem::new)
@@ -555,7 +557,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(120000, GTValues.LV)))
-            .tag(CustomTags.LV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_LV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_MV_LITHIUM = REGISTRATE.item("mv_lithium_battery", ComponentItem::new)
@@ -563,7 +565,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(420000, GTValues.MV)))
-            .tag(CustomTags.MV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_MV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_HV_LITHIUM = REGISTRATE.item("hv_lithium_battery", ComponentItem::new)
@@ -571,7 +573,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1800000, GTValues.HV)))
-            .tag(CustomTags.HV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_HV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_LV_CADMIUM = REGISTRATE.item("lv_cadmium_battery", ComponentItem::new)
@@ -579,7 +581,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(100000, GTValues.LV)))
-            .tag(CustomTags.LV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_LV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_MV_CADMIUM = REGISTRATE.item("mv_cadmium_battery", ComponentItem::new)
@@ -587,7 +589,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(400000, GTValues.MV)))
-            .tag(CustomTags.MV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_MV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_HV_CADMIUM = REGISTRATE.item("hv_cadmium_battery", ComponentItem::new)
@@ -595,7 +597,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1600000, GTValues.HV)))
-            .tag(CustomTags.HV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_HV)
             .register();
 
     public static final ItemEntry<ComponentItem> ENERGIUM_CRYSTAL = REGISTRATE.item("energy_crystal", ComponentItem::new)
@@ -603,7 +605,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(6_400_000L, GTValues.HV)))
-            .tag(CustomTags.HV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_HV)
             .register();
 
     public static final ItemEntry<ComponentItem> LAPOTRON_CRYSTAL = REGISTRATE.item("lapotron_crystal", ComponentItem::new)
@@ -611,7 +613,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(25_000_000L, GTValues.EV)))
-            .tag(CustomTags.EV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_EV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_EV_VANADIUM = REGISTRATE.item("ev_vanadium_battery", ComponentItem::new)
@@ -619,7 +621,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(10_240_000L, GTValues.EV)))
-            .tag(CustomTags.EV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_EV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_IV_VANADIUM = REGISTRATE
@@ -628,7 +630,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(40_960_000L, GTValues.IV)))
-            .tag(CustomTags.IV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_IV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_LuV_VANADIUM = REGISTRATE.item("luv_vanadium_battery", ComponentItem::new)
@@ -636,7 +638,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(163_840_000L, GTValues.LuV)))
-            .tag(CustomTags.LuV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_LuV)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_ZPM_NAQUADRIA = REGISTRATE.item("zpm_naquadria_battery", ComponentItem::new)
@@ -644,7 +646,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(655_360_000L, GTValues.ZPM)))
-            .tag(CustomTags.ZPM_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_ZPM)
             .register();
 
     public static final ItemEntry<ComponentItem> BATTERY_UV_NAQUADRIA = REGISTRATE.item("uv_naquadria_battery", ComponentItem::new)
@@ -652,7 +654,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(2_621_440_000L, GTValues.UV)))
-            .tag(CustomTags.UV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_UV)
             .register();
 
     public static final ItemEntry<ComponentItem> ENERGY_LAPOTRONIC_ORB = REGISTRATE.item("lapotronic_energy_orb", ComponentItem::new)
@@ -660,7 +662,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(250_000_000L, GTValues.IV)))
-            .tag(CustomTags.IV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_IV)
             .register();
 
     public static final ItemEntry<ComponentItem> ENERGY_LAPOTRONIC_ORB_CLUSTER = REGISTRATE
@@ -669,7 +671,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(1_000_000_000L, GTValues.LuV)))
-            .tag(CustomTags.LuV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_LuV)
             .register();
 
     public static final ItemEntry<ComponentItem> ENERGY_MODULE = REGISTRATE.item("energy_module", ComponentItem::new)
@@ -677,7 +679,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(4_000_000_000L, GTValues.ZPM)))
-            .tag(CustomTags.ZPM_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_ZPM)
             .register();
 
     public static final ItemEntry<ComponentItem> ENERGY_CLUSTER = REGISTRATE.item("energy_cluster", ComponentItem::new)
@@ -685,7 +687,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(20_000_000_000L, GTValues.UV)))
-            .tag(CustomTags.UV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_UV)
             .register();
 
     public static final ItemEntry<ComponentItem> ZERO_POINT_MODULE = REGISTRATE.item("zero_point_module", ComponentItem::new)
@@ -700,7 +702,7 @@ public class GTItems {
             .model(overrideModel(GTCEu.id("battery"), 8))
             .onRegister(modelPredicate(GTCEu.id("battery"), ElectricStats::getStoredPredicate))
             .onRegister(attach(ElectricStats.createRechargeableBattery(Long.MAX_VALUE, GTValues.UHV)))
-            .tag(CustomTags.UHV_BATTERIES)
+            .tag(GTTags.Items.BATTERIES_UHV)
             .register();
 
     // spotless:off
@@ -723,7 +725,7 @@ public class GTItems {
                 .item("%s_electric_motor".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
                 .lang("%s Electric Motor".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_MOTORS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.ELECTRIC_MOTORS);
         return builder.register();
     }
 
@@ -770,7 +772,7 @@ public class GTItems {
                     t.tooltip(Component.translatable("item.gtceu.electric_pump.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.fluidTransferRate(PumpCover.PUMP_SCALING.applyAsInt(tier)));
                 })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_PUMPS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.ELECTRIC_PUMPS);
         return builder.register();
     }
 
@@ -816,7 +818,7 @@ public class GTItems {
                     t.tooltip(Component.translatable("item.gtceu.fluid_regulator.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.fluidTransferRate(PumpCover.PUMP_SCALING.applyAsInt(tier)));
                 })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.FLUID_REGULATORS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.FLUID_REGULATORS);
         return builder.register();
     }
 
@@ -863,7 +865,7 @@ public class GTItems {
                     t.tooltip(Component.translatable("item.gtceu.conveyor_module.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.itemTransferRate(ConveyorCover.CONVEYOR_SCALING.applyAsInt(tier)));
                 })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.CONVEYOR_MODULES);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.CONVEYOR_MODULES);
         return builder.register();
     }
 
@@ -905,7 +907,7 @@ public class GTItems {
                 .item("%s_electric_piston".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
                 .lang("%s Electric Piston".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ELECTRIC_PISTONS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.ELECTRIC_PISTONS);
         return builder.register();
     }
 
@@ -951,7 +953,7 @@ public class GTItems {
                     t.tooltip(Component.translatable("item.gtceu.robot_arm.tooltip"));
                     t.tooltip(GTCommonComponents.Tooltips.itemTransferRate(ConveyorCover.CONVEYOR_SCALING.applyAsInt(tier)));
                 })));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.ROBOT_ARMS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.ROBOT_ARMS);
         return builder.register();
     }
 
@@ -993,7 +995,7 @@ public class GTItems {
                 .item("%s_field_generator".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
                 .lang("%s Field Generator".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.FIELD_GENERATORS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.FIELD_GENERATORS);
         return builder.register();
     }
 
@@ -1034,7 +1036,7 @@ public class GTItems {
         var builder = REGISTRATE.item("%s_emitter".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
                 .lang("%s Emitter".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.EMITTERS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.EMITTERS);
         return builder.register();
     }
 
@@ -1075,7 +1077,7 @@ public class GTItems {
         var builder = REGISTRATE.item("%s_sensor".formatted(GTValues.VN[tier].toLowerCase()), ComponentItem::new)
                 .lang("%s Sensor".formatted(GTValues.VN[tier]))
                 .onRegister(attach(new TieredBehaviour(tier)));
-        if (tier <= GTValues.UV) builder.tag(CustomTags.SENSORS);
+        if (tier <= GTValues.UV) builder.tag(GTTags.Items.SENSORS);
         return builder.register();
     }
 
@@ -1121,16 +1123,15 @@ public class GTItems {
             .onRegister(attach(new DataItemBehavior(true, 256)))
             .register();
 
-    public static final Map<DyeColor, ItemEntry<Item>> GLASS_LENSES = new HashMap<>();
-
+    public static final Map<DyeColor, ItemEntry<Item>> GLASS_LENSES = new Reference2ObjectLinkedOpenHashMap<>();
     static {
         for (DyeColor color : DyeColor.values()) {
             if (color == DyeColor.WHITE) continue;
             GLASS_LENSES.put(color,
                     REGISTRATE.item(String.format("%s_glass_lens", color.getName()))
                             .lang("Glass Lens (%s)".formatted(toEnglishName(color.getName())))
-                            .tag(CustomTags.LENSES, CustomTags.GLASS_LENS)
-                            .tag(TagUtil.createItemTag("lenses/" + color.getName()))
+                            .tag(GTTags.Items.LENSES_GLASS)
+                            .tag(GTTags.Items.LENSES_BY_COLOR.get(color))
                             .register());
         }
     }
@@ -1356,7 +1357,7 @@ public class GTItems {
 
     public static final ItemEntry<ComponentItem> VACUUM_TUBE = REGISTRATE.item("vacuum_tube", ComponentItem::new)
             .transform(nameAndTooltip("Vacuum Tube", "Technically a Diode", "§cULV-Tier"))
-            .tag(CustomTags.ULV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_ULV)
             .register();
 
     public static final ItemEntry<ComponentItem> GLASS_TUBE = REGISTRATE.item("glass_tube", ComponentItem::new)
@@ -1366,52 +1367,52 @@ public class GTItems {
 
     public static final ItemEntry<ComponentItem> TRANSISTOR = REGISTRATE.item("transistor", ComponentItem::new)
             .transform(nameAndTooltip("Transistor", "Basic Electronic Component"))
-            .tag(CustomTags.TRANSISTORS)
+            .tag(GTTags.Items.TRANSISTORS)
             .register();
 
     public static final ItemEntry<ComponentItem> RESISTOR = REGISTRATE.item("resistor", ComponentItem::new)
             .transform(nameAndTooltip("Resistor", "Basic Electronic Component"))
-            .tag(CustomTags.RESISTORS)
+            .tag(GTTags.Items.RESISTORS)
             .register();
 
     public static final ItemEntry<ComponentItem> CAPACITOR = REGISTRATE.item("capacitor", ComponentItem::new)
             .transform(nameAndTooltip("Capacitor", "Basic Electronic Component"))
-            .tag(CustomTags.CAPACITORS)
+            .tag(GTTags.Items.CAPACITORS)
             .register();
 
     public static final ItemEntry<ComponentItem> DIODE = REGISTRATE.item("diode", ComponentItem::new)
             .transform(nameAndTooltip("Diode", "Basic Electronic Component"))
-            .tag(CustomTags.DIODES)
+            .tag(GTTags.Items.DIODES)
             .register();
 
     public static final ItemEntry<ComponentItem> INDUCTOR = REGISTRATE.item("inductor", ComponentItem::new)
             .transform(nameAndTooltip("Inductor", "A Small Coil"))
-            .tag(CustomTags.INDUCTORS)
+            .tag(GTTags.Items.INDUCTORS)
             .register();
 
     public static final ItemEntry<ComponentItem> SMD_TRANSISTOR = REGISTRATE.item("smd_transistor", ComponentItem::new)
             .transform(nameAndTooltip("SMD Transistor", "Electronic Component"))
-            .tag(CustomTags.TRANSISTORS)
+            .tag(GTTags.Items.TRANSISTORS)
             .register();
 
     public static final ItemEntry<ComponentItem> SMD_RESISTOR = REGISTRATE.item("smd_resistor", ComponentItem::new)
             .transform(nameAndTooltip("SMD Resistor", "Electronic Component"))
-            .tag(CustomTags.RESISTORS)
+            .tag(GTTags.Items.RESISTORS)
             .register();
 
     public static final ItemEntry<ComponentItem> SMD_CAPACITOR = REGISTRATE.item("smd_capacitor", ComponentItem::new)
             .transform(nameAndTooltip("SMD Capacitor", "Electronic Component"))
-            .tag(CustomTags.CAPACITORS)
+            .tag(GTTags.Items.CAPACITORS)
             .register();
 
     public static final ItemEntry<ComponentItem> SMD_DIODE = REGISTRATE.item("smd_diode", ComponentItem::new)
             .transform(nameAndTooltip("SMD Diode", "Electronic Component"))
-            .tag(CustomTags.DIODES)
+            .tag(GTTags.Items.DIODES)
             .register();
 
     public static final ItemEntry<ComponentItem> SMD_INDUCTOR = REGISTRATE.item("smd_inductor", ComponentItem::new)
             .transform(nameAndTooltip("SMD Inductor", "Electronic Component"))
-            .tag(CustomTags.INDUCTORS)
+            .tag(GTTags.Items.INDUCTORS)
             .register();
 
     public static final ItemEntry<ComponentItem> ADVANCED_SMD_TRANSISTOR = REGISTRATE.item("advanced_smd_transistor", ComponentItem::new)
@@ -1437,144 +1438,144 @@ public class GTItems {
     // T1: Electronic
     public static final ItemEntry<ComponentItem> ELECTRONIC_CIRCUIT_LV = REGISTRATE.item("basic_electronic_circuit", ComponentItem::new)
             .transform(nameAndTooltip("Basic Electronic Circuit", "Your First Circuit", "§cLV-Tier Circuit"))
-            .tag(CustomTags.LV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_LV)
             .register();
     public static final ItemEntry<ComponentItem> ELECTRONIC_CIRCUIT_MV = REGISTRATE.item("good_electronic_circuit", ComponentItem::new)
             .transform(nameAndTooltip("Good Electronic Circuit", "Your Second Circuit", "§cMV-Tier Circuit"))
-            .tag(CustomTags.MV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_MV)
             .register();
 
     // T2: Integrated
     public static final ItemEntry<ComponentItem> INTEGRATED_CIRCUIT_LV = REGISTRATE.item("basic_integrated_circuit", ComponentItem::new)
             .transform(nameAndTooltip("Basic Integrated Circuit",
                     "Smaller and more powerful", "§6LV-Tier Circuit"))
-            .tag(CustomTags.LV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_LV)
             .register();
     public static final ItemEntry<ComponentItem> INTEGRATED_CIRCUIT_MV = REGISTRATE.item("good_integrated_circuit", ComponentItem::new)
             .transform(nameAndTooltip("Good Integrated Circuit",
                     "Smaller and more powerful", "§6MV-Tier Circuit"))
-            .tag(CustomTags.MV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_MV)
             .register();
     public static final ItemEntry<ComponentItem> INTEGRATED_CIRCUIT_HV = REGISTRATE.item("advanced_integrated_circuit", ComponentItem::new)
             .transform(nameAndTooltip("Advanced Integrated Circuit",
                     "Smaller and more powerful", "§6HV-Tier Circuit"))
-            .tag(CustomTags.HV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_HV)
             .register();
 
     // ULV/LV easier circuits
     public static final ItemEntry<ComponentItem> NAND_CHIP_ULV = REGISTRATE.item("nand_chip", ComponentItem::new)
             .transform(nameAndTooltip("NAND Chip", "A Superior Simple Circuit", "§6ULV-Tier Circuit"))
-            .tag(CustomTags.ULV_CIRCUITS).register();
+            .tag(GTTags.Items.CIRCUITS_ULV).register();
     public static final ItemEntry<ComponentItem> MICROPROCESSOR_LV = REGISTRATE.item("microchip_processor", ComponentItem::new)
             .transform(nameAndTooltip("Microchip Processor", "A Superior Basic Circuit", "§eLV-Tier Circuit"))
-            .tag(CustomTags.LV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_LV)
             .register();
 
     // T3: Processor
     public static final ItemEntry<ComponentItem> PROCESSOR_MV = REGISTRATE.item("micro_processor", ComponentItem::new)
             .transform(nameAndTooltip("Microprocessor", "Amazing Computation Speed!", "§eMV-Tier Circuit"))
-            .tag(CustomTags.MV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_MV)
             .register();
     public static final ItemEntry<ComponentItem> PROCESSOR_ASSEMBLY_HV = REGISTRATE.item("micro_processor_assembly", ComponentItem::new)
             .transform(nameAndTooltip("Microprocessor Assembly",
                     "Amazing Computation Speed!", "§eHV-Tier Circuit"))
-            .tag(CustomTags.HV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_HV)
             .register();
     public static final ItemEntry<ComponentItem> WORKSTATION_EV = REGISTRATE.item("micro_processor_computer", ComponentItem::new)
             .transform(nameAndTooltip("Microprocessor Supercomputer",
                     "Amazing Computation Speed!", "§eEV-Tier Circuit"))
-            .tag(CustomTags.EV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_EV)
             .register();
     public static final ItemEntry<ComponentItem> MAINFRAME_IV = REGISTRATE.item("micro_processor_mainframe", ComponentItem::new)
             .transform(nameAndTooltip("Microprocessor Mainframe",
                     "Amazing Computation Speed!", "§eIV-Tier Circuit"))
-            .tag(CustomTags.IV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_IV)
             .register();
 
     // T4: Nano
     public static final ItemEntry<ComponentItem> NANO_PROCESSOR_HV = REGISTRATE.item("nano_processor", ComponentItem::new)
             .transform(nameAndTooltip("Nanoprocessor", "Smaller than ever", "§bHV-Tier Circuit"))
-            .tag(CustomTags.HV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_HV)
             .register();
     public static final ItemEntry<ComponentItem> NANO_PROCESSOR_ASSEMBLY_EV = REGISTRATE.item("nano_processor_assembly", ComponentItem::new)
             .transform(nameAndTooltip("Nanoprocessor Assembly", "Smaller than ever", "§bEV-Tier Circuit"))
-            .tag(CustomTags.EV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_EV)
             .register();
     public static final ItemEntry<ComponentItem> NANO_COMPUTER_IV = REGISTRATE.item("nano_processor_computer", ComponentItem::new)
             .transform(nameAndTooltip("Nanoprocessor Supercomputer",
                     "Smaller than ever", "§bIV-Tier Circuit"))
-            .tag(CustomTags.IV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_IV)
             .register();
     public static final ItemEntry<ComponentItem> NANO_MAINFRAME_LuV = REGISTRATE.item("nano_processor_mainframe", ComponentItem::new)
             .transform(nameAndTooltip("Nanoprocessor Mainframe", "Smaller than ever", "§bLuV-Tier Circuit"))
-            .tag(CustomTags.LuV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_LuV)
             .register();
 
     // T5: Quantum
     public static final ItemEntry<ComponentItem> QUANTUM_PROCESSOR_EV = REGISTRATE.item("quantum_processor", ComponentItem::new)
             .transform(nameAndTooltip("Quantum Processor",
                     "Quantum Computing comes to life!", "§aEV-Tier Circuit"))
-            .tag(CustomTags.EV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_EV)
             .register();
     public static final ItemEntry<ComponentItem> QUANTUM_ASSEMBLY_IV = REGISTRATE.item("quantum_processor_assembly", ComponentItem::new)
             .transform(nameAndTooltip("Quantum Processor Assembly",
                     "Quantum Computing comes to life!", "§aIV-Tier Circuit"))
-            .tag(CustomTags.IV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_IV)
             .register();
     public static final ItemEntry<ComponentItem> QUANTUM_COMPUTER_LuV = REGISTRATE.item("quantum_processor_computer", ComponentItem::new)
             .transform(nameAndTooltip("Quantum Processor Supercomputer",
                     "Quantum Computing comes to life!", "§aLuV-Tier Circuit"))
-            .tag(CustomTags.LuV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_LuV)
             .register();
     public static final ItemEntry<ComponentItem> QUANTUM_MAINFRAME_ZPM = REGISTRATE.item("quantum_processor_mainframe", ComponentItem::new)
             .transform(nameAndTooltip("Quantum Processor Mainframe",
                     "Quantum Computing comes to life!", "§aZPM-Tier Circuit"))
-            .tag(CustomTags.ZPM_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_ZPM)
             .register();
 
     // T6: Crystal
     public static final ItemEntry<ComponentItem> CRYSTAL_PROCESSOR_IV = REGISTRATE.item("crystal_processor", ComponentItem::new)
             .transform(nameAndTooltip("Crystal Processor",
                     "Taking Advantage of Crystal Engraving", "§9IV-Tier Circuit"))
-            .tag(CustomTags.IV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_IV)
             .register();
     public static final ItemEntry<ComponentItem> CRYSTAL_ASSEMBLY_LuV = REGISTRATE.item("crystal_processor_assembly", ComponentItem::new)
             .transform(nameAndTooltip("Crystal Processor Assembly",
                     "Taking Advantage of Crystal Engraving", "§9LuV-Tier Circuit"))
-            .tag(CustomTags.LuV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_LuV)
             .register();
     public static final ItemEntry<ComponentItem> CRYSTAL_COMPUTER_ZPM = REGISTRATE.item("crystal_processor_computer", ComponentItem::new)
             .transform(nameAndTooltip("Crystal Processor Supercomputer",
                     "Taking Advantage of Crystal Engraving", "§9ZPM-Tier Circuit"))
-            .tag(CustomTags.ZPM_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_ZPM)
             .register();
     public static final ItemEntry<ComponentItem> CRYSTAL_MAINFRAME_UV = REGISTRATE.item("crystal_processor_mainframe", ComponentItem::new)
             .transform(nameAndTooltip("Crystal Processor Mainframe",
                     "Taking Advantage of Crystal Engraving", "§9UV-Tier Circuit"))
-            .tag(CustomTags.UV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_UV)
             .register();
 
     // T7: Wetware
     public static final ItemEntry<ComponentItem> WETWARE_PROCESSOR_LuV = REGISTRATE.item("wetware_processor", ComponentItem::new)
             .transform(nameAndTooltip("Wetware Processor",
                     "You have a feeling like it's watching you", "§4LuV-Tier Circuit"))
-            .tag(CustomTags.LuV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_LuV)
             .register();
     public static final ItemEntry<ComponentItem> WETWARE_PROCESSOR_ASSEMBLY_ZPM = REGISTRATE
             .item("wetware_processor_assembly", ComponentItem::new)
             .transform(nameAndTooltip("Wetware Processor Assembly",
                     "Can run Minecraft", "§4ZPM-Tier Circuit"))
-            .tag(CustomTags.ZPM_CIRCUITS).register();
+            .tag(GTTags.Items.CIRCUITS_ZPM).register();
     public static final ItemEntry<ComponentItem> WETWARE_SUPER_COMPUTER_UV = REGISTRATE
             .item("wetware_processor_computer", ComponentItem::new)
             .transform(nameAndTooltip("Wetware Processor Supercomputer",
                     "Ultimate fusion of Flesh and Machine", "§4UV-Tier Circuit"))
-            .tag(CustomTags.UV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_UV)
             .register();
     public static final ItemEntry<ComponentItem> WETWARE_MAINFRAME_UHV = REGISTRATE.item("wetware_processor_mainframe", ComponentItem::new)
             .transform(nameAndTooltip("Wetware Processor Mainframe",
                     "The best Man has ever seen", "§4UHV-Tier Circuit"))
-            .tag(CustomTags.UHV_CIRCUITS)
+            .tag(GTTags.Items.CIRCUITS_UHV)
             .register();
 
     public static final ItemEntry<Item> COMPONENT_GRINDER_DIAMOND = REGISTRATE.item("diamond_grinding_head")
@@ -1902,7 +1903,7 @@ public class GTItems {
             .onRegister(modelPredicate(GTCEu.id("circuit"),
                     (itemStack) -> IntCircuitBehaviour.getCircuitConfiguration(itemStack) / 100f))
             .onRegister(attach(new IntCircuitBehaviour()))
-            .tag(CustomTags.SKIP_ITEM_DETECTOR)
+            .tag(GTTags.Items.SKIP_ITEM_DETECTOR)
             .register();
 
     /*
@@ -1928,7 +1929,7 @@ public class GTItems {
                             .effect(() -> new MobEffectInstance(MobEffects.HUNGER, 400), .40f)
                             .effect(() -> new MobEffectInstance(MobEffects.POISON, 100), .05f)
                             .build())))
-            .tag(CustomTags.WHEAT_DOUGHS)
+            .tag(GTTags.Items.DOUGHS_WHEAT)
             .register();
     public static final ItemEntry<ComponentItem> PLANT_BALL = REGISTRATE.item("plant_ball", ComponentItem::new)
             .lang("Plant Ball")
@@ -2225,7 +2226,7 @@ public class GTItems {
                     (p) -> new NanoMuscleArmorItem(GTArmorMaterials.NANO_MUSCLE, ArmorItem.Type.BOOTS, p))
             .lang("Nano-Fiber Suit Boots")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
-            .tag(Tags.Items.ARMORS_BOOTS, CustomTags.FALL_IMMUNE_WEARABLES)
+            .tag(Tags.Items.ARMORS_BOOTS, GTTags.Items.FALL_IMMUNE_WEARABLES)
             .onRegister(attach(new ModularItemComponent(4, GTValues.EV)))
             .register();
     public static final ItemEntry<NanoMuscleArmorItem> NANO_HELMET = REGISTRATE
@@ -2242,7 +2243,7 @@ public class GTItems {
                     (p) -> new ArmorComponentItem(GTArmorMaterials.BAD_PPE_EQUIPMENT, ArmorItem.Type.HELMET, p)
                             .setArmorLogic(new HazmatSuit(ArmorItem.Type.HELMET, "bad_hazmat")))
             .lang("Face Mask")
-            .tag(Tags.Items.ARMORS_HELMETS, CustomTags.PPE_ARMOR)
+            .tag(Tags.Items.ARMORS_HELMETS, GTTags.Items.PPE_ARMOR)
             .onRegister(attach(new TooltipBehavior(t -> {
                 t.tooltip(Component.translatable("tooltip.gtceu.hazard_trigger.protection"));
                 t.tooltip(Component.translatable("tooltip.gtceu.hazard_trigger.inhalation"));
@@ -2253,7 +2254,7 @@ public class GTItems {
                     (p) -> new ArmorComponentItem(GTArmorMaterials.BAD_PPE_EQUIPMENT, ArmorItem.Type.HELMET, p)
                             .setArmorLogic(new HazmatSuit(ArmorItem.Type.CHESTPLATE, "bad_hazmat")))
             .lang("Rubber Gloves")
-            .tag(Tags.Items.ARMORS_CHESTPLATES, CustomTags.PPE_ARMOR)
+            .tag(Tags.Items.ARMORS_CHESTPLATES, GTTags.Items.PPE_ARMOR)
             .onRegister(attach(new TooltipBehavior(t -> {
                 t.tooltip(Component.translatable("tooltip.gtceu.hazard_trigger.protection"));
                 t.tooltip(Component.translatable("tooltip.gtceu.hazard_trigger.skin_contact"));
@@ -2265,7 +2266,7 @@ public class GTItems {
                             .setArmorLogic(new HazmatSuit(ArmorItem.Type.CHESTPLATE, "hazmat")))
             .lang("Hazardous Materials Suit Chestpiece")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
-            .tag(Tags.Items.ARMORS_CHESTPLATES, CustomTags.PPE_ARMOR)
+            .tag(Tags.Items.ARMORS_CHESTPLATES, GTTags.Items.PPE_ARMOR)
             .register();
     public static final ItemEntry<ArmorComponentItem> HAZMAT_LEGGINGS = REGISTRATE
             .item("hazmat_leggings",
@@ -2273,7 +2274,7 @@ public class GTItems {
                             .setArmorLogic(new HazmatSuit(ArmorItem.Type.LEGGINGS, "hazmat")))
             .lang("Hazardous Materials Suit Leggings")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
-            .tag(Tags.Items.ARMORS_LEGGINGS, CustomTags.PPE_ARMOR)
+            .tag(Tags.Items.ARMORS_LEGGINGS, GTTags.Items.PPE_ARMOR)
             .register();
     public static final ItemEntry<ArmorComponentItem> HAZMAT_BOOTS = REGISTRATE
             .item("hazmat_boots",
@@ -2281,7 +2282,7 @@ public class GTItems {
                             .setArmorLogic(new HazmatSuit(ArmorItem.Type.BOOTS, "hazmat")))
             .lang("Hazardous Materials Suit Boots")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
-            .tag(Tags.Items.ARMORS_BOOTS, CustomTags.PPE_ARMOR)
+            .tag(Tags.Items.ARMORS_BOOTS, GTTags.Items.PPE_ARMOR)
             .register();
     public static final ItemEntry<ArmorComponentItem> HAZMAT_HELMET = REGISTRATE
             .item("hazmat_headpiece",
@@ -2290,7 +2291,7 @@ public class GTItems {
             .lang("Hazardous Materials Suit Headpiece")
             .properties(p -> p.rarity(Rarity.UNCOMMON))
             .tag(Tags.Items.ARMORS_HELMETS)
-            .tag(CustomTags.PPE_ARMOR)
+            .tag(GTTags.Items.PPE_ARMOR)
             .register();
 
     public static final ItemEntry<QuarkTechArmorItem> QUANTUM_CHESTPLATE = REGISTRATE
@@ -2298,8 +2299,8 @@ public class GTItems {
                     (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.CHESTPLATE, p))
             .lang("Quark-Matter Suit Chestplate")
             .properties(p -> p.rarity(Rarity.RARE))
-            .tag(Tags.Items.ARMORS_CHESTPLATES, CustomTags.PPE_ARMOR,
-                    ItemTags.FREEZE_IMMUNE_WEARABLES, CustomTags.FIRE_IMMUNE_WEARABLES)
+            .tag(Tags.Items.ARMORS_CHESTPLATES, GTTags.Items.PPE_ARMOR,
+                    ItemTags.FREEZE_IMMUNE_WEARABLES, GTTags.Items.FIRE_IMMUNE_WEARABLES)
             .onRegister(attach(new ModularItemComponent(8, GTValues.MAX)))
             .register();
     public static final ItemEntry<QuarkTechArmorItem> QUANTUM_LEGGINGS = REGISTRATE
@@ -2307,7 +2308,7 @@ public class GTItems {
                     (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.LEGGINGS, p))
             .lang("Quark-Matter Suit Leggings")
             .properties(p -> p.rarity(Rarity.RARE))
-            .tag(Tags.Items.ARMORS_LEGGINGS, CustomTags.PPE_ARMOR)
+            .tag(Tags.Items.ARMORS_LEGGINGS, GTTags.Items.PPE_ARMOR)
             .onRegister(attach(new ModularItemComponent(8, GTValues.MAX)))
             .register();
     public static final ItemEntry<QuarkTechArmorItem> QUANTUM_BOOTS = REGISTRATE
@@ -2315,7 +2316,7 @@ public class GTItems {
                     (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.BOOTS, p))
             .lang("Quark-Matter Suit Boots")
             .properties(p -> p.rarity(Rarity.RARE))
-            .tag(Tags.Items.ARMORS_BOOTS, CustomTags.PPE_ARMOR, CustomTags.FALL_IMMUNE_WEARABLES)
+            .tag(Tags.Items.ARMORS_BOOTS, GTTags.Items.PPE_ARMOR, GTTags.Items.FALL_IMMUNE_WEARABLES)
             .onRegister(attach(new ModularItemComponent(8, GTValues.MAX)))
             .register();
     public static final ItemEntry<QuarkTechArmorItem> QUANTUM_HELMET = REGISTRATE
@@ -2323,7 +2324,7 @@ public class GTItems {
                     (p) -> new QuarkTechArmorItem(GTArmorMaterials.QUARK_TECH, ArmorItem.Type.HELMET, p))
             .lang("Quark-Matter Suit Helmet")
             .properties(p -> p.rarity(Rarity.RARE))
-            .tag(Tags.Items.ARMORS_HELMETS, CustomTags.PPE_ARMOR)
+            .tag(Tags.Items.ARMORS_HELMETS, GTTags.Items.PPE_ARMOR)
             .onRegister(attach(new ModularItemComponent(8, GTValues.MAX)))
             .register();
 
