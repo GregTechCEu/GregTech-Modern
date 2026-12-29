@@ -117,8 +117,11 @@ To define a datamap using KubeJS, listen to the `ServerEvents.generateData` even
 
 ```js
 ServerEvents.generateData("after_mods", event => {
-  event.dataMap('gtceu:spoilable_behavior', map => {
-    map.add('my_mod:custom_spoilable', { // The item ID to add spoilable behavior to. May also be a tag.
+
+    const $GT_DATA_MAPS = Java.loadClass('com.gregtechceu.gtceu.common.data.GTDataMaps')
+
+    event.dataMap('gtceu:spoilable_behavior', map => {
+    map.add($GT_DATA_MAPS.SPOILABLE_BEHAVIOR, { // The item ID to add spoilable behavior to. May also be a tag.
         duration: 10, // The number of ticks until the item should spoil, or a custom spoilable duration provider object.
         results: [
             {
