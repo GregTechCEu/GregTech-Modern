@@ -132,25 +132,39 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
 
     @VisibleForTesting
     void updateActiveSymptoms() {
-        for (MedicalCondition condition : medicalConditions.keySet()) {
+        for (var entry : medicalConditions.reference2FloatEntrySet()) {
+            MedicalCondition condition = entry.getKey();
             if (flaggedForRemoval.contains(condition)) {
                 continue;
             }
-            if (medicalConditions.getFloat(condition) >= condition.maxProgression * 2) {
+            float progression = entry.getFloatValue();
+            if (progression >= condition.maxProgression * 2) {
                 // If condition has been applied for 2x the maximum time, make it permanent.
                 permanentConditions.add(condition);
             }
 
             for (ConfiguredSymptom configured : condition.symptoms) {
-                int stage = Math.max(calculateStage(condition, configured), 0);
+                int stage = Math.max(calculateStage(condition, progression, configured), 0);
                 Symptom symptom = configured.getSymptom();
                 symptom.tick(this, condition, configured, stage);
 
-                Optional<ConfiguredSymptom> maybeExisting = activeSymptoms.keySet()
+                var existingEntry = activeSymptoms.object2IntEntrySet()
                         .stream()
-                        .filter(s -> s.getSymptom() == symptom)
-                        .findFirst();
-                if (maybeExisting.isEmpty() || maybeExisting.get() == configured) {
+                        .filter(s -> s.getKey().getSymptom() == symptom)
+                        .findFirst().orElse(null);
+                boolean shouldApplyProgressionEffects = false;
+                if (existingEntry == null || existingEntry.getKey() == configured) {
+                    shouldApplyProgressionEffects = true;
+                } else if (stage != 0) {
+                    ConfiguredSymptom existing = existingEntry.getKey();
+                    // if stage == 0, the following condition can't ever be true. thus the stage != 0 above.
+                    if (configured.getRelativeHarshness() * stage > existing.getRelativeHarshness() * existingEntry.getIntValue()) {
+                        this.removeSymptom(existing);
+                        shouldApplyProgressionEffects = true;
+                    }
+                }
+
+                if (shouldApplyProgressionEffects) {
                     if (stage == 0) {
                         this.removeSymptom(configured);
                     } else {
@@ -158,21 +172,6 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                     }
 
                     symptom.applyProgression(this, condition, configured, stage);
-                    continue;
-                }
-                if (stage == 0) {
-                    // if stage == 0, the last check can't ever be true. In that case, just skip it.
-                    continue;
-                }
-
-                ConfiguredSymptom existing = maybeExisting.get();
-                int existingStage = activeSymptoms.getInt(existing);
-                if (configured.getRelativeHarshness() * stage > existing.getRelativeHarshness() * existingStage) {
-                    this.removeSymptom(existing);
-                    activeSymptoms.put(configured, stage);
-
-                    symptom.applyProgression(this, condition, configured, stage);
-                    continue;
                 }
             }
         }
@@ -198,10 +197,9 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         flaggedForRemoval.clear();
     }
 
-    private int calculateStage(MedicalCondition condition, ConfiguredSymptom symptom) {
+    private int calculateStage(MedicalCondition condition, float progression, ConfiguredSymptom symptom) {
         float minThreshold = symptom.getMinThreshold();
         float maxThreshold = symptom.getMaxThreshold();
-        float progression = medicalConditions.getFloat(condition);
 
         if (progression < minThreshold) {
             return 0;
