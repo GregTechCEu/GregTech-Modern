@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.capability.recipe;
 
+import brachy.modularui.integration.recipeviewer.entry.EntryList;
+import brachy.modularui.integration.recipeviewer.entry.item.ItemStackList;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableRecipeHandlerTrait;
@@ -11,19 +13,17 @@ import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.AbstractMapIngredient;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.data.lang.LangGenerationHandler;
 import com.gregtechceu.gtceu.utils.codec.DispatchedMapCodec;
-
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
-
 import com.mojang.serialization.Codec;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -240,21 +240,30 @@ public abstract class RecipeCapability<T> {
     }
 
     /**
-     * @return a list of stacks to be treated as inputs/outputs in place of this ingredient by recipe viewers
+     * @return a list of types of stacks to be treated as inputs/outputs in place of this ingredient by recipe viewers
+     * @see getRecipeViewerStacks(Object, Class)
      */
-    protected List<ItemStack> getRecipeViewerStacks(T content) {
-        return List.of();
+    protected List<Class<?>> getRecipeViewerStackTypes() {
+        return List.of(ItemStack.class);
     }
 
-    protected List<FluidStack> getRecipeViewerFluidStacks(T content) {
-        return List.of();
+    /**
+     * Note: this does not affect the recipe GUI in any way, it only affects usages (i.e. player pressing U or R on a stack in the recipe viewer)
+     * @param type the type of the stacks requested (like {@code ItemStack} or {@code FluidStack}), guaranteed to be one of the types returned by {@link getRecipeViewerStackTypes()}
+     * @return a list of stacks of the specified type to be treated as inputs/outputs in place of this ingredient by recipe viewers
+     */
+    protected <S> EntryList<S> getRecipeViewerStacks(T content, Class<S> type) {
+        if (type == ItemStack.class) {
+            return (EntryList<S>) new ItemStackList(List.of(Items.DIRT.getDefaultInstance()));
+        }
+        return null;
     }
 
-    public final List<ItemStack> getRecipeViewerStacks(Content content) {
-        return getRecipeViewerStacks(of(content.content()));
-    }
-
-    public final List<FluidStack> getRecipeViewerFluidStacks(Content content) {
-        return getRecipeViewerFluidStacks(of(content.content()));
+    public final List<EntryList<?>> getRecipeViewerStacks(Content content) {
+        List<EntryList<?>> list = new ArrayList<>();
+        for (Class<?> type : getRecipeViewerStackTypes()) {
+            list.add(getRecipeViewerStacks(of(content.content()), type));
+        }
+        return list.stream().filter(Objects::nonNull).toList();
     }
 }

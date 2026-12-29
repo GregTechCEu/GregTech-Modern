@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 
+import brachy.modularui.integration.recipeviewer.entry.EntryList;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
@@ -92,12 +93,10 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
 
         for (var entry : recipe.inputs.entrySet()) {
             RecipeCapability<?> cap = entry.getKey();
-            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(entry.getValue().stream()
+            builder.addSlot(RecipeIngredientRole.INPUT).addIngredientsUnsafe(entry.getValue().stream()
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
-                    .toList());
-            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
-                    .map(cap::getRecipeViewerFluidStacks)
+                    .map(EntryList::getStacks)
                     .flatMap(List::stream)
                     .toList());
         }
@@ -118,12 +117,10 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
 
         for (var entry : recipe.outputs.entrySet()) {
             RecipeCapability<?> cap = entry.getKey();
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(entry.getValue().stream()
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredientsUnsafe(entry.getValue().stream()
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
-                    .toList());
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
-                    .map(cap::getRecipeViewerFluidStacks)
+                    .map(EntryList::getStacks)
                     .flatMap(List::stream)
                     .toList());
         }

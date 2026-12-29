@@ -5,12 +5,8 @@ import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
-
-import net.minecraft.world.item.crafting.Ingredient;
-
 import brachy.modularui.integration.emi.EmiStackConverter;
 import brachy.modularui.integration.emi.recipe.ModularUIEmiRecipe;
-import dev.emi.emi.api.forge.ForgeEmiStack;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -66,13 +62,7 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
             ingredients.addAll(entry.getValue().stream()
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
-                    .map(Ingredient::of)
-                    .map(EmiIngredient::of)
-                    .toList());
-            ingredients.addAll(entry.getValue().stream()
-                    .map(cap::getRecipeViewerFluidStacks)
-                    .flatMap(List::stream)
-                    .map(ForgeEmiStack::of)
+                    .map(entryList -> EmiStackConverter.convertToEmiEntry(entryList, 1, UnaryOperator.identity()))
                     .toList());
         }
 
@@ -109,12 +99,9 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
             outputs.addAll(entry.getValue().stream()
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
-                    .map(EmiStack::of)
-                    .toList());
-            outputs.addAll(entry.getValue().stream()
-                    .map(cap::getRecipeViewerFluidStacks)
+                    .map(entryList -> EmiStackConverter.convertToEmiEntry(entryList, 1, UnaryOperator.identity()))
+                    .map(EmiIngredient::getEmiStacks)
                     .flatMap(List::stream)
-                    .map(s -> EmiStack.of(s.getFluid(), s.getAmount()))
                     .toList());
         }
 
