@@ -6,9 +6,8 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
-import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
+import com.gregtechceu.gtceu.api.data.medicalcondition.*;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition.IdleProgressionType;
-import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom.ConfiguredSymptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.effect.GTMobEffectUtil;
@@ -16,7 +15,6 @@ import com.gregtechceu.gtceu.common.effect.GTMobEffectUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -144,8 +142,8 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
 
             for (ConfiguredSymptom configured : condition.symptoms) {
                 int stage = Math.max(calculateStage(condition, progression, configured), 0);
-                Symptom symptom = configured.getSymptom();
-                symptom.tick(this, condition, configured, stage);
+                Holder<Symptom> symptom = configured.getSymptom();
+                symptom.value().tick(this, condition, configured, stage);
 
                 var existingEntry = activeSymptoms.object2IntEntrySet()
                         .stream()
@@ -170,7 +168,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                         activeSymptoms.put(configured, stage);
                     }
 
-                    symptom.applyProgression(this, condition, configured, stage);
+                    symptom.value().applyProgression(this, condition, configured, stage);
                 }
             }
         }
@@ -184,7 +182,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                     .filter(condition.symptoms::contains)
                     .forEach(symptom -> {
                         // reset all symptom effects for this condition
-                        symptom.getSymptom().applyProgression(this, condition, symptom, 0);
+                        symptom.getSymptom().value().applyProgression(this, condition, symptom, 0);
                         toRemove.add(symptom);
                     });
             for (ConfiguredSymptom symptom : toRemove) {
@@ -288,7 +286,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                 if (source != null && source.getSource() != null) {
                     CompoundTag sourceTag = new CompoundTag();
                     sourceTag.putString("condition", source.getSource().getId().toString());
-                    sourceTag.putString("symptom", source.getSymptom().getId().toString());
+                    sourceTag.putString("symptom", source.getSymptom().getRegisteredName());
 
                     effectTag.put("source", sourceTag);
                 }
@@ -314,7 +312,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         for (int i = 0; i < medicalConditionsTag.size(); i++) {
             CompoundTag medicalConditionTag = medicalConditionsTag.getCompound(i);
 
-            MedicalCondition condition = parseConditionFromIdString(medicalConditionTag.get("condition"));
+            MedicalCondition condition = GTRegistries.MEDICAL_CONDITIONS.get(GTCEu.id(medicalConditionTag.getString("condition")));
             if (condition == null) continue;
 
             float progression = medicalConditionTag.getFloat("progression");
@@ -323,8 +321,8 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         }
 
         ListTag permanentConditionsTag = tag.getList("permanent_conditions", Tag.TAG_STRING);
-        for (Tag entry : permanentConditionsTag) {
-            MedicalCondition condition = parseConditionFromIdString(entry);
+        for (int i = 0; i < permanentConditionsTag.size(); ++i) {
+            MedicalCondition condition = GTRegistries.MEDICAL_CONDITIONS.get(GTCEu.id(permanentConditionsTag.getString(i)));
             if (condition == null) continue;
 
             this.permanentConditions.add(condition);
@@ -335,8 +333,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
             CompoundTag effectTag = medicalConditionsTag.getCompound(i);
 
             if (effectTag.getBoolean("remove")) {
-                var type = MobEffect.CODEC.parse(NbtOps.INSTANCE, effectTag.get("id"))
-                        .resultOrPartial(GTCEu.LOGGER::error);
+                var type = MobEffect.CODEC.parse(NbtOps.INSTANCE, effectTag.get("id")).resultOrPartial(GTCEu.LOGGER::error);
                 if (type.isPresent()) {
                     this.activeMobEffects.put(type.get(), null);
                 }
@@ -351,23 +348,20 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
 
             if (effectTag.contains("source", Tag.TAG_COMPOUND)) {
                 CompoundTag sourceTag = effectTag.getCompound("source");
-                MedicalCondition sourceCondition = parseConditionFromIdString(sourceTag.get("condition"));
+                MedicalCondition sourceCondition = GTRegistries.MEDICAL_CONDITIONS.get(GTCEu.id(sourceTag.getString("condition")));
                 if (sourceCondition == null) continue;
 
-                ResourceLocation symptomId = ResourceLocation.parse(sourceTag.getString("symptom"));
+                Holder<Symptom> symptom = GTRegistries.SYMPTOMS.getHolder(GTCEu.id(sourceTag.getString("symptom"))).orElse(null);
+                if (symptom == null) continue;
+
                 // TODO make this saner
                 for (ConfiguredSymptom possibleSource : sourceCondition.getSymptoms()) {
-                    if (possibleSource.getSymptom().getId().equals(symptomId)) {
+                    if (possibleSource.getSymptom().equals(symptom)) {
                         this.mobEffectSources.put(type, possibleSource);
                         break;
                     }
                 }
             }
         }
-    }
-
-    private static @Nullable MedicalCondition parseConditionFromIdString(@Nullable Tag idTag) {
-        if (idTag instanceof StringTag) return GTRegistries.MEDICAL_CONDITIONS.get(GTCEu.id(idTag.getAsString()));
-        else return null;
     }
 }

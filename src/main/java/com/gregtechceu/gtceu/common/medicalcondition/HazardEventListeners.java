@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardPropert
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
-import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
+import com.gregtechceu.gtceu.common.data.medicalcondition.GTSymptoms;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -114,11 +114,11 @@ public class HazardEventListeners {
         }
         Player player = event.getEntity();
 
-        if (!player.getAttributes().hasModifier(Attributes.ATTACK_SPEED, Symptom.SYMPTOM_MINING_FATIGUE_ID)) {
+        if (!player.getAttributes().hasModifier(Attributes.ATTACK_SPEED, GTSymptoms.SYMPTOM_MINING_FATIGUE_ID)) {
             return;
         }
         AttributeModifier miningFatigueModifier = player.getAttributes()
-                .getInstance(Attributes.ATTACK_SPEED).getModifier(Symptom.SYMPTOM_MINING_FATIGUE_ID);
+                .getInstance(Attributes.ATTACK_SPEED).getModifier(GTSymptoms.SYMPTOM_MINING_FATIGUE_ID);
         assert miningFatigueModifier != null;
 
         // implicitly cast to float here so it's not done 4 times in the below switch statement

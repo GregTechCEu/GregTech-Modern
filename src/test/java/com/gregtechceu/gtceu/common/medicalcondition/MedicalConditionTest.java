@@ -2,11 +2,10 @@ package com.gregtechceu.gtceu.common.medicalcondition;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
-import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
+import com.gregtechceu.gtceu.common.data.medicalcondition.*;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.gametest.framework.BeforeBatch;
@@ -86,7 +85,7 @@ public class MedicalConditionTest {
                 // .thenExecuteFor(2, () -> helper.tickEntity(player))
                 // check that the slowness attribute modifier is properly applied.
                 .thenExecute(() -> {
-                    double modifier = player.getAttributes().getModifierValue(Attributes.MOVEMENT_SPEED, Symptom.SYMPTOM_SLOWNESS_ID);
+                    double modifier = player.getAttributes().getModifierValue(Attributes.MOVEMENT_SPEED, GTSymptoms.SYMPTOM_SLOWNESS_ID);
                     // this value is based on the slowness symptom's default stage count and multiplier (7 and 0.08 respectively)
                     helper.assertTrue(Mth.equal(modifier, -7 * 0.05f),
                             "Slowness symprom attribute modifier should have a value of " + (-7 * 0.05f) + " at 18000 counts. (is " + modifier + ")");

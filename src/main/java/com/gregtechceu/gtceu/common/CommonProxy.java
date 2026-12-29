@@ -51,6 +51,7 @@ import com.gregtechceu.gtceu.common.data.item.*;
 import com.gregtechceu.gtceu.common.data.loot.*;
 import com.gregtechceu.gtceu.common.data.machines.GTMachineUtils;
 import com.gregtechceu.gtceu.common.data.materials.GTFoods;
+import com.gregtechceu.gtceu.common.data.medicalcondition.*;
 import com.gregtechceu.gtceu.common.data.worldgen.*;
 import com.gregtechceu.gtceu.common.data.worldgen.GTIndicatorGenerators;
 import com.gregtechceu.gtceu.common.data.worldgen.GTVeinGenerators;
@@ -144,6 +145,7 @@ public class CommonProxy {
         MaterialIconSet.init();
         MaterialIconType.init();
         GTMaterials.init(modBus);
+        GTSymptoms.init();
         GTMedicalConditions.init();
         TagPrefix.init();
 
