@@ -1,10 +1,10 @@
 package com.gregtechceu.gtceu.common.commands;
 
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import com.gregtechceu.gtceu.api.data.medicalcondition.ConfiguredSymptom;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
-import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
+import com.gregtechceu.gtceu.common.medicalcondition.MedicalConditionTracker;
 
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -139,10 +139,10 @@ public class MedicalConditionCommands {
                 return Component.translatable("command.gtceu.medical_condition.get.symptoms", target.getName());
             }, false);
         }
-        for (Symptom.ConfiguredSymptom symptom : tracker.getActiveSymptoms().keySet()) {
+        for (ConfiguredSymptom symptom : tracker.getActiveSymptoms().keySet()) {
             source.sendSuccess(() -> {
                 return Component.translatable("command.gtceu.medical_condition.get.symptoms.element",
-                        Component.translatable(symptom.getSymptom().name));
+                        symptom.getSymptom().value().getDescription());
             }, false);
         }
         return symptoms;

@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.*;
+import com.gregtechceu.gtceu.api.registry.registrate.builder.medicalcondition.*;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.client.renderer.cover.ICoverRenderer;
 import com.gregtechceu.gtceu.client.renderer.cover.SimpleCoverRenderer;
@@ -374,6 +375,22 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
 
     public <P> MedicalConditionBuilder<P> medicalCondition(P parent, String name) {
         return entry(name, callback -> new MedicalConditionBuilder<>(this, parent, name, callback));
+    }
+
+    public SymptomBuilder<GTRegistrate> symptom() {
+        return symptom(this, currentName());
+    }
+
+    public SymptomBuilder<GTRegistrate> symptom(String name) {
+        return symptom(this, name);
+    }
+
+    public <P> SymptomBuilder<P> symptom(P parent) {
+        return symptom(parent, currentName());
+    }
+
+    public <P> SymptomBuilder<P> symptom(P parent, String name) {
+        return entry(name, callback -> new SymptomBuilder<>(this, parent, name, callback));
     }
 
     /// Creative Mode Tabs

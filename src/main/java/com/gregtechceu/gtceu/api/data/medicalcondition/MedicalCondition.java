@@ -12,13 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 
 import lombok.Getter;
-import lombok.experimental.Accessors;
 
 import java.util.*;
 import java.util.function.Consumer;
 
-@Accessors(chain = true)
-public class MedicalCondition {
+public final class MedicalCondition {
 
     public static final String AFFECTED_SUFFIX = ".affected";
 
@@ -33,10 +31,16 @@ public class MedicalCondition {
      * the command will display "Player &lt;player&gt; has cancer" instead of "... has Carcinogenic"
      * </p>
      */
+    @Getter
     public final ResourceLocation id;
     public final int color;
-    public final float maxProgression; // amount of seconds until maximum progression is reached
-    public final Set<Symptom.ConfiguredSymptom> symptoms = new HashSet<>();
+    /**
+     * Amount of 'seconds' until maximum progression is reached<br>
+     * Note that having multiple item hazards in the inventory adds that many 'seconds' to the tracker.
+     */
+    public final float maxProgression;
+    @Getter
+    public final Set<ConfiguredSymptom> symptoms = new HashSet<>();
     public final IdleProgressionType idleProgressionType;
     public final float idleProgressionRate;
     public final boolean canBePermanent;
@@ -48,16 +52,15 @@ public class MedicalCondition {
     public final Consumer<GTRecipeBuilder> recipeModifier;
 
     public MedicalCondition(ResourceLocation id, int color,
-                            int maxProgression, IdleProgressionType progressionType, float progressionRate,
+                            float maxProgression, IdleProgressionType progressionType, float progressionRate,
                             boolean canBePermanent, Consumer<GTRecipeBuilder> recipeModifier,
-                            Symptom.ConfiguredSymptom... symptoms) {
+                            ConfiguredSymptom... symptoms) {
         this.id = id;
         this.color = color;
         this.maxProgression = maxProgression;
 
-        for (Symptom.ConfiguredSymptom symptom : symptoms) {
-            symptom.addedToCondition(this, this.symptoms.size());
-            this.symptoms.add(symptom);
+        for (ConfiguredSymptom symptom : symptoms) {
+            this.symptoms.add(symptom.bindCondition(this, this.symptoms.size()));
         }
 
         this.idleProgressionType = progressionType;
@@ -67,9 +70,9 @@ public class MedicalCondition {
     }
 
     public MedicalCondition(ResourceLocation id, int color,
-                            int maxProgression, IdleProgressionType progressionType, float progressionRate,
+                            float maxProgression, IdleProgressionType progressionType, float progressionRate,
                             boolean canBePermanent,
-                            Symptom.ConfiguredSymptom... symptoms) {
+                            ConfiguredSymptom... symptoms) {
         this(id, color, maxProgression, progressionType, progressionRate, canBePermanent, $ -> {}, symptoms);
     }
 
@@ -105,11 +108,5 @@ public class MedicalCondition {
         stringJoiner.add("idleProgressionRate=" + this.idleProgressionRate);
 
         return this.id.toString() + stringJoiner;
-    }
-
-    public enum IdleProgressionType {
-        UNTREATED_PROGRESSION,
-        HEAL,
-        NONE
     }
 }
