@@ -11,14 +11,12 @@ import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition.IdleProg
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom.ConfiguredSymptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.common.effect.GTMobEffectUtil;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.nbt.*;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -28,6 +26,8 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnmodifiableView;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.*;
@@ -38,9 +38,10 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
     @VisibleForTesting
     final Reference2FloatOpenHashMap<MedicalCondition> medicalConditions = new Reference2FloatOpenHashMap<>();
     private final Set<MedicalCondition> permanentConditions = new ReferenceOpenHashSet<>();
-    @Getter
     private final Object2IntMap<ConfiguredSymptom> activeSymptoms = new Object2IntOpenHashMap<>();
-    private final Reference2IntMap<Holder<MobEffect>> activeMobEffects = new Reference2IntOpenHashMap<>();
+    // set of currently active mob effects (keyed by type for easy access; null values are removal markers)
+    private final Reference2ObjectMap<Holder<MobEffect>, @Nullable MobEffectInstance> activeMobEffects = new Reference2ObjectOpenHashMap<>();
+    private final Reference2ReferenceMap<Holder<MobEffect>, ConfiguredSymptom> mobEffectSources = new Reference2ReferenceOpenHashMap<>();
 
     private final Set<MedicalCondition> flaggedForRemoval = new ReferenceOpenHashSet<>();
 
@@ -54,8 +55,13 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
     public void tick() {
         if (player.isCreative()) return;
 
-        for (var entry : activeMobEffects.reference2IntEntrySet()) {
-            player.addEffect(new MobEffectInstance(entry.getKey(), 100, entry.getIntValue()));
+        for (var entry : this.activeMobEffects.entrySet()) {
+            MobEffectInstance effect = entry.getValue();
+            if (effect == null) {
+                player.removeEffect(entry.getKey());
+            } else {
+                player.addEffect(GTMobEffectUtil.copyWithDuration(effect, Symptom.MOB_EFFECT_DURATION));
+            }
         }
 
         for (MedicalCondition condition : medicalConditions.keySet()) {
@@ -70,7 +76,11 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
             }
             int multiplier = (condition.idleProgressionType == IdleProgressionType.HEAL) ? -1 : 1;
             medicalConditions.addTo(condition, condition.idleProgressionRate * multiplier);
-            evaluateMedicalCondition(condition);
+
+            // removes MedicalConditions with <=0 progression
+            if (medicalConditions.getFloat(condition) <= 0.0f) {
+                removeMedicalCondition(condition);
+            }
         }
         if (!medicalConditions.isEmpty()) {
             updateActiveSymptoms();
@@ -116,6 +126,10 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         permanentConditions.remove(condition);
     }
 
+    public @UnmodifiableView Object2IntMap<ConfiguredSymptom> getActiveSymptoms() {
+        return Object2IntMaps.unmodifiable(this.activeSymptoms);
+    }
+
     @VisibleForTesting
     void updateActiveSymptoms() {
         for (MedicalCondition condition : medicalConditions.keySet()) {
@@ -138,7 +152,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                         .findFirst();
                 if (maybeExisting.isEmpty() || maybeExisting.get() == configured) {
                     if (stage == 0) {
-                        activeSymptoms.removeInt(configured);
+                        this.removeSymptom(configured);
                     } else {
                         activeSymptoms.put(configured, stage);
                     }
@@ -154,7 +168,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                 ConfiguredSymptom existing = maybeExisting.get();
                 int existingStage = activeSymptoms.getInt(existing);
                 if (configured.getRelativeHarshness() * stage > existing.getRelativeHarshness() * existingStage) {
-                    activeSymptoms.removeInt(existing);
+                    this.removeSymptom(existing);
                     activeSymptoms.put(configured, stage);
 
                     symptom.applyProgression(this, condition, configured, stage);
@@ -168,7 +182,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         }
         for (MedicalCondition condition : flaggedForRemoval) {
             Set<ConfiguredSymptom> toRemove = new HashSet<>();
-            activeSymptoms.keySet().stream()
+            this.activeSymptoms.keySet().stream()
                     .filter(condition.symptoms::contains)
                     .forEach(symptom -> {
                         // reset all symptom effects for this condition
@@ -176,7 +190,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
                         toRemove.add(symptom);
                     });
             for (ConfiguredSymptom symptom : toRemove) {
-                activeSymptoms.removeInt(symptom);
+                this.removeSymptom(symptom);
             }
 
             medicalConditions.removeFloat(condition);
@@ -199,74 +213,164 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         return (int) (delta * symptom.getStages());
     }
 
-    // removes MedicalConditions without progression
-    private void evaluateMedicalCondition(MedicalCondition condition) {
-        if (permanentConditions.contains(condition)) {
-            return;
-        }
-        if (medicalConditions.getFloat(condition) <= 0) {
-            removeMedicalCondition(condition);
+    private void removeSymptom(ConfiguredSymptom symptom) {
+        this.activeSymptoms.removeInt(symptom);
+
+        var iter = Reference2ReferenceMaps.fastIterator(this.mobEffectSources);
+        while (iter.hasNext()) {
+            var entry = iter.next();
+            if (entry.getValue() == symptom) {
+                iter.remove();
+            }
         }
     }
 
-    public void setMobEffect(Holder<MobEffect> effect, int amplifier) {
-        if (amplifier <= 0) {
-            activeMobEffects.removeInt(effect);
-            return;
+    public void removeMobEffect(Holder<MobEffect> type, ConfiguredSymptom source) {
+        ConfiguredSymptom currentSource = this.mobEffectSources.get(type);
+        if (!this.activeSymptoms.containsKey(currentSource)) {
+            // if the symptom is no longer active, act as if the effect doesn't have a source
+            currentSource = null;
         }
-        activeMobEffects.mergeInt(effect, amplifier, Math::max);
+        if (currentSource == null || currentSource == source) {
+            this.activeMobEffects.put(type, null);
+            this.mobEffectSources.remove(type);
+        }
+    }
+
+    public void applyMobEffect(MobEffectInstance effect, ConfiguredSymptom source) {
+        Holder<MobEffect> type = effect.getEffect();
+
+        if (effect.getAmplifier() <= 0) {
+            this.removeMobEffect(type, source);
+        } else {
+            effect = GTMobEffectUtil.copyWithDuration(effect, Symptom.MOB_EFFECT_DURATION);
+            MobEffectInstance currentValue = this.activeMobEffects.get(type);
+            if (currentValue == null) {
+                this.activeMobEffects.put(type, effect);
+                this.mobEffectSources.put(type, source);
+            } else if (currentValue.update(effect)) {
+                this.mobEffectSources.put(type, source);
+            }
+        }
     }
 
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
 
-        ListTag effectsTag = new ListTag();
-        for (var entry : medicalConditions.reference2FloatEntrySet()) {
+        ListTag conditionsTag = new ListTag();
+        for (var entry : this.medicalConditions.reference2FloatEntrySet()) {
             CompoundTag medicalConditionTag = new CompoundTag();
             medicalConditionTag.putString("condition", entry.getKey().id.toString());
             medicalConditionTag.putFloat("progression", entry.getFloatValue());
-            effectsTag.add(medicalConditionTag);
+            conditionsTag.add(medicalConditionTag);
         }
-        tag.put("medical_conditions", effectsTag);
+        tag.put("medical_conditions", conditionsTag);
 
         ListTag permanentsTag = new ListTag();
-        for (MedicalCondition condition : permanentConditions) {
+        for (MedicalCondition condition : this.permanentConditions) {
             permanentsTag.add(StringTag.valueOf(condition.id.toString()));
         }
         tag.put("permanent_conditions", permanentsTag);
+
+        ListTag activeEffectsTag = new ListTag();
+        for (var entry : this.activeMobEffects.reference2ObjectEntrySet()) {
+            CompoundTag effectTag = new CompoundTag();
+
+            Holder<MobEffect> type = entry.getKey();
+
+            MobEffectInstance effect = entry.getValue();
+            if (effect == null) {
+                effectTag.put("id", MobEffect.CODEC.encodeStart(NbtOps.INSTANCE, type).getOrThrow());
+                effectTag.putBoolean("remove", true);
+            } else {
+                effectTag.put("effect", effect.save());
+
+                ConfiguredSymptom source = this.mobEffectSources.get(type);
+                // noinspection ConstantValue -- it lies
+                if (source != null && source.getSource() != null) {
+                    CompoundTag sourceTag = new CompoundTag();
+                    sourceTag.putString("condition", source.getSource().getId().toString());
+                    sourceTag.putString("symptom", source.getSymptom().getId().toString());
+
+                    effectTag.put("source", sourceTag);
+                }
+            }
+
+            activeEffectsTag.add(effectTag);
+        }
+        tag.put("active_effects", activeEffectsTag);
 
         return tag;
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag arg) {
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         // ensure the medical condition map(s) is actually empty before loading.
         // IDK if this actually happens, but better be safe than sorry.
-        medicalConditions.clear();
-        permanentConditions.clear();
+        this.medicalConditions.clear();
+        this.permanentConditions.clear();
+        this.activeMobEffects.clear();
+        this.mobEffectSources.clear();
 
-        ListTag medicalConditionsTag = arg.getList("medical_conditions", Tag.TAG_COMPOUND);
-        for (int i = 0; i < medicalConditionsTag.size(); ++i) {
-            CompoundTag compoundTag = medicalConditionsTag.getCompound(i);
-            ResourceKey<MedicalCondition> id = ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION,
-                    GTCEu.id(compoundTag.getString("condition")));
-            var holder = provider.holder(id);
-            if (holder.isEmpty()) {
+        ListTag medicalConditionsTag = tag.getList("medical_conditions", Tag.TAG_COMPOUND);
+        for (int i = 0; i < medicalConditionsTag.size(); i++) {
+            CompoundTag medicalConditionTag = medicalConditionsTag.getCompound(i);
+
+            MedicalCondition condition = parseConditionFromIdString(medicalConditionTag.get("condition"));
+            if (condition == null) continue;
+
+            float progression = medicalConditionTag.getFloat("progression");
+
+            this.medicalConditions.put(condition, progression);
+        }
+
+        ListTag permanentConditionsTag = tag.getList("permanent_conditions", Tag.TAG_STRING);
+        for (Tag entry : permanentConditionsTag) {
+            MedicalCondition condition = parseConditionFromIdString(entry);
+            if (condition == null) continue;
+
+            this.permanentConditions.add(condition);
+        }
+
+        ListTag activeEffectsTag = tag.getList("active_effects", Tag.TAG_COMPOUND);
+        for (int i = 0; i < activeEffectsTag.size(); i++) {
+            CompoundTag effectTag = medicalConditionsTag.getCompound(i);
+
+            if (effectTag.getBoolean("remove")) {
+                var type = MobEffect.CODEC.parse(NbtOps.INSTANCE, effectTag.get("id"))
+                        .resultOrPartial(GTCEu.LOGGER::error);
+                if (type.isPresent()) {
+                    this.activeMobEffects.put(type.get(), null);
+                }
                 continue;
             }
-            MedicalCondition condition = holder.get().value();
-            float progression = compoundTag.getFloat("progression");
 
-            medicalConditions.put(condition, progression);
-        }
+            MobEffectInstance effect = MobEffectInstance.load(effectTag.getCompound("effect"));
+            if (effect == null) continue;
 
-        ListTag permanentConditionsTag = arg.getList("permanent_conditions", Tag.TAG_STRING);
-        for (int i = 0; i < permanentConditionsTag.size(); ++i) {
-            ResourceKey<MedicalCondition> id = ResourceKey.create(GTRegistries.Keys.MEDICAL_CONDITION,
-                    GTCEu.id(permanentConditionsTag.getString(i)));
-            var holder = provider.holder(id);
-            holder.ifPresent(h -> permanentConditions.add(h.value()));
+            Holder<MobEffect> type = effect.getEffect();
+            this.activeMobEffects.put(type, effect);
+
+            if (effectTag.contains("source", Tag.TAG_COMPOUND)) {
+                CompoundTag sourceTag = effectTag.getCompound("source");
+                MedicalCondition sourceCondition = parseConditionFromIdString(sourceTag.get("condition"));
+                if (sourceCondition == null) continue;
+
+                ResourceLocation symptomId = ResourceLocation.parse(sourceTag.getString("symptom"));
+                // TODO make this saner
+                for (ConfiguredSymptom possibleSource : sourceCondition.getSymptoms()) {
+                    if (possibleSource.getSymptom().getId().equals(symptomId)) {
+                        this.mobEffectSources.put(type, possibleSource);
+                        break;
+                    }
+                }
+            }
         }
+    }
+
+    private static @Nullable MedicalCondition parseConditionFromIdString(@Nullable Tag idTag) {
+        if (idTag instanceof StringTag) return GTRegistries.MEDICAL_CONDITIONS.get(GTCEu.id(idTag.getAsString()));
+        else return null;
     }
 }

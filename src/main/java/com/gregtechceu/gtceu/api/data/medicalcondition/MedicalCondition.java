@@ -56,8 +56,7 @@ public class MedicalCondition {
         this.maxProgression = maxProgression;
 
         for (Symptom.ConfiguredSymptom symptom : symptoms) {
-            symptom.addedToCondition(this, this.symptoms.size());
-            this.symptoms.add(symptom);
+            this.symptoms.add(symptom.bindCondition(this, this.symptoms.size()));
         }
 
         this.idleProgressionType = progressionType;

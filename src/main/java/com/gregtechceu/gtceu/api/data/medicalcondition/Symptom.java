@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -20,12 +21,14 @@ import net.minecraft.world.entity.player.Player;
 
 import com.google.common.base.Preconditions;
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.StringJoiner;
 
 public class Symptom {
 
     public static final float DAMAGE_THAT_WILL_SURELY_KILL_AND_HAS_SOME_PRECISION_LEFT = 1.0e+10f;
+    public static final int MOB_EFFECT_DURATION = 100;
 
     // spotless:off
     public static final ResourceLocation SYMPTOM_HEALTH_DEBUFF_ID = GTCEu.id("health_debuff");
@@ -101,6 +104,7 @@ public class Symptom {
     public static final Symptom HUNGER = Symptom.ofEffect(GTCEu.id("hunger"), 5, 0.0f, 1.0f, MobEffects.HUNGER);
     // spotless:on
 
+    @Getter
     private final ResourceLocation id;
     @Getter
     private final Component description;
@@ -178,17 +182,14 @@ public class Symptom {
     }
 
     /**
-     * @param mobEffect           effect to apply
+     * @param effect              effect to apply
      * @param amplifierMultiplier amplifier added to effect every progression tick
      */
     public static Symptom ofEffect(ResourceLocation id, int defaultStages, float minThreshold, float maxThreshold,
-                                   Holder<MobEffect> mobEffect, int amplifierMultiplier) {
+                                   Holder<MobEffect> effect, int amplifierMultiplier) {
         return new Symptom(id, defaultStages, minThreshold, maxThreshold,
-                (tracker, $1, $2, $3, stage) -> {
-                    tracker.setMobEffect(mobEffect, amplifierMultiplier * stage);
-                    if (stage == 0) {
-                        tracker.getPlayer().removeEffect(mobEffect);
-                    }
+                (tracker, $1, symptom, $3, stage) -> {
+                    tracker.applyMobEffect(new MobEffectInstance(effect, MOB_EFFECT_DURATION, amplifierMultiplier * stage), symptom);
                 });
     }
 
@@ -219,6 +220,8 @@ public class Symptom {
 
         @Getter
         private final Symptom symptom;
+        @Getter
+        private @Nullable MedicalCondition source;
         @Getter
         private final int stages;
         @Getter
@@ -292,7 +295,7 @@ public class Symptom {
          * @param condition the medical condition that the threshold values will be based on
          * @param index     the index in the condition's symptom list this symptom will be added to
          */
-        public void addedToCondition(MedicalCondition condition, int index) {
+        public ConfiguredSymptom bindCondition(MedicalCondition condition, int index) {
             if (this.relativeThresholds) {
                 this.relativeThresholds = false;
                 this.minThreshold = this.minThreshold * condition.maxProgression;
@@ -303,13 +306,16 @@ public class Symptom {
             this.maxThreshold = Mth.clamp(this.maxThreshold, 0.0f, condition.maxProgression);
 
             Preconditions.checkArgument(minThreshold <= maxThreshold,
-                    "minProgressThreshold must be <= maxProgressThreshold for symptom %s (%s) of condition %s (min %s > max %s)",
-                    index, symptom.id, condition.id.toString(), minThreshold, maxThreshold);
+                    "minThreshold must be <= maxThreshold for symptom %s (symptoms[%d]) of condition %s (%3f > %3f)",
+                    symptom.id, index, condition.id, minThreshold, maxThreshold);
+            this.source = condition;
+            return this;
         }
 
         @Override
         public String toString() {
             StringJoiner stringJoiner = new StringJoiner(", ", "[", "]");
+            stringJoiner.add("source=" + (this.source != null ? this.source.getId() : "<null>"));
             stringJoiner.add("stages=" + this.stages);
             stringJoiner.add("relativeHarshness=" + this.relativeHarshness);
             stringJoiner.add("minTreshold=" + this.minThreshold);
