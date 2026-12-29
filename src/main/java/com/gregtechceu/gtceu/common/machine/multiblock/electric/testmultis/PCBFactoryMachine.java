@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static com.gregtechceu.gtceu.common.data.GTBlocks.CASING_GRATE;
 
+// FIXME why is this here?!
 public class PCBFactoryMachine extends WorkableElectricMultiblockMachine {
 
     public PCBFactoryMachine(BlockEntityCreationInfo info) {
