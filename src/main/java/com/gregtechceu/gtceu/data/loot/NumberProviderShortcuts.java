@@ -2,8 +2,6 @@ package com.gregtechceu.gtceu.data.loot;
 
 import net.minecraft.world.level.storage.loot.providers.number.*;
 
-import lombok.experimental.UtilityClass;
-
 /**
  * Utility class for working with loot tables and their number providers. To use this class efficiently, add the
  * following static imports to your class:
@@ -20,7 +18,6 @@ import lombok.experimental.UtilityClass;
  * import static net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator.*;
  * }</pre>
  */
-@UtilityClass
 public class NumberProviderShortcuts {
 
     // region CONSTANT VALUE
