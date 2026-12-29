@@ -13,8 +13,8 @@ import com.gregtechceu.gtceu.data.loader.DeferredOwnerUnwrappingHolderLookupAdap
 import com.gregtechceu.gtceu.data.pack.GTDynamicDataPack;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
-
 import com.gregtechceu.gtceu.data.recipe.misc.RecyclingRecipes;
+
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
@@ -108,7 +108,6 @@ public final class DynamicRecipeHandler {
     }
 
     private static void generateRecyclingRecipes(RecipeManager recipeManager) {
-
         Map<ResourceLocation, RecipeHolder<?>> replacementRecipes = recipeManager.getRecipes().stream()
                 .collect(Collectors.toMap(RecipeHolder::id, Function.identity(),
                         (oldValue, value) -> value, LinkedHashMap::new));
