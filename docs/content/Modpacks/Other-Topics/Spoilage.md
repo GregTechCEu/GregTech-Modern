@@ -31,10 +31,12 @@ Spoilage behavior for an item is defined using the `SpoilableItemBehavior` class
 Spoilable data is attached as a [Data Map](https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/) to the item registry.
 
 The spoilage behavior for an item consists of two components:
+
 - A `SpoilDurationProvider`, which calculated how long an item will stay fresh for.
 - Multiple `SpoilResultProvider`s, which determine what happens when an item spoils.
 
 GT has the following spoilage providers by default:
+
 - `ConstantSpoilDuration`, a `SpoilDurationProvider` which simply makes the stack spoil after a specific number of ticks.
 - `ItemSpoilResult`, a `SpoilResultProvider` which replaces the spoiling item stack with a new item stack.
 - `EntitySpoilResult`, a `SpoilResultProvider` which spawns entities when the item spoils.
@@ -44,7 +46,7 @@ GT has the following spoilage providers by default:
 The following code shows an example of generating datamaps using Registrate.
 For an example using normal NeoForge datagen without registrate, see the [NeoForge docs](https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/#data-generation)
 
-```java title="AddonDataMapsProvider.java
+```java title="AddonDataMapsProvider.java"
 public class AddonDataMapsProvider {
 
     public static void init(RegistrateDataMapProvider provider) {
@@ -114,7 +116,7 @@ To define a datamap using JSON, create a file at `data/gtceu/data_maps/item/spoi
 To define a datamap using KubeJS, listen to the `ServerEvents.generateData` event:
 
 ```js
-ServerEvents.generateData(event => {
+ServerEvents.generateData("after_mods", event => {
   event.dataMap('gtceu:spoilable_behavior', map => {
     map.add('my_mod:custom_spoilable', { // The item ID to add spoilable behavior to. May also be a tag.
         duration: 10, // The number of ticks until the item should spoil, or a custom spoilable duration provider object.
