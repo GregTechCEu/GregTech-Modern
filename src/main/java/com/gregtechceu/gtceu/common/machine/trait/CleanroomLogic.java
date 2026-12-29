@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.CleanroomMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.MaintenanceHatchPartMachine;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -58,8 +58,7 @@ public class CleanroomLogic extends RecipeLogic implements IWorkable {
     public void serverTick() {
         // always run this logic
         if (duration > 0) {
-            EnvironmentalHazardSavedData environmentalHazards = EnvironmentalHazardSavedData
-                    .getOrCreate((ServerLevel) this.getMachine().getLevel());
+            LevelEnvironmentalHazards environmentalHazards = LevelEnvironmentalHazards.get((ServerLevel) this.getMachine().getLevel());
             var zone = environmentalHazards.getZoneByContainedPos(getMachine().getBlockPos());
             // all maintenance problems not being fixed or there are environmental hazards in the area
             // means the machine does not run

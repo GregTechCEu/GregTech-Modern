@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardPropert
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.feature.IRecipeLogicModifierTrait;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.core.Holder;
@@ -30,15 +30,13 @@ public class EnvironmentalHazardEmitterTrait extends MachineTrait implements IRe
     @Setter
     protected boolean emitHazardOnRecipeFinished = true;
 
-    public EnvironmentalHazardEmitterTrait(MedicalCondition conditionToEmit,
-                                           float emissionStrength) {
+    public EnvironmentalHazardEmitterTrait(MedicalCondition conditionToEmit, float emissionStrength) {
         super();
         this.conditionToEmit = conditionToEmit;
         this.emissionStrength = emissionStrength;
     }
 
-    public EnvironmentalHazardEmitterTrait(Holder<MedicalCondition> conditionToEmit,
-                                           float emissionStrength) {
+    public EnvironmentalHazardEmitterTrait(Holder<MedicalCondition> conditionToEmit, float emissionStrength) {
         super();
         this.conditionToEmit = conditionToEmit.value();
         this.emissionStrength = emissionStrength;
@@ -54,18 +52,16 @@ public class EnvironmentalHazardEmitterTrait extends MachineTrait implements IRe
             return;
         }
 
-        if (getLevel() instanceof ServerLevel serverLevel) {
-            IHazardParticleContainer container = GTCapabilityHelper.getHazardContainer(serverLevel,
-                    getBlockPos().relative(getMachine().getFrontFacing()), getMachine().getFrontFacing().getOpposite());
-            if (container != null &&
-                    container.getHazardCanBeInserted(getConditionToEmit()) > getEmissionStrength()) {
-                container.addHazard(getConditionToEmit(), getEmissionStrength());
-                return;
-            }
-
-            var savedData = EnvironmentalHazardSavedData.getOrCreate(serverLevel);
-            savedData.addZone(getBlockPos(), getEmissionStrength(), true,
-                    HazardProperty.HazardTrigger.INHALATION, getConditionToEmit());
+        if (!(getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        IHazardParticleContainer container = GTCapabilityHelper.getHazardContainer(serverLevel,
+                getBlockPos().relative(getMachine().getFrontFacing()), getMachine().getFrontFacing().getOpposite());
+        if (container != null && container.getHazardCanBeInserted(getConditionToEmit()) > getEmissionStrength()) {
+            container.addHazard(getConditionToEmit(), getEmissionStrength());
+        } else {
+            LevelEnvironmentalHazards levelHazards = LevelEnvironmentalHazards.get(serverLevel);
+            levelHazards.addZone(getBlockPos(), getEmissionStrength(), true, HazardProperty.HazardTrigger.INHALATION, getConditionToEmit());
         }
     }
 }

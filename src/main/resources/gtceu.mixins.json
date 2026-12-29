@@ -16,7 +16,6 @@
         "client.BlockElementFaceDeserializerMixin",
         "client.BlockElementFaceMixin",
         "client.BlockModelMixin",
-        "client.ClientLevelAccessor",
         "client.FaceBakeryMixin",
         "client.GuiGraphicsAccessor",
         "client.GuiGraphicsMixin",

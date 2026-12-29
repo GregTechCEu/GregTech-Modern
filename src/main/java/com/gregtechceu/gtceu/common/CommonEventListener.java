@@ -25,8 +25,7 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.armor.IJetpack;
 import com.gregtechceu.gtceu.common.item.behavior.ToggleEnergyConsumerBehavior;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
-import com.gregtechceu.gtceu.common.medicalcondition.LocalizedHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards;
 import com.gregtechceu.gtceu.common.medicalcondition.MedicalConditionTracker;
 import com.gregtechceu.gtceu.common.module.AttackDamageItemModule;
 import com.gregtechceu.gtceu.common.module.AttackSpeedItemModule;
@@ -34,9 +33,6 @@ import com.gregtechceu.gtceu.common.module.JetpackModule;
 import com.gregtechceu.gtceu.common.module.JumpBoostItemModule;
 import com.gregtechceu.gtceu.common.module.LiquidFuelJetpackModule;
 import com.gregtechceu.gtceu.common.network.packets.SPacketSendWorldID;
-import com.gregtechceu.gtceu.common.network.packets.hazard.SPacketAddHazardZone;
-import com.gregtechceu.gtceu.common.network.packets.hazard.SPacketRemoveHazardZone;
-import com.gregtechceu.gtceu.common.network.packets.hazard.SPacketSyncLevelHazards;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.loader.PostRegistryListener;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
@@ -62,7 +58,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -76,7 +71,6 @@ import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -143,8 +137,7 @@ public class CommonEventListener {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             TaskHandler.onTickUpdate(serverLevel);
             if (ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
-                EnvironmentalHazardSavedData.getOrCreate(serverLevel).tick();
-                LocalizedHazardSavedData.getOrCreate(serverLevel).tick();
+                LevelEnvironmentalHazards.get(serverLevel).tick();
             }
         }
     }
@@ -187,11 +180,6 @@ public class CommonEventListener {
         }
         PacketDistributor.sendToPlayer(serverPlayer, new SPacketSendWorldID());
 
-        if (ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
-            ServerLevel level = serverPlayer.serverLevel();
-            var data = EnvironmentalHazardSavedData.getOrCreate(level);
-            PacketDistributor.sendToPlayer(serverPlayer, new SPacketSyncLevelHazards(data.getHazardZones()));
-        }
         CapeRegistry.detectNewCapes(serverPlayer);
         CapeRegistry.loadCurrentCapesOnLogin(serverPlayer);
     }
@@ -394,42 +382,6 @@ public class CommonEventListener {
                 entity.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
                 zombie.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
             }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLevelChange(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (!ConfigHolder.INSTANCE.gameplay.environmentalHazards) {
-            return;
-        }
-
-        ServerLevel newLevel = event.getEntity().getServer().getLevel(event.getTo());
-        var data = EnvironmentalHazardSavedData.getOrCreate(newLevel);
-        PacketDistributor.sendToPlayer((ServerPlayer) event.getEntity(),
-                new SPacketSyncLevelHazards(data.getHazardZones()));
-    }
-
-    @SubscribeEvent
-    public static void onChunkWatch(ChunkWatchEvent.Watch event) {
-        ChunkPos pos = event.getPos();
-        ServerPlayer player = event.getPlayer();
-        var data = EnvironmentalHazardSavedData.getOrCreate(event.getLevel());
-
-        var zone = data.getZoneByPos(pos);
-        if (zone != null) {
-            PacketDistributor.sendToPlayer(player, new SPacketAddHazardZone(pos, zone));
-        }
-    }
-
-    @SubscribeEvent
-    public static void onChunkUnWatch(ChunkWatchEvent.UnWatch event) {
-        ChunkPos pos = event.getPos();
-        ServerPlayer player = event.getPlayer();
-        var data = EnvironmentalHazardSavedData.getOrCreate(event.getLevel());
-
-        var zone = data.getZoneByPos(pos);
-        if (zone != null) {
-            PacketDistributor.sendToPlayer(player, new SPacketRemoveHazardZone(pos));
         }
     }
 

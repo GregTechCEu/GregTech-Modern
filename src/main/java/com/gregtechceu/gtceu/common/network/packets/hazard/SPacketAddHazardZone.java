@@ -2,14 +2,14 @@ package com.gregtechceu.gtceu.common.network.packets.hazard;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.EnvironmentalHazardClientHandler;
-import com.gregtechceu.gtceu.common.medicalcondition.EnvironmentalHazardSavedData;
+import com.gregtechceu.gtceu.common.medicalcondition.LevelEnvironmentalHazards.HazardZone;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.SectionPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import lombok.AllArgsConstructor;
@@ -20,20 +20,20 @@ public class SPacketAddHazardZone implements CustomPacketPayload {
 
     public static final ResourceLocation ID = GTCEu.id("add_hazard_zone");
     public static final Type<SPacketAddHazardZone> TYPE = new Type<>(ID);
-    public static final StreamCodec<FriendlyByteBuf, SPacketAddHazardZone> CODEC = StreamCodec
+    public static final StreamCodec<RegistryFriendlyByteBuf, SPacketAddHazardZone> CODEC = StreamCodec
             .ofMember(SPacketAddHazardZone::encode, SPacketAddHazardZone::new);
 
-    private ChunkPos pos;
-    private EnvironmentalHazardSavedData.HazardZone zone;
+    private SectionPos pos;
+    private HazardZone zone;
 
-    public SPacketAddHazardZone(FriendlyByteBuf buf) {
-        pos = buf.readChunkPos();
-        zone = EnvironmentalHazardSavedData.HazardZone.fromNetwork(buf);
+    public SPacketAddHazardZone(RegistryFriendlyByteBuf buf) {
+        this.pos = buf.readSectionPos();
+        this.zone = HazardZone.STREAM_CODEC.decode(buf);
     }
 
-    public void encode(FriendlyByteBuf buf) {
-        buf.writeChunkPos(pos);
-        zone.toNetwork(buf);
+    public void encode(RegistryFriendlyByteBuf buf) {
+        buf.writeSectionPos(this.pos);
+        HazardZone.STREAM_CODEC.encode(buf, this.zone);
     }
 
     public void execute(IPayloadContext context) {

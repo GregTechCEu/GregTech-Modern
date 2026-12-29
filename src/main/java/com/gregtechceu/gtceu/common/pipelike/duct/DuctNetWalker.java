@@ -8,15 +8,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class DuctNetWalker extends PipeNetWalker<DuctPipeBlockEntity, DuctPipeProperties, DuctPipeNet> {
 
-    public static List<DuctRoutePath> createNetData(DuctPipeNet pipeNet, BlockPos sourcePipe, Direction sourceFacing) {
+    public static @Nullable List<DuctRoutePath> createNetData(DuctPipeNet pipeNet, BlockPos sourcePipe, Direction sourceFacing) {
         if (!(pipeNet.getLevel().getBlockEntity(sourcePipe) instanceof DuctPipeBlockEntity)) {
             return null;
         }
@@ -32,19 +32,18 @@ public class DuctNetWalker extends PipeNetWalker<DuctPipeBlockEntity, DuctPipePr
         return null;
     }
 
-    private DuctPipeProperties minProperties;
+    private @Nullable DuctPipeProperties minProperties;
     private final List<DuctRoutePath> inventories;
-    private BlockPos sourcePipe;
-    private Direction facingToHandler;
+    private @UnknownNullability BlockPos sourcePipe;
+    private @UnknownNullability Direction facingToHandler;
 
     protected DuctNetWalker(DuctPipeNet world, BlockPos sourcePipe, int distance, List<DuctRoutePath> inventories,
-                            DuctPipeProperties properties) {
+                            @Nullable DuctPipeProperties properties) {
         super(world, sourcePipe, distance);
         this.inventories = inventories;
         this.minProperties = properties;
     }
 
-    @NotNull
     @Override
     protected PipeNetWalker<DuctPipeBlockEntity, DuctPipeProperties, DuctPipeNet> createSubWalker(DuctPipeNet pipeNet,
                                                                                                   Direction facingToNextPos,
@@ -75,7 +74,7 @@ public class DuctNetWalker extends PipeNetWalker<DuctPipeBlockEntity, DuctPipePr
     @Override
     protected void checkNeighbour(DuctPipeBlockEntity pipeTile, BlockPos pipePos, Direction faceToNeighbour,
                                   @Nullable BlockEntity neighbourTile) {
-        if ((pipePos.equals(sourcePipe) && faceToNeighbour == facingToHandler)) {
+        if (pipePos.equals(sourcePipe) && faceToNeighbour == facingToHandler) {
             return;
         }
         if (pipeTile.isConnected(faceToNeighbour)) {

@@ -3,12 +3,12 @@ package com.gregtechceu.gtceu.common.network.packets.hazard;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.client.EnvironmentalHazardClientHandler;
 
+import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import lombok.AllArgsConstructor;
@@ -22,17 +22,17 @@ public class SPacketSyncHazardZoneStrength implements CustomPacketPayload {
     public static final StreamCodec<FriendlyByteBuf, SPacketSyncHazardZoneStrength> CODEC = StreamCodec
             .ofMember(SPacketSyncHazardZoneStrength::encode, SPacketSyncHazardZoneStrength::new);
 
-    public ChunkPos pos;
+    public SectionPos pos;
     public float newAmount;
 
     public SPacketSyncHazardZoneStrength(FriendlyByteBuf buf) {
-        pos = buf.readChunkPos();
+        this.pos = buf.readSectionPos();
         this.newAmount = buf.readFloat();
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeChunkPos(pos);
-        buf.writeFloat(newAmount);
+        buf.writeSectionPos(this.pos);
+        buf.writeFloat(this.newAmount);
     }
 
     public void execute(IPayloadContext context) {
