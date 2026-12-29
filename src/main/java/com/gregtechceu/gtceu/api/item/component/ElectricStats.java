@@ -59,7 +59,7 @@ public class ElectricStats implements IInteractionItem, ISubItemHandler, IAddInf
     public static float getStoredPredicate(ItemStack itemStack) {
         var electricItem = GTCapabilityHelper.getElectricItem(itemStack);
         if (electricItem != null) {
-            var per = (electricItem.getCharge() * 7 / electricItem.getMaxCharge());
+            var per = ((int)((double)electricItem.getCharge() / electricItem.getMaxCharge() * 7));
             return per / 100f;
         }
         return 0;
