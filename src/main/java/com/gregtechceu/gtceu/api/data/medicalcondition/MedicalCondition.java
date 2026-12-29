@@ -34,7 +34,11 @@ public final class MedicalCondition {
     @Getter
     public final ResourceLocation id;
     public final int color;
-    public final float maxProgression; // amount of seconds until maximum progression is reached
+    /**
+     * Amount of 'seconds' until maximum progression is reached<br>
+     * Note that having multiple item hazards in the inventory adds that many 'seconds' to the tracker.
+     */
+    public final float maxProgression;
     @Getter
     public final Set<Symptom.ConfiguredSymptom> symptoms = new HashSet<>();
     public final IdleProgressionType idleProgressionType;
