@@ -7,8 +7,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardPropert
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.medicalcondition.*;
-import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition.IdleProgressionType;
-import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom.ConfiguredSymptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.effect.GTMobEffectUtil;
 

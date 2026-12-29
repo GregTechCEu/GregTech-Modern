@@ -1,6 +1,6 @@
 package com.gregtechceu.gtceu.common.data.medicalcondition;
 
-import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
+import com.gregtechceu.gtceu.api.data.medicalcondition.*;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -26,7 +26,7 @@ public interface GTMedicalConditions {
     // heals 2 seconds' worth of progression every second when not holding those items
     RegistryEntry<MedicalCondition, MedicalCondition> CHEMICAL_BURNS = REGISTRATE.medicalCondition("chemical_burns")
             .lang("Chemical Burns")
-            .color(0xbc305a).maxProgression(300).progressionRate(2).progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .color(0xbc305a).maxProgression(300).progressionRate(2).progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder
                     .outputFluids(DilutedHydrochloricAcid.getFluid(500))
                     .outputFluids(DilutedSulfuricAcid.getFluid(750)))
@@ -39,7 +39,7 @@ public interface GTMedicalConditions {
     RegistryEntry<MedicalCondition, MedicalCondition> POISON = REGISTRATE.medicalCondition("poison")
             .lang("Poisonous", "Poisoning")
             .color(0xA36300).maxProgression(600).progressionRate(2).canBePermanent(true)
-            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(SulfurTrioxide.getFluid(1000)))
             .symptom(GTSymptoms.WEAK_POISONING)
             .symptom(GTSymptoms.WEAKNESS, 300, 600)
@@ -61,7 +61,7 @@ public interface GTMedicalConditions {
     RegistryEntry<MedicalCondition, MedicalCondition> IRRITANT = REGISTRATE.medicalCondition("irritant")
             .lang("Irritant", "Irritation")
             .color(0x02512f).maxProgression(600).progressionRate(5)
-            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, DarkAsh, 4))
             .symptom(GTSymptoms.RANDOM_DAMAGE)
             .symptom(GTSymptoms.WEAKNESS, 300, 600)
@@ -72,7 +72,7 @@ public interface GTMedicalConditions {
     RegistryEntry<MedicalCondition, MedicalCondition> NAUSEA = REGISTRATE.medicalCondition("nausea")
             .lang("Nauseating", "Nausea")
             .color(0x1D4A00).maxProgression(600).progressionRate(5)
-            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(50)))
             .symptom(GTSymptoms.NAUSEA, 1, 420, 600)
             .register();
@@ -111,7 +111,7 @@ public interface GTMedicalConditions {
     DeferredHolder<MedicalCondition, MedicalCondition> ASBESTOSIS = REGISTRATE.medicalCondition("asbestosis")
             .lang("Asbestosis")
             .color(0xe3e3e3).maxProgression(5000).progressionRate(1).canBePermanent(true)
-            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Asbestos, 4))
             .symptom(GTSymptoms.WEAKNESS, 1200, 5000)
             .register();
@@ -119,7 +119,7 @@ public interface GTMedicalConditions {
     DeferredHolder<MedicalCondition, MedicalCondition> ARSENICOSIS = REGISTRATE.medicalCondition("arsenicosis")
             .lang("Arsenicosis")
             .color(0xbd4b15).maxProgression(1000).progressionRate(1).canBePermanent(true)
-            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputItems(dust, Arsenic, 4))
             .symptom(GTSymptoms.WITHER)
             .symptom(GTSymptoms.NAUSEA)
@@ -130,7 +130,7 @@ public interface GTMedicalConditions {
     DeferredHolder<MedicalCondition, MedicalCondition> METHANOL_POISONING = REGISTRATE.medicalCondition("methanol_poisoning")
             .lang("Methanol Poisoning")
             .color(0xaa8800).maxProgression(600).progressionRate(0.5f).canBePermanent(true)
-            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(Methanol.getFluid(1000)))
             .symptom(GTSymptoms.POISONING)
             .symptom(GTSymptoms.BLINDNESS, 2, 450, 600)
@@ -141,7 +141,7 @@ public interface GTMedicalConditions {
     DeferredHolder<MedicalCondition, MedicalCondition> CARBON_MONOXIDE_POISONING = REGISTRATE.medicalCondition("carbon_monoxide_poisoning")
             .lang("Carbon Monoxide Poisoning")
             .color(0x041525).maxProgression(200).progressionRate(1).canBePermanent(true)
-            .progressionType(MedicalCondition.IdleProgressionType.HEAL)
+            .progressionType(IdleProgressionType.HEAL)
             .recipeModifier(builder -> builder.outputFluids(CarbonMonoxide.getFluid(1000)))
             .symptom(GTSymptoms.DEATH)
             .symptom(GTSymptoms.NAUSEA)

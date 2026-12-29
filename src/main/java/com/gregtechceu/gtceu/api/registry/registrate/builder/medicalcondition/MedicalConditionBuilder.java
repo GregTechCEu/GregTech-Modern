@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.registry.registrate.builder.medicalcondition;
 
+import com.gregtechceu.gtceu.api.data.medicalcondition.ConfiguredSymptom;
+import com.gregtechceu.gtceu.api.data.medicalcondition.IdleProgressionType;
 import com.gregtechceu.gtceu.api.data.medicalcondition.MedicalCondition;
 import com.gregtechceu.gtceu.api.data.medicalcondition.Symptom;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -29,14 +31,14 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
     @Setter
     private float maxProgression = 0.0f;
     @Setter
-    private MedicalCondition.IdleProgressionType progressionType = MedicalCondition.IdleProgressionType.NONE;
+    private IdleProgressionType progressionType = IdleProgressionType.NONE;
     @Setter
     private float progressionRate = 0f;
     @Setter
     private boolean canBePermanent = false;
     @Setter
     private Consumer<GTRecipeBuilder> recipeModifier = $ -> {};
-    private final List<Symptom.ConfiguredSymptom.Unresolved> symptoms = new ArrayList<>();
+    private final List<ConfiguredSymptom.Unresolved> symptoms = new ArrayList<>();
 
     public MedicalConditionBuilder(AbstractRegistrate<?> owner, P parent, String name, BuilderCallback callback) {
         super(owner, parent, name, callback, GTRegistries.Keys.MEDICAL_CONDITION);
@@ -59,36 +61,36 @@ public class MedicalConditionBuilder<P> extends AbstractBuilder<MedicalCondition
     }
 
     @Tolerate
-    public MedicalConditionBuilder<P> symptoms(Symptom.ConfiguredSymptom.Unresolved... symptoms) {
+    public MedicalConditionBuilder<P> symptoms(ConfiguredSymptom.Unresolved... symptoms) {
         this.symptoms.addAll(Arrays.asList(symptoms));
         return this;
     }
 
-    public MedicalConditionBuilder<P> symptom(Symptom.ConfiguredSymptom.Unresolved symptom) {
+    public MedicalConditionBuilder<P> symptom(ConfiguredSymptom.Unresolved symptom) {
         symptoms.add(symptom);
         return this;
     }
 
     public MedicalConditionBuilder<P> symptom(Holder<Symptom> symptom, int stages, int absMinThreshold, int absMaxThreshold) {
-        return symptom(new Symptom.ConfiguredSymptom.Unresolved(symptom, stages, absMinThreshold, absMaxThreshold));
+        return symptom(new ConfiguredSymptom.Unresolved(symptom, stages, absMinThreshold, absMaxThreshold));
     }
 
     public MedicalConditionBuilder<P> symptom(Holder<Symptom> symptom, int absMinThreshold, int absMaxThreshold) {
-        return symptom(new Symptom.ConfiguredSymptom.Unresolved(symptom, absMinThreshold, absMaxThreshold));
+        return symptom(new ConfiguredSymptom.Unresolved(symptom, absMinThreshold, absMaxThreshold));
     }
 
     public MedicalConditionBuilder<P> symptom(Holder<Symptom> symptom, int stages) {
-        return symptom(new Symptom.ConfiguredSymptom.Unresolved(symptom, stages));
+        return symptom(new ConfiguredSymptom.Unresolved(symptom, stages));
     }
 
     public MedicalConditionBuilder<P> symptom(Holder<Symptom> symptom) {
-        return symptom(new Symptom.ConfiguredSymptom.Unresolved(symptom));
+        return symptom(new ConfiguredSymptom.Unresolved(symptom));
     }
 
     @Override
     protected MedicalCondition createEntry() {
         return new MedicalCondition(ResourceLocation.fromNamespaceAndPath(getOwner().getModid(), getName()),
                 color, maxProgression, progressionType, progressionRate, canBePermanent, recipeModifier,
-                symptoms.stream().map(Symptom.ConfiguredSymptom.Unresolved::resolve).toArray(Symptom.ConfiguredSymptom[]::new));
+                symptoms.stream().map(ConfiguredSymptom.Unresolved::resolve).toArray(ConfiguredSymptom[]::new));
     }
 }
