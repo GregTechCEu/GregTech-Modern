@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.OriginOffset;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.PredicateResult;
+import com.gregtechceu.gtceu.api.multiblock.state.ExpandablePatternState;
+import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
@@ -68,12 +70,19 @@ public class ExpandablePattern extends StructurePattern {
     }
 
     @Override
-    public boolean checkPatternAt(Level level, PatternState patternState, BlockPos centerPos, Direction frontFacing,
+    public PatternState createState() {
+        return new ExpandablePatternState();
+    }
+
+    @Override
+    public boolean checkPatternAt(Level level, PatternState patternStateSuper, BlockPos centerPos, Direction frontFacing,
                                   Direction upwardsFacing,
                                   boolean isFlipped) {
         IntList bounds = boundsProvider.apply(level, centerPos.mutable(), frontFacing, upwardsFacing);
         if (bounds.isEmpty()) return false;
 
+        if (!(patternStateSuper instanceof ExpandablePatternState patternState))
+            throw new IllegalStateException("PatternState passed to ExpandablePattern.checkPatternAt was not an ExpandablePatternState");
         PredicateContext context = patternState.resetContext(false);
 
         if (!isFlipped) {
@@ -152,6 +161,7 @@ public class ExpandablePattern extends StructurePattern {
         }
 
         patternState.clearErrors();
+        patternState.setBounds(bounds);
         return true;
     }
 

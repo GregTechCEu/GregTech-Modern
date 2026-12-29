@@ -107,7 +107,7 @@ public class MultiblockSchemaInfo {
     public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
                               Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE);
 
         this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 

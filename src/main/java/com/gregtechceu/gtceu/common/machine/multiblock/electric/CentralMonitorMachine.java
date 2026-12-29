@@ -15,7 +15,6 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandableMultiblockPatternBuilder;
-import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
@@ -230,39 +229,6 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
                 .where('c', Predicates.controller(definition))
                 .where('s', predicate)
                 .predicateProvider((pos, bounds) -> pos.equals(BlockPos.ZERO) ? 'c' : 's')
-                .build();
-    }
-
-    @Override
-    public StructurePattern getDefaultStructurePattern() {
-        updateStructureDimensions();
-        if (leftDist + rightDist < 1 || upDist + downDist < 1) {
-            leftDist = 3;
-            rightDist = 0;
-            upDist = 1;
-            downDist = 1;
-        }
-
-        StringBuilder[] pattern = new StringBuilder[upDist + downDist + 1];
-        for (int i = 0; i < upDist + downDist + 1; i++) {
-            pattern[i] = new StringBuilder(leftDist + rightDist + 1);
-            for (int j = 0; j < leftDist + rightDist + 1; j++) {
-                if (i == downDist && j == rightDist)
-                    pattern[i].append('C'); // controller
-                else
-                    pattern[i].append('B'); // any valid block
-            }
-        }
-
-        String[] slice = new String[upDist + downDist + 1];
-        for (int i = 0; i < upDist + downDist + 1; i++) {
-            slice[i] = pattern[i].toString();
-        }
-
-        return MultiblockPatternBuilder.start()
-                .slice(slice)
-                .where('B', getMultiPredicate())
-                .where('C', Predicates.controller(Predicates.blocks(this.getDefinition().get())))
                 .build();
     }
 
