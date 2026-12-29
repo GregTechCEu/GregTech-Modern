@@ -6,8 +6,8 @@ title: Spoilage
 Spoilable items spoil based on the amount of ticks that passed from their creation,
 or, more specifically, from one of these events (due to Minecraft's limitations):
 
-- The item is in a block exposing an `IItemHandlerModifiable` capability
-- The item is in an entity exposing an `IItemHandlerModifiable` capability
+- The item is in a block exposing an item handler capability (`Capabilities.ItemHandler.BLOCK`) that implements `IItemHandlerModifiable`
+- The item is in an entity exposing an item handler capability (`Capabilities.ItemHandler.ENTITY`) that implements `IItemHandlerModifiable`
 - The item was crafted in a GregTech recipe
 - The item was crafted in a crafting table
 - The item was in a player's inventory for at least 1 tick
@@ -37,9 +37,9 @@ The spoilage behavior for an item consists of two components:
 
 GT has the following spoilage providers by default:
 
-- `ConstantSpoilDuration`, a `SpoilDurationProvider` which simply makes the stack spoil after a specific number of ticks.
-- `ItemSpoilResult`, a `SpoilResultProvider` which replaces the spoiling item stack with a new item stack.
-- `EntitySpoilResult`, a `SpoilResultProvider` which spawns entities when the item spoils.
+- `ConstantSpoilDuration`: `SpoilDurationProvider` that simply makes the stack spoil after a specific number of ticks.
+- `ItemSpoilResult`: a `SpoilResultProvider` that replaces the spoiling item stack with a new item stack.
+- `EntitySpoilResult`: a `SpoilResultProvider` that spawns entities when the item spoils.
 
 #### Datamap generation via Java Datagen 
 
@@ -54,7 +54,7 @@ public class AddonDataMapsProvider {
         DataMapProvider.Builder<SpoilableItemBehavior, Item> spoilables = provider.builder(GTDataMaps.SPOILABLE_BEHAVIOR);
 
         spoilables.add(AddonItems.CUSTOM_SPOILABLE, SpoilableItemBehavior.builder()
-                .ticks(20 * 60) // How long the item should stay fresh for.
+                .ticks(20 * 60) // How long the item should stay fresh for in ticks
                 .result(Items.DRAGON_EGG, 3) // Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier.
                 .entityResult(EntityType.PIG.builtInRegistryHolder(), 3) // Adds an entity result to this spoilable, which will spawn 3 pigs.
                 .build(),
@@ -83,7 +83,9 @@ public class MyMod {
 
 See the [NeoForge docs](https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/#json-structure) for more information about the datamap JSON structure.
 
-To define a datamap using JSON, create a file at `data/gtceu/data_maps/item/spoilable_behavior.json`:
+To define a spoilable using JSON, create a file at `data/gtceu/data_maps/item/spoilable_behavior.json`:
+!!! note "resource path"
+    The file must be _exactly_ at the specified path to be loaded. You cannot change the namespace to your own!
 
 ```json5 title="spoilable_behavior.json"
 {
@@ -98,7 +100,7 @@ To define a datamap using JSON, create a file at `data/gtceu/data_maps/item/spoi
                         "count": 3,
                         "id": "minecraft:dragon_egg"
                     }
-                    // A custom loot item function can also be added.
+                    // A custom item modifier can also be added.
                     // "modifier": {} 
                 },
                 {
@@ -156,7 +158,7 @@ It has the following methods:
   Used to specify ticks until spoiled.
 - `.duration(SpoilDurationProvider)`
   Used to specify a custom `SpoilDurationProvider`, which allows for advanced logic when calculating how long an item should remain fresh for.
-  Custom SpoilDurationProviders must be registered on startup.
+  Custom SpoilDurationProviders must be registered to the `gtceu:spoil_duration_provider_type` registry on startup.
 - `.result(ItemStack)`
   Used to specify the result item stack.
 - `.result(ItemLike)`
@@ -169,7 +171,7 @@ It has the following methods:
   Used to add an entity result that spawns more than one entity.
 - `.result(SpoilResultProvider)`
   Used to specify a custom `SpoilResultProvider`, which allows for advanced logic when calculating the spoilage result.
-  Custom SpoilResultProviders must be registered on startup.
+  Custom SpoilResultProviders must be registered to the `gtceu:spoil_result_provider_type` registry on startup.
 
 ### SpoilContext
 A `SpoilContext` is an object that represents the environment in which an item spoils.
