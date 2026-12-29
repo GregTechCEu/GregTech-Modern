@@ -48,7 +48,7 @@ public final class MedicalCondition {
     public final Consumer<GTRecipeBuilder> recipeModifier;
 
     public MedicalCondition(ResourceLocation id, int color,
-                            int maxProgression, IdleProgressionType progressionType, float progressionRate,
+                            float maxProgression, IdleProgressionType progressionType, float progressionRate,
                             boolean canBePermanent, Consumer<GTRecipeBuilder> recipeModifier,
                             Symptom.ConfiguredSymptom... symptoms) {
         this.id = id;
@@ -66,7 +66,7 @@ public final class MedicalCondition {
     }
 
     public MedicalCondition(ResourceLocation id, int color,
-                            int maxProgression, IdleProgressionType progressionType, float progressionRate,
+                            float maxProgression, IdleProgressionType progressionType, float progressionRate,
                             boolean canBePermanent,
                             Symptom.ConfiguredSymptom... symptoms) {
         this(id, color, maxProgression, progressionType, progressionRate, canBePermanent, $ -> {}, symptoms);

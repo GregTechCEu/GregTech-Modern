@@ -31,7 +31,7 @@ public class MedicalConditionBuilder<P> extends
 
     @Getter
     @Setter
-    private int maxProgression = 0;
+    private float maxProgression = 0.0f;
 
     @Getter
     @Setter
