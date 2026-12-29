@@ -17,14 +17,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
 
-public final class RecyclingRecipeHandler {
+public final class TagPrefixRecyclingRecipes {
 
     private static final List<Holder<TagPrefix>> IGNORE_ARC_SMELTING = Arrays.asList(ingot, gem, nugget);
 
-    private RecyclingRecipeHandler() {}
+    private TagPrefixRecyclingRecipes() {}
 
     public static void run(@NotNull RecipeOutput provider, @NotNull Material material) {
         // registers universal maceration recipes for specified ore prefixes

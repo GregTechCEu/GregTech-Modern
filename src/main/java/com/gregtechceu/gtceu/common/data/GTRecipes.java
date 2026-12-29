@@ -74,7 +74,7 @@ public class GTRecipes {
             PartsRecipeHandler.run(consumer, material);
             PipeRecipeHandler.run(consumer, material);
             PolarizingRecipeHandler.run(consumer, material);
-            RecyclingRecipeHandler.run(consumer, material);
+            TagPrefixRecyclingRecipes.run(consumer, material);
             ToolRecipeHandler.run(consumer, material);
             WireCombiningHandler.run(consumer, material);
             WireRecipeHandler.run(consumer, material);
@@ -109,12 +109,6 @@ public class GTRecipes {
         RecipeAddition.init(consumer);
 
         AddonFinder.getAddonList().forEach(addon -> addon.addRecipes(consumer));
-
-        // Must run recycling recipes very last
-        if (!(GTCEu.Mods.isKubeJSLoaded() && KJSCallWrapper.recipeEventHasListeners())) {
-            RecyclingRecipes.init(consumer);
-            ItemMaterialData.resolveItemMaterialInfos(consumer);
-        }
     }
 
     /*
@@ -128,12 +122,5 @@ public class GTRecipes {
 
         RecipeRemoval.init(actualConsumer);
         AddonFinder.getAddonList().forEach(addon -> addon.removeRecipes(actualConsumer));
-    }
-
-    private static class KJSCallWrapper {
-
-        private static boolean recipeEventHasListeners() {
-            return ServerEvents.RECIPES.hasListeners();
-        }
     }
 }
