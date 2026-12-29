@@ -25,7 +25,6 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jetbrains.annotations.VisibleForTesting;
@@ -87,14 +86,14 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
         }
     }
 
-    public void progressRelatedCondition(@NotNull Material material, int count) {
+    public void progressRelatedCondition(Material material, int count) {
         HazardProperty materialHazard = material.getProperty(PropertyKey.HAZARD);
         if (materialHazard == null) return;
         float strength = (float) count * materialHazard.progressionMultiplier;
         progressCondition(materialHazard.condition.value(), strength);
     }
 
-    public void progressRelatedCondition(@NotNull MaterialEntry materialEntry, int count) {
+    public void progressRelatedCondition(MaterialEntry materialEntry, int count) {
         HazardProperty materialHazard = materialEntry.material().getProperty(PropertyKey.HAZARD);
         if (materialHazard == null) return;
         float strength = (float) (materialEntry.getMaterialAmount() / GTValues.M) * count *
@@ -109,7 +108,7 @@ public class MedicalConditionTracker implements INBTSerializable<CompoundTag> {
      * @param condition   MedicalCondition to heal
      * @param progression amount of progression to decrease
      */
-    public void progressCondition(@NotNull MedicalCondition condition, float progression) {
+    public void progressCondition(MedicalCondition condition, float progression) {
         // if progression is negative, remove zeroed conditions as well
         if (progression < 0.0f && -progression >= medicalConditions.getFloat(condition)) {
             removeMedicalCondition(condition);

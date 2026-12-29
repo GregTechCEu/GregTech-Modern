@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.StringJoiner;
 
-public class Symptom {
+public final class Symptom {
 
     public static final float DAMAGE_THAT_WILL_SURELY_KILL_AND_HAS_SOME_PRECISION_LEFT = 1.0e+10f;
     public static final int MOB_EFFECT_DURATION = 100;
@@ -115,7 +115,7 @@ public class Symptom {
      * and 1.0 meaning "at the condition's max progress value".
      * <p>
      * If this symptom's {@link #defaultStages} is >0, the symptom will start occurring at
-     * {@link #minThreshold} and the maximum stage will be reached at {@link #maxThreshold}.
+     * {@code minThreshold} and the maximum stage will be reached at {@link #maxThreshold}.
      * </p>
      * <p>
      * For example: The relative minimum threshold of this symptom is 0.5 and
@@ -130,7 +130,7 @@ public class Symptom {
      * and 1.0 meaning "at the condition's max progress value".
      * <p>
      * If this symptom's {@link #defaultStages} is >0, the symptom will start occurring at
-     * {@link #minThreshold} and the maximum stage will be reached at {@link #maxThreshold}.
+     * {@link #minThreshold} and the maximum stage will be reached at {@code maxThreshold}.
      * </p>
      * <p>
      * For example: tThe relative maximum threshold of this symptom is 0.75 and the
@@ -201,14 +201,12 @@ public class Symptom {
         return ofEffect(id, defaultStages, minThreshold, maxThreshold, mobEffect, 1);
     }
 
-    public void applyProgression(MedicalConditionTracker subject, MedicalCondition condition,
-                                 ConfiguredSymptom symptom, int stage) {
-        progressionEffect.apply(subject, condition, symptom, this, stage);
+    public void applyProgression(MedicalConditionTracker tracker, MedicalCondition condition, ConfiguredSymptom symptom, int stage) {
+        this.progressionEffect.apply(tracker, condition, symptom, this, stage);
     }
 
-    public void tick(MedicalConditionTracker subject, MedicalCondition condition,
-                     ConfiguredSymptom symptom, int stage) {
-        tickEffect.apply(subject, condition, symptom, this, stage);
+    public void tick(MedicalConditionTracker tracker, MedicalCondition condition, ConfiguredSymptom symptom, int stage) {
+        this.tickEffect.apply(tracker, condition, symptom, this, stage);
     }
 
     @Override
@@ -216,7 +214,7 @@ public class Symptom {
         return this.id.toString();
     }
 
-    public static class ConfiguredSymptom {
+    public static final class ConfiguredSymptom {
 
         @Getter
         private final Symptom symptom;
@@ -229,7 +227,7 @@ public class Symptom {
         /**
          * The threshold this symptom will start occurring at.
          * <p>
-         * If this symptom's {@link #stages} is >0, the symptom will start occurring at {@link #minThreshold}
+         * If this symptom's {@link #stages} is >0, the symptom will start occurring at {@code minThreshold}
          * and the maximum stage will be reached at {@link #maxThreshold}.
          * </p>
          * <p>
@@ -244,7 +242,7 @@ public class Symptom {
          * The threshold at which this symptom will be reach its maximum potential.
          * <p>
          * If this symptom's {@link #stages} is >0, the symptom will start occurring at {@link #minThreshold}
-         * and the maximum stage will be reached at {@link #maxThreshold}.
+         * and the maximum stage will be reached at {@code maxThreshold}.
          * </p>
          * <p>
          * For example: The maximum threshold of this symptom is 150 and

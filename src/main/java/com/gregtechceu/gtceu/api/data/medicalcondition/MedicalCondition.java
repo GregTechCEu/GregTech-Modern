@@ -12,13 +12,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 
 import lombok.Getter;
-import lombok.experimental.Accessors;
 
 import java.util.*;
 import java.util.function.Consumer;
 
-@Accessors(chain = true)
-public class MedicalCondition {
+public final class MedicalCondition {
 
     public static final String AFFECTED_SUFFIX = ".affected";
 
@@ -33,9 +31,11 @@ public class MedicalCondition {
      * the command will display "Player &lt;player&gt; has cancer" instead of "... has Carcinogenic"
      * </p>
      */
+    @Getter
     public final ResourceLocation id;
     public final int color;
     public final float maxProgression; // amount of seconds until maximum progression is reached
+    @Getter
     public final Set<Symptom.ConfiguredSymptom> symptoms = new HashSet<>();
     public final IdleProgressionType idleProgressionType;
     public final float idleProgressionRate;
