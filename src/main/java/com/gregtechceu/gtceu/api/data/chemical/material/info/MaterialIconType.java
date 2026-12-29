@@ -272,7 +272,7 @@ public record MaterialIconType(String name) {
         MaterialIconSet iconSet = materialIconSet;
         while (iconSet != null && !iconSet.isRootIconset) {
             ResourceLocation location = iconSet.id
-                    .withPath(String.format("textures/item/material_sets/%s/%s%s.png", iconSet.getName(), this.name));
+                    .withPath(String.format("textures/item/material_sets/%s/%s%s.png", iconSet.getName(), this.name, suffix));
 
             if (GTUtil.resourceExists(location)) break;
             iconSet = iconSet.parentIconset == null ? null : iconSet.parentIconset.value();
