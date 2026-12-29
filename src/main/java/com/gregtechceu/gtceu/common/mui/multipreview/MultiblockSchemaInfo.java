@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureBlockMap;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
@@ -11,6 +12,7 @@ import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -32,7 +34,6 @@ import lombok.Setter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -76,7 +77,7 @@ public class MultiblockSchemaInfo {
     @Getter
     private final IntList userDimensions;
     @Getter
-    private final Map<BlockPos, BlockInfo> structureBlocks = new HashMap<>();
+    private StructureBlockMap structureBlocks = new StructureBlockMap(BlockPos.ZERO, Vec3i.ZERO);
 
     @Getter
     private @Nullable StructureHelper structureHelper;
@@ -109,13 +110,12 @@ public class MultiblockSchemaInfo {
 
     @ApiStatus.Internal
     public void refreshSchema(@Nullable Runnable onSchemaRefresh) {
-        Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
         StructurePattern pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE);
 
         this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 
-        this.structureHelper.populate(this, resultStructure, pattern, this.userGlobalBlockPreferences,
-                getOrientation());
+        StructureBlockMap resultStructure = this.structureHelper.populate(this, pattern,
+                this.userGlobalBlockPreferences, getOrientation());
 
         Long2ReferenceMap<BlockState> schemaMap = new Long2ReferenceOpenHashMap<>();
         this.blockCounts.clear();
@@ -130,8 +130,7 @@ public class MultiblockSchemaInfo {
         } else {
             this.mapSchema.setBlocks(schemaMap);
         }
-        this.structureBlocks.clear();
-        this.structureBlocks.putAll(resultStructure);
+        this.structureBlocks = resultStructure;
 
         if (onSchemaRefresh != null) {
             onSchemaRefresh.run();

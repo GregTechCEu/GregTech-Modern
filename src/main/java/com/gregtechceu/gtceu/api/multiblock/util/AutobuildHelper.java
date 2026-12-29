@@ -42,9 +42,7 @@ import it.unimi.dsi.fastutil.objects.*;
 import lombok.Builder;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
@@ -91,31 +89,27 @@ public class AutobuildHelper {
         StructurePattern pattern = controller.getStructurePatterns().get(DEFAULT_STRUCTURE);
         StructureHelper structureHelper = pattern.createStructureHelperFromSchemaInfo(schemaInfo);
 
-        Map<BlockPos, BlockInfo> schemaStructure = new HashMap<>();
-        structureHelper.populate(schemaInfo, schemaStructure, pattern,
+        StructureBlockMap schemaStructure = structureHelper.populate(schemaInfo, pattern,
                 schemaInfo.getUserGlobalBlockPreferences(), schemaOrientation);
 
         BlockPos schemaControllerPos = structureHelper.findControllerPos(schemaStructure);
         if (schemaControllerPos == null) schemaControllerPos = BlockPos.ZERO;
 
         BlockPos worldControllerPos = controller.getBlockPos();
-        Map<BlockPos, BlockInfo> worldStructure = structureHelper.reorient(schemaStructure,
-                schemaControllerPos, schemaOrientation, worldControllerPos, worldOrientation);
+        StructureTransform structureTransform = new StructureTransform(schemaControllerPos, schemaOrientation,
+                worldControllerPos, worldOrientation);
+        StructureBlockMap worldStructure = structureHelper.reorient(schemaStructure, structureTransform);
 
         AutobuildResult result;
         if (player.isCreative()) {
             if (!simulate) {
-                for (var entry : worldStructure.entrySet()) {
-                    level.setBlockAndUpdate(entry.getKey(), entry.getValue().getBlockState());
-                }
+                worldStructure.forEach((pos, info) -> level.setBlockAndUpdate(pos, info.getBlockState()));
             }
             result = new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(),
                     List.of(), List.of(), null, List.of());
         } else {
-            result = AutobuildHelper.autobuild(player, stack, pattern,
-                    worldStructure, structureHelper,
-                    schemaControllerPos, schemaOrientation,
-                    worldControllerPos, worldOrientation, simulate);
+            result = AutobuildHelper.autobuild(player, stack, pattern, worldStructure, structureTransform,
+                    structureHelper, simulate);
         }
 
         if (!simulate) {
@@ -145,11 +139,10 @@ public class AutobuildHelper {
 
     public static AutobuildResult autobuild(ServerPlayer player, ItemStack item,
                                             StructurePattern pattern,
-                                            Map<BlockPos, BlockInfo> blocksToPlace,
+                                            StructureBlockMap blocksToPlace, StructureTransform structureTransform,
                                             StructureHelper structureHelper,
-                                            BlockPos schemaControllerPos, PatternOrientation schemaOrientation,
-                                            BlockPos controllerPos, PatternOrientation worldOrientation,
                                             boolean simulate) {
+        PatternOrientation schemaOrientation = structureTransform.getFrom();
         Long2ObjectMap<BlockState> alreadyValidPlaced = new Long2ObjectOpenHashMap<>();
         Long2ObjectMap<BlockState> positionsToSet = new Long2ObjectOpenHashMap<>();
         LongSet obstructedPositions = new LongArraySet();
@@ -168,7 +161,7 @@ public class AutobuildHelper {
             var blockState = level.getBlockState(pos);
 
             // world -> schema mapping to have predicate lookup relative to the pattern
-            BlockPos schemaPos = StructureHelper.reorientPos(pos, controllerPos, worldOrientation, schemaControllerPos, schemaOrientation);
+            BlockPos schemaPos = structureTransform.toSource(pos);
             var predicate = structureHelper.getPredicateFromPos(pattern, schemaPos, schemaOrientation);
 
             cxt.updatePos(pos);

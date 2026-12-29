@@ -10,7 +10,9 @@ import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureBlockMap;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureTransform;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.client.renderer.AABBHighlightRenderer;
 import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
@@ -509,14 +511,15 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         }
         BlockPos schemaControllerPos = info.getMapSchema().getControllerPos();
 
-        Map<BlockPos, BlockInfo> oriented = structureHelper.reorient(info.getStructureBlocks(), schemaControllerPos, schemaOrientation,
+        StructureTransform structureTransform = new StructureTransform(schemaControllerPos, schemaOrientation,
                 BlockPos.ZERO, worldOrientation);
+        StructureBlockMap oriented = structureHelper.reorient(info.getStructureBlocks(), structureTransform);
         Long2ReferenceMap<BlockState> blocks = new Long2ReferenceOpenHashMap<>(oriented.size());
         oriented.forEach((pos, blockInfo) -> blocks.put(pos.asLong(), blockInfo.getBlockState()));
 
         RenderFilter schemaFilter = schema.getSchemaRenderer().renderFilter();
         RenderFilter worldFilter = (pos, state) -> schemaFilter.shouldRender(
-                StructureHelper.reorientPos(pos, BlockPos.ZERO, worldOrientation, schemaControllerPos, schemaOrientation), state);
+                structureTransform.toSource(pos), state);
 
         PatternPreviewRenderer.INSTANCE.showPreview(controllerPos, new MutableSchema(blocks), worldFilter,
                 ConfigHolder.INSTANCE.client.inWorldPreviewDuration * 20);
