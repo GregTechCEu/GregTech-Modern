@@ -86,7 +86,8 @@ public class MutableSchema implements ISchema {
         }
 
         this.origin = min.immutable();
-        this.center = BlockPosUtil.getCenterF(min, max);
+        // go from min corner to center of that block
+        this.center = BlockPosUtil.getCenterF(min, max).add(0.5f, 0.5f, 0.5f);
         this.bounds = Pair.of(min, max);
         return this;
     }
