@@ -1,8 +1,6 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
-import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -16,8 +14,8 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.integration.jei.recipe.ModularUIJeiCategory;
+import brachy.modularui.integration.recipeviewer.entry.EntryList;
 import mezz.jei.api.constants.RecipeTypes;
-import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IJeiHelpers;
@@ -71,59 +69,22 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
 
     @Override
     public void setupRecipeIngredients(IRecipeLayoutBuilder builder, GTRecipe recipe, IFocusGroup focuses) {
-        var itemIn = recipe.getInputContents(ItemRecipeCapability.CAP);
-        var fluidIn = recipe.getInputContents(FluidRecipeCapability.CAP);
-        var itemOut = recipe.getOutputContents(ItemRecipeCapability.CAP);
-        var fluidOut = recipe.getOutputContents(FluidRecipeCapability.CAP);
-
-        for (var itemContent : itemIn) {
-            var mapped = ItemRecipeCapability
-                    .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
-
-            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(mapped.getStacks());
-        }
-
-        for (var fluidContent : fluidIn) {
-            var mapped = FluidRecipeCapability
-                    .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
-
-            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, mapped.getStacks());
-        }
-
         for (var entry : recipe.inputs.entrySet()) {
             RecipeCapability<?> cap = entry.getKey();
-            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(entry.getValue().stream()
+            builder.addSlot(RecipeIngredientRole.INPUT).addIngredientsUnsafe(entry.getValue().stream()
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
-                    .toList());
-            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
-                    .map(cap::getRecipeViewerFluidStacks)
+                    .map(EntryList::getStacks)
                     .flatMap(List::stream)
                     .toList());
-        }
-
-        for (var itemContent : itemOut) {
-            var mapped = ItemRecipeCapability
-                    .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
-
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(mapped.getStacks());
-        }
-
-        for (var fluidContent : fluidOut) {
-            var mapped = FluidRecipeCapability
-                    .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
-
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, mapped.getStacks());
         }
 
         for (var entry : recipe.outputs.entrySet()) {
             RecipeCapability<?> cap = entry.getKey();
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(entry.getValue().stream()
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredientsUnsafe(entry.getValue().stream()
                     .map(cap::getRecipeViewerStacks)
                     .flatMap(List::stream)
-                    .toList());
-            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
-                    .map(cap::getRecipeViewerFluidStacks)
+                    .map(EntryList::getStacks)
                     .flatMap(List::stream)
                     .toList());
         }

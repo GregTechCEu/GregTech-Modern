@@ -18,8 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fluids.FluidStack;
 
+import brachy.modularui.integration.recipeviewer.entry.EntryList;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -248,21 +248,10 @@ public abstract class RecipeCapability<T> {
     }
 
     /**
-     * @return a list of stacks to be treated as inputs/outputs in place of this ingredient by recipe viewers
+     * {@return stacks (may be of more than one type) to be treated as inputs/outputs in place of this ingredient by recipe viewers}
+     * @apiNote this does not affect the recipe GUI in any way, it only affects usages (i.e. player pressing U or R on a stack in the recipe viewer)
      */
-    protected List<ItemStack> getRecipeViewerStacks(T content) {
+    public List<EntryList<?>> getRecipeViewerStacks(Content content) {
         return List.of();
-    }
-
-    protected List<FluidStack> getRecipeViewerFluidStacks(T content) {
-        return List.of();
-    }
-
-    public final List<ItemStack> getRecipeViewerStacks(Content content) {
-        return getRecipeViewerStacks(of(content));
-    }
-
-    public final List<FluidStack> getRecipeViewerFluidStacks(Content content) {
-        return getRecipeViewerFluidStacks(of(content));
     }
 }

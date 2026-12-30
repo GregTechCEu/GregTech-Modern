@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.crafting.IntersectionIngredient;
 
+import brachy.modularui.integration.recipeviewer.entry.EntryList;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemEntryList;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemStackList;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemTagList;
@@ -459,5 +460,10 @@ public class ItemRecipeCapability extends RecipeCapability<Ingredient> {
     public List<NotifiableItemStackHandler> getCapabilityHandlers(MetaMachine machine, IO io) {
         return getCapabilityHandlers(machine).stream()
                 .filter(v -> v.getHandlerIO() == io).toList();
+    }
+
+    @Override
+    public List<EntryList<?>> getRecipeViewerStacks(Content content) {
+        return List.of(mapIngredientToEntryList(of(content.content())));
     }
 }
