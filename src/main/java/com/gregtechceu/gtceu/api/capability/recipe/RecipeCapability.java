@@ -240,30 +240,10 @@ public abstract class RecipeCapability<T> {
     }
 
     /**
-     * @return a list of types of stacks to be treated as inputs/outputs in place of this ingredient by recipe viewers
-     * @see getRecipeViewerStacks(Content, Class)
+     * {@return stacks (may be of more than one type) to be treated as inputs/outputs in place of this ingredient by recipe viewers}
+     * @apiNote this does not affect the recipe GUI in any way, it only affects usages (i.e. player pressing U or R on a stack in the recipe viewer)
      */
-    protected List<Class<?>> getRecipeViewerStackTypes() {
+    public List<EntryList<?>> getRecipeViewerStacks(Content content) {
         return List.of();
-    }
-
-    /**
-     * Note: this does not affect the recipe GUI in any way, it only affects usages (i.e. player pressing U or R on a stack in the recipe
-     * viewer)
-     * 
-     * @param type the type of the stacks requested (like {@code ItemStack} or {@code FluidStack}), guaranteed to be one of the types
-     *             returned by {@link getRecipeViewerStackTypes()}
-     * @return a list of stacks of the specified type to be treated as inputs/outputs in place of this ingredient by recipe viewers
-     */
-    protected EntryList<?> getRecipeViewerStacks(Content content, Class<?> type) {
-        return null;
-    }
-
-    public final List<EntryList<?>> getRecipeViewerStacks(Content content) {
-        List<EntryList<?>> list = new ArrayList<>();
-        for (Class<?> type : getRecipeViewerStackTypes()) {
-            list.add(getRecipeViewerStacks(content, type));
-        }
-        return list.stream().filter(Objects::nonNull).toList();
     }
 }

@@ -463,12 +463,7 @@ public class ItemRecipeCapability extends RecipeCapability<Ingredient> {
     }
 
     @Override
-    protected List<Class<?>> getRecipeViewerStackTypes() {
-        return List.of(ItemStack.class);
-    }
-
-    @Override
-    protected EntryList<?> getRecipeViewerStacks(Content content, Class<?> type) {
-        return mapIngredientToEntryList(of(content.content()));
+    public List<EntryList<?>> getRecipeViewerStacks(Content content) {
+        return List.of(mapIngredientToEntryList(of(content.content())));
     }
 }
