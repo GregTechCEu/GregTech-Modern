@@ -58,7 +58,7 @@ public abstract class BlockRendererMixin extends AbstractBlockRenderContext {
         // bloomBuffer is null if bloom isn't available or the quad's texture doesn't have bloom
         if (bloomBuffer == null) return;
 
-        int normal = quad.getAccurateNormal(srcIndex);
+        int normal = quad.sodium$getAccurateNormal(srcIndex);
 
         // VertexConsumer expects ARGB, but Sodium has already converted out.color to ABGR.
         bloomBuffer.addVertex(out.x, out.y, out.z)
