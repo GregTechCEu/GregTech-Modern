@@ -125,6 +125,12 @@ public class CoverLang {
         provider.add("cover.gtceu.transfer_mode.keep_exact", "Keep Exact");
         provider.add("cover.gtceu.transfer_mode.keep_exact.description",
                 "The cover will keep a specified amount of items/fluids in the destination inventory.");
+        provider.add("cover.gtceu.transfer_mode.transfer_multiple", "Transfer Multiple");
+        provider.add("cover.gtceu.transfer_mode.transfer_multiple.description",
+                "Like supply exact, but can transfer a multiple of the specified amount in 1 operation (i.e. if the amount is 5, and there are 32 items in the input, 30 will be transferred).");
+        provider.add("cover.gtceu.transfer_mode.keep_multiple", "Keep Multiple");
+        provider.add("cover.gtceu.transfer_mode.keep_multiple.description",
+                "The cover will transfer as many items as possible, such that the output will have a multiple of the specified amount of items (i.e. if the amount is 5, and there are 32 items in the input and 2 in the output, 28 will be transferred).");
 
         provider.add("gui.gtceu.cover.robot_arm.transfer_exact_input", "The amount of items to transfer per operation.");
         provider.add("gui.gtceu.cover.robot_arm.keep_exact_input", "The amount of items to stock in the destination inventory.");

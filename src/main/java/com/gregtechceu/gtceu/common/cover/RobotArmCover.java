@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.mui.GTMuiCoverUtil;
 import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
+import com.gregtechceu.gtceu.utils.TotalTransferAmountLimiter;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 
 import brachy.modularui.factory.SidedPosGuiData;
+import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.EnumSyncValue;
 import brachy.modularui.value.sync.IntSyncValue;
@@ -62,8 +64,9 @@ public class RobotArmCover extends ConveyorCover {
     protected int doTransferItems(IItemHandler itemHandler, IItemHandler myItemHandler, int maxTransferAmount) {
         return switch (transferMode) {
             case TRANSFER_ANY -> moveInventoryItems(itemHandler, myItemHandler, maxTransferAmount);
-            case TRANSFER_EXACT -> doTransferExact(itemHandler, myItemHandler, maxTransferAmount);
+            case TRANSFER_EXACT, TRANSFER_MULTIPLE -> doTransferExact(itemHandler, myItemHandler, maxTransferAmount);
             case KEEP_EXACT -> doKeepExact(itemHandler, myItemHandler, maxTransferAmount);
+            case KEEP_MULTIPLE -> doKeepMultiple(itemHandler, myItemHandler, maxTransferAmount);
         };
     }
 
@@ -77,7 +80,11 @@ public class RobotArmCover extends ConveyorCover {
             int itemToMoveAmount = getFilteredItemAmount(sourceInfo.itemStack);
 
             if (itemAmount >= itemToMoveAmount) {
-                sourceInfo.totalCount = itemToMoveAmount;
+                if (transferMode == TransferMode.TRANSFER_MULTIPLE) {
+                    sourceInfo.totalCount = itemAmount - (itemAmount % itemToMoveAmount);
+                } else {
+                    sourceInfo.totalCount = itemToMoveAmount;
+                }
             } else {
                 iterator.remove();
             }
@@ -109,8 +116,40 @@ public class RobotArmCover extends ConveyorCover {
     }
 
     protected int doKeepExact(IItemHandler sourceInventory, IItemHandler targetInventory, int maxTransferAmount) {
-        return GTTransferUtils.stockInventoryItems(sourceInventory, targetInventory, maxTransferAmount,
-                this::getFilteredItemAmount);
+        return GTTransferUtils.stockInventoryItems(sourceInventory, targetInventory, maxTransferAmount, this::getFilteredItemAmount);
+    }
+
+    protected int doKeepMultiple(IItemHandler sourceInventory, IItemHandler targetInventory, int maxTransferAmount) {
+        Map<ItemStack, GTTransferUtils.GroupItemInfo> targetItemAmounts = GTTransferUtils.countInventoryItemsByMatchSlot(targetInventory,
+                stack -> true);
+        Map<ItemStack, GTTransferUtils.GroupItemInfo> sourceItemAmounts = GTTransferUtils.countInventoryItemsByMatchSlot(sourceInventory,
+                stack -> true);
+
+        Iterator<ItemStack> iterator = sourceItemAmounts.keySet().iterator();
+        while (iterator.hasNext()) {
+            ItemStack filteredItem = iterator.next();
+            GTTransferUtils.GroupItemInfo sourceInfo = sourceItemAmounts.get(filteredItem);
+            int sourceAmount = sourceInfo.totalCount;
+            int itemToKeepAmount = getFilteredItemAmount(sourceInfo.itemStack);
+
+            int itemAmount = 0;
+            if (targetItemAmounts.containsKey(filteredItem)) {
+                GTTransferUtils.GroupItemInfo destItemInfo = targetItemAmounts.get(filteredItem);
+                itemAmount = destItemInfo.totalCount;
+            }
+            int maxMultiple = ((sourceAmount + itemAmount) / itemToKeepAmount) * itemToKeepAmount;
+            if (itemAmount < maxMultiple) {
+                sourceInfo.totalCount = maxMultiple - itemAmount;
+            } else if (itemAmount < itemToKeepAmount) {
+                sourceInfo.totalCount = 0;
+            } else {
+                iterator.remove();
+            }
+        }
+
+        TotalTransferAmountLimiter limiter = new TotalTransferAmountLimiter(maxTransferAmount);
+        GTTransferUtils.moveInventoryItemGroups(sourceInventory, targetInventory, sourceItemAmounts, limiter, stack -> true);
+        return maxTransferAmount - limiter.getTotalRemainingTransferAmount();
     }
 
     private int getFilteredItemAmount(ItemStack itemStack) {
@@ -137,6 +176,13 @@ public class RobotArmCover extends ConveyorCover {
 
     //////////////////////////////////////
     // *********** GUI ***********//
+
+    @Override
+    public ModularPanel<?> buildUI(SidedPosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        return super.buildUI(data, syncManager, settings)
+                .height(192 + 18 + 20)
+                .width(176 + 20);
+    }
 
     @Override
     public void createCoverUIRows(Flow column, SidedPosGuiData data, PanelSyncManager syncManager,

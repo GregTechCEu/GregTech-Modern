@@ -343,7 +343,7 @@ public class GTTransferUtils {
     }
 
     @AllArgsConstructor
-    private static class GroupItemInfo {
+    public static class GroupItemInfo {
 
         public final ItemStack itemStack;
         public int totalCount;
@@ -398,10 +398,10 @@ public class GTTransferUtils {
     }
 
     /// Moves inventory items between item handlers in specified groups
-    private static void moveInventoryItemGroups(IItemHandler sourceInventory, IItemHandler targetInventory,
-                                                Map<ItemStack, GroupItemInfo> itemInfos,
-                                                ITransferAmountLimiter transferAmountLimiter,
-                                                Predicate<ItemStack> itemStackPredicate) {
+    public static void moveInventoryItemGroups(IItemHandler sourceInventory, IItemHandler targetInventory,
+                                               Map<ItemStack, GroupItemInfo> itemInfos,
+                                               ITransferAmountLimiter transferAmountLimiter,
+                                               Predicate<ItemStack> itemStackPredicate) {
         for (int i = 0; i < sourceInventory.getSlots(); i++) {
             ItemStack itemStack = sourceInventory.getStackInSlot(i);
             if (itemStack.isEmpty() || !itemStackPredicate.test(itemStack) || !itemInfos.containsKey(itemStack)) {
@@ -442,8 +442,8 @@ public class GTTransferUtils {
     }
 
     /// Groups identical items together and calculates total amount of items per type in inventory
-    private static Map<ItemStack, GroupItemInfo> countInventoryItemsByMatchSlot(IItemHandler inventory,
-                                                                                Predicate<ItemStack> itemStackPredicate) {
+    public static Map<ItemStack, GroupItemInfo> countInventoryItemsByMatchSlot(IItemHandler inventory,
+                                                                               Predicate<ItemStack> itemStackPredicate) {
         Map<ItemStack, GroupItemInfo> result = new Object2ObjectOpenCustomHashMap<>(
                 ItemStackHashStrategy.comparingAllButCount());
 
