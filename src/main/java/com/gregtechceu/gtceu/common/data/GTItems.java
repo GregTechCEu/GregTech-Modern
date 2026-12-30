@@ -2391,14 +2391,24 @@ public class GTItems {
             .onRegister(attach(new GuiModuleBehaviour()))
             .register();
 
-    // spotless:off
-    public static final ItemEntry<Item> SPOILABLE_1 = GTCEu.isDev() ? REGISTRATE.simpleItem("spoilable_1") : null;
-    public static final ItemEntry<Item> SPOILABLE_2 = GTCEu.isDev() ? REGISTRATE.simpleItem("spoilable_2") : null;
-    public static final ItemEntry<Item> SPOILABLE_3 = GTCEu.isDev() ? REGISTRATE.simpleItem("spoilable_3") : null;
-    public static final ItemEntry<Item> SPOILABLE_4 = GTCEu.isDev() ? REGISTRATE.simpleItem("spoilable_4") : null;
-    public static final ItemEntry<Item> SPOILABLE_5 = GTCEu.isDev() ? REGISTRATE.simpleItem("spoilable_5") : null;
-    public static final ItemEntry<Item> ENTITY_SPOILABLE = GTCEu.isDev() ? REGISTRATE.simpleItem("entity_spoilable") : null;
-    // spotless:on
+    public static final ItemEntry<Item> SPOILABLE_1 = REGISTRATE.item("spoilable_1", Item::new)
+            .lang("Spoilable 1")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_2 = REGISTRATE.item("spoilable_2", Item::new)
+            .lang("Spoilable 2")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_3 = REGISTRATE.item("spoilable_3", Item::new)
+            .lang("Spoilable 3")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_4 = REGISTRATE.item("spoilable_4", Item::new)
+            .lang("Spoilable 4")
+            .register();
+    public static final ItemEntry<Item> SPOILABLE_5 = REGISTRATE.item("spoilable_5", Item::new)
+            .lang("Spoilable 5")
+            .register();
+    public static final ItemEntry<Item> ENTITY_SPOILABLE = REGISTRATE.item("entity_spoilable", Item::new)
+            .lang("Entity Spoilable")
+            .register();
 
     public static final ItemEntry<ComponentItem> MAGNETIC_GOLDEN_CARROT = REGISTRATE
             .item("magnetic_golden_carrot", ComponentItem::new)

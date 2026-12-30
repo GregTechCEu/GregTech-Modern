@@ -21,6 +21,8 @@ import com.gregtechceu.gtceu.api.item.module.AttributeItemModule;
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
 import com.gregtechceu.gtceu.api.item.module.ModuleContext;
 import com.gregtechceu.gtceu.api.item.module.TieredAttributeItemModule;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilableItemStack;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -127,6 +129,9 @@ public class CommonEventListener {
             event.addCapability(GTCEu.id("potion_item_handler"), new PotionItemFluidHandler(itemStack));
         } else if (itemStack.is(Items.GLASS_BOTTLE)) {
             event.addCapability(GTCEu.id("bottle_item_handler"), new BottleItemFluidHandler(itemStack));
+        }
+        if (SpoilUtils.SPOILABLES.containsKey(itemStack.getItem())) {
+            event.addCapability(GTCEu.id("spoilable_item"), new SpoilableItemStack(itemStack));
         }
     }
 

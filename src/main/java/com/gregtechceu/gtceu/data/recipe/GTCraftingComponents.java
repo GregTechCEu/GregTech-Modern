@@ -336,7 +336,7 @@ public class GTCraftingComponents {
                 .add(EV, pipeLargeFluid, Titanium)
                 .add(IV, pipeLargeFluid, TungstenSteel)
                 .add(LuV, pipeLargeFluid, NiobiumTitanium)
-                .add(ZPM, pipeLargeFluid, Ultimet)
+                .add(ZPM, pipeLargeFluid, Iridium)
                 .add(UV, pipeLargeFluid, Naquadah)
                 .add(UHV, pipeLargeFluid, Neutronium);
 

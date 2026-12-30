@@ -1,10 +1,13 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.core.config.GTEarlyConfig;
 import com.gregtechceu.gtceu.core.mixins.GTMixinPlugin;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
@@ -13,22 +16,28 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoader;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Set;
 
 public class SpoilUtils {
+
+    public static final Map<Item, SpoilableItemBehavior> SPOILABLES = new Reference2ObjectArrayMap<>();
 
     /**
      * How often block entities should be checked for spoilage updates.
@@ -55,7 +64,7 @@ public class SpoilUtils {
 
     /**
      * Blacklists a block entity class (and it's subclasses) from being ticked for spoilage updates.
-     * 
+     *
      * @param clazz The block entity class to blacklist.
      */
     public static void blacklistBlockEntityClass(Class<? extends BlockEntity> clazz) {
@@ -68,7 +77,7 @@ public class SpoilUtils {
 
     /**
      * Whitelists an entity class (and it's subclasses) to be ticked for spoilage updates.
-     * 
+     *
      * @param clazz The entity class to whitelist.
      */
     public static void whitelistEntityClass(Class<? extends Entity> clazz) {
@@ -81,6 +90,22 @@ public class SpoilUtils {
 
     public static boolean spoilageEnabled() {
         return GTMixinPlugin.isOptionEnabled(GTEarlyConfig.SPOILAGE);
+    }
+
+    public static void initSpoilage(IEventBus modBus) {
+        if (!SpoilUtils.spoilageEnabled()) return;
+
+        SpoilageEventListeners.init(modBus);
+    }
+
+    public static void registerSpoilables() {
+        if (!SpoilUtils.spoilageEnabled()) return;
+
+        RegisterSpoilablesEvent event = new RegisterSpoilablesEvent();
+        ModLoader.get().postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.registerSpoilables();
+        }
     }
 
     public static void mergeSpoilables(ItemStack stack, ItemStack other) {
@@ -193,7 +218,7 @@ public class SpoilUtils {
         }
     }
 
-    public static void spawnEntity(SpoilContext spoilContext, EntityType<? extends Mob> type, int count) {
+    public static void spawnEntity(SpoilContext spoilContext, EntityType<?> type, int count) {
         if (!(spoilContext.level() instanceof ServerLevel level)) return;
 
         BlockPos pos = spoilContext.pos();
