@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.core.MixinHelpers;
+import com.gregtechceu.gtceu.data.dynamic.DynamicLootHandler;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootDataManager;
@@ -25,6 +25,6 @@ public abstract class LootDataManagerMixin {
 
         Map<ResourceLocation, LootTable> lootTables = (Map<ResourceLocation, LootTable>) allElements
                 .get(LootDataType.TABLE);
-        MixinHelpers.generateGTDynamicLoot(lootTables);
+        DynamicLootHandler.generateDynamicLoot(lootTables);
     }
 }

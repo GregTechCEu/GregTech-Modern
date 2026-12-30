@@ -14,6 +14,8 @@ import com.gregtechceu.gtceu.api.data.worldgen.IWorldGenLayer;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.item.module.ItemModule;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilDurationProvider;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilResultProvider;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternError;
 import com.gregtechceu.gtceu.api.placeholder.Placeholder;
@@ -34,6 +36,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import com.mojang.serialization.Codec;
 import org.jetbrains.annotations.ApiStatus;
 
 public final class GTRegistries {
@@ -61,6 +64,10 @@ public final class GTRegistries {
     public static final GTRegistry.RL<BedrockOreDefinition> BEDROCK_ORE_DEFINITIONS = new GTRegistry.RL<>(GTCEu.id("bedrock_ore"));
     public static final GTRegistry.RL<GTOreDefinition> ORE_VEINS = new GTRegistry.RL<>(GTCEu.id("ore_vein"));
     public static final GTRegistry.RL<IWorldGenLayer> WORLD_GEN_LAYERS = new GTRegistry.RL<>(GTCEu.id("world_gen_layer"));
+
+    // Spoilage function registries
+    public static final GTRegistry.RL<Codec<? extends SpoilResultProvider>> SPOIL_RESULT_PROVIDER_TYPE = new GTRegistry.RL<>(GTCEu.id("spoil_result_provider_type"));
+    public static final GTRegistry.RL<Codec<? extends SpoilDurationProvider>> SPOIL_DURATION_PROVIDER_TYPE = new GTRegistry.RL<>(GTCEu.id("spoil_duration_provider_type"));
 
     // Other registries
 

@@ -59,7 +59,7 @@ public final class PolarizingRecipeHandler {
                     .save(provider);
 
             VanillaRecipeHelper.addSmeltingRecipe(provider,
-                    "demagnetize_" + magneticMaterial.getName() + "_" + prefix,
+                    "demagnetize_" + magneticMaterial.getName() + "_" + prefix.name,
                     ChemicalHelper.getTagOrThrow(prefix, magneticMaterial),
                     ChemicalHelper.get(prefix, material)); // de-magnetizing
         }

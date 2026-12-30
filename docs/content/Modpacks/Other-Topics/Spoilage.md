@@ -38,38 +38,29 @@ It may contain:
 The `SpoilContext` must also have a way to set the result stack, typically by setting the slot in the handler where the stack is located.
 
 This info is used to spawn entities when the item spoils, or do something more complex.
-The `SpoilableBehavior.builder()` can accept a function as a `result`, so you can do whatever you want there :)
 
-### SpoilableBehavior
-`SpoilableBehavior` is a helper class used to make items spoilable.
+### SpoilableItemBehavior
+`SpoilableItemBehavior` is the class defining how an item spoils.
 
-`SpoilableBehavior` builders can be obtained from a `RegisterSpoilablesEvent` and are used to create behaviors, currently they have the following methods:
+To register additional spoilables, use the `RegisterSpoilablesEvent`. The following methods are available on the `SpoilableItemBehavior.Builder` class:
 
 - `.ticks(long)`
     used to specify ticks until spoiled
-- `.ticks(ToLongFunction<ItemStack>)`
-    used to specify a ticks until spoiled value that may depend on the stack itself, for example having more items in the stack may make it spoil slower
+- `.duration(SpoilDurationProvider)`
+    Use a custom `SpoilDurationProvider`, which can be used to specify a ticks until spoiled value that may depend on the stack itself, 
+    for example having more items in the stack may make it spoil slower
 - `.result(ItemLike)`
     used to specify the resulting item
+- `.result(ItemLike, int)`
+  used to specify the resulting item and count
 - `.result(ItemStack)`
-    used to specify the resulting stack (may have NBT, but not count)
-- `.result(Function<ItemStack, ItemStack>)`
-    used to specify the resulting stack that may depend on the original stack
-- `.result(EntityType<? extends Mob>)`
-    used to specify the mob into which the item will spoil (it can still spoil into an item as well, but the item has to be specified first)
-- `.result(Supplier<? extends EntityType<? extends Mob>>`
-    same as `.result(EntityType<? extends Mob>)`, exists for convenience
+    used to specify the resulting stack
 - `.result(SpoilResultProvider)`
-    used to specify a result function ((`ItemStack`, `SpoilContext`, `ticksOverdue`, `simulate`) -> `ItemStack`) for custom spoiling logic
-- `.multiplyResult(int)`
-    multiply all previously specified results (spoil into multiple items, spawn multiple mobs, etc.)
-- `.tooltip(Component)`
-    used to specify things to show in `Spoils into: ...` in the tooltip
-- `.tooltip(Function<ItemStack, Component>)`
-    same as `.tooltip(Component)`, but can depend on the stack
-
-To attach a `SpoilableBehavior` to an item, you can use the `attachTo(ItemLike)` method.
-It can be chained if you want to make multiple items spoil using the same behavior.
+    Use a custom `SpoilResultProvider`, which can be used to add more complex spoilage results.
+- `.entityResult(Holder<EntityType<?>>)`
+    used to specify the entity into which the item will spoil (it can still spoil into an item as well, but the item has to be specified first)
+- `.entityResult(Holder<EntityType<?>>, int)`
+    used to specific the entity into which the item will spoil, and the number of entities
 
 ### SpoilUtils
 `SpoilUtils` is a utility class with some static methods for updating items and blocks:
@@ -87,15 +78,13 @@ It can be chained if you want to make multiple items spoil using the same behavi
         // Make diamonds spoil into dirt and a dragon in 100 seconds, apples into jigsaws in 35 seconds
         @SubscribeEvent
         public static void attachSpoilables(RegisterSpoilablesEvent event) {
-            event.getBuilder()
+            event.add(Items.DIAMOND, b -> b
                     .ticks(20*100)
                     .result(Items.DIRT)
-                    .result(EntityType.ENDER_DRAGON)
-                    .build().attachTo(Items.DIAMOND);
-            event.getBuilder()
+                    .entityResult(EntityType.ENDER_DRAGON.builtInRegistryHolder()));
+            event.add(Items.APPLE, b -> b
                     .ticks(20*35)
-                    .result(Items.JIGSAW)
-                    .build().attachTo(Items.APPLE);
+                    .result(Items.JIGSAW));
         }
         
         public void getAndSetValuesAndStuff(ItemStack stack) {

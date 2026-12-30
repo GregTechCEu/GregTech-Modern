@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.core.mixins.client.customchunk.embeddium.safemode;
 import com.gregtechceu.gtceu.client.bloom.BloomRenderer;
 import com.gregtechceu.gtceu.client.bloom.BloomShaderManager;
 import com.gregtechceu.gtceu.client.util.TextureMetadataHelper;
+import com.gregtechceu.gtceu.utils.GradientUtil;
 
 import net.caffeinemc.mods.sodium.api.util.NormI8;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -59,7 +60,7 @@ public class BlockRendererMixin {
                                       Material material, BakedQuadView quad, int[] colors, QuadLightData light,
                                       CallbackInfo ci,
                                       @Local(name = "srcIndex") int srcIndex,
-                                      @Local(name = "out") ChunkVertexEncoder.Vertex v,
+                                      @Local(name = "out") ChunkVertexEncoder.Vertex out,
                                       @Share("bloomBuffer") LocalRef<VertexConsumer> bloomBufferRef) {
         VertexConsumer bloomBuffer = bloomBufferRef.get();
         // bloomBuffer is null if bloom isn't available or the quad's texture doesn't have bloom
@@ -68,10 +69,10 @@ public class BlockRendererMixin {
         int normal = quad.getForgeNormal(srcIndex);
         if (normal == 0) normal = quad.getComputedFaceNormal();
 
-        bloomBuffer.vertex(v.x, v.y, v.z)
-                .color(v.color)
-                .uv(v.u, v.v)
-                .uv2(v.light)
+        bloomBuffer.vertex(out.x, out.y, out.z)
+                .color(GradientUtil.argbToAbgr(out.color))
+                .uv(out.u, out.v)
+                .uv2(out.light)
                 .normal(NormI8.unpackX(normal), NormI8.unpackY(normal), NormI8.unpackZ(normal))
                 .endVertex();
     }
