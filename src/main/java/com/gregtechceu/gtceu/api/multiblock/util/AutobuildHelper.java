@@ -238,6 +238,7 @@ public class AutobuildHelper {
 
         // Step 3b. Try to fetch from AE
         Reference2IntOpenHashMap<Item> whatWeHaveAE = new Reference2IntOpenHashMap<>();
+        result.ae2LinkError(Optional.empty());
         if (GTCEu.Mods.isAE2Loaded()) {
             result.ae2LinkError(Optional.ofNullable(AEWrapper.getLinkError(item, level)));
             whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player, simulate);

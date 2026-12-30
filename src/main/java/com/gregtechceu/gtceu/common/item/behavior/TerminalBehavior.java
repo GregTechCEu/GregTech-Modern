@@ -181,7 +181,7 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
         // This shouldn't happen
         if (controllerInfo == null) return new ModularPanel<>("terminal");
 
-        MultiblockSchemaInfo schemaInfo = stack.get(GTDataComponents.MULTI_SCHEMA_INFO);
+        MultiblockSchemaInfo schemaInfo = stack.getOrDefault(GTDataComponents.MULTI_SCHEMA_INFO, defaultSchemaInfo(controllerInfo));
 
         TerminalPreviewWidget previewWidget = new TerminalPreviewWidget(controllerInfo, schemaInfo, data, syncManager, 200, 200);
 

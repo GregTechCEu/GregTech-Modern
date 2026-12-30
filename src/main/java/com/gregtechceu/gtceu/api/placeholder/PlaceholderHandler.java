@@ -347,7 +347,7 @@ public class PlaceholderHandler {
                                                         .center())
                                                 .tooltip(new RichTooltip()
                                                         .addDrawableLines(Arrays.stream(LangUtil
-                                                                .getSingleOrMultiLang("gtceu.placeholder_info." + s))
+                                                                .getSingleOrMultiLang(s.toLanguageKey("placeholder")))
                                                                 .map(Text::of)
                                                                 .map(key -> (IDrawable) key)
                                                                 .toList())))
