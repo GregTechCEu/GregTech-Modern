@@ -24,12 +24,12 @@ public class MultipleSubstructure extends WorkableElectricMultiblockMachine {
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         List<IWidget> widgets = super.getWidgetsForDisplay(syncManager);
 
-        var formedStructureNamesSyncField = syncManager.getOrCreateSyncHandler("formedStructureNames",
+        var formedStructureNamesSyncHandler = syncManager.getOrCreateSyncHandler("formedStructureNames",
                 StringSyncValue.class,
                 () -> new StringSyncValue(this::getFormedStructureNames)); // (2)!
         widgets.add(
                 Text.dynamic(() -> Component.literal( // (3)!
-                        "Substructures present: " + formedStructureNamesSyncField.getValue())).asWidget());
+                        "Substructures present: " + formedStructureNamesSyncHandler.getValue())).asWidget());
 
         return widgets;
     }

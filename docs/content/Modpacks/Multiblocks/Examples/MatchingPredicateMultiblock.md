@@ -43,12 +43,12 @@ public class MatchingPredicateMultiblock extends WorkableElectricMultiblockMachi
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         List<IWidget> widgets = super.getWidgetsForDisplay(syncManager);
 
-        var coilTierSyncField = syncManager.getOrCreateSyncHandler("coilTier",
+        var coilTierSyncHandler = syncManager.getOrCreateSyncHandler("coilTier",
                 IntSyncValue.class,
                 () -> new IntSyncValue(() -> this.coilType.getTier())); // (4)!
         widgets.add(
                 Text.dynamic(() -> Component.literal( // (5)
-                        "Coil tier: " + coilTierSyncField.getValue()
+                        "Coil tier: " + coilTierSyncHandler.getValue()
                 )).asWidget());
 
 
