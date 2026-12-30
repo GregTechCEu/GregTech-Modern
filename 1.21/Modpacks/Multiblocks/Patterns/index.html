@@ -4946,8 +4946,8 @@
 
   <h1>Patterns</h1>
 
-<p>Multiblocks are MetaMachines that, for the sake of structure checking, are composed of two main features, the <code>IBlockPattern</code>s they need to form and the <code>PatternState</code> they exist in. Multiblocks can hold one or more patterns, each with a corresponding <code>PatternState</code>. When creating a multiblock definition, one will usually define a main structure (the part the controller lives in) and any amount of "sub"structures.</p>
-<p>There are two main forms of <code>IBlockPattern</code> in base GT Modern, <code>BlockPattern</code> and <code>ExpandablePattern</code>.</p>
+<p>Multiblocks are MetaMachines that, for the sake of structure checking, are composed of two main features, the <code>StructurePattern</code>s they need to form and the <code>PatternState</code> they exist in. Multiblocks can hold one or more patterns, each with a corresponding <code>PatternState</code>. When creating a multiblock definition, one will usually define a main structure (the part the controller lives in) and any amount of "sub"structures.</p>
+<p>There are two main forms of <code>StructurePattern</code> in base GT Modern, <code>BlockPattern</code> and <code>ExpandablePattern</code>.</p>
 <p>BlockPatterns are a list of slices which are comprised of a list of strings and a mapping of each character to some <code>MultiPredicate</code>.</p>
 <p>ExpandablePatterns are a pattern that checks in some axis aligned cuboid around the pattern's origin and for each block in the bounds runs a <code>Predicate&lt;MultiPredicate&gt;</code>.</p>
 <p>When creating a <code>PatternDefinition</code> for either a <code>BlockPattern</code> or <code>ExpandablePattern</code> in a <code>MultiblockMachineDefinition</code>, you need to define the iteration directionality and the origin of the pattern. The pattern <code>OriginOffset</code> is where each block in the pattern should be relative to (usually where the controller appears in the pattern).</p>

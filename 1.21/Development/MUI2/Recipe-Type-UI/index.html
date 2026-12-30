@@ -5435,8 +5435,7 @@ The supplier gets the layout, an <code>IDoubleValue&lt;Double&gt;</code> holding
 <h2 id="slot-grids">Slot grids</h2>
 <p>Slots are laid out from a <code>String[]</code> matrix, where <code>'s'</code> marks a slot and a space marks a gap. This
 is the same format MUI2's <code>SlotGroupWidget.builder().matrix(...)</code> takes. By default a grid is generated from
-the recipe type's max slot count with a row size of at most 3, via <code>GTMuiWidgets.createGrid(amount,
-rowSize, output, key)</code>.</p>
+the recipe type's max slot count with a row size of at most 3, via <code>GTMuiWidgets.createGrid(amount, rowSize, output, key)</code>.</p>
 <p>Override it when the slot count depends on something. The macerator, for instance, shows a different
 number of output slots per machine tier:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">.</span><span class="na">UI</span><span class="p">(</span><span class="n">builder</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="na">setProgressBar</span><span class="p">(</span><span class="n">GTGuiTextures</span><span class="p">.</span><span class="na">PROGRESS_MACERATE</span><span class="p">)</span>
