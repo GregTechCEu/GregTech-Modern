@@ -99,6 +99,8 @@ public class SpoilUtils {
     }
 
     public static void registerSpoilables() {
+        if (!SpoilUtils.spoilageEnabled()) return;
+
         RegisterSpoilablesEvent event = new RegisterSpoilablesEvent();
         ModLoader.get().postEvent(event);
         if (GTCEu.Mods.isKubeJSLoaded()) {

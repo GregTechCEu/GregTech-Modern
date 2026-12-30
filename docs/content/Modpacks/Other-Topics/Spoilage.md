@@ -81,7 +81,7 @@ To register additional spoilables, use the `RegisterSpoilablesEvent`. The follow
             event.add(Items.DIAMOND, b -> b
                     .ticks(20*100)
                     .result(Items.DIRT)
-                    .result(EntityType.ENDER_DRAGON));
+                    .entityResult(EntityType.ENDER_DRAGON.builtInRegistryHolder()));
             event.add(Items.APPLE, b -> b
                     .ticks(20*35)
                     .result(Items.JIGSAW));
