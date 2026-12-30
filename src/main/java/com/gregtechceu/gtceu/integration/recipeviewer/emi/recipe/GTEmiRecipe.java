@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.recipeviewer.emi.recipe;
 
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.gui.GTRecipeViewerWidget;
 
@@ -58,6 +59,22 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
             ingredients.add(EmiStackConverter.FLUID.convertTo(mapped, chance, UnaryOperator.identity()));
         }
 
+        for (var entry : recipe.inputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+
+            ingredients.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .map(EmiStack::of)
+                    .toList());
+
+            ingredients.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .map(NeoForgeEmiStack::of)
+                    .toList());
+        }
+
         return ingredients;
     }
 
@@ -74,7 +91,7 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
             var mapped = ItemRecipeCapability
                     .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
 
-            outputs.add(EmiStack.of(mapped.getStacks().get(0)).setChance(chance));
+            outputs.add(EmiStack.of(mapped.getStacks().getFirst()).setChance(chance));
         }
 
         for (var fluidContent : fluids) {
@@ -82,7 +99,23 @@ public class GTEmiRecipe extends ModularUIEmiRecipe {
 
             var mapped = FluidRecipeCapability
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
-            outputs.add(NeoForgeEmiStack.of(mapped.getStacks().get(0)).setChance(chance));
+            outputs.add(NeoForgeEmiStack.of(mapped.getStacks().getFirst()).setChance(chance));
+        }
+
+        for (var entry : recipe.outputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+
+            outputs.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .map(EmiStack::of)
+                    .toList());
+
+            outputs.addAll(entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .map(NeoForgeEmiStack::of)
+                    .toList());
         }
 
         return outputs;

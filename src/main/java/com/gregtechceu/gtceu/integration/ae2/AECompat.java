@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.integration.ae2;
 
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IItemComponent;
-import com.gregtechceu.gtceu.api.item.spoilage.BlockSpoilTicker;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 
@@ -21,7 +21,7 @@ public class AECompat {
     public static void init() {
         GridLinkables.register(GTItems.TERMINAL.get(), TERMINAL_LINKABLE_HANDLER);
 
-        BlockSpoilTicker.blacklistBlockClass(AEBaseBlock.class);
+        SpoilUtils.blacklistBlockClass(AEBaseBlock.class);
     }
 
     private static class LinkableHandler implements IGridLinkableHandler {

@@ -208,8 +208,7 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IMu
     @Override
     public void buildMainUI(ParentWidget<?> mainWidget, PosGuiData guiData, PanelSyncManager syncManager,
                             UISettings settings) {
-        mainWidget.child(getMainTextPanel(syncManager)
-                .margin(4, 2));
+        mainWidget.child(getMainTextPanel(syncManager).margin(4, 2));
     }
 
     @Override

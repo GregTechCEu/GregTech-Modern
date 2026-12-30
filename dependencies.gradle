@@ -15,6 +15,7 @@ dependencies {
 
     // MUI
     jarJar(implementation(forge.mui.get()))
+    interfaceInjectionData(forge.mui.get())
 
     // Recipe Viewers
     compileOnly(forge.bundles.jei)

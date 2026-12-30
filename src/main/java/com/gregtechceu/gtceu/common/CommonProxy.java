@@ -16,7 +16,6 @@ import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
-import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
@@ -45,6 +44,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.block.*;
+import com.gregtechceu.gtceu.common.block.FlammableBlocksHandler;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.item.*;
 import com.gregtechceu.gtceu.common.data.loot.*;
@@ -286,12 +286,6 @@ public class CommonProxy {
     }
 
     @SubscribeEvent
-    public static void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
-        if (!SpoilUtils.spoilageEnabled()) return;
-        event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
-    }
-
-    @SubscribeEvent
     public static void registerRegistries(NewRegistryEvent event) {
         GTRegistries.getRegistries().forEach(event::register);
     }
@@ -368,6 +362,9 @@ public class CommonProxy {
             MapIngredientTypeManager.registerMapIngredient(IntCircuitIngredient.class, custom ->
                     List.of(new ItemStackMapIngredient(GTItems.PROGRAMMED_CIRCUIT.asStack(), custom.toVanilla())));
             // spotless:on
+
+            // Register Flammable blocks
+            FlammableBlocksHandler.register();
 
             if (GTCEu.Mods.isCCTweakedLoaded()) {
                 GTCEu.LOGGER.info("CC: Tweaked found. Enabling integration...");
