@@ -61,7 +61,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         getSchemaRenderer().setSchema(this);
         this.schemaInfo = info;
 
-        StructurePattern mainPattern = info.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern mainPattern = info.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE);
 
         PredicateContext context = new PredicateContext(null);
 
@@ -150,8 +150,7 @@ public class MultiblockSchemaWidget extends SchemaWidget {
         if (highlightPredicate == null) return;
         BlockHighlight multiPredicateHighlight = new BlockHighlight(Color.LIME.darker(1), true, 0.1f);
 
-        StructurePattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE)
-                .get();
+        StructurePattern pattern = schemaInfo.getDefinition().getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE);
 
         PatternOrientation orientation = schemaInfo.getOrientation();
         schemaInfo.getMapSchema().getLevel().getFilledBlocks().forEach(pos -> {

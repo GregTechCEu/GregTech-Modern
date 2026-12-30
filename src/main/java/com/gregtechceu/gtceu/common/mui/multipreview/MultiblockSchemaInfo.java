@@ -110,7 +110,7 @@ public class MultiblockSchemaInfo {
 
     @ApiStatus.Internal
     public void refreshSchema(@Nullable Runnable onSchemaRefresh) {
-        StructurePattern pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE);
 
         this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 

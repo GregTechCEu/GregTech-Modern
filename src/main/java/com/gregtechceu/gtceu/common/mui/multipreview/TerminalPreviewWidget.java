@@ -147,7 +147,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         this.selectedBlockHandler.widgetProvider(this::createSelectedBlockList);
         this.structureErrorHandler.widgetProvider(() -> MultiPreviewWidgets.createCurrentErrorWidget(multiblockSchemaInfo));
 
-        StructurePattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE);
 
         this.schema = new MultiblockSchemaWidget(schemaInfo);
         this.schema.size(width, height);
@@ -326,7 +326,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
         ItemStack selected = this.schema.getSelectionInfo().stack();
         if (selected.isEmpty()) return null;
 
-        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE);
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
                 .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), multiblockSchemaInfo.getOrientation());
 

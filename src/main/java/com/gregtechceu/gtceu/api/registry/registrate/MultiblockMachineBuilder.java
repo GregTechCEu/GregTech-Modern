@@ -11,7 +11,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
 import com.gregtechceu.gtceu.api.machine.property.GTMachineModelProperties;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
-import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.world.item.Item;
@@ -121,7 +120,7 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
             throw new IllegalStateException("Missing default structure pattern for " + name);
         }
         for (Map.Entry<String, Function<MultiblockMachineDefinition, StructurePattern>> entry : patterns.entrySet()) {
-            definition.setPattern(entry.getKey(), GTMemoizer.memoize(() -> entry.getValue().apply(definition)));
+            definition.setPatternSupplier(entry.getKey(), () -> entry.getValue().apply(definition));
         }
 
         definition.setAllowFlip(allowFlip);

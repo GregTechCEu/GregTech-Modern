@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.multiblock.pattern;
 
+import com.gregtechceu.gtceu.api.multiblock.state.BlockPatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 
 import net.minecraft.core.BlockPos;
@@ -43,7 +44,7 @@ public abstract class SliceStrategy {
      * @param flip Whether this is a flipped pattern check.
      * @return Whether the pattern is formed after this.
      */
-    public abstract boolean check(PatternState state, boolean flip);
+    public abstract boolean check(BlockPatternState state, boolean flip);
 
     /**
      * Called at the start of a structure check.
@@ -62,7 +63,7 @@ public abstract class SliceStrategy {
         System.arraycopy(directions, 0, this.directions, 0, 3);
     }
 
-    protected boolean checkSlice(PatternState state, int index, int offset, boolean flip) {
+    protected boolean checkSlice(BlockPatternState state, int index, int offset, boolean flip) {
         if (pattern == null) throw new IllegalStateException("BlockPattern not set.");
         return pattern.checkSlice(getPos(), state, getFront(), getUp(), index, offset, flip);
     }

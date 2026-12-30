@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.machine.trait.MachineTrait;
 import com.gregtechceu.gtceu.api.machine.trait.multiblock.MultiblockMachineTrait;
 import com.gregtechceu.gtceu.api.multiblock.MultiblockWorldSavedData;
 import com.gregtechceu.gtceu.api.multiblock.pattern.*;
+import com.gregtechceu.gtceu.api.multiblock.state.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureBlockMap;
@@ -45,8 +46,6 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.ParentWidget;
 import brachy.modularui.widget.Widget;
 import brachy.modularui.widgets.ListWidget;
-import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.Table;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
 import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -85,13 +84,13 @@ public class MultiblockControllerMachine extends MetaMachine {
     @SyncToClient
     protected boolean isFlipped;
 
-    protected static final Table<MultiblockMachineDefinition, String, StructurePattern> structurePatterns = HashBasedTable
-            .create();
     protected final Object2ObjectMap<String, PatternState> patternStates = new Object2ObjectOpenHashMap<>();
 
     public MultiblockControllerMachine(BlockEntityCreationInfo info) {
         super(info);
-        createStructurePatterns();
+        getStructurePatterns().forEach((name, pattern) -> {
+            patternStates.put(name, pattern.createState());
+        });
     }
 
     @Override
@@ -111,11 +110,23 @@ public class MultiblockControllerMachine extends MetaMachine {
                 MultiblockWorldSavedData.getOrCreate(serverLevel).removeMapping(pattern);
             }
         }
-        invalidateAllStructures();
+        detachParts();
+    }
+
+    private void detachParts() {
+        for (String name : patternStates.keySet()) {
+            parts.removeIf(part -> {
+                if (name.equals(part.getSubstructureName())) {
+                    part.removedFromController(this);
+                    return true;
+                }
+                return false;
+            });
+        }
     }
 
     public Map<String, StructurePattern> getStructurePatterns() {
-        return structurePatterns.row(this.getDefinition());
+        return getDefinition().getStructurePatterns();
     }
 
     public void setFlipped(boolean flipped) {
@@ -234,7 +245,7 @@ public class MultiblockControllerMachine extends MetaMachine {
      * @return set of substructures used by controller
      */
     public Set<String> getStructureNames() {
-        return structurePatterns.row(this.getDefinition()).keySet();
+        return getStructurePatterns().keySet();
     }
 
     /**
@@ -248,21 +259,11 @@ public class MultiblockControllerMachine extends MetaMachine {
     }
 
     /**
-     * Get structure pattern.
-     * You can override it to create dynamic patterns.
+     * Get the default structure pattern.
+     * Do not override this, override getStructurePatterns instead
      */
-    public StructurePattern getDefaultStructurePattern() {
-        return getDefinition().getStructurePatterns().get(DEFAULT_STRUCTURE).get();
-    }
-
-    /**
-     * Creates the default pattern and pattern state and populates the state maps
-     */
-    public void createStructurePatterns() {
-        getDefinition().getStructurePatterns().forEach((name, pattern) -> {
-            patternStates.put(name, new PatternState());
-            structurePatterns.put(this.getDefinition(), name, pattern.get());
-        });
+    public final StructurePattern getDefaultStructurePattern() {
+        return getStructurePatterns().get(DEFAULT_STRUCTURE);
     }
 
     public PatternState getDefaultPatternState() {
@@ -371,20 +372,12 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     public void invalidateAllStructures() {
         for (String name : patternStates.keySet()) {
-            parts.removeIf(part -> {
-                if (name.equals(part.getSubstructureName())) {
-                    part.removedFromController(this);
-                    return true;
-                }
-                return false;
-            });
+            invalidateStructure(name);
         }
     }
 
-    public void invalidateStructure() {
+    public void invalidateMainStructure() {
         invalidateStructure(DEFAULT_STRUCTURE);
-        isFormed = false;
-        getSyncDataHolder().markClientSyncFieldDirty("isFormed");
     }
 
     public void invalidateStructure(String name) {
@@ -423,7 +416,7 @@ public class MultiblockControllerMachine extends MetaMachine {
 
     @Nullable
     public StructurePattern getSubstructurePattern(String name) {
-        return structurePatterns.get(this.getDefinition(), name);
+        return getStructurePatterns().get(name);
     }
 
     protected final boolean forEachMultiPart(String name, Predicate<MultiblockPartMachine> action) {
@@ -447,7 +440,7 @@ public class MultiblockControllerMachine extends MetaMachine {
     /**
      * mark multiblockState as unload error first.
      * if it's actually cuz by block breaking.
-     * {@link #invalidateStructure()} will be called from
+     * {@link #invalidateStructure(String)} will be called from
      * {@link PatternState#onBlockStateChanged(BlockPos, BlockState, BlockState)}
      */
     public void onPartUnload() {

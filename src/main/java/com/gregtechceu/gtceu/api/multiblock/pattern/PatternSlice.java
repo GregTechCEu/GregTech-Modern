@@ -72,7 +72,10 @@ public class PatternSlice {
     }
 
     public PatternSlice copy() {
-        PatternSlice c = new PatternSlice(minRepeats, maxRepeats, pattern.clone());
+        char[][] patternCopy = Arrays.stream(pattern)
+                .map(char[]::clone)
+                .toArray(char[][]::new);
+        PatternSlice c = new PatternSlice(minRepeats, maxRepeats, patternCopy);
         c.actualRepeats = this.actualRepeats;
         return c;
     }
