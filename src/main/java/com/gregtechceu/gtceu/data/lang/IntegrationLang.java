@@ -121,7 +121,7 @@ public class IntegrationLang {
         provider.add("integration.gtceu.jade.stained", "Colored: %s");
 
         // Fluid Pipe Provider
-        provider.add("integration.gtceu.fluid_pipe.insulated", "Insulated");
+        provider.add("integration.gtceu.jade.fluid_pipe.insulated", "Insulated");
 
         // Proxy/Buffers
         provider.add("integration.gtceu.jade.pattern_buffer.not_bound", "Buffer Not Currently Bound");

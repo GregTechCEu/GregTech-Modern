@@ -557,9 +557,6 @@ public class FluidPipeBlockEntity extends PipeBlockEntity<FluidPipeType, FluidPi
 
         if (mode == PortableScannerBehavior.DisplayMode.SHOW_ALL ||
                 mode == PortableScannerBehavior.DisplayMode.SHOW_MACHINE_INFO) {
-            if (insulated) {
-                list.add(Component.translatable("gtceu.fluid_pipe.insulated"));
-            }
             FluidStack[] fluids = getContainedFluids();
             if (fluids != null) {
                 boolean allTanksEmpty = true;
