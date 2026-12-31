@@ -137,6 +137,8 @@ public class FirstDegreeMaterials {
         CassiteriteSand = REGISTRATE.material("cassiterite_sand", builder -> builder
                 .lang("Cassiterite Sand")
                 .langOverride(TagPrefix.dust, "Cassiterite Sand")
+                .langOverride(dustSmall, "Small Pile of Cassiterite Sand")
+                .langOverride(dustTiny, "Tiny Pile of Cassiterite Sand")
                 .dust(1)
                 .ore(2, 1)
                 .oreByproducts(Tin).oreSmeltInto(Tin)

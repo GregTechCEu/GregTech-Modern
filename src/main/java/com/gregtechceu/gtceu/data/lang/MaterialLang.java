@@ -19,13 +19,13 @@ public class MaterialLang {
 
     private static void generateFluidKeys(GTLangProvider provider) {
         // Fluid Tooltips
-        provider.add("material.gtceu.fluid_state.gas", "State: Gaseous");
-        provider.add("material.gtceu.fluid_state.liquid", "State: Liquid");
-        provider.add("material.gtceu.fluid_state.plasma", "State: Plasma");
-        provider.add("material.gtceu.fluid_property.temperature", "Temperature: %s");
-        provider.add("material.gtceu.fluid_property.cryogenic", "Cryogenic! Handle with care!");
-        provider.add("material.gtceu.fluid_property.acid", "Acidic! Handle with care!");
-        provider.add("material.gtceu.fluid_requires_metal_freezing", "Requires metal freezing");
+        provider.add("gtceu.material.fluid_state.gas", "State: Gaseous");
+        provider.add("gtceu.material.fluid_state.liquid", "State: Liquid");
+        provider.add("gtceu.material.fluid_state.plasma", "State: Plasma");
+        provider.add("gtceu.material.fluid_property.temperature", "Temperature: %s");
+        provider.add("gtceu.material.fluid_property.cryogenic", "Cryogenic! Handle with care!");
+        provider.add("gtceu.material.fluid_property.acid", "Acidic! Handle with care!");
+        provider.add("gtceu.material.fluid_requires_metal_freezing", "Requires metal freezing");
 
         // Fluid Types
         provider.add("material.gtceu.fluid_type.liquid_generic", "Liquid %s");

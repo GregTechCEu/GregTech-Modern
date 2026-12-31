@@ -20,8 +20,8 @@ import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.error.FilterMatchingError;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandableMultiblockPatternBuilder;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
@@ -68,6 +68,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.StringSyncValue;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
+import it.unimi.dsi.fastutil.ints.IntList;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,7 +103,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
     @Nullable
     private EnergyContainerList inputEnergyContainers;
     @Getter
-    private Collection<CleanroomReceiverTrait> cleanroomReceivers = new ArrayList<>();
+    private final Collection<CleanroomReceiverTrait> cleanroomReceivers = new ArrayList<>();
 
     private final CleanroomProviderTrait cleanroomProviderTrait;
 
@@ -126,7 +127,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
         var pState = patternStates.get(substructureName);
 
-        bounds = boundsFunction().apply(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
+        bounds = getBounds(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
         int d = bounds.get(1);
         int l = bounds.get(2);
         int r = bounds.get(3);
@@ -256,25 +257,21 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
     /**
      * Scans for blocks around the controller to update the dimensions
      */
-    public static ExpandablePattern.BoundsProvider boundsFunction() {
-        return (level, controllerPos, frontFacing, upFacing) -> {
-            Direction front = frontFacing;
-            Direction back = frontFacing.getOpposite();
-            Direction left = frontFacing.getCounterClockWise();
-            Direction right = left.getOpposite();
+    public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction up) {
+        Direction back = front.getOpposite();
+        Direction left = front.getCounterClockWise();
+        Direction right = left.getOpposite();
 
-            int l = findWallPos(level, left, controllerPos.mutable());
-            int r = findWallPos(level, right, controllerPos.mutable());
-            int b = findWallPos(level, back, controllerPos.mutable());
-            int f = findWallPos(level, front, controllerPos.mutable());
-            int d = findFloorPos(level, upFacing.getOpposite(), controllerPos.mutable());
+        int l = findWallPos(level, left, controllerPos.mutable());
+        int r = findWallPos(level, right, controllerPos.mutable());
+        int b = findWallPos(level, back, controllerPos.mutable());
+        int f = findWallPos(level, front, controllerPos.mutable());
+        int d = findFloorPos(level, up.getOpposite(), controllerPos.mutable());
 
-            if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
-                return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
-            }
-
-            return new IntArrayList(new int[] { 0, d, l, r, f, b });
-        };
+        if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
+            return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
+        }
+        return new IntArrayList(new int[] { 0, d, l, r, f, b });
     }
 
     public static int findWallPos(Level level, Direction dir, BlockPos.MutableBlockPos pos) {
@@ -313,7 +310,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         return true;
     }
 
-    public static Function<MultiblockMachineDefinition, IBlockPattern> getPattern() {
+    public static Function<MultiblockMachineDefinition, StructurePattern> getPattern() {
         return (definition) -> {
             MultiPredicate wallPredicate = states(getCasingState(), getGlassState()).or(getValidFloorBlocks());
             MultiPredicate energyPredicate = autoAbilities(true, false, false)
@@ -328,7 +325,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
             return ExpandableMultiblockPatternBuilder
                     .start(RelativeDirection.UP, RelativeDirection.RIGHT, RelativeDirection.FRONT)
-                    .boundsProvider(boundsFunction())
+                    .boundsProvider(CleanroomMachine::getBounds)
                     .constraintProvider(() -> List.of(IntIntPair.of(0, 0), IntIntPair.of(MIN_DEPTH, MAX_DEPTH),
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS),
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS)))
@@ -400,10 +397,12 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                     }
                     return true;
                 })
+                .candidates(BlockInfo.EMPTY)
                 // .errorFunction(ctx -> PLACEHOLDER)
                 .toMultiPredicate();
     }
 
+    @SuppressWarnings("RedundantIfStatement") // `return false` being a separate statement is better for readability
     protected static boolean isMachineBanned(MetaMachine machine) {
         // blacklisted machines: mufflers and all generators, miners/drills, primitives
         if (machine.getTrait(CleanroomProviderTrait.class) != null) return true;
@@ -418,7 +417,8 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
         if (machine instanceof CokeOvenMachine) return true;
         if (machine instanceof PrimitiveBlastFurnaceMachine) return true;
-        return machine instanceof PrimitivePumpMachine;
+        if (machine instanceof PrimitivePumpMachine) return true;
+        else return false;
     }
 
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {

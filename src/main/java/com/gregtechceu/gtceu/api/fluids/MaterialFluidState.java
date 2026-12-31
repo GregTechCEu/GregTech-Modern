@@ -10,9 +10,9 @@ import lombok.Getter;
 
 public enum MaterialFluidState {
 
-    LIQUID("material.gtceu.fluid_state.liquid", CustomTags.LIQUID_FLUIDS),
-    GAS("material.gtceu.fluid_state.gas", Tags.Fluids.GASEOUS),
-    PLASMA("material.gtceu.fluid_state.plasma", CustomTags.PLASMA_FLUIDS),
+    LIQUID("gtceu.material.fluid_state.liquid", CustomTags.LIQUID_FLUIDS),
+    GAS("gtceu.material.fluid_state.gas", Tags.Fluids.GASEOUS),
+    PLASMA("gtceu.material.fluid_state.plasma", CustomTags.PLASMA_FLUIDS),
     ;
 
     @Getter

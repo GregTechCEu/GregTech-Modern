@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.MachineCoverContainer;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.cover.data.ControllerMode;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import com.gregtechceu.gtceu.utils.lang.LangUtil;
 
 import net.minecraft.ChatFormatting;
@@ -224,14 +225,14 @@ public class MachineControllerCover extends CoverBehavior implements IMuiCover {
                             r.addLine(Component.empty()
                                     .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable")
                                             .withStyle(ChatFormatting.YELLOW))
-                                    .append(": ")
+                                    .append(GTCommonComponents.COLON_SPACE)
                                     .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.enable_description")
                                             .withStyle(ChatFormatting.GRAY)));
 
                             r.addLine(Component.empty()
                                     .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable")
                                             .withStyle(ChatFormatting.YELLOW))
-                                    .append(": ")
+                                    .append(GTCommonComponents.COLON_SPACE)
                                     .append(Text.lang("gui.gtceu.cover.machine_controller.control_mode.disable_description")
                                             .withStyle(ChatFormatting.GRAY)));
                         })

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.dynamic;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.machine.trait.customlogic.SteamBoilerLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -12,6 +13,7 @@ import com.gregtechceu.gtceu.data.loader.DeferredOwnerUnwrappingHolderLookupAdap
 import com.gregtechceu.gtceu.data.pack.GTDynamicDataPack;
 import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import com.gregtechceu.gtceu.data.recipe.misc.RecyclingRecipes;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
@@ -98,10 +100,39 @@ public final class DynamicRecipeHandler {
         long startTime = System.currentTimeMillis();
 
         cloneVanillaRecipes(recipeManager);
+        generateRecyclingRecipes(recipeManager);
         addRecipesToLookup(recipeManager);
 
         long elapsed = (System.currentTimeMillis() - startTime) + earlyLoadElapsed.get();
         GTCEu.LOGGER.info("GregTech dynamic recipe generation took {}ms", elapsed);
+    }
+
+    private static void generateRecyclingRecipes(RecipeManager recipeManager) {
+        Map<ResourceLocation, RecipeHolder<?>> replacementRecipes = recipeManager.getRecipes().stream()
+                .collect(Collectors.toMap(RecipeHolder::id, Function.identity(),
+                        (oldValue, value) -> value, LinkedHashMap::new));
+
+        RecipeOutput output = new RecipeOutput() {
+
+            @SuppressWarnings("removal")
+            @Override
+            public Advancement.@NotNull Builder advancement() {
+                return Advancement.Builder.recipeAdvancement()
+                        .parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+            }
+
+            @Override
+            public void accept(@NotNull ResourceLocation id, @NotNull Recipe<?> recipe,
+                               @Nullable AdvancementHolder advancement,
+                               ICondition @NotNull... conditions) {
+                replacementRecipes.put(id, new RecipeHolder<>(id, recipe));
+            }
+        };
+
+        RecyclingRecipes.init(output);
+        ItemMaterialData.resolveItemMaterialInfos(output);
+
+        recipeManager.replaceRecipes(replacementRecipes.values());
     }
 
     private static void addRecipesToLookup(RecipeManager recipeManager) {

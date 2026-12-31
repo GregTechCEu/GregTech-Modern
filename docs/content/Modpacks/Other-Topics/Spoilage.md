@@ -54,15 +54,20 @@ public class AddonDataMapsProvider {
         DataMapProvider.Builder<SpoilableItemBehavior, Item> spoilables = provider.builder(GTDataMaps.SPOILABLE_BEHAVIOR);
 
         spoilables.add(AddonItems.CUSTOM_SPOILABLE, SpoilableItemBehavior.builder()
-                .ticks(20 * 60) // How long the item should stay fresh for in ticks
-                .result(Items.DRAGON_EGG, 3) // Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier.
-                .entityResult(EntityType.PIG.builtInRegistryHolder(), 3) // Adds an entity result to this spoilable, which will spawn 3 pigs.
+                .ticks(20 * 60) // (1)
+                .result(Items.DRAGON_EGG, 3) // (2)
+                .entityResult(EntityType.PIG.builtInRegistryHolder(), 3) // (3)
                 .build(),
-                false); // If this datamap entry should replace an existing one from another mod. Data load conditions can also be passed as additional arguments.
+                false); // (4)
     }
 
 }
 ```
+
+1. How long the item should stay fresh for in ticks.
+2. Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier.
+3. Adds an entity result to this spoilable, which will spawn 3 pigs.
+4. If this datamap entry should replace an existing one from another mod. Data load conditions can also be passed as additional arguments.
 
 Remember to initialise the data generator somewhere in your mod's initialisation:
 
@@ -90,21 +95,21 @@ To define a spoilable using JSON, create a file at `data/gtceu/data_maps/item/sp
 ```json5 title="spoilable_behavior.json"
 {
     "values": {
-        "my_mod:custom_spoilable": { // The item ID to add spoilable behavior to. May also be a tag.
-            "duration": 10, // The number of ticks until the item should spoil, or a custom spoilable duration provider object.
+        "my_mod:custom_spoilable": { // (1)
+            "duration": 10, // (2)
             "results": [
                 {
-                    // Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier. 
+                    // (3) 
                     "type": "gtceu:item", 
                     "item": {
                         "count": 3,
                         "id": "minecraft:dragon_egg"
                     }
-                    // A custom item modifier can also be added.
+                    // (4)
                     // "modifier": {} 
                 },
                 {
-                    // Adds an entity result to this spoilable, which will spawn 3 pigs.
+                    // (5)
                     "type": "gtceu:entity",
                     "count": 3,
                     "entity_type": "minecraft:pig"
@@ -122,22 +127,22 @@ ServerEvents.generateData("after_mods", event => {
 
     const $GT_DATA_MAPS = Java.loadClass('com.gregtechceu.gtceu.common.data.GTDataMaps')
 
-    event.dataMap('gtceu:spoilable_behavior', map => {
-    map.add($GT_DATA_MAPS.SPOILABLE_BEHAVIOR, { // The item ID to add spoilable behavior to. May also be a tag.
-        duration: 10, // The number of ticks until the item should spoil, or a custom spoilable duration provider object.
+    event.dataMap($GT_DATA_MAPS.SPOILABLE_BEHAVIOR, map => {
+    map.add(Item.getItem("my_mod:custom_spoilable"), { // (1)
+        duration: 10, // (2)
         results: [
             {
-                // Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier. 
+                // (3)
                 type: "gtceu:item",
                 item: {
                     count: 3,
                     id: "minecraft:dragon_egg"
                 },
-                // A custom loot item function can also be added.
+                // (4)
                 // modifier: {} 
             },
             {
-                // Adds an entity result to this spoilable, which will spawn 3 pigs.
+                // (5)
                 type: "gtceu:entity",
                 count: 3,
                 entity_type: "minecraft:pig"
@@ -147,6 +152,12 @@ ServerEvents.generateData("after_mods", event => {
   })
 })
 ```
+
+1. The item ID to add spoilable behavior to. May also be a tag.
+2. The number of ticks until the item should spoil, or a custom spoilable duration provider object.
+3. Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier.
+4. A custom item modifier can also be added.
+5. Adds an entity result to this spoilable, which will spawn 3 pigs.
 
 #### Behavior builder
 

@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.multiblock;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
@@ -24,11 +25,11 @@ import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.Fluid;
@@ -165,15 +166,24 @@ public class Predicates {
         return blocks("MachineDefinitions", blocks);
     }
 
+    /**
+     * Do not create a block tag predicate before world load, as it will have no candidates since tags are not loaded.
+     * Can be safely called during the pattern supplier function, but you should not statically store it.
+     */
     public static MultiPredicate blockTag(TagKey<Block> tag) {
         Objects.requireNonNull(tag, "Block tag cannot be null");
+        Optional<HolderSet.Named<Block>> tagEntryOptional = BuiltInRegistries.BLOCK.getTag(tag);
+        if (tagEntryOptional.isEmpty()) {
+            GTCEu.LOGGER.warn("Creating predicate for unknown block tag: {}", tag);
+            return any();
+        }
+        HolderSet<Block> tagEntry = tagEntryOptional.get();
         return builder("BlockTag")
                 .blockTag(tag)
+                .candidates(tagEntry.stream().map(BlockInfo::new))
                 .contents(builder -> builder.append(tag.location()))
                 .predicate(ctx -> ctx.state().is(tag))
-                .errorFunction(ctx -> new BlockMatchingError(ctx.pos(),
-                        BuiltInRegistries.BLOCK.getTag(tag).orElseThrow()
-                                .stream().map(Holder::value).toList()))
+                .errorFunction(ctx -> new BlockMatchingError(ctx.pos(), tagEntry.stream().map(Holder::value).toList()))
                 .toMultiPredicate();
     }
 
@@ -191,8 +201,7 @@ public class Predicates {
                 .contents(builder -> {
                     StringJoiner joiner = new StringJoiner(", ");
                     for (Fluid fluid : fluids) {
-                        joiner.add(BuiltInRegistries.FLUID
-                                .getHolder(BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow())
+                        joiner.add(BuiltInRegistries.FLUID.getHolder(BuiltInRegistries.FLUID.getResourceKey(fluid).orElseThrow())
                                 .map(r -> r.key().location().toString())
                                 .orElse("unknown"));
                     }
@@ -201,11 +210,21 @@ public class Predicates {
                 .toMultiPredicate();
     }
 
+    /**
+     * Do not create a fluid tag predicate before world load, as it will have no candidates since tags are not loaded.
+     * Can be safely called during the pattern supplier function, but you should not statically store it.
+     */
     public static MultiPredicate fluidTag(TagKey<Fluid> tag) {
         Objects.requireNonNull(tag, "Fluid tag cannot be null");
+        Optional<HolderSet.Named<Fluid>> tagEntryOptional = BuiltInRegistries.FLUID.getTag(tag);
+        if (tagEntryOptional.isEmpty()) {
+            GTCEu.LOGGER.warn("Creating predicate for unknown fluid tag: {}", tag);
+            return any();
+        }
+        HolderSet<Fluid> tagEntry = tagEntryOptional.get();
         return builder("FluidTag")
+                .candidates(tagEntry.stream().map(BlockInfo::fromFluid))
                 .predicate(ctx -> ctx.fluidState().is(tag))
-                // .errorConsumer(ctx -> ctx.appendError(PLACEHOLDER))
                 .fluidTag(tag)
                 .contents(builder -> builder.append(tag.location()))
                 .toMultiPredicate();
@@ -400,20 +419,18 @@ public class Predicates {
         return frames(Arrays.stream(frameMaterials).map(Holder::value).toArray(Material[]::new));
     }
 
-    public static MultiPredicate framedPipes(Material[] frameMaterials, Block[] frameBlocks) {
+    private static MultiPredicate framedPipes(Material[] frameMaterials, Block[] frameBlocks) {
         return builder("FramedPipes")
                 .predicate(ctx -> {
-                    BlockEntity tileEntity = ctx.blockEntity();
-                    if (!(tileEntity instanceof IPipeNode<?, ?> pipeNode)) {
+                    if (!(ctx.blockEntity() instanceof IPipeNode<?, ?> pipeNode)) {
                         return false;
                     }
                     return ArrayUtils.contains(frameMaterials, pipeNode.getFrameMaterial());
                 })
-                // .errorConsumer(ctx -> PLACEHOLDER)
-                .blocks(frameBlocks)
+                .candidates(Arrays.stream(frameBlocks).map(BlockInfo::new))
                 .contents(builder -> {
                     StringJoiner joiner = new StringJoiner(", ");
-                    Arrays.stream(frameBlocks).forEach(block -> joiner.add(blockToString(block)));
+                    Arrays.stream(frameMaterials).forEach(mat -> joiner.add(mat.getResourceLocation().toString()));
                     builder.append(joiner);
                 })
                 .toMultiPredicate();

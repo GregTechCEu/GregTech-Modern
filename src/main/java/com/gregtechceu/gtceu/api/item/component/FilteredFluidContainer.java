@@ -30,8 +30,8 @@ public class FilteredFluidContainer implements IItemComponent, IComponentCapabil
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents,
                                 TooltipFlag isAdvanced) {
-        FluidUtil.getFluidContained(stack).ifPresent(fluid -> tooltipComponents
-                .add(GTCommonComponents.Tooltips.fluidStored(fluid)));
+        FluidUtil.getFluidContained(stack)
+                .ifPresent(fluid -> tooltipComponents.add(GTCommonComponents.Tooltips.fluidStored(fluid)));
     }
 
     @Override

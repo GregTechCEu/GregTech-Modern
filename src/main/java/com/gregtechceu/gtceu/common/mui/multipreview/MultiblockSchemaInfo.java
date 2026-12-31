@@ -1,30 +1,24 @@
-package com.gregtechceu.gtceu.api.mui;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
-import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 import com.gregtechceu.gtceu.utils.codec.GTStreamCodecUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.google.common.collect.HashBasedTable;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectArrayMap;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.*;
@@ -88,9 +82,6 @@ public class MultiblockSchemaInfo {
     private boolean ignorePreviewCount;
     @Getter
     protected final Char2ObjectMap<BlockInfo> blockPreferences = new Char2ObjectArrayMap<>();
-    @Getter
-    protected final HashBasedTable<MultiPredicate, BasePredicate, IntIntPair> minMaxPreferences = HashBasedTable
-            .create();
 
     @Getter
     private final Int2IntMap userSliceRepeats;
@@ -100,7 +91,7 @@ public class MultiblockSchemaInfo {
     private final Map<BlockPos, BlockInfo> structureBlocks = new HashMap<>();
 
     @Getter
-    private @Nullable AbstractStructureHelper structureHelper;
+    private @Nullable StructureHelper structureHelper;
 
     public MultiblockSchemaInfo(MultiblockMachineDefinition definition) {
         this.definition = definition;
@@ -124,39 +115,19 @@ public class MultiblockSchemaInfo {
         this.blockPreferences.putAll(blockPreferenceMap);
     }
 
+    public PatternOrientation getOrientation() {
+        return PatternOrientation.of(definition, flipped);
+    }
+
     @ApiStatus.Internal
-    public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
-                              Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
+    public void refreshSchema(@Nullable Runnable onSchemaRefresh) {
         Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
 
-        if (this.structureHelper == null) {
-            if (pattern instanceof BlockPattern blockPattern) {
-                if (this.userSliceRepeats.isEmpty()) {
-                    for (int i = 0; i < blockPattern.getSlices().length; i++) {
-                        this.userSliceRepeats.put(i, blockPattern.getSlices()[i].getMinRepeats());
-                    }
-                }
-                // reinterpret slider values as slice repeats?
-                this.structureHelper = AbstractStructureHelper.blockPattern(this.userSliceRepeats);
-
-            } else if (pattern instanceof ExpandablePattern expandablePattern) {
-                if (this.userDimensions.isEmpty()) {
-                    expandablePattern.getBoundsConstraints().apply().stream()
-                            .mapToInt(Pair::left)
-                            .forEach(this.userDimensions::add);
-                }
-                // reinterpret slider values as bounds?
-                this.structureHelper = AbstractStructureHelper.expandable(this.userDimensions);
-
-            } else {
-                // throw? log?
-                return;
-            }
-        }
+        this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 
         this.structureHelper.populate(this, resultStructure, pattern, this.userGlobalBlockPreferences,
-                frontFacing, upFacing, isFlipped);
+                getOrientation());
 
         Long2ReferenceMap<BlockState> schemaMap = new Long2ReferenceOpenHashMap<>();
         this.blockCounts.clear();
@@ -182,7 +153,7 @@ public class MultiblockSchemaInfo {
     @Override
     public int hashCode() {
         return Objects.hash(definition.getId(), blockCounts, userGlobalBlockPreferences,
-                blockPreferences, minMaxPreferences, userSliceRepeats, userDimensions, flipped, ignorePreviewCount);
+                blockPreferences, userSliceRepeats, userDimensions, flipped, ignorePreviewCount);
     }
 
     @Override
@@ -190,7 +161,7 @@ public class MultiblockSchemaInfo {
         if (!(obj instanceof MultiblockSchemaInfo other)) return false;
         return definition.getId().equals(other.definition.getId()) && blockCounts.equals(other.blockCounts) &&
                 userGlobalBlockPreferences.equals(other.userGlobalBlockPreferences) &&
-                blockPreferences.equals(other.blockPreferences) && minMaxPreferences.equals(other.minMaxPreferences) &&
+                blockPreferences.equals(other.blockPreferences) &&
                 userSliceRepeats.equals(other.userSliceRepeats) &&
                 userDimensions.equals(other.userDimensions) && flipped == other.flipped &&
                 ignorePreviewCount == other.ignorePreviewCount;

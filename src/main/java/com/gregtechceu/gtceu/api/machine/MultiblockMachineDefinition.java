@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.api.machine;
 import com.gregtechceu.gtceu.api.machine.multiblock.AdditionalDisplayWidgetProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
@@ -47,7 +47,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     @Getter
     private final boolean generator;
     @Getter
-    private final Map<String, Supplier<IBlockPattern>> structurePatterns;
+    private final Map<String, Supplier<StructurePattern>> structurePatterns;
     @Getter
     private final boolean allowFlip;
     @Getter
@@ -67,11 +67,11 @@ public class MultiblockMachineDefinition extends MachineDefinition {
         super(id, properties);
         this.generator = properties.generator;
 
-        Map<String, Supplier<IBlockPattern>> structurePatterns = new Object2ObjectOpenHashMap<>();
+        Map<String, Supplier<StructurePattern>> structurePatterns = new Object2ObjectOpenHashMap<>();
         if (properties.patterns().isEmpty()) {
             throw new IllegalStateException("Missing default structure pattern for " + getName());
         }
-        for (Map.Entry<String, Function<MultiblockMachineDefinition, IBlockPattern>> entry : properties.patterns
+        for (Map.Entry<String, Function<MultiblockMachineDefinition, StructurePattern>> entry : properties.patterns
                 .entrySet()) {
             structurePatterns.put(entry.getKey(), GTMemoizer.memoize(() -> entry.getValue().apply(this)));
         }
@@ -92,7 +92,7 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     public static class Properties extends MachineDefinition.Properties {
 
         private boolean generator = false;
-        private final Map<String, Function<MultiblockMachineDefinition, IBlockPattern>> patterns = new Object2ReferenceOpenHashMap<>();
+        private final Map<String, Function<MultiblockMachineDefinition, StructurePattern>> patterns = new Object2ReferenceOpenHashMap<>();
         private boolean allowFlip = true;
         private final List<Supplier<ItemStack[]>> recoveryItems = new ArrayList<>();
         private PartSorter partSorter = PartSorter.DEFAULT;
