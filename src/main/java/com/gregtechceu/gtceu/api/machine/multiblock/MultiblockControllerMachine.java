@@ -316,6 +316,7 @@ public class MultiblockControllerMachine extends MetaMachine {
 
                     if (shouldAddPartToController(part)) {
                         this.parts.add(part);
+                        part.addedToController(this, substructureName);
                     }
                     return true;
                 });
@@ -325,7 +326,6 @@ public class MultiblockControllerMachine extends MetaMachine {
                     if (part instanceof ParallelHatchPartMachine pHatch) {
                         this.parallelHatch = pHatch;
                     }
-                    part.addedToController(this, substructureName);
                 }
                 updatePartPositions();
 

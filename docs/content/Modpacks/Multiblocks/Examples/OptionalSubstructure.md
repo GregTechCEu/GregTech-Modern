@@ -37,12 +37,12 @@ public class OptionalSubstructure extends WorkableElectricMultiblockMachine {
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
         List<IWidget> widgets = super.getWidgetsForDisplay(syncManager);
 
-        var substructurePresentSyncField = syncManager.getOrCreateSyncHandler("substructurePresent",
+        var substructurePresentSyncHandler = syncManager.getOrCreateSyncHandler("substructurePresent",
                 BooleanSyncValue.class,
                 () -> new BooleanSyncValue(this::isSubstructurePresent)); // (1)!
         widgets.add(
                 Text.dynamic(() -> Component.literal( // (2)!
-                        "Substructure present: " + (substructurePresentSyncField.getValue() ? "True" : "False")
+                        "Substructure present: " + (substructurePresentSyncHandler.getValue() ? "True" : "False")
                 )).asWidget());
 
         return widgets;
