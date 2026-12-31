@@ -12,10 +12,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.data.SoundDefinition;
 
-import com.google.gson.JsonObject;
 import lombok.Getter;
 
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -41,7 +42,7 @@ public abstract class SoundEntry {
 
     public abstract void register(Consumer<SoundEvent> registry);
 
-    public abstract void write(JsonObject json);
+    public abstract void createDefinitions(BiConsumer<ResourceLocation, SoundDefinition> provider);
 
     public abstract SoundEvent getMainEvent();
 

@@ -7,7 +7,6 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import com.google.gson.JsonObject;
 import com.tterrag.registrate.AbstractRegistrate;
@@ -20,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class GTLangProvider extends RegistrateLangProvider implements RegistrateProvider {
@@ -31,12 +29,11 @@ public class GTLangProvider extends RegistrateLangProvider implements Registrate
     @Getter
     protected HolderLookup.Provider registries = null;
 
-    public GTLangProvider(AbstractRegistrate<?> owner, GatherDataEvent event,
-                          Map<ProviderType<?>, RegistrateProvider> existing) {
-        super(owner, event.getGenerator().getPackOutput());
-        this.owner = owner;
-        this.registryLookup = event.getLookupProvider();
-        this.output = event.getGenerator().getPackOutput();
+    public GTLangProvider(ProviderType.Context<GTLangProvider> context) {
+        super(context.parent(), context.output());
+        this.owner = context.parent();
+        this.registryLookup = context.provider();
+        this.output = context.output();
     }
 
     @Override
@@ -46,8 +43,8 @@ public class GTLangProvider extends RegistrateLangProvider implements Registrate
 
     @Override
     public @NotNull CompletableFuture<?> run(@NotNull CachedOutput cache) {
-        return registryLookup.thenAccept(v -> {
-            registries = v;
+        return this.registryLookup.thenAccept(v -> {
+            this.registries = v;
             addTranslations();
         }).thenCompose(v -> {
             var translations = ((LanguageProviderAccessor) this).gtceu$getData();
