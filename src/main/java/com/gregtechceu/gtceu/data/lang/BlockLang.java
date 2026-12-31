@@ -53,6 +53,7 @@ public class BlockLang {
         provider.add("tooltip.gtceu.fluid_pipe.acid_proof", "Can handle Acids");
         provider.add("tooltip.gtceu.fluid_pipe.cryo_proof", "Can handle Cryogenics");
         provider.add("tooltip.gtceu.fluid_pipe.plasma_proof", "Can handle all Plasmas");
+        provider.add("tooltip.gtceu.fluid_pipe.insulated_by_default", "Pre-Insulated");
 
         // Item Pipes
         provider.add("tooltip.gtceu.item_pipe.priority", "§9Priority: %s");

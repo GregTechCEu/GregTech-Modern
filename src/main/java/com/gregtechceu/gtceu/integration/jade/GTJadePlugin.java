@@ -45,6 +45,7 @@ public class GTJadePlugin implements IWailaPlugin {
                 new EnergyConverterModeProvider(),
                 new BatteryStorageInfoProvider(),
                 new LDPEndpointProvider(),
+                new FluidPipeInfoProvider(),
                 new ProgrammableCircuitProvider());
 
         if (GTCEu.Mods.isAE2Loaded()) {
@@ -82,6 +83,7 @@ public class GTJadePlugin implements IWailaPlugin {
                 new EnergyConverterModeProvider(),
                 new BatteryStorageInfoProvider(),
                 new CableBlockProvider(),
+                new FluidPipeInfoProvider(),
                 new ProgrammableCircuitProvider());
 
         if (GTCEu.Mods.isAE2Loaded()) {

@@ -121,6 +121,8 @@ public class PipeModel {
     public @Nullable ResourceLocation sideSecondary, endSecondary;
     @Setter
     public @Nullable ResourceLocation sideOverlay, endOverlay;
+    @Setter
+    public @Nullable ResourceLocation sideInsulation;
 
     /// Use {@link #getOrCreateBlockModel()} instead of referencing this field directly.
     private BlockModelBuilder blockModel;
@@ -186,6 +188,7 @@ public class PipeModel {
                     .customLoader(PipeModelBuilder.begin(this.thickness, this.provider))
                         .centerModels(this.getOrCreateCenterElement().getLocation())
                         .connectionModels(this.getOrCreateConnectionElement().getLocation())
+                        .insulationTextures(this.sideInsulation)
                     .end();
             // spotless:on
         }
@@ -390,12 +393,13 @@ public class PipeModel {
                 Objects.equals(sideSecondary, pipeModel.sideSecondary) &&
                 Objects.equals(endSecondary, pipeModel.endSecondary) &&
                 Objects.equals(sideOverlay, pipeModel.sideOverlay) &&
-                Objects.equals(endOverlay, pipeModel.endOverlay);
+                Objects.equals(endOverlay, pipeModel.endOverlay) &&
+                Objects.equals(sideInsulation, pipeModel.sideInsulation);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(block, side, end, sideSecondary, endSecondary, sideOverlay, endOverlay);
+        return Objects.hash(block, side, end, sideSecondary, endSecondary, sideOverlay, endOverlay, sideInsulation);
     }
 
     @FunctionalInterface
