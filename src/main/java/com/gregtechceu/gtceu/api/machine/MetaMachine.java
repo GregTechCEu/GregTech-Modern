@@ -291,6 +291,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         }
 
         if (getLevel().getGameTime() % SpoilUtils.BLOCK_UPDATE_FREQUENCY != 0) return;
+        if (!SpoilUtils.spoilageEnabled()) return;
         getTraits(NotifiableItemStackHandler.class).forEach(v -> {
             SpoilUtils.updateBlockItemHandler(v, getLevel(), getBlockPos());
         });
