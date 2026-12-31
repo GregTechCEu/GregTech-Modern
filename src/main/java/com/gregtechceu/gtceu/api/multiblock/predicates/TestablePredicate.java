@@ -1,11 +1,13 @@
 package com.gregtechceu.gtceu.api.multiblock.predicates;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.mui.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
@@ -13,11 +15,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -37,11 +41,11 @@ class TestablePredicate extends BasePredicate {
      * @param candidates The qualifying blocks or item stacks valid in this predicate based on information from
      *                   either the
      *                   {@link com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior#use(Item, Level, Player, InteractionHand)
-     *                   Terminal Auto-Builder},
+     *                   Terminal auto-builder},
      *                   {@link com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer#draw(PoseStack, MultiBufferSource.BufferSource, Camera, RenderLevelStageEvent.Stage, float)
-     *                   In-world Preview} or
-     *                   {@link com.gregtechceu.gtceu.integration.recipeviewer.widgets.MultiblockPreviewWidget#MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,int height)
-     *                   XEI Preview}
+     *                   in-world preview} or
+     *                   {@link MultiblockPreviewWidget#MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo)
+     *                   recipe viewer preview}
      */
     TestablePredicate(String name, Predicate<PredicateContext> predicate,
                       List<BlockInfo> candidates,
@@ -49,7 +53,9 @@ class TestablePredicate extends BasePredicate {
                       ErrorHandler onError) {
         this.name = name;
         this.predicate = predicate;
-        this.candidates = candidates;
+        this.candidates = candidates.stream()
+                .sorted(Comparator.comparingInt(v -> Block.BLOCK_STATE_REGISTRY.getId(v.getBlockState()))).toList();
+
         this.contents = contents;
         this.onError = onError;
     }
@@ -62,22 +68,27 @@ class TestablePredicate extends BasePredicate {
         int minCount = getMinCount();
         int maxCount = getMaxCount();
         if (minCount == maxCount && maxCount != -1) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.exact_count", minCount));
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.count.exact", minCount)
+                    .withStyle(ChatFormatting.RED));
         } else if (minCount != maxCount && minCount != -1 && maxCount != -1) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.between_count", minCount, maxCount));
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.count.range", minCount, maxCount)
+                    .withStyle(ChatFormatting.RED));
         } else {
             if (minCount > 0) {
-                tooltips.add(Component.translatable("gtceu.multiblock.pattern.min_count", minCount));
+                tooltips.add(Component.translatable("multiblock.gtceu.predicate.limit_min", minCount)
+                        .withStyle(ChatFormatting.RED));
             }
             if (maxCount != -1) {
-                tooltips.add(Component.translatable("gtceu.multiblock.pattern.max_count", maxCount));
+                tooltips.add(Component.translatable("multiblock.gtceu.predicate.limit_max", maxCount)
+                        .withStyle(ChatFormatting.RED));
             }
         }
         if (root.isSingle()) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.single"));
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.single"));
         }
         if (root.hasAir()) {
-            tooltips.add(Component.translatable("gtceu.multiblock.pattern.replaceable_air"));
+            tooltips.add(Component.translatable("multiblock.gtceu.predicate.replaceable_air")
+                    .withStyle(ChatFormatting.GOLD));
         }
         return tooltips;
     }

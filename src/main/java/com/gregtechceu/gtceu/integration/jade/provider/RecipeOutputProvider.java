@@ -191,7 +191,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             }
         }
         if (!outputItems.isEmpty() || !outputFluids.isEmpty()) {
-            tooltip.add(Component.translatable("gtceu.top.recipe_output"));
+            tooltip.add(Component.translatable("integration.gtceu.jade.recipe_output"));
         }
         addItemTooltips(tooltip, outputItems);
         addFluidTooltips(tooltip, outputFluids);
@@ -206,13 +206,13 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             ItemStack icon = itemOutput.getItems()[0].copyWithCount(1);
             MutableComponent text = CommonComponents.space();
             if (itemOutput.ingredient().getCustomIngredient() instanceof IntProviderFluidIngredient provider) {
-                text.append(Component.translatable("gtceu.gui.content.range",
+                text.append(Component.translatable("gui.gtceu.recipe_content.range",
                         provider.getCountProvider().getMinValue(),
                         provider.getCountProvider().getMaxValue()));
             } else {
                 text.append(String.valueOf(itemOutput.count()));
             }
-            text.append(Component.translatable("gtceu.gui.content.times_item",
+            text.append(Component.translatable("gui.gtceu.recipe_content.times_item",
                     getItemName(icon))
                     .withStyle(ChatFormatting.WHITE));
 
@@ -229,7 +229,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
             FluidStack fluid = fluidOutput.getFluids()[0];
             MutableComponent text = CommonComponents.space();
             if (fluidOutput.ingredient() instanceof IntProviderFluidIngredient provider) {
-                text.append(Component.translatable("gtceu.gui.content.range",
+                text.append(Component.translatable("gui.gtceu.recipe_content.range",
                         FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().getMinValue(), true),
                         FluidTextHelper.getUnicodeMillibuckets(provider.getCountProvider().getMaxValue(), true)));
             } else {

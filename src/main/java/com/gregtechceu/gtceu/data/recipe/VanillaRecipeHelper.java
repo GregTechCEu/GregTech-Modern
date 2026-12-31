@@ -117,13 +117,13 @@ public class VanillaRecipeHelper {
 
     public static void addBlastingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                          Ingredient input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.smelting(regName).input(input).output(output).cookingTime(200).experience(experience)
+        SimpleCookingRecipeBuilder.blasting(regName).input(input).output(output).cookingTime(100).experience(experience)
                 .save(provider);
     }
 
     public static void addBlastingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                          TagKey<Item> input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.smelting(regName).input(input).output(output).cookingTime(200).experience(experience)
+        SimpleCookingRecipeBuilder.blasting(regName).input(input).output(output).cookingTime(100).experience(experience)
                 .save(provider);
     }
 
@@ -150,7 +150,7 @@ public class VanillaRecipeHelper {
 
     public static void addBlastingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                          ItemStack input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.blasting(regName).input(input).output(output).cookingTime(200).experience(experience)
+        SimpleCookingRecipeBuilder.blasting(regName).input(input).output(output).cookingTime(100).experience(experience)
                 .save(provider);
     }
 
@@ -176,13 +176,13 @@ public class VanillaRecipeHelper {
 
     public static void addSmokingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                         Ingredient input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.smelting(regName).input(input).output(output).cookingTime(200).experience(experience)
+        SimpleCookingRecipeBuilder.smoking(regName).input(input).output(output).cookingTime(100).experience(experience)
                 .save(provider);
     }
 
     public static void addSmokingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                         TagKey<Item> input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.smelting(regName).input(input).output(output).cookingTime(200).experience(experience)
+        SimpleCookingRecipeBuilder.smoking(regName).input(input).output(output).cookingTime(100).experience(experience)
                 .save(provider);
     }
 
@@ -209,7 +209,7 @@ public class VanillaRecipeHelper {
 
     public static void addSmokingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                         ItemStack input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.smoking(regName).input(input).output(output).cookingTime(200).experience(experience)
+        SimpleCookingRecipeBuilder.smoking(regName).input(input).output(output).cookingTime(100).experience(experience)
                 .save(provider);
     }
 

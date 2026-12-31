@@ -31,7 +31,7 @@ import com.gregtechceu.gtceu.api.data.worldgen.generator.VeinGenerator;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.indicators.SurfaceIndicatorGenerator.IndicatorPlacement;
 import com.gregtechceu.gtceu.api.data.worldgen.generator.veins.DikeVeinGenerator;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
-import com.gregtechceu.gtceu.api.fluids.FluidState;
+import com.gregtechceu.gtceu.api.fluids.MaterialFluidState;
 import com.gregtechceu.gtceu.api.fluids.attribute.FluidAttributes;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
@@ -90,6 +90,7 @@ import com.gregtechceu.gtceu.integration.kjs.recipe.GTRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.GTShapedRecipeSchema;
 import com.gregtechceu.gtceu.integration.kjs.recipe.KJSHelpers;
 import com.gregtechceu.gtceu.integration.kjs.recipe.components.*;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -255,7 +256,8 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
         event.add("GTFluidAttributes", FluidAttributes.class);
         event.add("GTFluidBuilder", FluidBuilder.class);
         event.add("GTFluidStorageKeys", FluidStorageKeys.class);
-        event.add("GTFluidState", FluidState.class);
+        event.add("GTFluidState", MaterialFluidState.class);
+        event.add("MaterialFluidState", MaterialFluidState.class);
         event.add("GTMaterialIconSet", MaterialIconSet.class);
         event.add("GTMaterialIconType", MaterialIconType.class);
         event.add("ChemicalHelper", ChemicalHelper.class);
@@ -308,6 +310,7 @@ public class GregTechKubeJSPlugin implements KubeJSPlugin {
         event.add("GTDynamicRenders", DynamicRenderHelper.class);
         event.add("GTGuiTextures", GTGuiTextures.class);
         event.add("IO", IO.class);
+        event.add("GTCommonComponents", GTCommonComponents.class);
 
         // Hazard Related
         event.add("HazardProperty", HazardProperty.class);

@@ -1,5 +1,6 @@
 dependencies {
     compileOnly(libs.jetbrains.annotations)
+    compileOnly(libs.mcdev.annotations)
 
     testJarJar(testApi(libs.testframework.get()))
 
@@ -14,6 +15,7 @@ dependencies {
 
     // MUI
     jarJar(implementation(forge.mui.get()))
+    interfaceInjectionData(forge.mui.get())
 
     // Recipe Viewers
     compileOnly(forge.bundles.jei)
@@ -89,6 +91,7 @@ dependencies {
     clientLocalRuntime(forge.sodium.impl)
     sodiumShellSource(forge.sodium.full)
     clientLocalRuntime(files(tasks.named('stripSodiumShellLib')))
+//    clientLocalRuntime(forge.embeddium)
 
     clientLocalRuntime(forge.fabricApi.base)
     clientLocalRuntime(forge.fabricApi.rendering)

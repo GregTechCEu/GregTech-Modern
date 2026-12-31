@@ -19,18 +19,20 @@ import lombok.Getter;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
+import javax.annotation.Nullable;
+
 public abstract class SoundEntry {
 
     @Getter
     protected ResourceLocation id;
     @Getter
-    protected String subtitle;
+    protected @Nullable String subtitleKey;
     protected SoundSource category;
     protected int attenuationDistance;
 
-    public SoundEntry(ResourceLocation id, String subtitle, SoundSource category, int attenuationDistance) {
+    public SoundEntry(ResourceLocation id, @Nullable String subtitleKey, SoundSource category, int attenuationDistance) {
         this.id = id;
-        this.subtitle = subtitle;
+        this.subtitleKey = subtitleKey;
         this.category = category;
         this.attenuationDistance = attenuationDistance;
     }
@@ -43,12 +45,8 @@ public abstract class SoundEntry {
 
     public abstract SoundEvent getMainEvent();
 
-    public String getSubtitleKey() {
-        return id.toLanguageKey("subtitle");
-    }
-
     public boolean hasSubtitle() {
-        return subtitle != null;
+        return subtitleKey != null;
     }
 
     public void playOnServer(Level world, Vec3i pos) {

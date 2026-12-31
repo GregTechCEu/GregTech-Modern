@@ -54,9 +54,9 @@ public record BindingData(int permissionLevel, UUID uuid) implements TooltipProv
     public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag) {
         Component displayName = getBoundPlayerName(context.level());
         if (displayName == null) {
-            displayName = Component.translatable("gtceu.tooltip.player_name.unknown");
+            displayName = Component.translatable("tooltip.gtceu.player_bind.unknown");
         }
 
-        tooltipAdder.accept(Component.translatable("gtceu.tooltip.player_bind", displayName));
+        tooltipAdder.accept(Component.translatable("tooltip.gtceu.player_bind", displayName));
     }
 }

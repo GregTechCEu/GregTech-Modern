@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.api.capability.IControllable;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.data.RotationState;
-import com.gregtechceu.gtceu.api.item.spoilage.BlockSpoilTicker;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
 import com.gregtechceu.gtceu.api.item.tool.IToolGridHighlight;
@@ -291,7 +290,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             }
         }
 
-        if (getOffsetTimer() % BlockSpoilTicker.UPDATE_FREQUENCY != 0) return;
+        if (getLevel().getGameTime() % SpoilUtils.BLOCK_UPDATE_FREQUENCY != 0) return;
         getTraits(NotifiableItemStackHandler.class).forEach(v -> {
             SpoilUtils.updateBlockItemHandler(v, getLevel(), getBlockPos());
         });
@@ -482,7 +481,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
             if (!isRemote()) {
                 mufflableMachine.setMuffled(!mufflableMachine.isMuffled());
                 context.getPlayer().sendSystemMessage(Component.translatable(mufflableMachine.isMuffled() ?
-                        "gtceu.machine.muffle.on" : "gtceu.machine.muffle.off"));
+                        "machine.gtceu.muffle.on" : "machine.gtceu.muffle.off"));
             }
             return InteractionResult.sidedSuccess(isRemote());
         }
@@ -521,7 +520,7 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
         if (!isRemote()) {
             controllable.setWorkingEnabled(!controllable.isWorkingEnabled());
             context.getPlayer().sendSystemMessage(Component.translatable(controllable.isWorkingEnabled() ?
-                    "behaviour.soft_hammer.enabled" : "behaviour.soft_hammer.disabled_cycle"));
+                    "common.gtceu.workable.enabled" : "common.gtceu.workable.disabled_next_cycle"));
         }
         return InteractionResult.sidedSuccess(getLevel().isClientSide);
     }

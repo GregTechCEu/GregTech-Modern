@@ -16,12 +16,11 @@ import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
-import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
-import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
 import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilableItemStack;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.misc.forge.QuantumFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
@@ -45,6 +44,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.client.model.machine.MachineRenderState;
 import com.gregtechceu.gtceu.common.block.*;
+import com.gregtechceu.gtceu.common.block.FlammableBlocksHandler;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.item.*;
 import com.gregtechceu.gtceu.common.data.loot.*;
@@ -81,7 +81,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -195,6 +194,7 @@ public class CommonProxy {
         GTPlacementModifiers.init(modBus);
         GTLootConditions.init(modBus);
         GTLootFunctions.init(modBus);
+        GTLootContextParamSets.init();
         GTVeinGenerators.init(modBus);
         GTIndicatorGenerators.init(modBus);
         WaypointManager.init();
@@ -206,6 +206,7 @@ public class CommonProxy {
 
         GTCreativeModeTabs.init();
         GTAttachmentTypes.init(modBus);
+        GTDataMaps.init(modBus);
 
         FusionReactorMachine.registerFusionTier(GTValues.LuV, "MKI");
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, "MKII");
@@ -282,50 +283,6 @@ public class CommonProxy {
         } else if (event.getRegistryKey() == Registries.BLOCK_ENTITY_TYPE) {
             GTBlockEntities.init();
         }
-    }
-
-    @SubscribeEvent
-    public static void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
-        if (!SpoilUtils.spoilageEnabled()) return;
-        event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
-    }
-
-    @SubscribeEvent
-    public static void registerSpoilables(RegisterSpoilablesEvent event) {
-        if (GTCEu.isDev()) {
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_2)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_1);
-            event.getBuilder()
-                    .ticks(40)
-                    .result(GTItems.SPOILABLE_3)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_2);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_4)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_3);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_5)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_4);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(Items.DRAGON_EGG)
-                    .result(EntityType.PIG)
-                    .multiplyResult(3)
-                    .build()
-                    .attachTo(GTItems.ENTITY_SPOILABLE);
-        }
-        event.getBuilder()
-                .ticks(20 * 60 * 30)
-                .result(Items.GOLDEN_CARROT)
-                .build()
-                .attachTo(GTItems.MAGNETIC_GOLDEN_CARROT);
     }
 
     @SubscribeEvent
@@ -406,6 +363,9 @@ public class CommonProxy {
                     List.of(new ItemStackMapIngredient(GTItems.PROGRAMMED_CIRCUIT.asStack(), custom.toVanilla())));
             // spotless:on
 
+            // Register Flammable blocks
+            FlammableBlocksHandler.register();
+
             if (GTCEu.Mods.isCCTweakedLoaded()) {
                 GTCEu.LOGGER.info("CC: Tweaked found. Enabling integration...");
                 CCTweakedPlugin.init();
@@ -482,6 +442,13 @@ public class CommonProxy {
             } else if (item instanceof PotionItem) {
                 event.registerItem(Capabilities.FluidHandler.ITEM, PotionItemFluidHandler::new, item);
             }
+
+            event.registerItem(GTCapability.CAPABILITY_SPOILABLE_ITEM, (stack, $) -> {
+                if (stack.getItemHolder().getData(GTDataMaps.SPOILABLE_BEHAVIOR) != null) {
+                    return new SpoilableItemStack(stack);
+                }
+                return null;
+            }, item);
         }
     }
 

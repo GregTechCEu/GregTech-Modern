@@ -42,17 +42,18 @@ The following calls are available for each TagPrefix:
 
 - `.setIgnored()` with one input parameter:  
   Takes a `Material` as input and prevents GTCEu from associating that specific TagPrefix with that Material.
-- `.setIgnored()` with two input parameters:  
-  Takes a `Material` and an `Item` or `Block` (or any class that that implements the `ItemLike` interface) as input;
-  causes GTCEu to treat the passed `ItemLike` as whatever item the TagPrefix would have originally generated for the
-  Material. An `ItemLike...` varargs in the form of a JS array may also be passed to perform the action on multiple
-  blocks and/or items at once.
+- `.setIgnored()` with two input parameters:
+  Only works for tag prefixes which generate items and not blocks.
+  Takes a `Material` and an `Item` or `Holder<Item>` as input;
+  causes GTCEu to treat the passed `Item` as whatever item the TagPrefix would have originally generated for the
+  Material. Multiple items may also be passed to perform the action on multiple items at once.
+- `.setIgnoredBlock()` with two input parameters:  
+    Only works for tag prefixes which generate blocks.
+    Takes a `Material` and an `Block` or `Holder<Block>` as input;
+    causes GTCEu to treat the passed `Block` as whatever block the TagPrefix would have originally generated for the
+    Material. Multiple blocks may also be passed to perform the action on multiple items at once.
 - `.removeIgnored()`:  
   Takes a `Material` as input and re-enables generation of the item associated with the TagPrefix for that material.
-
-!!! caution "Beware of `Item.of()`!"
-The classic way to retrieve an `Item` in KubeJS, namely the `Item.of()` wrapper, doesn't work here.  
-You will need to directly pass an `ItemLike` from a Java class for `.setIgnored()` to work correctly.
 
 A more illustrative example, using some Applied Energistics 2 items:
 
@@ -61,7 +62,7 @@ A more illustrative example, using some Applied Energistics 2 items:
     @SubscribeEvent
     public static void materialModification(PostMaterialEvent event) {
         TagPrefix.gemChipped.setIgnored(AddonMaterials.FLUIX_CRYSTAL);// (2)
-        TagPrefix.rock.setIgnored(AddonMaterials.SKY_STONE, AEBlocks.SKY_STONE_BLOCK); // (3)
+        TagPrefix.rock.setIgnoredBlock(AddonMaterials.SKY_STONE, AEBlocks.SKY_STONE_BLOCK); // (3)
         TagPrefix.ingot.get().removeIgnored(GTMaterials.Iron);// (4)
     }
     ```
@@ -72,7 +73,7 @@ A more illustrative example, using some Applied Energistics 2 items:
 
     GTCEuStartupEvents.materialModification(event => { // (1)
         TagPrefix.gemChipped.setIgnored(GTRegistries.MATERIALS.get(GTCEu.id("fluix_crystal"))) // (2)
-        TagPrefix.rock.setIgnored(GTRegistries.MATERIALS.get(GTCEu.id("sky_stone")), AEBlocks.SKY_STONE_BLOCK) // (3)
+        TagPrefix.rock.setIgnoredBlock(GTRegistries.MATERIALS.get(GTCEu.id("sky_stone")), AEBlocks.SKY_STONE_BLOCK) // (3)
         TagPrefix.ingot.get().removeIgnored(GTMaterials.Iron.get()) // (4)
     })
     ```

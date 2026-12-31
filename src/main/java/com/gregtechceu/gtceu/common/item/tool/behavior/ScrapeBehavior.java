@@ -101,7 +101,7 @@ public class ScrapeBehavior implements IToolBehavior<ScrapeBehavior> {
     @Override
     public void addInformation(@NotNull ItemStack stack, Item.TooltipContext Level, @NotNull List<Component> tooltip,
                                @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.gtceu.tool.behavior.scrape"));
+        tooltip.add(Component.translatable("tool_behavior.gtceu.scrape"));
     }
 
     @Override

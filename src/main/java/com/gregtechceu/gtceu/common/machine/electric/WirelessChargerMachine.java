@@ -12,7 +12,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.ExtendedUseOnContext;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -83,7 +83,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             if (player == null || !bounds.intersects(player.getBoundingBox())) continue;
             players.add(member);
             if (!previousPlayers.contains(member)) {
-                player.displayClientMessage(Component.translatable("gtceu.machine.wireless_charger.enter_range"), true);
+                player.displayClientMessage(Component.translatable("gui.gtceu.machine.wireless_charger.enter_range"), true);
             }
             chargeInventory(player, chargeAmount);
         }
@@ -91,7 +91,7 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             if (players.contains(id)) continue;
             var player = level.getServer().getPlayerList().getPlayer(id);
             if (player != null) {
-                player.displayClientMessage(Component.translatable("gtceu.machine.wireless_charger.left_range"), true);
+                player.displayClientMessage(Component.translatable("gui.gtceu.machine.wireless_charger.left_range"), true);
             }
         }
         previousPlayers = players;
@@ -141,8 +141,8 @@ public class WirelessChargerMachine extends TieredEnergyMachine {
             setChanged();
             if (context.getPlayer() != null) {
                 context.getPlayer().displayClientMessage(Component.translatable(
-                        turbo ? "gtceu.machine.wireless_charger.mode.turbo" :
-                                "gtceu.machine.wireless_charger.mode.standard",
+                        turbo ? "machine.gtceu.wireless_charger.tooltip.mode.turbo" :
+                                "machine.gtceu.wireless_charger.tooltip.mode.standard",
                         FormattingUtil.formatNumbers(getRange(getTier(), turbo))), false);
             }
         }

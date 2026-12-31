@@ -20,8 +20,8 @@ import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.error.FilterMatchingError;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandableMultiblockPatternBuilder;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
+import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
@@ -68,6 +68,7 @@ import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.value.sync.StringSyncValue;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
+import it.unimi.dsi.fastutil.ints.IntList;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,7 +103,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
     @Nullable
     private EnergyContainerList inputEnergyContainers;
     @Getter
-    private Collection<CleanroomReceiverTrait> cleanroomReceivers = new ArrayList<>();
+    private final Collection<CleanroomReceiverTrait> cleanroomReceivers = new ArrayList<>();
 
     private final CleanroomProviderTrait cleanroomProviderTrait;
 
@@ -126,7 +127,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
         var pState = patternStates.get(substructureName);
 
-        bounds = boundsFunction().apply(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
+        bounds = getBounds(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
         int d = bounds.get(1);
         int l = bounds.get(2);
         int r = bounds.get(3);
@@ -134,14 +135,16 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         int b = bounds.get(5);
         if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
             pState.setError(
-                    new PatternStringError(Component.translatable("gtceu.predicate_error.cleanroom.too_small")));
+                    new PatternStringError(
+                            Component.translatable("multiblock.gtceu.pattern_error.cleanroom.too_small")));
             invalidateStructure();
             return;
         }
 
         if (Math.abs(l - r) > 1 || Math.abs(b - f) > 1) {
             pState.setError(
-                    new PatternStringError(Component.translatable("gtceu.predicate_error.cleanroom.not_centered")));
+                    new PatternStringError(
+                            Component.translatable("multiblock.gtceu.pattern_error.cleanroom.not_centered")));
             invalidateStructure();
             return;
         }
@@ -254,25 +257,21 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
     /**
      * Scans for blocks around the controller to update the dimensions
      */
-    public static ExpandablePattern.BoundsProvider boundsFunction() {
-        return (level, controllerPos, frontFacing, upFacing) -> {
-            Direction front = frontFacing;
-            Direction back = frontFacing.getOpposite();
-            Direction left = frontFacing.getCounterClockWise();
-            Direction right = left.getOpposite();
+    public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction up) {
+        Direction back = front.getOpposite();
+        Direction left = front.getCounterClockWise();
+        Direction right = left.getOpposite();
 
-            int l = findWallPos(level, left, controllerPos.mutable());
-            int r = findWallPos(level, right, controllerPos.mutable());
-            int b = findWallPos(level, back, controllerPos.mutable());
-            int f = findWallPos(level, front, controllerPos.mutable());
-            int d = findFloorPos(level, upFacing.getOpposite(), controllerPos.mutable());
+        int l = findWallPos(level, left, controllerPos.mutable());
+        int r = findWallPos(level, right, controllerPos.mutable());
+        int b = findWallPos(level, back, controllerPos.mutable());
+        int f = findWallPos(level, front, controllerPos.mutable());
+        int d = findFloorPos(level, up.getOpposite(), controllerPos.mutable());
 
-            if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
-                return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
-            }
-
-            return new IntArrayList(new int[] { 0, d, l, r, f, b });
-        };
+        if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
+            return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
+        }
+        return new IntArrayList(new int[] { 0, d, l, r, f, b });
     }
 
     public static int findWallPos(Level level, Direction dir, BlockPos.MutableBlockPos pos) {
@@ -311,7 +310,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         return true;
     }
 
-    public static Function<MultiblockMachineDefinition, IBlockPattern> getPattern() {
+    public static Function<MultiblockMachineDefinition, StructurePattern> getPattern() {
         return (definition) -> {
             MultiPredicate wallPredicate = states(getCasingState(), getGlassState()).or(getValidFloorBlocks());
             MultiPredicate energyPredicate = autoAbilities(true, false, false)
@@ -326,7 +325,7 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
             return ExpandableMultiblockPatternBuilder
                     .start(RelativeDirection.UP, RelativeDirection.RIGHT, RelativeDirection.FRONT)
-                    .boundsProvider(boundsFunction())
+                    .boundsProvider(CleanroomMachine::getBounds)
                     .constraintProvider(() -> List.of(IntIntPair.of(0, 0), IntIntPair.of(MIN_DEPTH, MAX_DEPTH),
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS),
                             IntIntPair.of(MIN_RADIUS, MAX_RADIUS), IntIntPair.of(MIN_RADIUS, MAX_RADIUS)))
@@ -398,10 +397,12 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                     }
                     return true;
                 })
+                .candidates(BlockInfo.EMPTY)
                 // .errorFunction(ctx -> PLACEHOLDER)
                 .toMultiPredicate();
     }
 
+    @SuppressWarnings("RedundantIfStatement") // `return false` being a separate statement is better for readability
     protected static boolean isMachineBanned(MetaMachine machine) {
         // blacklisted machines: mufflers and all generators, miners/drills, primitives
         if (machine.getTrait(CleanroomProviderTrait.class) != null) return true;
@@ -416,7 +417,8 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
 
         if (machine instanceof CokeOvenMachine) return true;
         if (machine instanceof PrimitiveBlastFurnaceMachine) return true;
-        return machine instanceof PrimitivePumpMachine;
+        if (machine instanceof PrimitivePumpMachine) return true;
+        else return false;
     }
 
     public List<IWidget> getWidgetsForDisplay(PanelSyncManager syncManager) {
@@ -458,15 +460,15 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         GenericSyncValue<RegistryFriendlyByteBuf, Component> distComponent = GenericSyncValue
                 .<RegistryFriendlyByteBuf, Component>builder(Component.class)
                 .adapter(ByteBufAdapters.COMPONENT)
-                .getter(() -> Component.translatable("gtceu.multiblock.dimensions.1", bounds.get(3) + bounds.get(4) + 1,
+                .getter(() -> Component.translatable("multiblock.gtceu.dimensions.1", bounds.get(3) + bounds.get(4) + 1,
                         bounds.get(1) + 1,
                         bounds.get(4) + bounds.get(5) + 1))
                 .build();
         syncManager.syncValue("distComponent", distComponent);
 
         widgets.add(Text.dynamic(() -> {
-            String voltageName = GTValues.VNF[GTUtil.getFloorTierByVoltage(maxVoltage.getLongValue())];
-            return Component.translatable("gtceu.multiblock.max_energy_per_tick", maxVoltage.getLongValue(),
+            Component voltageName = GTValues.VNC[GTUtil.getFloorTierByVoltage(maxVoltage.getLongValue())];
+            return Component.translatable("gui.gtceu.machine.max_eut", maxVoltage.getLongValue(),
                     voltageName);
         })
                 .asWidget()
@@ -482,36 +484,36 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && !cleanroomTypeIsNull.getBoolValue()));
 
-        widgets.add(Text.dynamic(() -> Component.translatable("gtceu.multiblock.work_paused"))
+        widgets.add(Text.dynamic(() -> Component.translatable("gui.gtceu.machine.work_paused"))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && !workingEnabled.getBoolValue()));
 
         widgets.add(GTMultiblockTextUtil.addProgressLine(this, syncManager));
 
-        widgets.add(Text.lang("gtceu.multiblock.idling")
+        widgets.add(Text.lang("gui.gtceu.machine.idling")
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && workingEnabled.getBoolValue() &&
                         !active.getBoolValue()));
 
         widgets.add(Text
-                .of(Component.translatable("gtceu.multiblock.waiting")
+                .of(Component.translatable("gui.gtceu.machine.waiting")
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.RED)))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && waiting.getBoolValue()));
 
-        widgets.add(Text.of(Component.translatable("gtceu.multiblock.cleanroom.clean_state"))
+        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.cleanroom.clean_state"))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && cleanroomProviderTraitIsActive.getBoolValue()));
-        widgets.add(Text.of(Component.translatable("gtceu.multiblock.cleanroom.dirty_state"))
+        widgets.add(Text.of(Component.translatable("gui.gtceu.machine.cleanroom.dirty_state"))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue() && !cleanroomProviderTraitIsActive.getBoolValue()));
 
         widgets.add(Text.dynamic(
-                () -> Component.translatable("gtceu.multiblock.cleanroom.clean_amount", cleanAmount.getIntValue()))
+                () -> Component.translatable("gui.gtceu.machine.cleanroom.clean_amount", cleanAmount.getIntValue()))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue()));
 
-        widgets.add(Text.of(Component.translatable("gtceu.multiblock.dimensions.0"))
+        widgets.add(Text.of(Component.translatable("multiblock.gtceu.dimensions.0"))
                 .asWidget()
                 .setEnabledIf((widget) -> isFormed.getBoolValue()));
         widgets.add(Text.dynamic(distComponent::getValue)
@@ -544,8 +546,8 @@ public class CleanroomMachine extends WorkableElectricMultiblockMachine
         if (mode == PortableScannerBehavior.DisplayMode.SHOW_ALL ||
                 mode == PortableScannerBehavior.DisplayMode.SHOW_MACHINE_INFO) {
             return Collections.singletonList(Component.translatable(
-                    cleanroomProviderTrait.isActive() ? "gtceu.multiblock.cleanroom.clean_state" :
-                            "gtceu.multiblock.cleanroom.dirty_state"));
+                    cleanroomProviderTrait.isActive() ? "gui.gtceu.machine.cleanroom.clean_state" :
+                            "gui.gtceu.machine.cleanroom.dirty_state"));
         }
         return new ArrayList<>();
     }

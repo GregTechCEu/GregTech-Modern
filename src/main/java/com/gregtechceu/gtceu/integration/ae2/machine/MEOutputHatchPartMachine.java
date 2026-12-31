@@ -11,10 +11,11 @@ import com.gregtechceu.gtceu.integration.ae2.gui.AEKeyStorageSyncHandler;
 import com.gregtechceu.gtceu.integration.ae2.gui.AEStackDisplayWidget;
 import com.gregtechceu.gtceu.integration.ae2.gui.ScrollPreservingGrid;
 import com.gregtechceu.gtceu.integration.ae2.utils.KeyStorage;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTMath;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -107,8 +108,8 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         var flow = Flow.col().coverChildren();
 
         flow.child(Text.dynamic(() -> isOnlineValue.getBoolValue() ?
-                Component.translatable("gtceu.gui.me_network.online") :
-                Component.translatable("gtceu.gui.me_network.offline"))
+                Component.translatable("gui.gtceu.machine.me_part.network.online") :
+                Component.translatable("gui.gtceu.machine.me_part.network.offline"))
                 .asWidget().marginTop(2).marginBottom(4));
 
         var storageSyncHandler = new AEKeyStorageSyncHandler(internalBuffer);
@@ -119,8 +120,9 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                 .widgetProvider((sm, value) -> {
                     var col = Flow.col().leftRel(0.5f).coverChildrenHeight();
                     var list = value.getValue();
-                    if (list.isEmpty()) return col.child(Text.lang("gtceu.gui.waiting_list_empty").asWidget());
-                    col.child(Text.lang("gtceu.gui.waiting_list").asWidget().margin(0, 2));
+                    if (list.isEmpty())
+                        return col.child(Text.lang("gui.gtceu.machine.me_output.waiting_list_empty").asWidget());
+                    col.child(Text.lang("gui.gtceu.machine.me_output.waiting_list").asWidget().margin(0, 2));
                     col.child(new ScrollPreservingGrid(savedScroll)
                             .size(167, 70)
                             .scrollable(new VerticalScrollData())
@@ -132,8 +134,12 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                                 if (index >= list.size()) return row;
                                 var entry = list.get(index);
                                 return row
-                                        .child(Text.str("%sB %s", FormattingUtil.formatNumbers(entry.amount()),
-                                                entry.what().getDisplayName()).asWidget());
+                                        .child(Text.comp(GTCommonComponents.buckets(entry.amount())
+                                                .append(CommonComponents.SPACE)
+                                                .append(entry.what().getDisplayName()))
+                                                .asWidget()
+                                                .width(140)
+                                                .marginLeft(3));
                             }));
                     return col;
                 });

@@ -97,7 +97,7 @@ public class GTOreProcessingJeiCategory extends
     @NotNull
     @Override
     public Component getTitle() {
-        return Component.translatable("gtceu.jei.ore_processing_diagram");
+        return Component.translatable("recipeviewer.gtceu.category.ore_processing");
     }
 
     @NotNull

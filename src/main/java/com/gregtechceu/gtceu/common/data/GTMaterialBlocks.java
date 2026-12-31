@@ -63,7 +63,7 @@ public class GTMaterialBlocks {
         GTCEu.LOGGER.debug("Generating GTCEu Material Blocks...");
 
         for (TagPrefix tagPrefix : GTRegistries.TAG_PREFIXES) {
-            if (!TagPrefix.ORES.containsKey(tagPrefix) && tagPrefix.doGenerateBlock()) {
+            if (!TagPrefix.ORES.containsKey(tagPrefix) && tagPrefix.isBlockTagPrefix()) {
                 for (Material material : GTRegistries.MATERIALS) {
                     if (tagPrefix.doGenerateBlock(material)) {
                         registerMaterialBlock(tagPrefix, material,

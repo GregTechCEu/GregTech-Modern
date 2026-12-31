@@ -210,12 +210,12 @@ public class ItemTagLoader {
                 .add(GTItems.FACE_MASK.get());
 
         provider.addTag(CustomTags.HIDDEN_FROM_RECIPE_VIEWERS)
-                .addOptional(GTItems.SPOILABLE_1.getId())
-                .addOptional(GTItems.SPOILABLE_2.getId())
-                .addOptional(GTItems.SPOILABLE_3.getId())
-                .addOptional(GTItems.SPOILABLE_4.getId())
-                .addOptional(GTItems.SPOILABLE_5.getId())
-                .addOptional(GTItems.ENTITY_SPOILABLE.getId());
+                .add(GTItems.SPOILABLE_1.get())
+                .add(GTItems.SPOILABLE_2.get())
+                .add(GTItems.SPOILABLE_3.get())
+                .add(GTItems.SPOILABLE_4.get())
+                .add(GTItems.SPOILABLE_5.get())
+                .add(GTItems.ENTITY_SPOILABLE.get());
     }
 
     private static IntrinsicHolderTagsProvider.IntrinsicTagAppender<Item> addTag(RegistrateItemTagsProvider provider,

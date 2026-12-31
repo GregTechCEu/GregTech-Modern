@@ -144,17 +144,17 @@ public class GTRecipeTypeBuilder extends
 
     @Override
     protected GTRecipeType createEntry() {
-        return new GTRecipeType(getOwner().makeResourceLocation(getName()), properties);
-    }
-
-    @Override
-    public GTRecipeTypeEntry register() {
         ContentModificationEvent.RecipeType event = new ContentModificationEvent.RecipeType(this);
         ModLoader.postEvent(event);
         if (GTCEu.Mods.isKubeJSLoaded()) {
             GTKubeJSEventHooks.recipeTypeModification(event);
         }
 
+        return new GTRecipeType(getOwner().makeResourceLocation(getName()), properties);
+    }
+
+    @Override
+    public GTRecipeTypeEntry register() {
         return (GTRecipeTypeEntry) super.register();
     }
 }

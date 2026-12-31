@@ -58,7 +58,7 @@ public class RotateRailBehavior implements IToolBehavior<RotateRailBehavior> {
     @Override
     public void addInformation(@NotNull ItemStack stack, Item.TooltipContext context, @NotNull List<Component> tooltip,
                                @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.gtceu.tool.behavior.rail_rotation"));
+        tooltip.add(Component.translatable("tool_behavior.gtceu.rail_rotation"));
     }
 
     @Override

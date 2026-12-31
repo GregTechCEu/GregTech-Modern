@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.multiblock.predicates;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternError;
@@ -164,7 +165,9 @@ public class PredicateBuilder {
     }
 
     public BasePredicate build() {
-        if (this.candidates.isEmpty()) this.candidates.add(BlockInfo.EMPTY);
+        if (this.candidates.isEmpty()) {
+            GTCEu.LOGGER.warn("Predicate '{}' has no candidates.", name);
+        }
         return new TestablePredicate(name,
                 Objects.requireNonNull(predicate, "predicate == null"),
                 Collections.unmodifiableList(candidates),

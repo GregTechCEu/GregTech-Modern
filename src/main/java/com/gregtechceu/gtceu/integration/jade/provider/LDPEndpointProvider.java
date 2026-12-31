@@ -1,8 +1,9 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.common.machine.storage.LongDistanceEndpointMachine;
-import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +25,7 @@ public class LDPEndpointProvider extends MachineInfoProvider<LongDistanceEndpoin
     protected CompoundTag write(LongDistanceEndpointMachine machine) {
         var data = new CompoundTag();
         data.putBoolean("isFormed", machine.getLink() != null);
-        data.putString("ioType", machine.getIoType().getTooltip());
+        data.putInt("ioType", machine.getIoType().ordinal());
         data.putString("outputDirection", machine.getOutputFacing().getName());
         return data;
     }
@@ -33,14 +34,16 @@ public class LDPEndpointProvider extends MachineInfoProvider<LongDistanceEndpoin
     protected void addTooltip(CompoundTag data, ITooltip tooltip, Player player, BlockAccessor block,
                               BlockEntity blockEntity, IPluginConfig config) {
         boolean isFormed = data.getBoolean("isFormed");
-        String ioType = data.getString("ioType");
+        IO ioType = IO.values()[data.getInt("ioType")];
         String outputDirection = data.getString("outputDirection");
 
-        tooltip.add(Component.translatable(
-                isFormed ? "gtceu.top.ldp_endpoint.is_formed" : "gtceu.top.ldp_endpoint.not_formed"));
-        tooltip.add(Component.translatable("gtceu.top.ldp_endpoint.io_type", Component.translatable(ioType)
-                .withStyle(ioType.contains("import") ? ChatFormatting.GREEN : ChatFormatting.RED)));
-        tooltip.add(Component.translatable("gtceu.top.ldp_endpoint.output_direction",
+        tooltip.add(isFormed ?
+                Component.translatable("integration.gtceu.jade.ldp_endpoint.is_formed")
+                        .withStyle(ChatFormatting.GREEN) :
+                Component.translatable("integration.gtceu.jade.ldp_endpoint.not_formed").withStyle(ChatFormatting.RED));
+        tooltip.add(Component.translatable("integration.gtceu.jade.ldp_endpoint.io_type", ioType.getName().copy()
+                .withStyle(ioType == IO.IN ? ChatFormatting.GREEN : ChatFormatting.RED)));
+        tooltip.add(Component.translatable("integration.gtceu.jade.ldp_endpoint.output_direction",
                 FormattingUtil.toEnglishName((outputDirection))));
     }
 }

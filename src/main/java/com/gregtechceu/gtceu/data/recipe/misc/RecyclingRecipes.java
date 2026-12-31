@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.data.recipe.misc;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.BlastProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.IngotProperty;
@@ -48,6 +49,9 @@ public class RecyclingRecipes {
     public static void init(RecipeOutput provider) {
         for (var entry : ChemicalHelper.getAllItemInfos()) {
             ItemStack itemStack = entry.getFirst();
+            // resolveItemMaterialInfos registers these once all nested inputs are known.
+            if (ItemMaterialData.UNRESOLVED_ITEM_MATERIAL_INFO.containsKey(itemStack)) continue;
+
             ItemMaterialInfo materialInfo = entry.getSecond();
             ArrayList<MaterialStack> materialStacks = new ArrayList<>(materialInfo.getMaterials());
             registerRecyclingRecipes(provider, itemStack, materialStacks, false, null);
@@ -567,7 +571,6 @@ public class RecyclingRecipes {
         Material material = entry.material();
         long materialAmount = originalStack.getCount() * entry.tagPrefix().getMaterialAmount(material);
 
-        // noinspection ConstantConditions
         final List<TagPrefixEntry> chosenList = material.hasProperty(PropertyKey.INGOT) ? INGOT_ORDER : DUST_ORDER;
 
         // Break materialAmount into a maximal stack

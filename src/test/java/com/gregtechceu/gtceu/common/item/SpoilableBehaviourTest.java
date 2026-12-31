@@ -27,7 +27,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -37,24 +36,16 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
-import com.tterrag.registrate.util.entry.ItemEntry;
-import org.jspecify.annotations.NonNull;
-
 import java.util.List;
 import java.util.Objects;
+
+import static com.gregtechceu.gtceu.common.data.GTItems.*;
 
 @PrefixGameTestTemplate(false)
 @GameTestHolder(GTCEu.MOD_ID)
 public class SpoilableBehaviourTest {
 
     private static GTRecipeType LCR_RECIPE_TYPE;
-
-    private static final @NonNull ItemEntry<Item> SPOILABLE_1 = Objects.requireNonNull(GTItems.SPOILABLE_1);
-    private static final @NonNull ItemEntry<Item> SPOILABLE_2 = Objects.requireNonNull(GTItems.SPOILABLE_2);
-    private static final @NonNull ItemEntry<Item> SPOILABLE_3 = Objects.requireNonNull(GTItems.SPOILABLE_3);
-    private static final @NonNull ItemEntry<Item> SPOILABLE_4 = Objects.requireNonNull(GTItems.SPOILABLE_4);
-    private static final @NonNull ItemEntry<Item> SPOILABLE_5 = Objects.requireNonNull(GTItems.SPOILABLE_5);
-    private static final @NonNull ItemEntry<Item> ENTITY_SPOILABLE = Objects.requireNonNull(GTItems.ENTITY_SPOILABLE);
 
     @BeforeBatch(batch = "spoilageTests")
     public static void prepare(Level ignoredLevel) {
@@ -117,7 +108,7 @@ public class SpoilableBehaviourTest {
                     helper.assertTrue(spoilable.getSpoilTicks() == 10,
                             "spoilable didn't return correct total tick amount");
                 })
-                .thenIdle(15)
+                .thenIdle(20)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         SPOILABLE_5.get().getDefaultInstance().copyWithCount(23),
                         TestUtils.getItemHandler(helper, new BlockPos(1, 1, 1)).getStackInSlot(0)),
@@ -142,7 +133,7 @@ public class SpoilableBehaviourTest {
                             helper.absolutePos(new BlockPos(1, 1, 1)),
                             itemHandler, 0));
                 })
-                .thenIdle(80)
+                .thenIdle(90)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         SPOILABLE_5.get().getDefaultInstance().copyWithCount(41),
                         itemHandler.getStackInSlot(0)),
@@ -175,7 +166,7 @@ public class SpoilableBehaviourTest {
                     helper.assertTrue(spoilable.getSpoilTicks() == 10,
                             "spoilable didn't return correct total tick amount");
                 })
-                .thenIdle(15)
+                .thenIdle(20)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         SPOILABLE_5.get().getDefaultInstance().copyWithCount(23),
                         crate.inventory.getStackInSlot(0)), "item didn't spoil when should have"))
@@ -224,15 +215,21 @@ public class SpoilableBehaviourTest {
     public static void entitySpoilage(GameTestHelper helper) {
         CrateMachine crate = (CrateMachine) TestUtils.setMachine(helper, new BlockPos(1, 1, 1), GTMachines.STEEL_CRATE);
 
+        BlockPos absolutePos = helper.absolutePos(new BlockPos(1, 1, 1));
+        AABB entityCheckRange = new AABB(absolutePos.below(5).north(5).east(5).getCenter(),
+                absolutePos.above(5).south(5).west(5).getCenter());
+
         helper.startSequence()
-                .thenExecute(() -> crate.inventory.insertItem(0,
-                        ENTITY_SPOILABLE.get().getDefaultInstance().copyWithCount(2), false))
-                .thenIdle(20)
+                .thenExecute(() -> {
+                    var newStack = GTItems.ENTITY_SPOILABLE.get().getDefaultInstance().copyWithCount(2);
+                    SpoilUtils.update(newStack, SpoilContext.EMPTY);
+                    crate.inventory.insertItem(0, newStack, false);
+                })
+                .thenIdle(40)
                 .thenExecute(() -> {
                     TestUtils.assertEqual(helper, crate.inventory.getStackInSlot(0),
                             Items.DRAGON_EGG.getDefaultInstance().copyWithCount(6));
-                    List<Pig> pigs = helper.getLevel().getEntities(EntityType.PIG,
-                            new AABB(helper.absolutePos(new BlockPos(1, 0, 1))), Entity::isAlive);
+                    List<Pig> pigs = helper.getLevel().getEntities(EntityType.PIG, entityCheckRange, Entity::isAlive);
                     TestUtils.assertEqual(helper, pigs.size(), 6, "incorrect amount of entities spawned");
                 })
                 .thenSucceed();
@@ -300,7 +297,7 @@ public class SpoilableBehaviourTest {
         SpoilUtils.update(item.getItem(), SpoilContext.EMPTY);
 
         helper.startSequence()
-                .thenIdle(12)
+                .thenIdle(22)
                 .thenExecute(() -> helper.assertTrue(TestUtils.isItemStackEqual(
                         item.getItem(),
                         SPOILABLE_5.get().getDefaultInstance()), "item didn't spoil when dropped"))

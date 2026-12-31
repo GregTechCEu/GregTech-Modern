@@ -13,7 +13,9 @@ import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.item.datacomponents.DataItem;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
+import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.chat.Component;
@@ -137,7 +139,7 @@ public final class ResearchManager {
             if (recipes == null || recipes.isEmpty()) {
                 return;
             }
-            tooltipAdder.accept(Component.translatable("behavior.data_item.title", recipeType().getName()));
+            tooltipAdder.accept(Component.translatable("item.gtceu.behavior.data_item.title", recipeType().getName()));
 
             Collection<ItemStack> added = new ObjectOpenHashSet<>();
             outer:
@@ -149,7 +151,7 @@ public final class ResearchManager {
                     if (output.is(item.getItem())) continue outer;
                 }
                 if (added.add(output)) {
-                    tooltipAdder.accept(Component.translatable("behavior.data_item.data", output.getHoverName()));
+                    tooltipAdder.accept(Component.translatable("item.gtceu.behavior.data_item.data", output.getHoverName()));
                 }
             }
         }
@@ -198,11 +200,14 @@ public final class ResearchManager {
         @Override
         public void buildRepresentativeRecipes() {
             ItemStack copiedStick = GTItems.TOOL_DATA_STICK.asStack();
-            copiedStick.set(DataComponents.CUSTOM_NAME, Component.translatable("gtceu.scanner.copy_stick_from"));
+            copiedStick.set(DataComponents.CUSTOM_NAME, Component.translatable("gui.gtceu.machine.scanner.copy_stick_from")
+                    .withStyle(ChatFormatting.ITALIC));
             ItemStack emptyStick = GTItems.TOOL_DATA_STICK.asStack();
-            emptyStick.set(DataComponents.CUSTOM_NAME, Component.translatable("gtceu.scanner.copy_stick_empty"));
+            emptyStick.set(DataComponents.CUSTOM_NAME, Component.translatable("gui.gtceu.machine.scanner.copy_stick_empty")
+                    .withStyle(ChatFormatting.ITALIC));
             ItemStack resultStick = GTItems.TOOL_DATA_STICK.asStack();
-            resultStick.set(DataComponents.CUSTOM_NAME, Component.translatable("gtceu.scanner.copy_stick_to"));
+            resultStick.set(DataComponents.CUSTOM_NAME,
+                    Component.translatable("gui.gtceu.machine.scanner.copy_stick_to").withStyle(ChatFormatting.ITALIC));
 
             GTRecipe recipe = GTRecipeTypes.SCANNER_RECIPES
                     .recipeBuilder("copy_" + GTStringUtils.itemStackToString(copiedStick))

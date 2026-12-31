@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.common.data;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -20,7 +19,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
-import dev.latvian.mods.kubejs.plugin.builtin.event.ServerEvents;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -74,7 +72,7 @@ public class GTRecipes {
             PartsRecipeHandler.run(consumer, material);
             PipeRecipeHandler.run(consumer, material);
             PolarizingRecipeHandler.run(consumer, material);
-            RecyclingRecipeHandler.run(consumer, material);
+            TagPrefixRecyclingRecipes.run(consumer, material);
             ToolRecipeHandler.run(consumer, material);
             WireCombiningHandler.run(consumer, material);
             WireRecipeHandler.run(consumer, material);
@@ -109,12 +107,6 @@ public class GTRecipes {
         RecipeAddition.init(consumer);
 
         AddonFinder.getAddonList().forEach(addon -> addon.addRecipes(consumer));
-
-        // Must run recycling recipes very last
-        if (!(GTCEu.Mods.isKubeJSLoaded() && KJSCallWrapper.recipeEventHasListeners())) {
-            RecyclingRecipes.init(consumer);
-            ItemMaterialData.resolveItemMaterialInfos(consumer);
-        }
     }
 
     /*
@@ -128,12 +120,5 @@ public class GTRecipes {
 
         RecipeRemoval.init(actualConsumer);
         AddonFinder.getAddonList().forEach(addon -> addon.removeRecipes(actualConsumer));
-    }
-
-    private static class KJSCallWrapper {
-
-        private static boolean recipeEventHasListeners() {
-            return ServerEvents.RECIPES.hasListeners();
-        }
     }
 }

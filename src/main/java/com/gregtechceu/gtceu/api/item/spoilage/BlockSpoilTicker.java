@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
-import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.LevelAttached;
@@ -26,12 +24,9 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Set;
 
 /**
  * Handles spoilage updates for block entities that aren't GT machines.<br>
@@ -40,12 +35,6 @@ public class BlockSpoilTicker {
 
     private static final LevelAttached<BlockSpoilTicker> TICKERS = new LevelAttached<>(
             BlockSpoilTicker::new);
-
-    public static final int MAX_TICKS_PER_UPDATE = 128;
-    public static final long UPDATE_FREQUENCY = 10;
-    public static final long INITIAL_TICK_DELAY = 5;
-
-    private static final Set<Class<? extends Block>> BLACKLISTED_BLOCKS = ReferenceOpenHashSet.of(MetaMachineBlock.class);
 
     public static BlockSpoilTicker get(ServerLevel level) {
         return TICKERS.get(level);
@@ -62,10 +51,6 @@ public class BlockSpoilTicker {
 
         this.level = sLvl;
         this.blockTicks = new LevelTicks<>(this::isPositionTickingWithEntitiesLoaded, level.getProfilerSupplier());
-    }
-
-    public static void blacklistBlockClass(Class<? extends Block> clazz) {
-        BLACKLISTED_BLOCKS.add(clazz);
     }
 
     private ScheduledTick<Block> createTick(Block block, BlockPos pos, long delay, TickPriority priority) {
@@ -86,7 +71,7 @@ public class BlockSpoilTicker {
     }
 
     private void innerScheduleInitialTick(Block block, BlockPos pos) {
-        this.scheduleTick(block, pos, BlockSpoilTicker.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
+        this.scheduleTick(block, pos, SpoilUtils.INITIAL_TICK_DELAY, TickPriority.EXTREMELY_HIGH);
     }
 
     @ApiStatus.Internal
@@ -99,7 +84,7 @@ public class BlockSpoilTicker {
     @ApiStatus.Internal
     public void tick() {
         long gameTime = this.level.getGameTime();
-        this.blockTicks.tick(gameTime, MAX_TICKS_PER_UPDATE, (pos, block) -> {
+        this.blockTicks.tick(gameTime, SpoilUtils.MAX_BLOCK_TICKS_PER_UPDATE, (pos, block) -> {
             if (!level.getBlockState(pos).is(block)) {
                 return;
             }
@@ -123,7 +108,7 @@ public class BlockSpoilTicker {
             if (!anyHandlerPresent) return;
 
             // reschedule another update
-            this.scheduleTick(block, pos, UPDATE_FREQUENCY, TickPriority.NORMAL);
+            this.scheduleTick(block, pos, SpoilUtils.BLOCK_UPDATE_FREQUENCY, TickPriority.NORMAL);
         });
     }
 
@@ -136,11 +121,7 @@ public class BlockSpoilTicker {
     private static boolean canAddBlockTicker(BlockState state) {
         if (state.isAir()) return false;
 
-        final Block block = state.getBlock();
-        if (BLACKLISTED_BLOCKS.stream().anyMatch(v -> v.isAssignableFrom(block.getClass()))) return false;
-        if (!GTCapabilityHelper.isBlockRegistered(Capabilities.ItemHandler.BLOCK, block)) return false;
-
-        return true;
+        return SpoilUtils.shouldTickBlock(state.getBlock());
     }
 
     @ApiStatus.Internal

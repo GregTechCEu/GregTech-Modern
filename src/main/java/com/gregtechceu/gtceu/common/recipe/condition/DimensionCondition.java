@@ -9,11 +9,11 @@ import com.gregtechceu.gtceu.api.recipe.gui.RecipeUIModifier;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -62,20 +62,21 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
 
     @Override
     public Component getTooltips() {
-        return Component.translatableEscape("recipe.condition.dimension.tooltip", getDimensionName(this.dimension));
+        return Component.translatableEscape("recipe_condition.gtceu.dimension", GTUtil.getDimensionName(dimension));
     }
 
     @Override
     public RecipeUIModifier modifyUI() {
         return (recipe, widget) -> {
             DimensionMarker dimMarker = GTRegistries.DIMENSION_MARKERS.getOptional(this.dimension.location())
-                    .orElseGet(() -> new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER, getDimensionName(this.dimension)));
+                    .orElseGet(() -> new DimensionMarker(DimensionMarker.MAX_TIER, () -> Blocks.BARRIER,
+                            GTUtil.getDimensionName(this.dimension)));
             ItemStack icon = dimMarker.getIcon();
             String dimTier = "T" + (dimMarker.tier >= DimensionMarker.MAX_TIER ? "?" : dimMarker.tier);
 
             Flow dimConditionRow = Flow.row().coverChildrenHeight().widthRel(1f);
 
-            dimConditionRow.child(Text.lang("recipe.condition.dimension.tooltip", "").asWidget());
+            dimConditionRow.child(Text.lang("recipe_condition.gtceu.dimension", "").asWidget());
 
             RecipeViewerSlotWidget<ItemStack, ?> displayWidget = RecipeViewerSlotWidget.create(ItemStack.class)
                     .value(icon)
@@ -101,14 +102,5 @@ public class DimensionCondition extends RecipeCondition<DimensionCondition> {
     @Override
     public DimensionCondition createTemplate() {
         return new DimensionCondition();
-    }
-
-    public static Component getDimensionName(ResourceKey<Level> dimension) {
-        return getDimensionName(dimension.location());
-    }
-
-    public static Component getDimensionName(ResourceLocation dimension) {
-        return Component.translatableWithFallback(dimension.toLanguageKey(Level.TRANSLATION_PREFIX),
-                dimension.toString());
     }
 }

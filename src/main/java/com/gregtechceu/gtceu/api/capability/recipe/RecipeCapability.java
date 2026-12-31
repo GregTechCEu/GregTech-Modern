@@ -19,6 +19,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import com.mojang.serialization.Codec;
@@ -27,6 +29,7 @@ import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import lombok.Getter;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -114,16 +117,12 @@ public abstract class RecipeCapability<T> {
         return serializer.toNbt(of(content), provider);
     }
 
-    public String slotName(IO io) {
-        return "%s_%s".formatted(id, io.name().toLowerCase(Locale.ROOT));
-    }
-
-    public String slotName(IO io, int index) {
-        return "%s_%s_%s".formatted(id, io.name().toLowerCase(Locale.ROOT), index);
+    public String getLanguageKey() {
+        return id.toLanguageKey("recipe_capability");
     }
 
     public MutableComponent getName() {
-        return Component.translatable(id.toLanguageKey("recipe_capability"));
+        return Component.translatable(getLanguageKey());
     }
 
     public MutableComponent getColoredName() {
@@ -218,6 +217,14 @@ public abstract class RecipeCapability<T> {
     }
 
     /**
+     * Whether an empty recipe search may be cached while inputs are unchanged.
+     * Return false when this capability's availability changes without bumping inputVersion, like computation.
+     */
+    public boolean canCacheRecipeSearch() {
+        return true;
+    }
+
+    /**
      * Gets all {@link NotifiableRecipeHandlerTrait} traits that can handle this capability.
      *
      * @param machine The machine to get traits from
@@ -237,5 +244,26 @@ public abstract class RecipeCapability<T> {
     public List<? extends NotifiableRecipeHandlerTrait<T>> getCapabilityHandlers(MetaMachine machine, IO io) {
         return getCapabilityHandlers(machine).stream()
                 .filter(v -> v.getHandlerIO() == io).toList();
+    }
+
+    /**
+     * @return a list of stacks to be treated as inputs/outputs in place of this ingredient by recipe viewers
+     */
+    @ApiStatus.OverrideOnly
+    protected List<ItemStack> getRecipeViewerStacks(T content) {
+        return List.of();
+    }
+
+    @ApiStatus.OverrideOnly
+    protected List<FluidStack> getRecipeViewerFluidStacks(T content) {
+        return List.of();
+    }
+
+    public final List<ItemStack> getRecipeViewerStacks(Content content) {
+        return getRecipeViewerStacks(of(content));
+    }
+
+    public final List<FluidStack> getRecipeViewerFluidStacks(Content content) {
+        return getRecipeViewerFluidStacks(of(content));
     }
 }
