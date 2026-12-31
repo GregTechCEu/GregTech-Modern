@@ -32,8 +32,8 @@ Spoilable data is attached as a [Data Map](https://docs.neoforged.net/docs/1.21.
 
 The spoilage behavior for an item consists of two components:
 
-- A `SpoilDurationProvider`, which calculated how long an item will stay fresh for.
-- Multiple `SpoilResultProvider`s, which determine what happens when an item spoils.
+- A `SpoilDurationProvider` that calculates how long an item will stay fresh for.
+- One or multiple `SpoilResultProvider`(s), which determine what happens when the item spoils.
 
 GT has the following spoilage providers by default:
 
