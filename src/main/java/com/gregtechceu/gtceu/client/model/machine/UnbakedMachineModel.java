@@ -59,13 +59,18 @@ public class UnbakedMachineModel implements IUnbakedGeometry<UnbakedMachineModel
         }
 
         Map<MachineRenderState, BakedModel> baseModels = new IdentityHashMap<>();
+        MultiPartBakedModel bakedMultiPart = multiPart == null ? null :
+                multiPart.bake(baker, spriteGetter, modelState);
         models.forEach((machineState, unbaked) -> {
-            baseModels.put(machineState, unbaked.bake(baker, spriteGetter, modelState));
+            if (unbaked != multiPart) {
+                baseModels.put(machineState, unbaked.bake(baker, spriteGetter, modelState));
+            } else if (bakedMultiPart != null && bakedMultiPart.getSelectors(machineState).isEmpty()) {
+                // MachineModel renders matching parts separately. Only use the default part when none match.
+                baseModels.put(machineState, bakedMultiPart);
+            }
         });
-        MultiPartBakedModel multiPart = this.multiPart == null ? null :
-                this.multiPart.bake(baker, spriteGetter, modelState);
 
-        MachineModel model = new MachineModel(this.getDefinition(), baseModels, multiPart, this.dynamicRenders,
+        MachineModel model = new MachineModel(this.getDefinition(), baseModels, bakedMultiPart, this.dynamicRenders,
                 context.getTransforms(), context.getRootTransform(), modelState,
                 context.isGui3d(), context.useBlockLight(), context.useAmbientOcclusion());
 
