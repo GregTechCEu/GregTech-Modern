@@ -325,7 +325,7 @@ public class GTCraftingComponents {
                 .add(LuV, pipeNormalFluid, NiobiumTitanium)
                 .add(ZPM, pipeNormalFluid, Iridium)
                 .add(UV, pipeNormalFluid, Naquadah)
-                .add(UHV, pipeNormalFluid, Naquadah);
+                .add(UHV, pipeNormalFluid, Neutronium);
 
         PIPE_LARGE = CraftingComponent.of("large_pipe", pipeLargeFluid, Bronze)
                 .add(ULV, pipeLargeFluid, Bronze)
