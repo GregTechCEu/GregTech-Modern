@@ -87,15 +87,15 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                 ItemStack[] stacks = content.getItems();
                 if (stacks.length == 0 || stacks[0].isEmpty()) continue;
                 ItemStack stack = stacks[0];
-                itemTag = ItemStack.CODEC.encodeStart(ops, stack)
+                // A parallel recipe's output can exceed ItemStack.CODEC's limit of 99.
+                itemTag = ItemStack.SINGLE_ITEM_CODEC.encodeStart(ops, stack)
                         .map(tag -> (CompoundTag) tag)
                         .getOrThrow();
+                int count = stack.getCount();
                 if (item.chance() < item.maxChance()) {
-                    int count = stack.getCount();
-                    double countD = ((double) count * runs * item.chance()) / item.maxChance();
-                    count = Math.max(1, (int) Math.round(countD));
-                    itemTag.putInt("Count", count);
+                    count = getChancedAmount(item, count, runs);
                 }
+                itemTag.putInt("count", count);
             }
             itemTags.add(itemTag);
         }
@@ -128,10 +128,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                         .map(tag -> (CompoundTag) tag)
                         .getOrThrow();
                 if (fluid.chance() < fluid.maxChance()) {
-                    int amount = stack.getAmount();
-                    double amountD = ((double) amount * runs * fluid.chance()) / fluid.maxChance();
-                    amount = Math.max(1, (int) Math.round(amountD));
-                    fluidTag.putInt("Amount", amount);
+                    fluidTag.putInt("amount", getChancedAmount(fluid, stack.getAmount(), runs));
                 }
             }
             fluidTags.add(fluidTag);
@@ -142,6 +139,11 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
         }
 
         return data;
+    }
+
+    private static int getChancedAmount(Content output, int amount, int runs) {
+        double expected = (double) amount * runs * output.chance() / output.maxChance();
+        return Math.clamp(Math.round(expected), 1, Integer.MAX_VALUE);
     }
 
     @Override
@@ -163,9 +165,10 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                                     .parse(ops, tCompoundTag).getOrThrow();
                             outputItems.add(new SizedIngredient(ingredient.toVanilla(), 1));
                         } else {
-                            ItemStack stack = ItemStack.CODEC.parse(ops, tag).getOrThrow();
+                            ItemStack stack = ItemStack.SINGLE_ITEM_CODEC.parse(ops, tag).getOrThrow();
                             if (!stack.isEmpty()) {
-                                outputItems.add(RecipeHelper.makeSizedIngredient(stack));
+                                int count = Math.max(1, tCompoundTag.getInt("count"));
+                                outputItems.add(new SizedIngredient(RecipeHelper.makeItemIngredient(stack), count));
                             }
                         }
                     }
@@ -184,7 +187,7 @@ public class RecipeOutputProvider extends MachineTraitProvider<RecipeLogic, Comp
                     } else {
                         FluidStack stack = FluidStack.CODEC.parse(ops, tag).getOrThrow();
                         if (!stack.isEmpty()) {
-                            outputFluids.add(RecipeHelper.makeSizedFluidIngredient(stack));
+                            outputFluids.add(RecipeHelper.makeOutputSizedFluidIngredient(stack));
                         }
                     }
                 }
