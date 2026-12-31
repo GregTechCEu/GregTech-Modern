@@ -14,8 +14,10 @@ or, more specifically, from one of these events (due to Minecraft's limitations)
 - The item was dropped
 - `SpoilUtils.update(ItemStack, SpoilContext)` was called
 
-By default, all blocks with item handlers will be updated by the spoilage handler. To blacklist a block from being updated, call `BlockSpoilTicker.blacklistBlockClass(Class)`.
+By default, all blocks with item handlers will be updated by the spoilage handler. To blacklist a block from being updated, call `SpoilUtils.blacklistBlockClass(Class<? extends Block>)`.
 By default, all AE2 blocks are blacklisted.
+
+By default, only `ItemEntities` and players will be updated by the spoilage handler. To allow an entity class to be updated, call `SpoilUtils.whitelistEntityClass(Class<? extends Entity>)`
 
 The whole spoilage system can be disabled with the `spoilage` option in `config/gtceu-early.properties` (requires a restart).
 You can check whether it is enabled with `SpoilUtils.spoilageEnabled()`.
