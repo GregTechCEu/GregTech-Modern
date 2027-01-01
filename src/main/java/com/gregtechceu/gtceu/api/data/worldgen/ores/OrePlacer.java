@@ -3,9 +3,7 @@ package com.gregtechceu.gtceu.api.data.worldgen.ores;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
@@ -13,15 +11,12 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
-import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 
 import lombok.Getter;
 
-import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
@@ -48,51 +43,39 @@ public class OrePlacer {
     public void placeOres(WorldGenLevel level, ChunkGenerator chunkGenerator, ChunkAccess chunk) {
         if (!ConfigHolder.INSTANCE.dev.doSuperflatOres && chunkGenerator instanceof FlatLevelSource) return;
 
-        var random = new XoroshiroRandomSource(level.getSeed() ^ chunk.getPos().toLong());
-        var generatedVeins = oreGenCache.consumeChunkVeins(level, chunkGenerator, chunk);
-        var generatedIndicators = oreGenCache.consumeChunkIndicators(level, chunkGenerator, chunk);
+        final ChunkPos chunkPos = chunk.getPos();
+        Stream<GeneratedVein> generatedVeins = oreGenCache.consumeChunkVeins(level, chunkGenerator, chunk);
 
+        final int minSection = level.getMinSection(), maxSection = level.getMaxSection();
         try (BulkSectionAccess access = new BulkSectionAccess(level)) {
-            generatedVeins.forEach(generatedVein -> placeVein(chunk.getPos(), random, access, generatedVein, null));
-            generatedIndicators
-                    .forEach(generatedIndicator -> placeIndicators(level, chunk, access, generatedIndicator));
+            generatedVeins.forEach(vein -> {
+                for (int y = minSection; y < maxSection; y++) {
+                    long sectionPos = SectionPos.asLong(chunkPos.x, y, chunkPos.z);
+                    placeVein(sectionPos, level, access, vein, vein.getLayer().getTarget());
+                }
+                placeIndicators(level, chunkPos, access, vein);
+            });
         }
     }
 
-    public void placeVein(ChunkPos chunk, RandomSource random, BulkSectionAccess access,
-                          GeneratedVein generatedVein, @Nullable RuleTest targetOverride) {
-        RuleTest layerTarget = targetOverride != null ? targetOverride : generatedVein.getLayer().getTarget();
+    public void placeVein(long sectionPos, WorldGenLevel level, BulkSectionAccess access,
+                          GeneratedVein generatedVein, RuleTest layerTarget) {
+        // suboptimal but there's no overload that accepts a section pos
+        LevelChunkSection section = access.getSection(SectionPos.of(sectionPos).origin());
+        if (section == null) return;
 
-        resolvePlacerLists(chunk, generatedVein).forEach(((sectionPos, placers) -> {
-            LevelChunkSection section = access.getSection(sectionPos.origin());
-
-            if (section == null)
-                return;
-
-            placers.forEach((pos, placer) -> {
-                var blockState = section.getBlockState(
-                        SectionPos.sectionRelative(pos.getX()),
-                        SectionPos.sectionRelative(pos.getY()),
-                        SectionPos.sectionRelative(pos.getZ()));
-
-                if (layerTarget.test(blockState, random))
-                    placer.placeBlock(access, section);
-            });
-        }));
+        OreBlockPlacer placer = generatedVein.consumeOres(sectionPos);
+        if (placer == null) return;
+        placer.placeSectionBlocks(level, access, section, SectionPos.of(sectionPos), layerTarget);
     }
 
-    private Map<SectionPos, Map<BlockPos, OreBlockPlacer>> resolvePlacerLists(ChunkPos chunk, GeneratedVein vein) {
-        return vein.consumeOres(chunk).entrySet().stream()
-                .collect(Collectors.groupingBy(
-                        entry -> SectionPos.of(entry.getKey()),
-                        Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
-    }
-
-    private void placeIndicators(WorldGenLevel level, ChunkAccess chunk, BulkSectionAccess access,
-                                 GeneratedIndicators generatedVein) {
+    private void placeIndicators(WorldGenLevel level, ChunkPos chunkPos, BulkSectionAccess access,
+                                 GeneratedVein vein) {
         if (!ConfigHolder.INSTANCE.worldgen.oreVeins.oreIndicators) return;
-        generatedVein.consumeIndicators(chunk.getPos()).forEach(placer -> {
-            placer.placeIndicators(access, level);
-        });
+
+        OreIndicatorPlacer placer = vein.consumeIndicators(chunkPos);
+        if (placer == null) return;
+
+        placer.placeIndicators(access, level);
     }
 }

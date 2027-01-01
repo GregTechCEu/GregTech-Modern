@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.IWorldGenLayer;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGeneratorUtils;
+import com.gregtechceu.gtceu.api.data.worldgen.generator.IndicatorGenerator;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.integration.map.cache.server.ServerCache;
@@ -11,23 +12,28 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
+import net.minecraft.world.level.levelgen.placement.*;
 
-import org.jetbrains.annotations.NotNull;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -40,45 +46,31 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class OreGenerator {
 
+    public static final PlacementModifier GENERATION_ATTEMPTS = CountPlacement.of(8);
+    private static final PlacementModifier VALID_LOCATION_FINDER = EnvironmentScanPlacement.scanningFor(Direction.DOWN,
+            BlockPredicate.not(BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE), 32);
+    private static final LoadingCache<Integer, PlacementModifier> BELOW_SURFACE_FILTER_CACHE = CacheBuilder.newBuilder()
+            .expireAfterAccess(30, TimeUnit.SECONDS)
+            .softValues()
+            .build(CacheLoader.from(OreGenerator::createBelowSurfaceFilter));
+
     public record VeinConfiguration(GeneratedVeinMetadata data, RandomSource random) {
 
-        public RandomSource newRandom() {
-            return new XoroshiroRandomSource(random.nextLong());
+        public RandomSource forkRandom() {
+            return random.fork();
         }
     }
 
     public List<GeneratedVeinMetadata> generateMetadata(final WorldGenLevel level, ChunkGenerator chunkGenerator,
                                                         ChunkPos chunkPos) {
-        return createConfigs(level, chunkGenerator, chunkPos).stream()
-                .map(OreGenerator::logVeinGeneration)
-                .map(entry -> entry.data)
+        return createConfigs(level, chunkGenerator, chunkPos)
+                .peek(OreGenerator::logVeinGeneration)
                 .peek(data -> {
                     int gridX = Math.floorDiv(chunkPos.x, ConfigHolder.INSTANCE.worldgen.oreVeins.oreVeinGridSize);
                     int gridZ = Math.floorDiv(chunkPos.z, ConfigHolder.INSTANCE.worldgen.oreVeins.oreVeinGridSize);
                     ServerCache.instance.addVein(level.getLevel().dimension(), gridX, gridZ, data);
                 })
                 .toList();
-    }
-
-    public List<GeneratedIndicators> generateIndicators(WorldGenLevel level, List<GeneratedVeinMetadata> metadata,
-                                                        ChunkPos chunkPos) {
-        return metadata.stream()
-                .map(data -> new VeinConfiguration(data,
-                        new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong())))
-                .map(config -> generateIndicators(config, level, chunkPos))
-                .toList();
-    }
-
-    private GeneratedIndicators generateIndicators(VeinConfiguration config, WorldGenLevel level, ChunkPos chunkPos) {
-        GTOreDefinition definition = config.data.definition();
-
-        Map<ChunkPos, List<OreIndicatorPlacer>> generatedIndicators = definition.indicatorGenerators().stream()
-                .flatMap(gen -> gen.generate(level, config.newRandom(), config.data).entrySet().stream())
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey, entry -> List.of(entry.getValue()),
-                        (a, b) -> Stream.of(a, b).flatMap(List::stream).toList()));
-
-        return new GeneratedIndicators(chunkPos, generatedIndicators);
     }
 
     /**
@@ -95,88 +87,125 @@ public class OreGenerator {
     public List<GeneratedVein> generateOres(WorldGenLevel level, List<GeneratedVeinMetadata> metadata,
                                             ChunkPos chunkPos) {
         return metadata.stream()
-                .map(data -> new VeinConfiguration(
-                        data,
-                        new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong())))
+                .map(data -> {
+                    RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong());
+                    return new VeinConfiguration(data, random);
+                })
                 .flatMap(config -> generateOres(config, level, chunkPos).stream())
                 .toList();
     }
 
     public Optional<GeneratedVein> generateOres(VeinConfiguration config, WorldGenLevel level, ChunkPos chunkPos) {
         GTOreDefinition definition = config.data.definition();
-        Map<BlockPos, OreBlockPlacer> generatedVeins = definition.veinGenerator()
-                .generate(level, config.newRandom(), definition, config.data.center());
+        Long2ObjectMap<OreBlockPlacer> oresBySection = definition.veinGenerator()
+                .generate(level, config.forkRandom(), definition, config.data.center());
 
-        if (generatedVeins.isEmpty()) {
+        // TODO figure out a way to skip completely empty veins again
+        if (oresBySection.isEmpty()) {
             logEmptyVein(config);
             return Optional.empty();
         }
 
-        return Optional.of(new GeneratedVein(chunkPos, definition.layer(), generatedVeins));
+        // TODO optimize this too
+        Map<ChunkPos, OreIndicatorPlacer> generatedIndicators = new HashMap<>();
+        for (IndicatorGenerator gen : definition.indicatorGenerators()) {
+            Map<ChunkPos, OreIndicatorPlacer> generated = gen.generate(level, config.forkRandom(), config.data);
+            for (var entry : generated.entrySet()) {
+                generatedIndicators.merge(entry.getKey(), entry.getValue(), (existing, added) -> {
+                    return (a, l) -> {
+                        existing.placeIndicators(a, l);
+                        added.placeIndicators(a, l);
+                    };
+                });
+            }
+        }
+
+        return Optional.of(new GeneratedVein(chunkPos, definition.layer(), oresBySection, generatedIndicators));
     }
 
-    private List<VeinConfiguration> createConfigs(WorldGenLevel level, ChunkGenerator generator, ChunkPos chunkPos) {
-        var random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong());
+    private Stream<GeneratedVeinMetadata> createConfigs(WorldGenLevel level, ChunkGenerator generator, ChunkPos chunkPos) {
+        RandomSource random = new XoroshiroRandomSource(level.getSeed() ^ chunkPos.toLong());
 
         return OreVeinUtil.getVeinCenter(chunkPos, random).stream()
                 .flatMap(veinCenter -> getEntries(level, veinCenter, random).map(entry -> {
-                    if (entry == null) return null;
-                    var id = GTRegistries.ORE_VEINS.getKey(entry);
-
-                    BlockPos origin = computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry)
-                            .orElseThrow(() -> new IllegalStateException(
-                                    "Cannot determine y coordinate for the vein at " + veinCenter));
-
-                    return new VeinConfiguration(new GeneratedVeinMetadata(id, chunkPos, origin, entry), random);
-                })).toList();
+                    return computeVeinOrigin(level, generator, chunkPos, random, veinCenter, entry)
+                            .map(origin -> new GeneratedVeinMetadata(chunkPos, origin, entry))
+                            .orElseGet(() -> {
+                                logUnknownVeinOrigin(entry, veinCenter);
+                                return new GeneratedVeinMetadata(chunkPos, veinCenter, entry);
+                            });
+                }));
     }
 
-    private Stream<GTOreDefinition> getEntries(WorldGenLevel level, BlockPos veinCenter, XoroshiroRandomSource random) {
+    private Stream<GTOreDefinition> getEntries(WorldGenLevel level, BlockPos veinCenter, RandomSource random) {
         return GTRegistries.WORLD_GEN_LAYERS.values().stream()
-                .filter(layer -> layer.isApplicableForLevel(level.getLevel().dimension().location()))
+                .filter(layer -> layer.existsInDimension(level.getLevel().dimension()))
                 .map(layer -> getEntry(level, level.getBiome(veinCenter), random, layer))
                 .filter(Objects::nonNull);
     }
 
-    @Nullable
-    private GTOreDefinition getEntry(WorldGenLevel level, Holder<Biome> biome, RandomSource random,
-                                     IWorldGenLayer layer) {
+    private @Nullable GTOreDefinition getEntry(WorldGenLevel level, Holder<Biome> biome, RandomSource random,
+                                               IWorldGenLayer layer) {
         var veins = WorldGeneratorUtils.getCachedBiomeVeins(level.getLevel(), biome).stream()
-                .filter(vein -> vein.vein().layer().equals(layer))
+                .filter(entry -> entry.vein().layer().equals(layer))
                 .toList();
         var randomVein = GTUtil.getRandomItem(random, veins);
         return randomVein == null ? null : randomVein.vein();
     }
 
-    @NotNull
     private static Optional<BlockPos> computeVeinOrigin(WorldGenLevel level, ChunkGenerator generator, ChunkPos pos,
                                                         RandomSource random, BlockPos veinCenter,
                                                         GTOreDefinition entry) {
-        int layerSeed = GTRegistries.WORLD_GEN_LAYERS.getKey(entry.layer()).hashCode();
-
-        var layeredRandom = new XoroshiroRandomSource(random.nextLong() ^ ((long) layerSeed));
+        String layerName = GTRegistries.WORLD_GEN_LAYERS.getKey(entry.layer()).toString();
+        RandomSupport.Seed128bit layerSeed = RandomSupport.seedFromHashOf(layerName);
+        RandomSupport.Seed128bit actualSeed = layerSeed.xor(random.nextLong(), random.nextLong());
+        RandomSource layeredRandom = new XoroshiroRandomSource(actualSeed);
 
         veinCenter = OreVeinUtil.getVeinCenter(pos, layeredRandom).orElse(veinCenter);
-        return entry.range().getPositions(
-                new PlacementContext(level, generator, Optional.empty()),
-                layeredRandom, veinCenter).findFirst();
+
+        // maximum depth at which there will for sure be a block to place
+        int maxDepth = entry.clusterSize().getMinValue();
+        PlacementModifier _belowSurface;
+        try {
+            _belowSurface = BELOW_SURFACE_FILTER_CACHE.get(maxDepth);
+        } catch (ExecutionException e) {
+            GTCEu.LOGGER.error("Cannot cache depth filter for depth {}", maxDepth, e);
+            _belowSurface = createBelowSurfaceFilter(maxDepth);
+        }
+        final PlacementModifier belowSurface = _belowSurface;
+
+        PlacementContext placementContext = new PlacementContext(level, generator, Optional.empty());
+        return Stream.of(veinCenter)
+                .flatMap(p -> GENERATION_ATTEMPTS.getPositions(placementContext, layeredRandom, p))
+                .flatMap(p -> entry.range().getPositions(placementContext, layeredRandom, p))
+                .flatMap(p -> VALID_LOCATION_FINDER.getPositions(placementContext, layeredRandom, p))
+                .flatMap(p -> belowSurface.getPositions(placementContext, layeredRandom, p))
+                .findAny();
     }
 
-    /////////////////////////////////////
-    // ********* LOGGING *********//
-    /////////////////////////////////////
+    // /////////////////////////// //
+    // ********* LOGGING ********* //
+    // /////////////////////////// //
 
-    private static VeinConfiguration logVeinGeneration(VeinConfiguration config) {
+    private static void logVeinGeneration(GeneratedVeinMetadata data) {
         if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
-            GTCEu.LOGGER.debug("Generating vein {} at {}", config.data.id(), config.data.center());
+            GTCEu.LOGGER.debug("Generating vein {} at {}", data.id(), data.center());
         }
-
-        return config;
     }
 
     private static void logEmptyVein(VeinConfiguration config) {
         if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
             GTCEu.LOGGER.debug("No blocks generated for vein {} at {}", config.data.id(), config.data.center());
         }
+    }
+
+    private static void logUnknownVeinOrigin(GTOreDefinition vein, BlockPos veinCenterY0) {
+        if (ConfigHolder.INSTANCE.dev.debugWorldgen) {
+            GTCEu.LOGGER.debug("Cannot determine y coordinate for {} vein at {}", GTRegistries.ORE_VEINS.getKey(vein), veinCenterY0);
+        }
+    }
+
+    private static PlacementModifier createBelowSurfaceFilter(int maxDepth) {
+        return SurfaceRelativeThresholdFilter.of(Heightmap.Types.WORLD_SURFACE_WG, Integer.MIN_VALUE, maxDepth);
     }
 }
