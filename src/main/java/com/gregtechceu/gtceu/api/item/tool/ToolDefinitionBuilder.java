@@ -56,6 +56,8 @@ public class ToolDefinitionBuilder {
     @Setter
     private AoESymmetrical aoe = AoESymmetrical.ZERO;
     private final Object2IntMap<ResourceKey<Enchantment>> defaultEnchantments = new Object2IntArrayMap<>();
+    @Setter
+    private boolean canBreakBlocksInCreative = true;
 
     public ToolDefinitionBuilder behaviors(IToolBehavior<?>... behaviours) {
         Collections.addAll(this.behaviours, behaviours);
@@ -142,6 +144,7 @@ public class ToolDefinitionBuilder {
             private final Supplier<ItemStack> brokenStack = ToolDefinitionBuilder.this.brokenStack;
             private final AoESymmetrical aoeSymmetrical = ToolDefinitionBuilder.this.aoe;
             private final Object2IntMap<ResourceKey<Enchantment>> defaultEnchantments = ToolDefinitionBuilder.this.defaultEnchantments;
+            private final boolean canBreakBlocksInCreative = ToolDefinitionBuilder.this.canBreakBlocksInCreative;
 
             @Override
             public List<IToolBehavior<?>> getBehaviors() {
@@ -246,6 +249,11 @@ public class ToolDefinitionBuilder {
             @Override
             public AoESymmetrical getAoEDefinition() {
                 return aoeSymmetrical;
+            }
+
+            @Override
+            public boolean canBreakBlocksInCreative() {
+                return canBreakBlocksInCreative;
             }
         };
     }

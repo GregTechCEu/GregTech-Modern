@@ -111,4 +111,8 @@ public interface IGTToolDefinition {
     default ItemStack getBrokenStack() {
         return ItemStack.EMPTY;
     }
+
+    default boolean canBreakBlocksInCreative() {
+        return true;
+    }
 }

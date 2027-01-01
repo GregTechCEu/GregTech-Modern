@@ -56,7 +56,8 @@ public class GTToolType {
                     Tool.Rule.overrideSpeed(BlockTags.SWORD_EFFICIENT, 1.5F),
                     Tool.Rule.minesAndDrops(List.of(Blocks.COBWEB), 15.0F)),
                     1.0F, 1))
-                    .attacking().attackDamage(3.0F).attackSpeed(-2.4F))
+                    .attacking().attackDamage(3.0F).attackSpeed(-2.4F)
+                    .canBreakBlocksInCreative(false))
             .toolClassNames("sword")
             .defaultAbilities(ItemAbilities.DEFAULT_SWORD_ACTIONS)
             .materialAmount(2 * GTValues.M)
@@ -261,7 +262,7 @@ public class GTToolType {
             .toolTag(ToolItemTagType.CRAFTING, CustomTags.CRAFTING_KNIVES)
             .toolTag(ToolItemTagType.MATCH, CustomTags.TOOLS_KNIFE)
             .harvestTag(CustomTags.MINEABLE_WITH_KNIFE)
-            .definition(b -> b.crafting().attacking().attackSpeed(3.0F))
+            .definition(b -> b.crafting().attacking().attackSpeed(3.0F).canBreakBlocksInCreative(false))
             .symbol('k')
             .toolClasses(GTToolType.SWORD)
             .defaultAbilities(GTItemAbilities.KNIFE_DIG)

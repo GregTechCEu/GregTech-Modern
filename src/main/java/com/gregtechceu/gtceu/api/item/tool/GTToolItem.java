@@ -184,6 +184,11 @@ public class GTToolItem extends TieredItem implements IGTTool {
     }
 
     @Override
+    public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
+        return definition$canAttackBlock(state, level, pos, player);
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         return definition$use(level, player, usedHand);
     }

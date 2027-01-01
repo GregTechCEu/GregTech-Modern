@@ -452,10 +452,6 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
         return false;
     }
 
-    default boolean definition$canDestroyBlockInCreative(Level world, BlockPos pos, ItemStack stack, Player player) {
-        return true;
-    }
-
     default double definition$getDurabilityForDisplay(ItemStack stack) {
         int damage = stack.getDamageValue();
         int maxDamage = stack.getMaxDamage();
@@ -478,6 +474,10 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
         }
 
         return false;
+    }
+
+    default boolean definition$canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
+        return !player.isCreative() || getToolStats().canBreakBlocksInCreative();
     }
 
     default InteractionResult definition$onItemUseFirst(ItemStack stack, UseOnContext context) {
