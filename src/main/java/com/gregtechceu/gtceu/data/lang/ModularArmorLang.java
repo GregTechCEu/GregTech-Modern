@@ -8,8 +8,8 @@ public class ModularArmorLang {
         provider.add("gui.gtceu.item_module.jump_height_value", "+%s blocks");
         provider.add("gui.gtceu.item_module.hover_mode", "Hover Mode");
         provider.add("gui.gtceu.item_module.omnidirectional_sprint", "Omnidirectional Sprint");
-        provider.add("gui.gtceu.armor_config.title", "Armor Configuration");
-        provider.add("gui.gtceu.armor_config.select", "Select an equipped armor piece");
+        provider.add("gui.gtceu.armor_config.title", "Modular Item Configuration");
+        provider.add("gui.gtceu.armor_config.select", "Select a modular item from your inventory");
         provider.add("gui.gtceu.armor_config.no_modules", "No modules installed");
         provider.add("gui.gtceu.armor_config.helmet", "Helmet");
         provider.add("gui.gtceu.armor_config.chestplate", "Chestplate");
@@ -153,6 +153,7 @@ public class ModularArmorLang {
         provider.add("module.gtceu.short_percentage", "... by %s%%");
         provider.add("module.gtceu.wireless_charging.short", "Unlimited range, interdimensional, 1A %s max");
         provider.add("module.gtceu.block_reach.short", "... by %s blocks");
+        provider.add("gui.gtceu.item_module.disabled", "This module is disabled and has no effect");
         provider.add("gui.gtceu.item_module.enabled", "Enabled:");
         provider.add("gui.gtceu.item_module.jump_boost", "Boost:");
         provider.add("gui.gtceu.item_module.power", "Power:");

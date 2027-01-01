@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.item.module;
 
+import brachy.modularui.api.widget.IWidget;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
@@ -191,6 +192,10 @@ public abstract class ItemModule {
         return settings
                 .bool(Text.lang("gui.gtceu.item_module.enabled"), () -> isEnabled(moduleContext),
                         b -> setEnabled(moduleContext, b));
+    }
+
+    public @Nullable IWidget getShortSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
+        return null;
     }
 
     // Allows a custom armour texture to be used.

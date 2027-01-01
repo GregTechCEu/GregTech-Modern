@@ -1,68 +1,73 @@
 package com.gregtechceu.gtceu.api.mui.modular_item;
 
 import com.gregtechceu.gtceu.GTCEu;
-
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.IUIHolder;
 import brachy.modularui.factory.*;
 
-public class ModularArmorUIFactory extends AbstractUIFactory<ModularArmorUIFactory.ArmorGuiData> {
+import java.util.ArrayList;
+import java.util.List;
+
+public class ModularArmorUIFactory extends AbstractUIFactory<ModularArmorUIFactory.ModularItemGuiData> {
 
     public static final ModularArmorUIFactory INSTANCE = new ModularArmorUIFactory();
-    static final EquipmentSlot[] ARMOR_SLOTS = {
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
-    };
 
     protected ModularArmorUIFactory() {
         super(GTCEu.id("modular_armor"));
     }
 
     public void open(Player player) {
-        GuiManager.open(this, new ArmorGuiData(player), verifyServerSide(player));
+        GuiManager.open(this, ModularItemGuiData.fillFrom(player), verifyServerSide(player));
     }
 
     @Override
-    public IUIHolder<ArmorGuiData> getGuiHolder(ArmorGuiData data) {
+    public IUIHolder<ModularItemGuiData> getGuiHolder(ModularItemGuiData data) {
         return new ModularArmorManagerUI();
     }
 
     @Override
-    public boolean canInteractWith(Player player, ArmorGuiData data) {
-        if (player != data.getPlayer() || !player.isAlive()) return false;
-        for (int i = 0; i < ARMOR_SLOTS.length; i++) {
-            if (player.getItemBySlot(ARMOR_SLOTS[i]) != data.armor[i]) return false;
-        }
-        return true;
+    public boolean canInteractWith(Player player, ModularItemGuiData data) {
+        return player == data.getPlayer() && player.isAlive();
     }
 
     @Override
-    public void writeGuiData(ArmorGuiData data, FriendlyByteBuf buffer) {
-        for (ItemStack stack : data.armor) buffer.writeItem(stack);
+    public void writeGuiData(ModularItemGuiData data, FriendlyByteBuf buffer) {
+        buffer.writeInt(data.items.size());
+        for (ItemStack stack : data.items) buffer.writeItem(stack);
     }
 
     @Override
-    public ArmorGuiData readGuiData(Player player, FriendlyByteBuf buffer) {
-        ArmorGuiData data = new ArmorGuiData(player);
-        for (int i = 0; i < ARMOR_SLOTS.length; i++) {
-            data.armor[i] = buffer.readItem();
+    public ModularItemGuiData readGuiData(Player player, FriendlyByteBuf buffer) {
+        ModularItemGuiData data = new ModularItemGuiData(player);
+        int length = buffer.readInt();
+        for (int i = 0; i < length; i++) {
+            data.items.add(buffer.readItem());
         }
         return data;
     }
 
-    public static class ArmorGuiData extends GuiData {
+    public static class ModularItemGuiData extends GuiData {
 
-        // Server references remain attached to the equipped items, clients receive display copies.
-        final ItemStack[] armor = new ItemStack[ARMOR_SLOTS.length];
+        // Server-side references remain attached to the equipped items, clients receive display copies.
+        final List<ItemStack> items = new ArrayList<>();
 
-        ArmorGuiData(Player player) {
+        ModularItemGuiData(Player player) {
             super(player);
-            for (int i = 0; i < ARMOR_SLOTS.length; i++) {
-                armor[i] = player.getItemBySlot(ARMOR_SLOTS[i]);
+        }
+
+        public static ModularItemGuiData fillFrom(Player player) {
+            ModularItemGuiData data = new ModularItemGuiData(player);
+            for (int i = player.getInventory().getContainerSize() - 1; i >= 0; i--) {
+                ItemStack stack = player.getInventory().getItem(i);
+                if (GTCapabilityHelper.getModularItem(stack) != null) {
+                    data.items.add(stack);
+                }
             }
+            return data;
         }
     }
 }

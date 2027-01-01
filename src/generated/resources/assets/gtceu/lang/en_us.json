@@ -882,8 +882,8 @@
   "gui.gtceu.armor_config.helmet": "Helmet",
   "gui.gtceu.armor_config.leggings": "Leggings",
   "gui.gtceu.armor_config.no_modules": "No modules installed",
-  "gui.gtceu.armor_config.select": "Select an equipped armor piece",
-  "gui.gtceu.armor_config.title": "Armor Configuration",
+  "gui.gtceu.armor_config.select": "Select a modular item from your inventory",
+  "gui.gtceu.armor_config.title": "Modular Item Configuration",
   "gui.gtceu.auto_input.fluid.tooltip.disabled": "Fluid Auto-Input Disabled",
   "gui.gtceu.auto_input.fluid.tooltip.enabled": "Fluid Auto-Input Enabled",
   "gui.gtceu.auto_input.item.tooltip.disabled": "Item Auto-Input Disabled",
@@ -1033,6 +1033,7 @@
   "gui.gtceu.item_locking.info": "Locks this storage to a specific item.",
   "gui.gtceu.item_locking.selected_item": "Locked Item",
   "gui.gtceu.item_module.charge": "Charge:",
+  "gui.gtceu.item_module.disabled": "This module is disabled and has no effect",
   "gui.gtceu.item_module.empty_module_slot": "Empty",
   "gui.gtceu.item_module.enabled": "Enabled:",
   "gui.gtceu.item_module.energy_limit": "Energy limit:",
@@ -6042,6 +6043,6 @@
   "tooltip.gtceu.spoilage.spoil_imminent": "Imminent",
   "tooltip.gtceu.spoilage.spoil_time_remaining": "Time until spoils: %s",
   "tooltip.gtceu.spoilage.spoil_time_total": "Total spoil time: %s",
-  "tooltip.gtceu.spoilage.spoils_into": "Spoils into: %s",
+  "tooltip.gtceu.spoilage.spoils_into": "Spoils into:",
   "tooltip.gtceu.wireless_transmitter_bind": "Binding to a transmitter cover at %s %s %s facing %s in %s"
 }

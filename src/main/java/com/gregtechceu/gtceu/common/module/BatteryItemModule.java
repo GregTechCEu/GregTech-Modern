@@ -1,5 +1,11 @@
 package com.gregtechceu.gtceu.common.module;
 
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.DoubleSyncValue;
+import brachy.modularui.value.sync.SyncHandlers;
+import brachy.modularui.widgets.ItemDisplayWidget;
+import brachy.modularui.widgets.TextWidget;
+import brachy.modularui.widgets.layout.Flow;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -135,5 +141,16 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
                     v -> stack.getOrCreateTag().putBoolean("DischargeMode", v));
         }
         return settings;
+    }
+
+    @Override
+    public @Nullable IWidget getShortSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
+        IElectricItem electricItem = GTCapabilityHelper.getElectricItem(moduleContext.getAppliedTo());
+        if (electricItem == null) return super.getShortSettings(moduleContext, psm, id);
+        DoubleSyncValue syncValue = SyncHandlers.doubleNumber(() -> (double) electricItem.getCharge() / electricItem.getMaxCharge(), null);
+        psm.syncValue(id, syncValue);
+        return Flow.row().coverChildren()
+                .child(new ItemDisplayWidget().item(moduleContext.getData().getModuleItem()))
+                .child(new TextWidget<>(() -> Component.literal("%6.2f%%".formatted(syncValue.getDoubleValue()*100))));
     }
 }
