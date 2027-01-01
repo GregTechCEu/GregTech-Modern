@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.item.module.*;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -18,12 +19,14 @@ public class GTItemModules {
         GTRegistries.ITEM_MODULES.unfreeze();
     }
 
+    private static final int HIGHEST_TIER = GTCEuAPI.isHighTier() ? GTValues.OpV : GTValues.UV;
+
     // spotless:off
     public static final ItemModuleSlot UNIVERSAL_SLOT = new UniversalItemModuleSlot();
     public static final TieredItemModuleSlot[] TIERED_SLOTS = TieredItemModuleSlot.create(TieredItemModuleSlot::new);
 
     public static final ItemModule[] SPEED = registerTiered(GTCEu.id("speed"), SpeedItemModule::new);
-    public static final ItemModule[] DAMAGE_BLOCK = registerTiered(GTCEu.id("damage_block"), EnergyShieldItemModule::new, GTValues.tiersBetween(GTValues.LuV, GTValues.OpV));
+    public static final ItemModule[] DAMAGE_BLOCK = registerTiered(GTCEu.id("damage_block"), EnergyShieldItemModule::new, GTValues.tiersBetween(GTValues.LuV, HIGHEST_TIER));
     public static final ItemModule[] ATTACK_SPEED = registerTiered(GTCEu.id("attack_speed"), AttackSpeedItemModule::new);
     public static final ItemModule[] ATTACK_DAMAGE = registerTiered(GTCEu.id("attack_damage"), AttackDamageItemModule::new);
     public static final ItemModule[] BLOCK_REACH = registerTiered(GTCEu.id("block_reach"), BlockReachItemModule::new);
@@ -33,7 +36,7 @@ public class GTItemModules {
     public static final ItemModule[] STEP_HEIGHT = registerTiered(GTCEu.id("step_height"), StepHeightModule::new);
     public static final ItemModule[] JUMP_BOOST = registerTiered(GTCEu.id("jump_boost"), JumpBoostItemModule::new);
     public static final ItemModule[] SENSOR = registerTiered(GTCEu.id("sensor"), SensorItemModule::new);
-    public static final ItemModule[] WIRELESS_CHARGER = registerTiered(GTCEu.id("wireless_charger"), AutoChargeItemModule::new, GTValues.tiersBetween(GTValues.LuV, GTValues.OpV));
+    public static final ItemModule[] WIRELESS_CHARGER = registerTiered(GTCEu.id("wireless_charger"), AutoChargeItemModule::new, GTValues.tiersBetween(GTValues.LuV, HIGHEST_TIER));
     public static final ItemModule AUTO_EAT = register(GTCEu.id("auto_eat"), AutoEatModule::new);
     public static final ItemModule AIR_SUPPLIER = register(GTCEu.id("air_supplier"), AirSupplierModule::new);
     public static final ItemModule BATTERY = register(GTCEu.id("battery"), BatteryItemModule::new);
@@ -55,7 +58,7 @@ public class GTItemModules {
     public static <T extends ItemModule & ITieredItemModule> ItemModule[] registerTiered(ResourceLocation id,
                                                                                          BiFunction<ResourceLocation, Integer, T> constructor,
                                                                                          int... tiers) {
-        if (tiers.length == 0) tiers = GTValues.tiersBetween(GTValues.LV, GTValues.OpV);
+        if (tiers.length == 0) tiers = GTValues.tiersBetween(GTValues.LV, HIGHEST_TIER);
 
         ItemModule[] result = new ItemModule[GTValues.TIER_COUNT];
         for (int tier : tiers) {
