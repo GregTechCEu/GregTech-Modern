@@ -77,7 +77,6 @@ public class CommonLang {
         provider.add("common.gtceu.increment", "Increase by %s");
         provider.add("common.gtceu.decrement", "Decrease by %s");
         provider.add("common.gtceu.unit_select", "Displaying amount in %s");
-        provider.add("common.gtceu.percent", "%%");
 
         // Units & Amounts
 

@@ -250,42 +250,5 @@ public interface IElectricItem {
             timeRemaining.append(GTCommonComponents.seconds(seconds).withStyle(ChatFormatting.GRAY));
             tooltip.add(timeRemaining.withStyle(ChatFormatting.GRAY));
         }
-
-        ChatFormatting color = ChatFormatting.RED;
-        if (percentage > 0.5) {
-            color = ChatFormatting.GREEN;
-        } else if (percentage > 0.3) {
-            color = ChatFormatting.YELLOW;
-        }
-
-        /*
-         * if (showTimeRemaining) {
-         * long currentChargeTime;
-         * Component maxChargeTimeComponent;
-         * 
-         * if (durationCurrent.getSeconds() <= 60) {
-         * currentChargeTime = durationCurrent.toSeconds();
-         * maxChargeTimeComponent = Component.translatable("common.gtceu.seconds",
-         * FormattingUtil.formatNumbers(durationMax.toSeconds()));
-         * } else if (durationCurrent.toMinutes() <= 60) {
-         * currentChargeTime = durationCurrent.toMinutes();
-         * maxChargeTimeComponent = Component.translatable("gui.minutes",
-         * FormattingUtil.formatNumbers(durationMax.toMinutes()));
-         * } else {
-         * currentChargeTime = durationCurrent.toHours();
-         * maxChargeTimeComponent = Component.translatable("gui.hours",
-         * FormattingUtil.formatNumbers(durationMax.toHours()));
-         * }
-         * tooltip.add(Component.translatable("item.gtceu.electric.charge_detailed",
-         * FormattingUtil.formatNumbers(currentCharge), FormattingUtil.formatNumbers(maxCharge),
-         * GTValues.VNC[tier],
-         * FormattingUtil.formatNumbers(currentChargeTime), maxChargeTimeComponent)
-         * .withStyle(color));
-         * } else {
-         * tooltip.add(Component.translatable("item.gtceu.electric.tooltip",
-         * FormattingUtil.formatNumbers(currentCharge), FormattingUtil.formatNumbers(maxCharge),
-         * GTValues.VNC[tier]).withStyle(color));
-         * }
-         */
     }
 }

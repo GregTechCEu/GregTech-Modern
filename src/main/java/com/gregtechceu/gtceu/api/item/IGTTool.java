@@ -717,7 +717,7 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
 
                 tooltip.add(Component.translatable("tool.gtceu.tooltip.crafting_uses")
                         .withStyle(ChatFormatting.GREEN)
-                        .append(Component.literal(FormattingUtil.formatNumbers(craftingUses)).withStyle(ChatFormatting.GRAY)));
+                        .append(GTCommonComponents.formattedNumber(craftingUses).withStyle(ChatFormatting.GRAY)));
             }
             tooltip.add(GTCommonComponents.Tooltips.durability(damageRemaining, tool.getTotalMaxDurability(stack) + 1)
                     .withStyle(ChatFormatting.GRAY));
@@ -726,17 +726,18 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
         // Attack Info
         if (toolStats.isSuitableForAttacking(stack)) {
             tooltip.add(Component.translatable("tool.gtceu.tooltip.attack_damage").withStyle(ChatFormatting.RED)
-                    .append(Component.literal(FormattingUtil.formatNumbers(2 + tool.getTotalAttackDamage(stack)))
+                    .append(GTCommonComponents.formattedNumber(2 + tool.getTotalAttackDamage(stack))
                             .withStyle(ChatFormatting.GRAY)));
+
             tooltip.add(Component.translatable("tool.gtceu.tooltip.attack_speed").withStyle(ChatFormatting.BLUE)
-                    .append(Component.literal(FormattingUtil.formatNumbers(4 + tool.getTotalAttackSpeed(stack)))
+                    .append(GTCommonComponents.formattedNumber(4 + tool.getTotalAttackSpeed(stack))
                             .withStyle(ChatFormatting.GRAY)));
         }
 
         // Mining Info
         if (toolStats.isSuitableForBlockBreak(stack)) {
             tooltip.add(Component.translatable("tool.gtceu.tooltip.mining_speed").withStyle(ChatFormatting.LIGHT_PURPLE)
-                    .append(Component.literal(FormattingUtil.formatNumbers(tool.getTotalToolSpeed(stack)))
+                    .append(GTCommonComponents.formattedNumber(tool.getTotalToolSpeed(stack))
                             .withStyle(ChatFormatting.GRAY)));
 
             int harvestLevel = tool.getTotalHarvestLevel(stack);
@@ -744,7 +745,7 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
 
             MutableComponent harvestLevelComp = Component.translatable("tool.gtceu.tooltip.harvest_level")
                     .withStyle(ChatFormatting.YELLOW)
-                    .append(Component.literal(FormattingUtil.formatNumbers(harvestLevel)).withStyle(ChatFormatting.GRAY));
+                    .append(GTCommonComponents.formattedNumber(harvestLevel).withStyle(ChatFormatting.GRAY));
             if (ComponentUtils.isTranslationResolvable(harvestName)) { // if there's a defined name for the harvest level, use it
                 harvestLevelComp
                         .append(GTCommonComponents.parenthesize(harvestName)).withStyle(ChatFormatting.GRAY);

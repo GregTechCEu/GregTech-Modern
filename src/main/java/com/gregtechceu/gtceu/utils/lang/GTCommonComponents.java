@@ -131,7 +131,7 @@ public final class GTCommonComponents {
     }
 
     public static MutableComponent percent(long amount) {
-        return Component.literal(FormattingUtil.formatNumbers(amount)).append(Component.translatable("common.gtceu.percent"));
+        return Component.literal(FormattingUtil.formatNumbers(amount)).append(Component.literal("requested changes%"));
     }
 
     /**
@@ -210,7 +210,7 @@ public final class GTCommonComponents {
         }
 
         /**
-         * Creates an energy capacity tooltip in the format {@code Energy Capacity: [eu]}<br>
+         * Creates an energy capacity tooltip in the format {@code Energy Capacity: [currentEU] / [maxEU]}<br>
          * Colour formatting is applied to the label.
          *
          * @param current The current EU value.
