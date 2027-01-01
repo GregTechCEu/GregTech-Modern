@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.item.tool.ToolHelper;
 import com.gregtechceu.gtceu.api.item.tool.behavior.IToolBehavior;
 import com.gregtechceu.gtceu.common.data.item.GTToolActions;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +50,7 @@ public class TreeFellingBehavior implements IToolBehavior {
 
     @Override
     public void addInformation(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tool_behavior.gtceu.tree_felling"));
+        tooltip.add(Component.translatable("tool_behavior.gtceu.tree_felling").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

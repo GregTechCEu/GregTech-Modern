@@ -5,10 +5,11 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -229,39 +230,25 @@ public interface IElectricItem {
         Duration durationCurrent = Duration.between(start, current);
         Duration durationMax = Duration.between(start, max);
 
-        ChatFormatting color = ChatFormatting.RED;
-        if (percentage > 0.5) {
-            color = ChatFormatting.GREEN;
-        } else if (percentage > 0.3) {
-            color = ChatFormatting.YELLOW;
-        }
+        tooltip.add(Component.translatable("item.gtceu.electric.tooltip.tier", GTValues.VNC[tier]).withStyle(ChatFormatting.GRAY));
+        tooltip.add(GTCommonComponents.Tooltips.energyCapacity(currentCharge, maxCharge).withStyle(ChatFormatting.GRAY));
 
         if (showTimeRemaining) {
-            long currentChargeTime;
-            Component maxChargeTimeComponent;
-
-            if (durationCurrent.getSeconds() <= 60) {
-                currentChargeTime = durationCurrent.toSeconds();
-                maxChargeTimeComponent = Component.translatable("common.gtceu.seconds",
-                        FormattingUtil.formatNumbers(durationMax.toSeconds()));
-            } else if (durationCurrent.toMinutes() <= 60) {
-                currentChargeTime = durationCurrent.toMinutes();
-                maxChargeTimeComponent = Component.translatable("gui.minutes",
-                        FormattingUtil.formatNumbers(durationMax.toMinutes()));
-            } else {
-                currentChargeTime = durationCurrent.toHours();
-                maxChargeTimeComponent = Component.translatable("gui.hours",
-                        FormattingUtil.formatNumbers(durationMax.toHours()));
+            MutableComponent timeRemaining = Component.empty()
+                    .append(Component.translatable("common.gtceu.time_remaining").withStyle(ChatFormatting.GOLD));
+            long hours = durationCurrent.toHours();
+            long minutes = durationCurrent.toMinutes() - (durationCurrent.toHours() * 60);
+            long seconds = durationCurrent.toSeconds() - (durationCurrent.toMinutes() * 60);
+            if (hours > 0) {
+                timeRemaining.append(GTCommonComponents.hours(hours).withStyle(ChatFormatting.GRAY))
+                        .append(GTCommonComponents.COMMA_SPACE);
             }
-            tooltip.add(Component.translatable("item.gtceu.electric.charge_detailed",
-                    FormattingUtil.formatNumbers(currentCharge), FormattingUtil.formatNumbers(maxCharge),
-                    GTValues.VNC[tier],
-                    FormattingUtil.formatNumbers(currentChargeTime), maxChargeTimeComponent)
-                    .withStyle(color));
-        } else {
-            tooltip.add(Component.translatable("item.gtceu.electric.tooltip",
-                    FormattingUtil.formatNumbers(currentCharge), FormattingUtil.formatNumbers(maxCharge),
-                    GTValues.VNC[tier]).withStyle(color));
+            if (minutes > 0) {
+                timeRemaining.append(GTCommonComponents.minutes(minutes).withStyle(ChatFormatting.GRAY))
+                        .append(GTCommonComponents.COMMA_SPACE);
+            }
+            timeRemaining.append(GTCommonComponents.seconds(seconds).withStyle(ChatFormatting.GRAY));
+            tooltip.add(timeRemaining.withStyle(ChatFormatting.GRAY));
         }
     }
 }
