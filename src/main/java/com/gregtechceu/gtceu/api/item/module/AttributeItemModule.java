@@ -4,8 +4,6 @@ import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.UITexture;
 import brachy.modularui.widgets.layout.Flow;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -112,6 +110,7 @@ public abstract class AttributeItemModule extends ItemModule {
         //noinspection DataFlowIssue
         return Flow.row()
                 .coverChildren()
+                .marginLeft(2)
                 .childIf(icon != null, () -> UITexture.fullImage(icon).asWidget())
                 .child(Text.str(getSliderString(moduleContext, getModifier(moduleContext))).asWidget());
     }
