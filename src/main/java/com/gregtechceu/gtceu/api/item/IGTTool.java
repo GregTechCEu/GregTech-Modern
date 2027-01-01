@@ -26,6 +26,7 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import net.minecraft.ChatFormatting;
@@ -40,6 +41,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -697,9 +699,9 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
         IGTToolDefinition toolStats = tool.getToolStats();
 
         // Tooltip blurb
-        String toolTooltip = getToolType().getUnlocalizedName() + ".tooltip";
-        if (Language.getInstance().has(toolTooltip)) {
-            tooltip.add(Component.translatable(toolTooltip).withStyle(ChatFormatting.GRAY));
+        Component toolTooltip = Component.translatable(getToolType().getUnlocalizedName() + ".tooltip");
+        if (ComponentUtils.isTranslationResolvable(toolTooltip)) {
+            tooltip.add(toolTooltip.withStyle(ChatFormatting.GRAY));
         }
 
         // Electric Info
@@ -738,14 +740,14 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
                             .withStyle(ChatFormatting.GRAY)));
 
             int harvestLevel = tool.getTotalHarvestLevel(stack);
-            String harvestName = "tool.gtceu.tooltip.harvest_level_name." + harvestLevel;
+            Component harvestName = Component.translatable("tool.gtceu.tooltip.harvest_level_name." + harvestLevel);
 
             MutableComponent harvestLevelComp = Component.translatable("tool.gtceu.tooltip.harvest_level")
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.literal(FormattingUtil.formatNumbers(harvestLevel)).withStyle(ChatFormatting.GRAY));
-            if (Language.getInstance().has(harvestName)) { // if there's a defined name for the harvest level, use it
+            if (ComponentUtils.isTranslationResolvable(harvestName)) { // if there's a defined name for the harvest level, use it
                 harvestLevelComp
-                        .append(FormattingUtil.wrap(Component.translatable(harvestName), " (", ")").withStyle(ChatFormatting.GRAY));
+                        .append(GTCommonComponents.parenthesize(harvestName)).withStyle(ChatFormatting.GRAY);
             }
             tooltip.add(harvestLevelComp);
         }

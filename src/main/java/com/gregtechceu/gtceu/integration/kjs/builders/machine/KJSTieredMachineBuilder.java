@@ -27,7 +27,6 @@ import static com.gregtechceu.gtceu.api.GTValues.*;
 @Accessors(fluent = true, chain = true)
 public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
 
-    @Setter
     public transient int[] tiers = GTMachineUtils.ELECTRIC_TIERS;
     @Setter
     public transient TieredCreationFunction machine;
@@ -53,6 +52,11 @@ public class KJSTieredMachineBuilder extends BuilderBase<MachineDefinition> {
         super(id);
         this.machine = machine;
         this.isGenerator = isGenerator;
+    }
+
+    public KJSTieredMachineBuilder tiers(int... tiers) {
+        this.tiers = tiers;
+        return this;
     }
 
     @Override

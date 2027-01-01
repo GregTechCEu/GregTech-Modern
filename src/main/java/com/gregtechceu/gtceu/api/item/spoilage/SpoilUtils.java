@@ -1,9 +1,13 @@
 package com.gregtechceu.gtceu.api.item.spoilage;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
+import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.core.config.GTEarlyConfig;
 import com.gregtechceu.gtceu.core.mixins.GTMixinPlugin;
+import com.gregtechceu.gtceu.integration.kjs.helpers.GTKubeJSEventHooks;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.BlockPos;
@@ -12,22 +16,96 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoader;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.Set;
 
 public class SpoilUtils {
 
+    public static final Map<Item, SpoilableItemBehavior> SPOILABLES = new Reference2ObjectArrayMap<>();
+
+    /**
+     * How often block entities should be checked for spoilage updates.
+     */
+    public static int BLOCK_ENTITY_UPDATE_FREQUENCY = 20;
+    /**
+     * How often entities should be checked for spoilage updates.
+     */
+    public static int ENTITY_UPDATE_FREQUENCY = 20;
+    /**
+     * How often the player should be checked for spoilage updates.
+     */
+    public static int PLAYER_UPDATE_FREQUENCY = 5;
+
+    /**
+     * The maximum number of block entities to be ticked per update, the MC tick scheduler will automatically spread ticks out if over this
+     * limit.
+     */
+    public static int MAX_BE_TICKS_PER_UPDATE = 64;
+    public static final long INITIAL_TICK_DELAY = 5;
+
+    private static final Set<Class<? extends BlockEntity>> BLACKLISTED_BLOCK_ENTITIES = ReferenceOpenHashSet.of(MetaMachine.class);
+    private static final Set<Class<? extends Entity>> WHITELISTED_ENTITIES = ReferenceOpenHashSet.of(ItemEntity.class);
+
+    /**
+     * Blacklists a block entity class (and it's subclasses) from being ticked for spoilage updates.
+     *
+     * @param clazz The block entity class to blacklist.
+     */
+    public static void blacklistBlockEntityClass(Class<? extends BlockEntity> clazz) {
+        BLACKLISTED_BLOCK_ENTITIES.add(clazz);
+    }
+
+    public static boolean shouldTickBlockEntity(Class<? extends BlockEntity> clazz) {
+        return BLACKLISTED_BLOCK_ENTITIES.stream().noneMatch(v -> v.isAssignableFrom(clazz));
+    }
+
+    /**
+     * Whitelists an entity class (and it's subclasses) to be ticked for spoilage updates.
+     *
+     * @param clazz The entity class to whitelist.
+     */
+    public static void whitelistEntityClass(Class<? extends Entity> clazz) {
+        WHITELISTED_ENTITIES.add(clazz);
+    }
+
+    public static boolean shouldTickEntity(Class<? extends Entity> clazz) {
+        return WHITELISTED_ENTITIES.stream().anyMatch(v -> v.isAssignableFrom(clazz));
+    }
+
     public static boolean spoilageEnabled() {
         return GTMixinPlugin.isOptionEnabled(GTEarlyConfig.SPOILAGE);
+    }
+
+    public static void initSpoilage(IEventBus modBus) {
+        if (!SpoilUtils.spoilageEnabled()) return;
+
+        SpoilageEventListeners.init(modBus);
+    }
+
+    public static void registerSpoilables() {
+        if (!SpoilUtils.spoilageEnabled()) return;
+
+        RegisterSpoilablesEvent event = new RegisterSpoilablesEvent();
+        ModLoader.get().postEvent(event);
+        if (GTCEu.Mods.isKubeJSLoaded()) {
+            GTKubeJSEventHooks.registerSpoilables();
+        }
     }
 
     public static void mergeSpoilables(ItemStack stack, ItemStack other) {
@@ -118,8 +196,6 @@ public class SpoilUtils {
                     new SpoilContext(entity.level(), entity.blockPosition(), entity, itemEntity::setItem));
         }
 
-        // technically this updates player's armor/offhand slots 3 times, but I don't think that matters too much.
-        for (Direction side : GTUtil.DIRECTIONS) updateEntity(entity, side);
         updateEntity(entity, null);
     }
 
@@ -142,7 +218,7 @@ public class SpoilUtils {
         }
     }
 
-    public static void spawnEntity(SpoilContext spoilContext, EntityType<? extends Mob> type, int count) {
+    public static void spawnEntity(SpoilContext spoilContext, EntityType<?> type, int count) {
         if (!(spoilContext.level() instanceof ServerLevel level)) return;
 
         BlockPos pos = spoilContext.pos();

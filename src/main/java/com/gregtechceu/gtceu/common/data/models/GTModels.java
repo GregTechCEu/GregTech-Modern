@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.data.models;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.*;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
@@ -10,9 +11,9 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorage;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.machine.multiblock.IBatteryData;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.registry.registrate.forge.GTClientFluidTypeExtensions;
 import com.gregtechceu.gtceu.api.registry.registrate.provider.GTBlockstateProvider;
 import com.gregtechceu.gtceu.common.block.*;
-import com.gregtechceu.gtceu.core.MixinHelpers;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.client.model.generators.*;
 
 import com.google.gson.JsonObject;
@@ -314,7 +316,7 @@ public class GTModels {
                     if (fluidEntry.getBuilder().flowing() == null) {
                         fluidEntry.getBuilder().flowing(fluidEntry.getBuilder().still());
                     }
-                    MixinHelpers.addFluidTexture(material, fluidEntry);
+                    addFluidTexture(material, fluidEntry);
                 }
 
                 // bucket models.
@@ -340,6 +342,16 @@ public class GTModels {
 
                     GTDynamicResourcePack.addItemModel(BuiltInRegistries.ITEM.getKey(gtFluid.getBucket()), newJson);
                 }
+            }
+        }
+    }
+
+    public static void addFluidTexture(Material material, FluidStorage.FluidEntry value) {
+        if (value != null) {
+            IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(value.getFluid().get());
+            if (extensions instanceof GTClientFluidTypeExtensions gtExtensions && value.getBuilder() != null) {
+                gtExtensions.setFlowingTexture(value.getBuilder().flowing());
+                gtExtensions.setStillTexture(value.getBuilder().still());
             }
         }
     }

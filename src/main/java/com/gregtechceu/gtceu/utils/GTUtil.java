@@ -33,6 +33,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -776,6 +777,11 @@ public class GTUtil {
             }
         }
         return -1;
+    }
+
+    public static Component getDimensionName(ResourceKey<Level> dimension) {
+        return Component.translatableWithFallback(dimension.location().toLanguageKey("dimension"),
+                dimension.location().toString());
     }
 
     public static void openRecipeViewerCategory(GTRecipeCategory category) {

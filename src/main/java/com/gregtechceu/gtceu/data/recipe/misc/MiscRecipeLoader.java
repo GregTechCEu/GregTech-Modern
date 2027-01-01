@@ -134,14 +134,6 @@ public class MiscRecipeLoader {
                 .EUt(VHA[HV])
                 .save(provider);
 
-        ROCK_BREAKER_RECIPES.recipeBuilder("basalt")
-                .notConsumable(Blocks.BASALT.asItem())
-                .outputItems(Blocks.BASALT.asItem())
-                .adjacentFluids(FluidTags.LAVA, FluidTags.WATER)
-                .duration(16)
-                .EUt(VHA[HV])
-                .save(provider);
-
         ROCK_BREAKER_RECIPES.recipeBuilder("blackstone")
                 .notConsumable(Blocks.BLACKSTONE.asItem())
                 .outputItems(Blocks.BLACKSTONE.asItem())
@@ -402,8 +394,6 @@ public class MiscRecipeLoader {
 
         builder.copy("colorless_lens").inputFluids(DyeWhite.getFluid(dyeAmount)).outputItems(lens, Glass)
                 .save(provider);
-        VanillaRecipeHelper.addShapelessRecipe(provider, "brown_dye_from_metal_mixture", new ItemStack(Items.BROWN_DYE),
-                new MaterialEntry(dust, MetalMixture));
 
         // NAN Certificate
         EXTRUDER_RECIPES.recipeBuilder("nan_certificate")
@@ -614,6 +604,8 @@ public class MiscRecipeLoader {
                 new MaterialEntry(gem, Lazurite));
         VanillaRecipeHelper.addShapelessRecipe(provider, "sodalite_to_dye", new ItemStack(Items.BLUE_DYE),
                 new MaterialEntry(gem, Sodalite));
+        VanillaRecipeHelper.addShapelessRecipe(provider, "metal_mixture_to_dye", new ItemStack(Items.BROWN_DYE),
+                new MaterialEntry(dust, MetalMixture));
 
         POLARIZER_RECIPES.recipeBuilder("magnetize_golden_carrot")
                 .inputItems(Items.GOLDEN_CARROT)

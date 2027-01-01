@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 public class PredicateContext {
@@ -120,7 +121,12 @@ public class PredicateContext {
     }
 
     public @Nullable BlockEntity blockEntity() {
-        return this.currentBlockInfo.retrieveCurrentBlockEntity();
+        var reference = cachedBlockEntity();
+        return reference != null ? reference.get() : null;
+    }
+
+    public @Nullable WeakReference<BlockEntity> cachedBlockEntity() {
+        return this.currentBlockInfo.retrieveCurrentBlockEntityReference();
     }
 
     public void clearGlobalCounts() {
@@ -158,7 +164,7 @@ public class PredicateContext {
     }
 
     public BlockInfo computeBlockInfo() {
-        return new BlockInfo(state(), blockEntity());
+        return new BlockInfo(state(), cachedBlockEntity());
     }
 
     public void reset() {

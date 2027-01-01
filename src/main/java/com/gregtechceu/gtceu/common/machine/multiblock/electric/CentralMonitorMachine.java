@@ -15,8 +15,8 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandableMultiblockPatternBuilder;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
@@ -160,12 +160,11 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
         getSyncDataHolder().markClientSyncFieldDirty("downDist");
     }
 
-    public static IntList getBounds(Level level, BlockPos.MutableBlockPos controllerPos, Direction front,
-                                    Direction upFace) {
-        Direction left = RelativeDirection.LEFT.getRelativeFacing(front, upFace, false);
-        Direction right = RelativeDirection.RIGHT.getRelativeFacing(front, upFace, false);
-        Direction up = RelativeDirection.UP.getRelativeFacing(front, upFace, false);
-        Direction down = RelativeDirection.DOWN.getRelativeFacing(front, upFace, false);
+    public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction upward) {
+        Direction left = RelativeDirection.LEFT.getRelativeFacing(front, upward, false);
+        Direction right = RelativeDirection.RIGHT.getRelativeFacing(front, upward, false);
+        Direction up = RelativeDirection.UP.getRelativeFacing(front, upward, false);
+        Direction down = RelativeDirection.DOWN.getRelativeFacing(front, upward, false);
         BlockPos.MutableBlockPos posLeft = controllerPos.mutable().move(left);
         BlockPos.MutableBlockPos posRight = controllerPos.mutable().move(right);
         BlockPos.MutableBlockPos posUp = controllerPos.mutable().move(up);
@@ -223,7 +222,7 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
                 IntIntPair.of(0, 0));
     }
 
-    public static IBlockPattern getPattern(MultiblockMachineDefinition definition) {
+    public static StructurePattern getPattern(MultiblockMachineDefinition definition) {
         MultiPredicate predicate = getMultiPredicate();
         return ExpandableMultiblockPatternBuilder.start()
                 .boundsProvider(CentralMonitorMachine::getBounds)
@@ -235,7 +234,7 @@ public class CentralMonitorMachine extends WorkableElectricMultiblockMachine
     }
 
     @Override
-    public IBlockPattern getDefaultStructurePattern() {
+    public StructurePattern getDefaultStructurePattern() {
         updateStructureDimensions();
         if (leftDist + rightDist < 1 || upDist + downDist < 1) {
             leftDist = 3;

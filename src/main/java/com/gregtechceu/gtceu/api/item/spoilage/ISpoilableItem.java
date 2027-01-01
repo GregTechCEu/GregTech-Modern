@@ -5,7 +5,6 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -39,7 +38,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
  * in your own implementation of the {@link ISpoilableItem} interface.
  * </p>
  * <p>
- * To make an item spoilable, you can simply use {@link SpoilableBehavior#attachTo(ItemLike)}.
+ * To make an item spoilable, see {@link SpoilableItemBehavior}.
  * </p>
  */
 public interface ISpoilableItem {
@@ -90,7 +89,7 @@ public interface ISpoilableItem {
      * will check equality of both stacks' {@link ISpoilableItem#getTicksUntilSpoiled()} values, as well as all
      * non-spoilage
      * related tags and the equality of the item itself.
-     * 
+     *
      * @see ISpoilableItem#unfreezeSpoiling()
      */
     void freezeSpoiling();
@@ -118,7 +117,7 @@ public interface ISpoilableItem {
      * @param ticksOverdue The ticks elapsed since this item should have spoiled. An item may not spoil immediately in
      *                     some cases, e.g. if in an unloaded chunk.
      * @param simulate     True if side effects should not be performed.
-     * 
+     *
      * @return the stack to replace the provided stack with when it spoils
      */
     ItemStack getSpoilResult(SpoilContext spoilContext, long ticksOverdue, boolean simulate);

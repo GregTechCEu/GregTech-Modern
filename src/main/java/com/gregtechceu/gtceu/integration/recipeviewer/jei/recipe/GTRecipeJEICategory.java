@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -89,6 +90,18 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
             builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, mapped.getStacks());
         }
 
+        for (var entry : recipe.inputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+            builder.addSlot(RecipeIngredientRole.INPUT).addItemStacks(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .toList());
+            builder.addSlot(RecipeIngredientRole.INPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .toList());
+        }
+
         for (var itemContent : itemOut) {
             var mapped = ItemRecipeCapability
                     .mapIngredientToEntryList(ItemRecipeCapability.CAP.of(itemContent.content()));
@@ -101,6 +114,18 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
                     .mapIngredientToEntryList(FluidRecipeCapability.CAP.of(fluidContent.content()));
 
             builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, mapped.getStacks());
+        }
+
+        for (var entry : recipe.outputs.entrySet()) {
+            RecipeCapability<?> cap = entry.getKey();
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addItemStacks(entry.getValue().stream()
+                    .map(cap::getRecipeViewerStacks)
+                    .flatMap(List::stream)
+                    .toList());
+            builder.addSlot(RecipeIngredientRole.OUTPUT).addIngredients(ForgeTypes.FLUID_STACK, entry.getValue().stream()
+                    .map(cap::getRecipeViewerFluidStacks)
+                    .flatMap(List::stream)
+                    .toList());
         }
     }
 

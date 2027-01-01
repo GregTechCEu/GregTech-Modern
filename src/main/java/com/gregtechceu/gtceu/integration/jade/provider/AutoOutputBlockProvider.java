@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.common.machine.trait.AutoOutputTrait;
+import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -87,7 +88,7 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
             }
 
             if (allowInput || auto) {
-                var component = Component.literal(" (");
+                var component = Component.empty();
                 if (auto) {
                     component.append(Component.translatable("integration.gtceu.jade.auto_output"));
                 }
@@ -99,8 +100,7 @@ public class AutoOutputBlockProvider extends MachineTraitProvider<AutoOutputTrai
                 if (allowInput) {
                     component.append(Component.translatable("integration.gtceu.jade.allow_output_input"));
                 }
-                component.append(")");
-                iTooltip.append(component);
+                iTooltip.append(GTCommonComponents.parenthesize(component));
             }
         }
     }

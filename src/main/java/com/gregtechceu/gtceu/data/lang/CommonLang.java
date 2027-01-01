@@ -25,12 +25,27 @@ public class CommonLang {
         provider.add("common.gtceu.io.both", "Both");
         provider.add("common.gtceu.io.none", "None");
 
+        // Directions
+        provider.add("common.gtceu.direction.up", "Up");
+        provider.add("common.gtceu.direction.down", "Down");
+        provider.add("common.gtceu.direction.north", "North");
+        provider.add("common.gtceu.direction.south", "South");
+        provider.add("common.gtceu.direction.east", "East");
+        provider.add("common.gtceu.direction.west", "West");
+
+        provider.add("common.gtceu.direction.relative.front", "Front");
+        provider.add("common.gtceu.direction.relative.back", "Back");
+        provider.add("common.gtceu.direction.relative.left", "Left");
+        provider.add("common.gtceu.direction.relative.right", "Right");
+
         // Voiding Mode
         provider.add("common.gtceu.voiding_mode", "Voiding Mode:");
         provider.add("common.gtceu.voiding_mode.item", "Voiding §6Items");
         provider.add("common.gtceu.voiding_mode.fluid", "Voiding §9Fluids");
         provider.add("common.gtceu.voiding_mode.all", "Voiding §cAll");
         provider.add("common.gtceu.voiding_mode.none", "Voiding Nothing");
+        provider.add("common.gtceu.voiding_mode.info",
+                "Allows for recipe outputs to be voided if there isn't enough space in output hatches.");
     }
 
     public static void generateCommonLang(GTLangProvider provider) {

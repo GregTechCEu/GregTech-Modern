@@ -40,6 +40,8 @@ public class ItemLang {
 
         // Hot Ingot tooltip
         provider.add("item.gtceu.hot_ingot.tooltip", "Hot! Handle with care!");
+
+        provider.add("item.gtceu.sus_record.desc", "sussy!");
     }
 
     public static void generateBehaviorKeys(GTLangProvider provider) {
@@ -203,7 +205,7 @@ public class ItemLang {
         provider.add("tooltip.gtceu.spoilage.spoil_time_remaining", "Time until spoils: %s");
         provider.add("tooltip.gtceu.spoilage.spoil_imminent", "Imminent");
         provider.add("tooltip.gtceu.spoilage.spoil_time_total", "Total spoil time: %s");
-        provider.add("tooltip.gtceu.spoilage.spoils_into", "Spoils into: %s");
+        provider.add("tooltip.gtceu.spoilage.spoils_into", "Spoils into:");
         provider.add("tooltip.gtceu.spoilage.creation_tick", "Created on overworld tick %s");
     }
 }

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.core.mixins.spoilage;
 
 import com.gregtechceu.gtceu.api.item.spoilage.BlockEntitySpoilTicker;
+import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -27,7 +28,7 @@ public abstract class LevelMixin {
     private Consumer<BlockEntity> gtceu$addBlockEntityToSpoilTickers(Consumer<BlockEntity> original) {
         if ((Object) this instanceof ServerLevel serverLevel) {
             BlockEntitySpoilTicker ticker = BlockEntitySpoilTicker.get(serverLevel);
-            return original.andThen(be -> ticker.scheduleTickIfValid(be, BlockEntitySpoilTicker.INITIAL_TICK_DELAY,
+            return original.andThen(be -> ticker.scheduleTickIfValid(be, SpoilUtils.INITIAL_TICK_DELAY,
                     TickPriority.EXTREMELY_HIGH));
         } else {
             return original;
