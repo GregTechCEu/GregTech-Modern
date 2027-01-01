@@ -131,7 +131,7 @@ public final class GTCommonComponents {
     }
 
     public static MutableComponent percent(long amount) {
-        return Component.literal(FormattingUtil.formatNumbers(amount)).append(Component.literal("requested changes%"));
+        return Component.literal(FormattingUtil.formatNumbers(amount)).append(Component.literal("%"));
     }
 
     /**
