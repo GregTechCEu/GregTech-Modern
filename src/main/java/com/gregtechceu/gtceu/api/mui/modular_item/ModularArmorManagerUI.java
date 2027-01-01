@@ -1,8 +1,5 @@
 package com.gregtechceu.gtceu.api.mui.modular_item;
 
-import brachy.modularui.api.drawable.IIcon;
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.GuiTextures;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.module.*;
 import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
@@ -11,11 +8,13 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.IUIHolder;
-import brachy.modularui.api.drawable.IDrawable;
+import brachy.modularui.api.drawable.IIcon;
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
@@ -25,7 +24,6 @@ import brachy.modularui.value.BoolValue;
 import brachy.modularui.value.sync.*;
 import brachy.modularui.widgets.*;
 import brachy.modularui.widgets.layout.Flow;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;

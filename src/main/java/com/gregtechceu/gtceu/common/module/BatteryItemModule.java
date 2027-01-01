@@ -1,11 +1,5 @@
 package com.gregtechceu.gtceu.common.module;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.DoubleSyncValue;
-import brachy.modularui.value.sync.SyncHandlers;
-import brachy.modularui.widgets.ItemDisplayWidget;
-import brachy.modularui.widgets.TextWidget;
-import brachy.modularui.widgets.layout.Flow;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapability;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -31,7 +25,13 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.capabilities.Capability;
 
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.DoubleSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.value.sync.SyncHandlers;
+import brachy.modularui.widgets.ItemDisplayWidget;
+import brachy.modularui.widgets.TextWidget;
+import brachy.modularui.widgets.layout.Flow;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -151,6 +151,6 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
         psm.syncValue(id, syncValue);
         return Flow.row().coverChildren()
                 .child(new ItemDisplayWidget().item(moduleContext.getData().getModuleItem()))
-                .child(new TextWidget<>(() -> Component.literal("%6.2f%%".formatted(syncValue.getDoubleValue()*100))));
+                .child(new TextWidget<>(() -> Component.literal("%6.2f%%".formatted(syncValue.getDoubleValue() * 100))));
     }
 }

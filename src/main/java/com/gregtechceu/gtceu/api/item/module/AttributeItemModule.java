@@ -1,22 +1,23 @@
 package com.gregtechceu.gtceu.api.item.module;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.drawable.UITexture;
-import brachy.modularui.widgets.layout.Flow;
 import com.gregtechceu.gtceu.api.item.module.ui.ItemModuleSettingsBuilder;
+
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.drawable.UITexture;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -107,7 +108,7 @@ public abstract class AttributeItemModule extends ItemModule {
         ResourceLocation effect = findRelatedEffect(moduleContext);
         ResourceLocation icon = effect == null ? null :
                 ResourceLocation.fromNamespaceAndPath(effect.getNamespace(), "textures/mob_effect/" + effect.getPath() + ".png");
-        //noinspection DataFlowIssue
+        // noinspection DataFlowIssue
         return Flow.row()
                 .coverChildren()
                 .marginLeft(2)
