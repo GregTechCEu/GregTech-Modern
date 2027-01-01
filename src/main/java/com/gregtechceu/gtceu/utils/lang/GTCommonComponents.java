@@ -214,7 +214,7 @@ public final class GTCommonComponents {
          * Colour formatting is applied to the label.
          *
          * @param current The current EU value.
-         * @param max The max EU value.
+         * @param max     The max EU value.
          */
         public static MutableComponent energyCapacity(long current, long max) {
             return Component.empty()
@@ -359,7 +359,7 @@ public final class GTCommonComponents {
                     .append(milliBuckets(mb).withStyle(ChatFormatting.WHITE));
         }
 
-        ///  Materials
+        /// Materials
 
         public static MutableComponent durability(long current, long max) {
             return Component.empty()
@@ -372,7 +372,7 @@ public final class GTCommonComponents {
         public static MutableComponent material(Material material) {
             return Component.empty()
                     .append(Component.translatable("common.gtceu.material").withStyle(ChatFormatting.AQUA))
-                    .append(material.getLocalizedName());
+                    .append(material.getLocalizedName().withStyle(ChatFormatting.GRAY));
         }
     }
 }

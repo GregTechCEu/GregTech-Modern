@@ -5,8 +5,8 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.nbt.CompoundTag;
@@ -86,13 +86,6 @@ public interface IMaterialPartItem extends IItemComponent, IDurabilityBar, IAddI
 
         tooltipComponents.add(GTCommonComponents.Tooltips.durability(maxDurability - damage, maxDurability).withStyle(ChatFormatting.GRAY));
         tooltipComponents.add(GTCommonComponents.Tooltips.material(material));
-
-        /*tooltipComponents
-                .add(Component.translatable("item.gtceu.turbine_rotor.tooltip.durability", maxDurability - damage,
-                        maxDurability));
-        tooltipComponents
-                .add(Component.translatable("item.gtceu.turbine_rotor.tooltip.primary_material",
-                        material.getLocalizedName().withStyle(ChatFormatting.YELLOW)));*/
     }
 
     @OnlyIn(Dist.CLIENT)

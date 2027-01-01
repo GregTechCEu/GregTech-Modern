@@ -6,12 +6,10 @@ import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IMaterialPartItem;
 import com.gregtechceu.gtceu.api.item.component.ISubItemHandler;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-
-import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -84,10 +82,12 @@ public class TurbineRotorBehaviour implements IMaterialPartItem, ISubItemHandler
                                 List<Component> tooltipComponents, TooltipFlag isAdvanced) {
         IMaterialPartItem.super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
 
-        tooltipComponents.add(Component.empty().append(Component.translatable("item.gtceu.turbine_rotor.tooltip.efficiency").withStyle(ChatFormatting.GOLD))
+        tooltipComponents.add(Component.empty()
+                .append(Component.translatable("item.gtceu.turbine_rotor.tooltip.efficiency").withStyle(ChatFormatting.GOLD))
                 .append(GTCommonComponents.percent(getRotorEfficiency(stack)).withStyle(ChatFormatting.GRAY)));
-        tooltipComponents.add(Component.empty().append(Component.translatable("item.gtceu.turbine_rotor.tooltip.power").withStyle(ChatFormatting.GREEN))
-                .append(GTCommonComponents.percent(getRotorPower(stack)).withStyle(ChatFormatting.GRAY)));
+        tooltipComponents.add(
+                Component.empty().append(Component.translatable("item.gtceu.turbine_rotor.tooltip.power").withStyle(ChatFormatting.GREEN))
+                        .append(GTCommonComponents.percent(getRotorPower(stack)).withStyle(ChatFormatting.GRAY)));
     }
 
     @Nullable

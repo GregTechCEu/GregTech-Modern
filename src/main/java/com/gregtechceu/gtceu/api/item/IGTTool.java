@@ -28,7 +28,6 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.lang.FormattingUtil;
 import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 
-import com.gregtechceu.gtceu.utils.lang.GTCommonComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.color.item.ItemColor;
@@ -39,7 +38,6 @@ import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
@@ -699,7 +697,7 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
         IGTToolDefinition toolStats = tool.getToolStats();
 
         // Tooltip blurb
-        Component toolTooltip = Component.translatable(getToolType().getUnlocalizedName() + ".tooltip");
+        MutableComponent toolTooltip = Component.translatable(getToolType().getUnlocalizedName() + ".tooltip");
         if (ComponentUtils.isTranslationResolvable(toolTooltip)) {
             tooltip.add(toolTooltip.withStyle(ChatFormatting.GRAY));
         }
@@ -720,17 +718,20 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
 
                 tooltip.add(Component.translatable("tool.gtceu.tooltip.crafting_uses")
                         .withStyle(ChatFormatting.GREEN)
-                                .append(Component.literal(FormattingUtil.formatNumbers(craftingUses)).withStyle(ChatFormatting.GRAY)));
+                        .append(Component.literal(FormattingUtil.formatNumbers(craftingUses)).withStyle(ChatFormatting.GRAY)));
             }
-            tooltip.add(GTCommonComponents.Tooltips.durability(damageRemaining, tool.getTotalMaxDurability(stack) + 1).withStyle(ChatFormatting.GRAY));
+            tooltip.add(GTCommonComponents.Tooltips.durability(damageRemaining, tool.getTotalMaxDurability(stack) + 1)
+                    .withStyle(ChatFormatting.GRAY));
         }
 
         // Attack Info
         if (toolStats.isSuitableForAttacking(stack)) {
             tooltip.add(Component.translatable("tool.gtceu.tooltip.attack_damage").withStyle(ChatFormatting.RED)
-                    .append(Component.literal(FormattingUtil.formatNumbers(2 + tool.getTotalAttackDamage(stack))).withStyle(ChatFormatting.GRAY)));
+                    .append(Component.literal(FormattingUtil.formatNumbers(2 + tool.getTotalAttackDamage(stack)))
+                            .withStyle(ChatFormatting.GRAY)));
             tooltip.add(Component.translatable("tool.gtceu.tooltip.attack_speed").withStyle(ChatFormatting.BLUE)
-                    .append(Component.literal(FormattingUtil.formatNumbers(4 + tool.getTotalAttackSpeed(stack))).withStyle(ChatFormatting.GRAY)));
+                    .append(Component.literal(FormattingUtil.formatNumbers(4 + tool.getTotalAttackSpeed(stack)))
+                            .withStyle(ChatFormatting.GRAY)));
         }
 
         // Mining Info
@@ -785,7 +786,8 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
 
                 if (!aoeDefinition.isZero()) {
                     tooltip.add(Component.translatable("tool_behavior.gtceu.aoe_mining",
-                            aoeDefinition.column * 2 + 1, aoeDefinition.row * 2 + 1, aoeDefinition.layer + 1).withStyle(ChatFormatting.GRAY));
+                            aoeDefinition.column * 2 + 1, aoeDefinition.row * 2 + 1, aoeDefinition.layer + 1)
+                            .withStyle(ChatFormatting.GRAY));
                 }
                 if (behaviorsTag.getBoolean(RELOCATE_MINED_BLOCKS_KEY)) {
                     tooltip.add(Component.translatable("tool_behavior.gtceu.relocate_mining").withStyle(ChatFormatting.GRAY));
@@ -820,19 +822,23 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
                     tooltip.add(enchantmentComp);
                 }
                 if (!tagCompound.getBoolean(UNBREAKABLE_KEY)) {
-                    MutableComponent repairComp = Component.translatable("tool.gtceu.tooltip.repair_material").withStyle(ChatFormatting.AQUA);
+                    MutableComponent repairComp = Component.translatable("tool.gtceu.tooltip.repair_material")
+                            .withStyle(ChatFormatting.AQUA);
                     Material material = getMaterial();
 
                     MutableComponent repairItems = Component.empty();
                     if (!VanillaRecipeHelper.isMaterialWood(material)) {
                         if (material.hasProperty(PropertyKey.INGOT)) {
-                            FormattingUtil.combineComponents(repairItems, TagPrefix.ingot.getLocalizedName(material).withStyle(ChatFormatting.GREEN));
+                            FormattingUtil.combineComponents(repairItems,
+                                    TagPrefix.ingot.getLocalizedName(material).withStyle(ChatFormatting.GRAY));
                         } else if (material.hasProperty(PropertyKey.GEM)) {
-                            FormattingUtil.combineComponents(repairItems, TagPrefix.gem.getLocalizedName(material).withStyle(ChatFormatting.GREEN));
+                            FormattingUtil.combineComponents(repairItems,
+                                    TagPrefix.gem.getLocalizedName(material).withStyle(ChatFormatting.GRAY));
                         }
                     }
                     if (!ChemicalHelper.get(TagPrefix.plate, material).isEmpty()) {
-                        FormattingUtil.combineComponents(repairItems, TagPrefix.plate.getLocalizedName(material).withStyle(ChatFormatting.GREEN));
+                        FormattingUtil.combineComponents(repairItems,
+                                TagPrefix.plate.getLocalizedName(material).withStyle(ChatFormatting.GRAY));
                     }
                     repairComp.append(repairItems);
                     tooltip.add(repairComp);

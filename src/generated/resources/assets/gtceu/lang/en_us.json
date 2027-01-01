@@ -6047,6 +6047,6 @@
   "tooltip.gtceu.spoilage.spoil_imminent": "Imminent",
   "tooltip.gtceu.spoilage.spoil_time_remaining": "Time until spoils: %s",
   "tooltip.gtceu.spoilage.spoil_time_total": "Total spoil time: %s",
-  "tooltip.gtceu.spoilage.spoils_into": "Spoils into: %s",
+  "tooltip.gtceu.spoilage.spoils_into": "Spoils into:",
   "tooltip.gtceu.wireless_transmitter_bind": "Binding to a transmitter cover at %s %s %s facing %s in %s"
 }
