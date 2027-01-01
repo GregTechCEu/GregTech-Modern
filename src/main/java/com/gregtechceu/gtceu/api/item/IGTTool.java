@@ -34,7 +34,6 @@ import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -802,9 +801,9 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike,
                     MutableComponent usableComp = Component.translatable("tool.gtceu.tooltip.usable_as").withStyle(ChatFormatting.BLUE);
                     MutableComponent tools = Component.empty();
                     for (var entry : getToolClassNames(stack)) {
-                        String toolNameKey = "item.gtceu.tool.class." + entry;
-                        if (!Language.getInstance().has(toolNameKey)) continue;
-                        FormattingUtil.combineComponents(tools, Component.translatable(toolNameKey));
+                        Component toolNameKey = Component.translatable("item.gtceu.tool.class." + entry);
+                        if (!ComponentUtils.isTranslationResolvable(toolNameKey)) continue;
+                        FormattingUtil.combineComponents(tools, toolNameKey);
                     }
                     usableComp.append(tools.withStyle(ChatFormatting.GRAY));
                     tooltip.add(usableComp);
