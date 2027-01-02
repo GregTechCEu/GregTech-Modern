@@ -29,23 +29,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ModularArmorManagerUI implements IUIHolder<ModularArmorUIFactory.ModularItemGuiData> {
+public class ModularItemManagerUI implements IUIHolder<ModularItemUIFactory.ModularItemGuiData> {
 
     @Override
-    public ModularPanel<?> buildUI(ModularArmorUIFactory.ModularItemGuiData data, PanelSyncManager syncManager,
+    public ModularPanel<?> buildUI(ModularItemUIFactory.ModularItemGuiData data, PanelSyncManager syncManager,
                                    UISettings settings) {
-        ModularPanel<?> panel = new ModularPanel<>("modularArmor")
+        ModularPanel<?> panel = new ModularPanel<>("modularItems")
                 .size(284, 224)
                 .background(GTGuiTextures.BACKGROUND);
         PagedWidget<?> pages = new PagedWidget<>().pos(52, 8).size(224, 208);
-        pages.addPage(new TextWidget<>(Text.lang("gui.gtceu.armor_config.select")).textAlign(Alignment.CENTER)
+        pages.addPage(new TextWidget<>(Text.lang("gui.gtceu.modular_item_config.select")).textAlign(Alignment.CENTER)
                 .width(216).horizontalCenter().verticalCenter());
         List<IPanelHandler> popouts = new ArrayList<>();
         ListWidget<ToggleButton, ?> armorList = new ListWidget<>();
         armorList.pos(8, 8).width(40).heightRelOffset(1, -8).childSeparator(IIcon.EMPTY_2PX.asIcon().height(6));
-        for (int armorIndex = 0; armorIndex < data.items.size(); armorIndex++) {
-            int pageIndex = armorIndex + 1;
-            ItemStack stack = data.items.get(armorIndex);
+        for (int itemIndex = 0; itemIndex < data.items.size(); itemIndex++) {
+            int pageIndex = itemIndex + 1;
+            ItemStack stack = data.items.get(itemIndex);
             IModularItem modular = GTCapabilityHelper.getModularItem(stack);
             ToggleButton button = new ToggleButton().size(36)
                     .overlay(stack.isEmpty() ? Text.str("-") : new ItemDrawable(stack).asIcon().size(20))
@@ -67,7 +67,7 @@ public class ModularArmorManagerUI implements IUIHolder<ModularArmorUIFactory.Mo
                     ModuleContext applied = modular.getModuleContextForSlot(slotIndex);
                     if (applied == null) continue;
                     int index = slotIndex;
-                    String name = "armor" + armorIndex + "_module" + index;
+                    String name = "item" + itemIndex + "_module" + index;
                     IPanelHandler handler = syncManager.syncedPanel(name, true,
                             (psm, h) -> createPanelForModule(psm, modular, index, pageIndex * 100 + index, name));
                     popouts.add(handler);
@@ -91,13 +91,13 @@ public class ModularArmorManagerUI implements IUIHolder<ModularArmorUIFactory.Mo
                     moduleList.child(row);
                 }
                 if (modular.getAllModuleInstances().isEmpty()) {
-                    moduleList.child(new TextWidget<>(Text.lang("gui.gtceu.armor_config.no_modules")));
+                    moduleList.child(new TextWidget<>(Text.lang("gui.gtceu.modular_item_config.no_modules")));
                 }
             }
             pages.addPage(moduleList);
         }
         return panel.child(GTMuiWidgets.createTitleBar(null,
-                Component.translatable("gui.gtceu.armor_config.title"), 284, GTGuiTextures.BACKGROUND))
+                Component.translatable("gui.gtceu.modular_item_config.title"), 284, GTGuiTextures.BACKGROUND))
                 .child(armorList).child(pages);
     }
 
@@ -156,7 +156,7 @@ public class ModularArmorManagerUI implements IUIHolder<ModularArmorUIFactory.Mo
     }
 
     @Override
-    public ModularScreen createScreen(ModularArmorUIFactory.ModularItemGuiData data, ModularPanel<?> mainPanel) {
+    public ModularScreen createScreen(ModularItemUIFactory.ModularItemGuiData data, ModularPanel<?> mainPanel) {
         return new GTGuiScreen(mainPanel);
     }
 }

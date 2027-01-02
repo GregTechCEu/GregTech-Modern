@@ -13,12 +13,12 @@ import brachy.modularui.factory.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ModularArmorUIFactory extends AbstractUIFactory<ModularArmorUIFactory.ModularItemGuiData> {
+public class ModularItemUIFactory extends AbstractUIFactory<ModularItemUIFactory.ModularItemGuiData> {
 
-    public static final ModularArmorUIFactory INSTANCE = new ModularArmorUIFactory();
+    public static final ModularItemUIFactory INSTANCE = new ModularItemUIFactory();
 
-    protected ModularArmorUIFactory() {
-        super(GTCEu.id("modular_armor"));
+    protected ModularItemUIFactory() {
+        super(GTCEu.id("modular_item"));
     }
 
     public void open(Player player) {
@@ -27,7 +27,7 @@ public class ModularArmorUIFactory extends AbstractUIFactory<ModularArmorUIFacto
 
     @Override
     public IUIHolder<ModularItemGuiData> getGuiHolder(ModularItemGuiData data) {
-        return new ModularArmorManagerUI();
+        return new ModularItemManagerUI();
     }
 
     @Override

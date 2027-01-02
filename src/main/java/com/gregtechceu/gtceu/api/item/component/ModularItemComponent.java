@@ -137,7 +137,7 @@ public class ModularItemComponent implements IItemComponent, IComponentCapabilit
         IModularItem modularItem = GTCapabilityHelper.getModularItem(stack);
         if (modularItem != null) {
             tooltipComponents.add(Component
-                    .translatable("tooltip.gtceu.configure_modular_armor",
+                    .translatable("tooltip.gtceu.configure_modular_item",
                             SyncedKeyMappings.MODULAR_ITEM_GUI.getKeyMapping().getKey().getDisplayName())
                     .withStyle(ChatFormatting.GRAY));
             List<ItemModuleSlot> slots = modularItem.getSlots();
