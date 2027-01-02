@@ -1,17 +1,15 @@
-package com.gregtechceu.gtceu.common.mui.multi_preview;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,13 +54,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     @Getter
     private final MultiblockSchemaWidget schema;
 
-    private final Direction frontFacing;
-    private final Direction upFacing;
-
     public MultiblockPreviewWidget(MultiblockMachineDefinition definition, @Nullable MultiblockSchemaInfo schemaInfo) {
         this.multiblockDefinition = definition;
-        this.frontFacing = definition.getRotationState().defaultDirection;
-        this.upFacing = definition.getRotationState() == RotationState.Y_AXIS ? Direction.NORTH : Direction.UP;
         this.multiblockSchemaInfo = schemaInfo == null ? new MultiblockSchemaInfo(definition) : schemaInfo;
         refreshSchema();
 
@@ -91,13 +84,13 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         this.selectedBlockHandler.widgetProvider(this::createSelectedBlockList);
         this.structureErrorHandler.widgetProvider(() -> MultiPreviewWidgets.createCurrentErrorWidget(multiblockSchemaInfo));
 
-        IBlockPattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern mainPattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
 
-        this.schema = new MultiblockSchemaWidget(multiblockSchemaInfo, frontFacing, upFacing);
+        this.schema = new MultiblockSchemaWidget(multiblockSchemaInfo);
         schema.width(150).heightRel(1);
         this.schema.setOnSelectionChanged(selectedBlockHandler::notifyUpdate);
 
-        schema.getSchemaRenderer().camera().setPosAndLookAt(0, 0, 0, this.multiblockSchemaInfo.getMapSchema().getCenter());
+        this.schema.resetCamera(150 / 200f);
 
         this.coverChildrenWidth()
                 .height(200)
@@ -141,7 +134,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                                         .clientOnlyHandler(partsHandler))));
     }
 
-    private Flow createPatternConfigurationWidgets(IBlockPattern pattern) {
+    private Flow createPatternConfigurationWidgets(StructurePattern pattern) {
         Flow patternColumn = Flow.col()
                 .coverChildren();
         Flow predicatesRow = Flow.row()
@@ -181,10 +174,9 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         ItemStack selected = this.schema.getSelectionInfo().stack();
         if (selected.isEmpty()) return null;
 
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
+        StructurePattern pattern = multiblockDefinition.getStructurePatterns().get(MultiblockControllerMachine.DEFAULT_STRUCTURE).get();
         MultiPredicate predicate = Objects.requireNonNull(this.multiblockSchemaInfo.getStructureHelper())
-                .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), frontFacing, upFacing,
-                        multiblockSchemaInfo.isFlipped());
+                .getPredicateFromPos(pattern, this.schema.getSelectionInfo().pos(), multiblockSchemaInfo.getOrientation());
 
         List<BasePredicate> basePredicates = predicate.expandUniqueCandidates();
 
@@ -260,7 +252,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                 });
     }
 
-    private void createPredicateMenus(Flow predicatesRow, IBlockPattern blockPattern) {
+    private void createPredicateMenus(Flow predicatesRow, StructurePattern blockPattern) {
         for (var entry : blockPattern.getPredicates().char2ObjectEntrySet()) {
             MultiPredicate predicate = entry.getValue();
             char key = entry.getCharKey();
@@ -355,12 +347,13 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
     /// ==== Schema setup ====
     @ApiStatus.Internal
     public void refreshSchema() {
-        this.multiblockSchemaInfo.refreshSchema(multiblockDefinition, frontFacing, upFacing, multiblockSchemaInfo.isFlipped(), null);
+        this.multiblockSchemaInfo.refreshSchema(null);
     }
 
     private void notifyWidgetHandlers() {
         partsHandler.notifyUpdate();
         structureErrorHandler.notifyUpdate();
+        schema.refitCamera();
         schema.getSchemaRenderer().notifyRecompile();
     }
 

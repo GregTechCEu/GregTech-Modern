@@ -4,10 +4,9 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockPreviewWidget;
 import com.gregtechceu.gtceu.core.mixins.mui.ModularUIEmiRecipeAccessor;
 
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 
 import brachy.modularui.integration.emi.recipe.ModularUIEmiCategory;
@@ -58,7 +57,7 @@ public class MultiblockInfoEmiCategory extends ModularUIEmiCategory {
         @Override
         public List<EmiIngredient> getInputs() {
             var recipeUI = ((MultiblockPreviewWidget) ((ModularUIEmiRecipeAccessor) this).getRecipeUI().get());
-            recipeUI.getMultiblockSchemaInfo().refreshSchema(definition, Direction.NORTH, Direction.UP, false, null);
+            recipeUI.getMultiblockSchemaInfo().refreshSchema(null);
 
             var blockCounts = recipeUI.getMultiblockSchemaInfo().getBlockCounts();
             List<EmiIngredient> inputs = new ArrayList<>();

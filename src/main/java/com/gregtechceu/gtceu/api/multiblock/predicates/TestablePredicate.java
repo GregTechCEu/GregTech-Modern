@@ -4,8 +4,8 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockPreviewWidget;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockPreviewWidget;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
@@ -42,10 +42,10 @@ class TestablePredicate extends BasePredicate {
      * @param candidates The qualifying blocks or item stacks valid in this predicate based on information from
      *                   either the
      *                   {@link com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior#use(Item, Level, Player, InteractionHand)
-     *                   Terminal Auto-Builder},
+     *                   Terminal auto-builder},
      *                   {@link com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer#draw(PoseStack, MultiBufferSource.BufferSource, Camera, RenderLevelStageEvent.Stage, float)
-     *                   In-world Preview} or
-     *                   {@link MultiblockPreviewWidget#MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo, int width,int height)
+     *                   in-world preview} or
+     *                   {@link MultiblockPreviewWidget#MultiblockPreviewWidget(MultiblockMachineDefinition definition, MultiblockSchemaInfo schemaInfo)
      *                   recipe viewer preview}
      */
     TestablePredicate(String name, Predicate<PredicateContext> predicate,

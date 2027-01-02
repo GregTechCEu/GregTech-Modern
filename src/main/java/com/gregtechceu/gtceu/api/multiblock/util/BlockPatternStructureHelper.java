@@ -3,113 +3,95 @@ package com.gregtechceu.gtceu.api.multiblock.util;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.BlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternSlice;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 
-import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.Table;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
-public class BlockPatternHelper extends AbstractStructureHelper {
+public class BlockPatternStructureHelper extends StructureHelper {
 
     private final Int2IntMap sliceRepeats;
-    private char[][][] flattenedBlockPattern = new char[0][][];
+    private @Nullable Layout layout;
     private boolean ignorePreviewCount;
 
-    private final Object2IntOpenHashMap<MultiPredicate> predicateCount = new Object2IntOpenHashMap<>();
-    private final Object2IntOpenHashMap<BasePredicate> basePredicateCount = new Object2IntOpenHashMap<>();
-    private final Table<MultiPredicate, Integer, Integer> predicateSliceCount = HashBasedTable.create();
-    private final Table<BasePredicate, Integer, Integer> basePredicateSliceCount = HashBasedTable.create();
+    private PredicateCounters counters = new PredicateCounters(1);
 
-    protected BlockPatternHelper(Int2IntMap sliceRepeats) {
+    protected BlockPatternStructureHelper(Int2IntMap sliceRepeats) {
         this.sliceRepeats = sliceRepeats;
     }
 
     @Override
-    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing,
-                                                       boolean isFlipped) {
+    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos, PatternOrientation orientation) {
         BlockPattern blockPattern = (BlockPattern) pattern;
-        char[][][] flattenedBlockPattern = flattenBlockPattern(blockPattern);
-        char[][][] adjustedBlockPattern = rotateAndFlipPattern(flattenedBlockPattern, blockPattern.getDirections(),
-                frontFacing, upFacing, isFlipped);
-        Vec3i dimensions = getDimensions(adjustedBlockPattern);
-        if (pos.getX() < 0 || pos.getX() >= dimensions.getX() ||
-                pos.getY() < 0 || pos.getY() >= dimensions.getY() ||
-                pos.getZ() < 0 || pos.getZ() >= dimensions.getZ()) {
-            return null;
+        Layout layout = this.layout;
+        if (layout == null || layout.pattern != blockPattern || !layout.orientation.equals(orientation)) {
+            layout = new Layout(blockPattern, sliceRepeats, orientation);
         }
-        return adjustedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
+        return layout.isInBounds(pos) ? layout.charAt(pos) : null;
     }
 
-    protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
-                         boolean ignorePreviewCount) {
-        BlockPattern blockPattern = (BlockPattern) pattern;
-        this.flattenedBlockPattern = rotateAndFlipPattern(flattenBlockPattern(blockPattern),
-                blockPattern.getDirections(),
-                frontFacing, upFacing, isFlipped);
-
-        this.predicateCount.clear();
-        this.predicateSliceCount.clear();
-        this.basePredicateCount.clear();
-        this.basePredicateSliceCount.clear();
+    @Override
+    protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {
+        this.layout = new Layout((BlockPattern) pattern, sliceRepeats, orientation);
+        this.counters = new PredicateCounters(this.layout.sliceCount());
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
-    protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern) {
-        return pattern.getPredicates();
+    @Override
+    protected StructureBlockMap createStructure(StructurePattern pattern, PatternOrientation orientation) {
+        Layout layout = Objects.requireNonNull(this.layout, "setup() must be called before populating");
+        return new StructureBlockMap(BlockPos.ZERO, layout.worldSize());
     }
 
+    @Override
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                                    IBlockPattern pattern,
+                                                    StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                     Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
-                                                    Direction frontFacing, Direction upFacing, boolean isFlipped) {
-        BlockPattern blockPattern = (BlockPattern) pattern;
-
-        Vec3i dimensions = getDimensions(this.flattenedBlockPattern);
-        Direction sliceDir = blockPattern.getDirections()[0].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction.Axis sliceAxis = sliceDir.getAxis();
+                                                    PatternOrientation orientation) {
+        Layout layout = Objects.requireNonNull(this.layout, "setup() must be called before populating");
 
         for (var blockPreference : userBlockPreferences.object2ObjectEntrySet()) {
             BlockPos pos = blockPreference.getKey();
             BlockInfo blockInfo = blockPreference.getValue();
-            if (pos.getX() >= dimensions.getX() ||
-                    pos.getY() >= dimensions.getY() ||
-                    pos.getZ() >= dimensions.getZ()) {
-                GTCEu.LOGGER.error("BlockPos preference {}is outside of bounds for pattern of size {},{},{}", pos, dimensions.getX(),
-                        dimensions.getY(), dimensions.getZ());
+            if (!layout.isInBounds(pos)) {
+                GTCEu.LOGGER.error("Ignoring BlockPos preference {} outside of bounds for pattern of size {}",
+                        pos, layout.worldSize());
+                continue;
             }
-            int offset = pos.get(sliceAxis);
-            char c = this.flattenedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
+            int offset = layout.sliceOf(pos);
+            char c = layout.charAt(pos);
             MultiPredicate predicate = sortedPredicates.get(c);
             var basePair = getBasePredicateRoute(new ArrayList<>(List.of(predicate)), blockInfo);
             if (basePair == null) {
-                GTCEu.LOGGER.error("Invalid preference {} for position {}", blockInfo.getBlockState().getBlock().getName(), pos);
+                GTCEu.LOGGER.error(" Ignoring invalid preference {} for position {}", blockInfo.getBlockState().getBlock().getName(), pos);
+                continue;
             }
             resultStructure.put(pos, blockInfo);
             incrementPredicate(basePair.value(), basePair.key(), offset);
         }
     }
 
+    @Override
     protected void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                       IBlockPattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
-                                       Direction frontFacing, Direction upFacing, boolean isFlipped) {
+                                       StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
+                                       PatternOrientation orientation) {
         // spotless:off
         // 4. Iterate slice by slice (a slice == one "slice"), then over the other two axes within the slice,
         // get the char at that position,
@@ -120,32 +102,21 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         // 4d. error if none are valid candidates(?)
         // spotless:on
 
-        BlockPattern blockPattern = (BlockPattern) pattern;
-        Vec3i dimensions = getDimensions(this.flattenedBlockPattern);
-        Direction sliceDir = blockPattern.getDirections()[0].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction stringDir = blockPattern.getDirections()[1].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction charDir = blockPattern.getDirections()[2].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction.Axis sliceAxis = sliceDir.getAxis();
-        Direction.Axis stringAxis = stringDir.getAxis();
-        Direction.Axis charAxis = charDir.getAxis();
+        Layout layout = Objects.requireNonNull(this.layout, "setup() must be called before populating");
 
-        for (int sliceCoord = 0; sliceCoord < dimensions.get(sliceAxis); sliceCoord++) {
-            for (int stringCoord = 0; stringCoord < dimensions.get(stringAxis); stringCoord++) {
-                for (int charCoord = 0; charCoord < dimensions.get(charAxis); charCoord++) {
-                    // convert from local pattern relative directions to global xyz ordering
-                    BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-                    setAxis(pos, sliceAxis, sliceCoord);
-                    setAxis(pos, stringAxis, stringCoord);
-                    setAxis(pos, charAxis, charCoord);
-
-                    if (resultStructure.containsKey(pos)) continue;
-
-                    char c = this.flattenedBlockPattern[pos.getX()][pos.getY()][pos.getZ()];
+        // iterate in pattern order (slice, string, char) and convert each local coordinate to a schema position
+        for (int sliceCoord = 0; sliceCoord < layout.sliceCount(); sliceCoord++) {
+            PatternSlice slice = layout.slice(sliceCoord);
+            for (int stringCoord = 0; stringCoord < layout.strings; stringCoord++) {
+                for (int charCoord = 0; charCoord < layout.chars; charCoord++) {
+                    char c = slice.charAt(stringCoord, charCoord);
                     MultiPredicate predicate = sortedPredicates.get(c);
-
                     if (predicate.isAny()) {
                         continue;
                     }
+
+                    BlockPos pos = layout.toSchemaPos(sliceCoord, stringCoord, charCoord);
+                    if (resultStructure.containsKey(pos)) continue;
 
                     // Attempts to first place the predicate if the minimum (slice) count isn't satisfied, then the
                     // maximum (slice) count
@@ -161,12 +132,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
     }
 
     private void incrementPredicate(List<MultiPredicate> predicateChain, BasePredicate base, int offset) {
-        basePredicateCount.merge(base, 1, Integer::sum);
-        basePredicateSliceCount.column(offset).merge(base, 1, Integer::sum);
-        for (var pred : predicateChain) {
-            predicateCount.merge(pred, 1, Integer::sum);
-            predicateSliceCount.column(offset).merge(pred, 1, Integer::sum);
-        }
+        counters.increment(predicateChain, base, offset);
     }
 
     private @Nullable Pair<BasePredicate, List<MultiPredicate>> getBasePredicateRoute(List<MultiPredicate> predicateChain,
@@ -200,8 +166,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
                 int baseMinSliceCount = basePredicate.getMinSliceCount();
                 if (baseMinSliceCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMinMet = baseMinCount == -1 || baseTotalAlreadyPopulated >= baseMinCount;
                 boolean baseSliceMinMet = baseMinSliceCount == -1 || baseSliceAlreadyPopulated >= baseMinSliceCount;
 
@@ -212,8 +178,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
             }
         } else if (predicate.isXor()) {
             // For XOR, only one can be true. If we find any condition already satisfied, return false
-            int predTotalAlreadyPopulated = predicateCount.getInt(predicate);
-            int predSliceAlreadyPopulated = predicateSliceCount.row(predicate).getOrDefault(offset, 0);
+            int predTotalAlreadyPopulated = counters.total(predicate);
+            int predSliceAlreadyPopulated = counters.inSlice(predicate, offset);
 
             int predMinCount = predicate.getPreviewOrMinCount(ignorePreviewCount);
             int predMinSliceCount = predicate.getMinSliceCount();
@@ -230,8 +196,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
                 int baseMinSliceCount = basePredicate.getMinSliceCount();
                 if (baseMinSliceCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMinMet = baseTotalAlreadyPopulated >= baseMinCount;
                 boolean baseSliceMinMet = baseSliceAlreadyPopulated >= baseMinSliceCount;
 
@@ -275,8 +241,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         int sliceMinCount = predicate.getMinSliceCount();
         if (sliceMinCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
-        int sliceAlreadyPopulated = predicateSliceCount.row(predicate).getOrDefault(offset, 0);
+        int totalAlreadyPopulated = counters.total(predicate);
+        int sliceAlreadyPopulated = counters.inSlice(predicate, offset);
 
         boolean globalMinMet = minCount == -1 || totalAlreadyPopulated >= minCount;
         boolean sliceMinMet = sliceMinCount == -1 || sliceAlreadyPopulated >= sliceMinCount;
@@ -311,8 +277,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         int maxSliceCount = predicate.getMaxSliceCount();
         if (maxSliceCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
-        int sliceAlreadyPopulated = predicateSliceCount.row(predicate).getOrDefault(offset, 0);
+        int totalAlreadyPopulated = counters.total(predicate);
+        int sliceAlreadyPopulated = counters.inSlice(predicate, offset);
 
         boolean globalMaxMet = maxCount != -1 && totalAlreadyPopulated >= maxCount;
         boolean sliceMaxMet = maxSliceCount != -1 && sliceAlreadyPopulated >= maxSliceCount;
@@ -330,8 +296,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
                 int baseMaxSliceCount = basePredicate.getMaxSliceCount();
                 if (baseMaxSliceCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMaxMet = baseMaxCount != -1 && baseTotalAlreadyPopulated >= baseMaxCount;
                 boolean baseSliceMaxMet = baseMaxSliceCount != -1 && baseSliceAlreadyPopulated >= baseMaxSliceCount;
 
@@ -348,8 +314,8 @@ public class BlockPatternHelper extends AbstractStructureHelper {
                 int baseMaxSliceCount = basePredicate.getMaxSliceCount();
                 if (baseMaxSliceCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
-                int baseSliceAlreadyPopulated = basePredicateSliceCount.row(basePredicate).getOrDefault(offset, 0);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
+                int baseSliceAlreadyPopulated = counters.inSlice(basePredicate, offset);
                 boolean baseGlobalMaxMet = baseTotalAlreadyPopulated >= baseMaxCount;
                 boolean baseSliceMaxMet = baseSliceAlreadyPopulated >= baseMaxSliceCount;
 
@@ -369,7 +335,7 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         if (baseNotSatisfied != null) {
             BasePredicate finalBaseNotSatisfied = baseNotSatisfied;
             BlockInfo toInsert = baseNotSatisfied.getFirstCandidate().orElseGet(() -> {
-                GTCEu.LOGGER.warn("Predicate\n\t{}\nhas no candidates to chose from!", finalBaseNotSatisfied);
+                GTCEu.LOGGER.warn("Predicate {} has no candidates to chose from!", finalBaseNotSatisfied);
                 return BlockInfo.EMPTY;
             });
             incrementPredicate(predicateChain, baseNotSatisfied, offset);
@@ -406,85 +372,114 @@ public class BlockPatternHelper extends AbstractStructureHelper {
         return true;
     }
 
-    private @UnmodifiableView char[][][] flattenBlockPattern(BlockPattern pattern) {
-        int totalSlices = sliceRepeats.values().intStream().sum();
-        int[] dimensions = pattern.getDimensions();
-        char[][][] flattenedPattern = new char[totalSlices][dimensions[1]][dimensions[2]];
-        PatternSlice[] slices = pattern.getSlices();
-        int totalSlicesIndex = 0;
+    private static final class Layout {
 
-        for (int sliceIndex = 0; sliceIndex < slices.length; sliceIndex++) {
-            PatternSlice slice = slices[sliceIndex];
-            int repeats = sliceRepeats.getOrDefault(sliceIndex, 1);
-            for (int i = 0; i < repeats; i++) {
-                flattenedPattern[totalSlicesIndex] = slice.getPattern();
-                totalSlicesIndex++;
+        private final BlockPattern pattern;
+        private final PatternOrientation orientation;
+        private final Direction sliceDir, stringDir, charDir;
+        private final int[] sliceIndices;
+        private final int strings, chars;
+        private final BlockPos min;
+        private final Vec3i worldSize;
+
+        private Layout(BlockPattern pattern, Int2IntMap sliceRepeats, PatternOrientation orientation) {
+            this.pattern = pattern;
+            this.orientation = orientation;
+            Direction[] absolutes = orientation.absolute(pattern.getDirections());
+            this.sliceDir = absolutes[0];
+            this.stringDir = absolutes[1];
+            this.charDir = absolutes[2];
+
+            PatternSlice[] slices = pattern.getSlices();
+            int totalSlices = 0;
+            for (int i = 0; i < slices.length; i++) {
+                totalSlices += sliceRepeats.getOrDefault(i, 1);
             }
-        }
-        assert totalSlicesIndex == totalSlices;
-
-        return flattenedPattern;
-    }
-
-    private static Vec3i getDimensions(char[][][] charPattern) {
-        int d0 = charPattern.length;
-        int d1 = d0 > 0 ? charPattern[0].length : 0;
-        int d2 = d1 > 0 ? charPattern[0][0].length : 0;
-        return new Vec3i(d0, d1, d2);
-    }
-
-    private static char[][][] rotateAndFlipPattern(char[][][] localFlattenedPattern,
-                                                   RelativeDirection[] patternDirections,
-                                                   Direction frontFacing, Direction upFacing, boolean isFlipped) {
-        Direction absoluteX = patternDirections[0].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction absoluteY = patternDirections[1].getRelativeFacing(frontFacing, upFacing, isFlipped);
-        Direction absoluteZ = patternDirections[2].getRelativeFacing(frontFacing, upFacing, isFlipped);
-
-        Vec3i dimensions = getDimensions(localFlattenedPattern);
-        if (dimensions.getX() == 0 || dimensions.getY() == 0 || dimensions.getZ() == 0) return new char[0][0][0];
-
-        int[][] steps = {
-                { absoluteX.getStepX(), absoluteX.getStepY(), absoluteX.getStepZ() },
-                { absoluteY.getStepX(), absoluteY.getStepY(), absoluteY.getStepZ() },
-                { absoluteZ.getStepX(), absoluteZ.getStepY(), absoluteZ.getStepZ() },
-        };
-
-        // World-space bounding box. Each axis contributes monotonically, so the extremes are reached at index 0 or at
-        // (dimensions[axis] - 1) depending on the sign of the step.
-        BlockPos.MutableBlockPos min = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos max = new BlockPos.MutableBlockPos();
-        for (Direction.Axis axis : Direction.Axis.VALUES) {
-            for (Direction.Axis world : Direction.Axis.VALUES) {
-                int contribution = steps[axis.ordinal()][world.ordinal()] * (dimensions.get(axis) - 1);
-                Direction worldDir = Direction.fromAxisAndDirection(world, Direction.AxisDirection.POSITIVE);
-                min.move(worldDir, Math.min(0, contribution));
-                max.move(worldDir, Math.max(0, contribution));
+            this.sliceIndices = new int[totalSlices];
+            int flatIndex = 0;
+            for (int i = 0; i < slices.length; i++) {
+                int repeats = sliceRepeats.getOrDefault(i, 1);
+                Arrays.fill(sliceIndices, flatIndex, flatIndex + repeats, i);
+                flatIndex += repeats;
             }
-        }
-        // this *should* be the same as dimensions. I think?
-        Vec3i size = max.move(-min.getX() + 1, -min.getY() + 1, -min.getZ() + 1);
-        char[][][] result = new char[size.getX()][size.getY()][size.getZ()];
 
-        for (int x = 0; x < dimensions.getX(); x++) {
-            for (int y = 0; y < dimensions.getY(); y++) {
-                for (int z = 0; z < dimensions.getZ(); z++) {
-                    int worldX = absoluteX.getStepX() * x + absoluteY.getStepX() * y + absoluteZ.getStepX() * z;
-                    int worldY = absoluteX.getStepY() * x + absoluteY.getStepY() * y + absoluteZ.getStepY() * z;
-                    int worldZ = absoluteX.getStepZ() * x + absoluteY.getStepZ() * y + absoluteZ.getStepZ() * z;
-                    result[worldX - min.getX()][worldY - min.getY()][worldZ -
-                            min.getZ()] = localFlattenedPattern[x][y][z];
-                }
-            }
+            int[] dimensions = pattern.getDimensions();
+            this.strings = dimensions[1];
+            this.chars = dimensions[2];
+
+            int lastSlice = Math.max(totalSlices - 1, 0), lastString = Math.max(strings - 1, 0),
+                    lastChar = Math.max(chars - 1, 0);
+            this.min = new BlockPos(
+                    negativePart(sliceDir.getStepX() * lastSlice) + negativePart(stringDir.getStepX() * lastString) +
+                            negativePart(charDir.getStepX() * lastChar),
+                    negativePart(sliceDir.getStepY() * lastSlice) + negativePart(stringDir.getStepY() * lastString) +
+                            negativePart(charDir.getStepY() * lastChar),
+                    negativePart(sliceDir.getStepZ() * lastSlice) + negativePart(stringDir.getStepZ() * lastString) +
+                            negativePart(charDir.getStepZ() * lastChar));
+
+            BlockPos.MutableBlockPos size = new BlockPos.MutableBlockPos();
+            setAxis(size, sliceDir.getAxis(), totalSlices);
+            setAxis(size, stringDir.getAxis(), strings);
+            setAxis(size, charDir.getAxis(), chars);
+            this.worldSize = size.immutable();
         }
 
-        return result;
+        private static int negativePart(int value) {
+            return Math.min(value, 0);
+        }
+
+        private int sliceCount() {
+            return sliceIndices.length;
+        }
+
+        private PatternSlice slice(int sliceCoord) {
+            return pattern.getSlices()[sliceIndices[sliceCoord]];
+        }
+
+        private Vec3i worldSize() {
+            return worldSize;
+        }
+
+        private BlockPos toSchemaPos(int sliceCoord, int stringCoord, int charCoord) {
+            return new BlockPos(
+                    sliceDir.getStepX() * sliceCoord + stringDir.getStepX() * stringCoord +
+                            charDir.getStepX() * charCoord - min.getX(),
+                    sliceDir.getStepY() * sliceCoord + stringDir.getStepY() * stringCoord +
+                            charDir.getStepY() * charCoord - min.getY(),
+                    sliceDir.getStepZ() * sliceCoord + stringDir.getStepZ() * stringCoord +
+                            charDir.getStepZ() * charCoord - min.getZ());
+        }
+
+        private static int localCoord(Direction dir, BlockPos pos, BlockPos min) {
+            return dir.getStepX() * (pos.getX() + min.getX()) +
+                    dir.getStepY() * (pos.getY() + min.getY()) +
+                    dir.getStepZ() * (pos.getZ() + min.getZ());
+        }
+
+        private int sliceOf(BlockPos pos) {
+            return localCoord(sliceDir, pos, min);
+        }
+
+        private boolean isInBounds(BlockPos pos) {
+            int sliceCoord = localCoord(sliceDir, pos, min);
+            int stringCoord = localCoord(stringDir, pos, min);
+            int charCoord = localCoord(charDir, pos, min);
+            return sliceCoord >= 0 && sliceCoord < sliceIndices.length &&
+                    stringCoord >= 0 && stringCoord < strings &&
+                    charCoord >= 0 && charCoord < chars;
+        }
+
+        private char charAt(BlockPos pos) {
+            return slice(localCoord(sliceDir, pos, min))
+                    .charAt(localCoord(stringDir, pos, min), localCoord(charDir, pos, min));
+        }
     }
 
-    private static BlockPos.MutableBlockPos setAxis(BlockPos.MutableBlockPos pos, Direction.Axis axis, int amount) {
-        return switch (axis) {
+    private static void setAxis(BlockPos.MutableBlockPos pos, Direction.Axis axis, int amount) {
+        switch (axis) {
             case X -> pos.setX(amount);
             case Y -> pos.setY(amount);
             case Z -> pos.setZ(amount);
-        };
+        }
     }
 }

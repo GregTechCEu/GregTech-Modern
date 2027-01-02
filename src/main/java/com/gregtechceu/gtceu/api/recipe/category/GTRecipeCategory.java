@@ -15,6 +15,7 @@ import net.minecraft.world.item.Items;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public class GTRecipeCategory {
 
     // Placeholder category used if category isn't defined for a recipe for registration
-    public static final GTRecipeCategory DEFAULT = new GTRecipeCategory("default", GTRecipeTypes.DUMMY_RECIPES);
+    public static final GTRecipeCategory DEFAULT = new GTRecipeCategory(GTCEu.id("default"), GTRecipeTypes.DUMMY_RECIPES);
 
     public final ResourceLocation registryKey;
     public final String name;
@@ -40,7 +41,7 @@ public class GTRecipeCategory {
     @Getter
     private @Nullable String langValue;
 
-    public GTRecipeCategory(@NotNull GTRecipeType recipeType) {
+    private GTRecipeCategory(@NotNull GTRecipeType recipeType) {
         this.recipeType = recipeType;
         this.name = recipeType.registryName.getPath();
         this.registryKey = recipeType.registryName;
@@ -58,15 +59,12 @@ public class GTRecipeCategory {
         });
     }
 
-    public GTRecipeCategory(@NotNull String id, @NotNull GTRecipeType recipeType) {
-        this(GTCEu.id(id), recipeType);
-    }
-
     public GTRecipeCategory langValue(String lang) {
         this.langValue = lang;
         return this;
     }
 
+    @ApiStatus.Internal
     public static GTRecipeCategory registerDefault(@NotNull GTRecipeType recipeType) {
         GTRecipeCategory category = new GTRecipeCategory(recipeType);
         GTRegistries.RECIPE_CATEGORIES.register(category.registryKey, category);

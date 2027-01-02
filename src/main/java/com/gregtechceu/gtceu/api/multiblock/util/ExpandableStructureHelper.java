@@ -3,18 +3,18 @@ package com.gregtechceu.gtceu.api.multiblock.util;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
-import com.gregtechceu.gtceu.common.mui.multi_preview.MultiblockSchemaInfo;
+import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.chars.Char2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntList;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,39 +22,31 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public class ExpandablePatternHelper extends AbstractStructureHelper {
+public class ExpandableStructureHelper extends StructureHelper {
 
     private final IntList userRepeats;
     private boolean ignorePreviewCount;
 
-    private final Object2IntOpenHashMap<MultiPredicate> predicateCount = new Object2IntOpenHashMap<>();
-    private final Object2IntOpenHashMap<BasePredicate> basePredicateCount = new Object2IntOpenHashMap<>();
+    private PredicateCounters counters = new PredicateCounters(1);
 
-    protected ExpandablePatternHelper(IntList userRepeats) {
+    protected ExpandableStructureHelper(IntList userRepeats) {
         this.userRepeats = userRepeats;
     }
 
     @Override
-    protected void setup(IBlockPattern pattern, Direction frontFacing, Direction upFacing, boolean isFlipped,
-                         boolean ignorePreviewCount) {
-        this.predicateCount.clear();
-        this.basePredicateCount.clear();
+    protected void setup(StructurePattern pattern, PatternOrientation orientation, boolean ignorePreviewCount) {
+        this.counters = new PredicateCounters(1);
         this.ignorePreviewCount = ignorePreviewCount;
     }
 
-    private static CornerData getCorners(IntList bounds,
-                                         ExpandablePattern pattern,
-                                         Direction frontFacing, Direction upFacing,
-                                         boolean isFlipped) {
+    private static CornerData getCorners(IntList bounds, ExpandablePattern pattern, PatternOrientation orientation) {
         BlockPos.MutableBlockPos negCorner = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos posCorner = new BlockPos.MutableBlockPos();
 
-        Direction[] absolutes = new Direction[3];
+        Direction[] absolutes = orientation.absolute(pattern.getDirections());
 
         for (int i = 0; i < 3; i++) {
             RelativeDirection selected = pattern.getDirections()[i];
-
-            absolutes[i] = selected.getRelativeFacing(frontFacing, upFacing, isFlipped);
 
             if (i == 0) {
                 negCorner.setX(-bounds.getInt(selected.oppositeOrdinal()));
@@ -71,19 +63,37 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
     }
 
     @Override
+    protected StructureBlockMap createStructure(StructurePattern pattern, PatternOrientation orientation) {
+        var cornerData = getCorners(userRepeats, (ExpandablePattern) pattern, orientation);
+        BoundingBox relative = cornerData.bounds();
+        Direction[] absolutes = cornerData.absolutes();
+        int[] relativeMin = { relative.minX(), relative.minY(), relative.minZ() };
+        int[] relativeMax = { relative.maxX(), relative.maxY(), relative.maxZ() };
+
+        // populateFromPattern puts relative coordinate i on the axis of absolutes[i], negated for negative directions
+        int[] min = new int[3];
+        int[] size = new int[3];
+        for (int i = 0; i < 3; i++) {
+            int step = absolutes[i].getAxisDirection().getStep();
+            int axis = absolutes[i].getAxis().ordinal();
+            min[axis] = Math.min(step * relativeMin[i], step * relativeMax[i]);
+            size[axis] = relativeMax[i] - relativeMin[i] + 1;
+        }
+        return new StructureBlockMap(new BlockPos(min[0], min[1], min[2]), new Vec3i(size[0], size[1], size[2]));
+    }
+
+    @Override
     protected void populateWithUserBlockPreferences(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                                    IBlockPattern pattern,
+                                                    StructurePattern pattern,
                                                     Char2ObjectMap<MultiPredicate> sortedPredicates,
                                                     Object2ObjectMap<BlockPos, BlockInfo> userBlockPreferences,
-                                                    Direction frontFacing, Direction upFacing, boolean isFlipped) {
+                                                    PatternOrientation orientation) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
 
-        var cornerData = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped);
-        BoundingBox corners = cornerData.bounds();
+        var cornerData = getCorners(userRepeats, expandablePattern, orientation);
+        // isInside is inclusive on both ends, so this is exactly the populated area
+        BoundingBox bounds = cornerData.bounds();
         Direction[] absolutes = cornerData.absolutes();
-        // contains is min<=x<max, inflate to make sure all positions are inside
-        // kinda gross, but it's the least invasive way I guess, maybe look for something better
-        BoundingBox bounds = corners.inflatedBy(1);
 
         var predicateProvider = expandablePattern.getPredicateProvider();
 
@@ -111,17 +121,12 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
         }
     }
 
-    protected Char2ObjectMap<MultiPredicate> getPredicatesFromPattern(IBlockPattern pattern) {
-        return ((ExpandablePattern) pattern).getSymbolMap();
-    }
-
     @Override
     public void populateFromPattern(MultiblockSchemaInfo info, Map<BlockPos, BlockInfo> resultStructure,
-                                    IBlockPattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
-                                    Direction frontFacing,
-                                    Direction upFacing, boolean isFlipped) {
+                                    StructurePattern pattern, Char2ObjectMap<MultiPredicate> sortedPredicates,
+                                    PatternOrientation orientation) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
-        var corners = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped);
+        var corners = getCorners(userRepeats, expandablePattern, orientation);
         Direction[] absolutes = corners.absolutes();
 
         var predicateProvider = expandablePattern.getPredicateProvider();
@@ -132,10 +137,11 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
             char key = predicateProvider.getPredicateKey(mutablePos, userRepeats);
             MultiPredicate predicate = sortedPredicates.get(key);
 
-            if (predicate == null)
-                GTCEu.LOGGER.error(
-                        "Predicate provider returned character that is not mapped to a predicate: '%s'"
-                                .formatted(key));
+            if (predicate == null) {
+                GTCEu.LOGGER.error("Predicate provider returned character that is not mapped to a predicate: '%s'"
+                        .formatted(key));
+                continue;
+            }
 
             // this basically reshuffles the coordinates into absolute form from relative form
             setFromDirection(mutablePos, absolutes[0], pos.getX());
@@ -161,10 +167,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
     }
 
     private void incrementPredicate(List<MultiPredicate> predicateChain, BasePredicate base) {
-        basePredicateCount.merge(base, 1, Integer::sum);
-        for (var pred : predicateChain) {
-            predicateCount.merge(pred, 1, Integer::sum);
-        }
+        counters.increment(predicateChain, base, 0);
     }
 
     private @Nullable Pair<BasePredicate, List<MultiPredicate>> getBasePredicateRoute(List<MultiPredicate> predicateChain,
@@ -196,7 +199,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
                 int baseMinCount = basePredicate.getPreviewOrMinCount(ignorePreviewCount);
                 if (baseMinCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 if (baseMinCount != -1 && baseTotalAlreadyPopulated < baseMinCount) {
                     baseNotSatisfied = basePredicate;
                     break;
@@ -204,7 +207,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
             }
         } else if (predicate.isXor()) {
             // For XOR, only one can be true. If we find any condition already satisfied, return false
-            int predTotalAlreadyPopulated = predicateCount.getInt(predicate);
+            int predTotalAlreadyPopulated = counters.total(predicate);
             int predMinCount = predicate.getPreviewOrMinCount(ignorePreviewCount);
             if (predMinCount != -1 && predTotalAlreadyPopulated >= predMinCount) return false;
 
@@ -213,7 +216,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
                 int baseMinCount = basePredicate.getPreviewOrMinCount(ignorePreviewCount);
                 if (baseMinCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 // If there is a limit, and it's been met, return
                 if (baseMinCount != -1 && baseTotalAlreadyPopulated >= baseMinCount) return false;
                 // If there is a limit, and it hasn't been met, we have a predicate that needs blocks
@@ -249,7 +252,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
         int minCount = predicate.getPreviewOrMinCount(ignorePreviewCount);
         if (minCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
+        int totalAlreadyPopulated = counters.total(predicate);
         if (minCount == -1 || totalAlreadyPopulated >= minCount) {
             return false;
         }
@@ -279,7 +282,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
         int maxCount = predicate.getMaxCount();
         if (maxCount == 0) return false;
 
-        int totalAlreadyPopulated = predicateCount.getInt(predicate);
+        int totalAlreadyPopulated = counters.total(predicate);
         if (maxCount != -1 && totalAlreadyPopulated >= maxCount) {
             return false;
         }
@@ -291,7 +294,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
                 int baseMaxCount = basePredicate.getMaxCount();
                 if (baseMaxCount == 0) continue;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 if (baseMaxCount == -1 || baseTotalAlreadyPopulated < baseMaxCount) {
                     baseNotSatisfied = basePredicate;
                     break;
@@ -303,7 +306,7 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
                 int baseMaxCount = basePredicate.getMaxCount();
                 if (baseMaxCount == 0) return false;
 
-                int baseTotalAlreadyPopulated = basePredicateCount.getInt(basePredicate);
+                int baseTotalAlreadyPopulated = counters.total(basePredicate);
                 // If there is a limit, and it's been met, return
                 if (baseMaxCount != -1 && baseTotalAlreadyPopulated >= baseMaxCount) return false;
                 // If there is no limit, or there is one that hasn't been met, we have a predicate that allows blocks
@@ -352,10 +355,9 @@ public class ExpandablePatternHelper extends AbstractStructureHelper {
     }
 
     @Override
-    public @Nullable Character getPredicateCharFromPos(IBlockPattern pattern, BlockPos pos, Direction frontFacing, Direction upFacing,
-                                                       boolean isFlipped) {
+    public @Nullable Character getPredicateCharFromPos(StructurePattern pattern, BlockPos pos, PatternOrientation orientation) {
         ExpandablePattern expandablePattern = (ExpandablePattern) pattern;
-        Direction[] absolutes = getCorners(userRepeats, expandablePattern, frontFacing, upFacing, isFlipped).absolutes();
+        Direction[] absolutes = orientation.absolute(expandablePattern.getDirections());
         // Reverse the absolute->relative transform (transpose of orthogonal rotation matrix)
         int relX = getOffsetFromDirection(absolutes[0], pos);
         int relY = getOffsetFromDirection(absolutes[1], pos);

@@ -11,8 +11,7 @@ import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.error.PatternStringError;
 import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandableMultiblockPatternBuilder;
-import com.gregtechceu.gtceu.api.multiblock.pattern.ExpandablePattern;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.RelativeDirection;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.item.behavior.LighterBehavior;
@@ -26,7 +25,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -36,8 +38,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
+import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Function;
@@ -48,11 +50,9 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     private static final int MIN_DEPTH = 3;
     private static final int MAX_DEPTH = 6;
     private static final int MAX_RADIUS = 5;
-    private final Collection<BlockPos> logPos = new ObjectOpenHashSet<>();
+    private static final int DURATION_PER_LOG_SQUARED = 240_000;
 
-    private List<Integer> bounds = new ArrayList<>(
-            List.of(0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS));
-    private int maxTime = 0;
+    private final Collection<BlockPos> logPos = new ObjectOpenHashSet<>();
     private boolean hasAir = false;
 
     public CharcoalPileIgniterMachine(BlockEntityCreationInfo info) {
@@ -60,16 +60,16 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     }
 
     @Override
-    public void formStructure(@NotNull String substructureName) {
+    public void formStructure(String substructureName) {
         super.formStructure(substructureName);
         var pState = patternStates.get(substructureName);
 
-        bounds = boundsFunction().apply(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
-        int d = bounds.get(1);
-        int l = bounds.get(2);
-        int r = bounds.get(3);
-        int f = bounds.get(4);
-        int b = bounds.get(5);
+        IntList bounds = getBounds(getLevel(), getBlockPos().mutable(), getFrontFacing(), getUpwardsFacing());
+        int d = bounds.getInt(1);
+        int l = bounds.getInt(2);
+        int r = bounds.getInt(3);
+        int f = bounds.getInt(4);
+        int b = bounds.getInt(5);
         if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
             pState.setError(
                     new PatternStringError(
@@ -79,34 +79,31 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
         }
         hasAir = false;
         forEachFormed(DEFAULT_STRUCTURE, (info, pos) -> {
-            if (info.getBlockState().is(BlockTags.LOGS)) {
+            if (info.getBlockState().is(BlockTags.LOGS_THAT_BURN)) {
                 logPos.add(pos.immutable());
             } else if (info.getBlockState().isAir()) {
                 hasAir = true;
             }
         });
-        this.getRecipeLogic().setDuration(Math.max(1, (int) Math.sqrt(logPos.size() * 240_000)));
+        this.getRecipeLogic().setDuration(Math.max(1, (int) Math.sqrt(logPos.size() * DURATION_PER_LOG_SQUARED)));
     }
 
-    public static ExpandablePattern.BoundsProvider boundsFunction() {
-        return (level, controllerPos, front, up) -> {
+    public static IntList getBounds(Level level, BlockPos controllerPos, Direction front, Direction upwards) {
+        BlockPos.MutableBlockPos down = controllerPos.mutable().move(Direction.DOWN);
+        Direction back = front.getOpposite();
+        Direction left = front.getCounterClockWise();
+        Direction right = left.getOpposite();
 
-            BlockPos down = controllerPos.mutable().move(Direction.DOWN);
-            Direction back = front.getOpposite();
-            Direction left = front.getCounterClockWise();
-            Direction right = left.getOpposite();
+        int l = findWallPos(level, left, down.mutable());
+        int r = findWallPos(level, right, down.mutable());
+        int b = findWallPos(level, back, down.mutable());
+        int f = findWallPos(level, front, down.mutable());
+        int d = findFloorPos(level, upwards.getOpposite(), down.mutable());
 
-            int l = findWallPos(level, left, down.mutable());
-            int r = findWallPos(level, right, down.mutable());
-            int b = findWallPos(level, back, down.mutable());
-            int f = findWallPos(level, front, down.mutable());
-            int d = findFloorPos(level, up.getOpposite(), down.mutable());
-
-            if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
-                return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
-            }
-            return new IntArrayList(new int[] { 0, d + 1, l, r, f, b });
-        };
+        if (d < MIN_DEPTH || l < MIN_RADIUS || r < MIN_RADIUS || b < MIN_RADIUS || f < MIN_RADIUS) {
+            return new IntArrayList(new int[] { 0, MIN_DEPTH, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS, MIN_RADIUS });
+        }
+        return new IntArrayList(new int[] { 0, d + 1, l, r, f, b });
     }
 
     @Override
@@ -127,7 +124,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     @Override
     public void setWorkingEnabled(boolean isWorkingAllowed) {}
 
-    public static Function<MultiblockMachineDefinition, IBlockPattern> getPattern() {
+    public static Function<MultiblockMachineDefinition, StructurePattern> getPattern() {
         return (definition) -> {
 
             var floor = Predicates.blocks(Blocks.BRICKS);
@@ -136,7 +133,7 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
 
             return ExpandableMultiblockPatternBuilder
                     .start(RelativeDirection.UP, RelativeDirection.RIGHT, RelativeDirection.FRONT)
-                    .boundsProvider(boundsFunction())
+                    .boundsProvider(CharcoalPileIgniterMachine::getBounds)
                     .constraintProvider(() -> List.of(IntIntPair.of(0, 0), IntIntPair.of(MIN_DEPTH, MAX_DEPTH),
                             IntIntPair.of(MIN_RADIUS + 1, MAX_RADIUS + 1),
                             IntIntPair.of(MIN_RADIUS + 1, MAX_RADIUS + 1),
@@ -217,27 +214,28 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
     @OnlyIn(Dist.CLIENT)
     public void clientTick() {
         super.clientTick();
-        if (isActive()) {
-            var pos = this.getBlockPos();
-            var facing = Direction.UP;
-            float xPos = facing.getStepX() * 0.76F + pos.getX() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
-            float yPos = facing.getStepY() * 0.76F + pos.getY() + 0.25F;
-            float zPos = facing.getStepZ() * 0.76F + pos.getZ() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
+        if (!isActive()) {
+            return;
+        }
 
-            float ySpd = facing.getStepY() * 0.1F + 0.01F * GTValues.RNG.nextFloat();
-            float horSpd = 0.03F * GTValues.RNG.nextFloat();
-            float horSpd2 = 0.03F * GTValues.RNG.nextFloat();
+        BlockPos pos = this.getBlockPos();
+        float xPos = pos.getX() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
+        float yPos = 0.76F + pos.getY() + 0.25F;
+        float zPos = pos.getZ() + 0.25F + GTValues.RNG.nextFloat() / 2.0F;
 
-            if (GTValues.RNG.nextFloat() < 0.1F) {
-                getLevel().playLocalSound(xPos, yPos, zPos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F,
-                        1.0F, false);
-            }
-            for (float xi = xPos - 1; xi <= xPos + 1; xi++) {
-                for (float zi = zPos - 1; zi <= zPos + 1; zi++) {
-                    if (GTValues.RNG.nextFloat() < .9F)
-                        continue;
-                    getLevel().addParticle(ParticleTypes.LARGE_SMOKE, xi, yPos, zi, horSpd, ySpd, horSpd2);
+        float ySpd = 0.1F + 0.01F * GTValues.RNG.nextFloat();
+        float xSpd = 0.03F * GTValues.RNG.nextFloat();
+        float zSpd = 0.03F * GTValues.RNG.nextFloat();
+
+        if (GTValues.RNG.nextFloat() < 0.1F) {
+            getLevel().playLocalSound(xPos, yPos, zPos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+        }
+        for (float xi = xPos - 1; xi <= xPos + 1; xi++) {
+            for (float zi = zPos - 1; zi <= zPos + 1; zi++) {
+                if (GTValues.RNG.nextFloat() < 0.9F) {
+                    continue;
                 }
+                getLevel().addParticle(ParticleTypes.LARGE_SMOKE, xi, yPos, zi, xSpd, ySpd, zSpd);
             }
         }
     }
@@ -252,41 +250,37 @@ public class CharcoalPileIgniterMachine extends WorkableMultiblockMachine implem
 
     @Override
     public InteractionResult onUse(ExtendedUseOnContext context) {
-        var stack = context.getItemInHand();
-        var player = context.getPlayer();
-        var hand = context.getHand();
+        ItemStack stack = context.getItemInHand();
+        Player player = context.getPlayer();
+        InteractionHand hand = context.getHand();
+        Level level = context.getLevel();
 
         if (!stack.is(CustomTags.TOOLS_IGNITER)) {
             return InteractionResult.PASS;
         }
-
-        if (getLevel().isClientSide && !isActive()) {
-            return InteractionResult.SUCCESS;
-        } else if (!isActive()) {
-            boolean shouldActivate = false;
+        if (!isActive()) {
             if (stack.getItem() instanceof ComponentItem compItem) {
                 for (var component : compItem.getComponents()) {
-                    if (component instanceof LighterBehavior lighter && lighter.consumeFuel(player, stack)) {
-                        shouldActivate = true;
+                    if (component instanceof LighterBehavior lighter) {
+                        if (!lighter.consumeFuel(player, stack)) {
+                            // early exit if the lighter is empty
+                            return InteractionResult.sidedSuccess(level.isClientSide);
+                        }
                         break;
                     }
                 }
             } else if (stack.isDamageableItem()) {
                 stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
-                shouldActivate = true;
-            } else {
+            } else if (!level.isClientSide) {
                 stack.shrink(1);
-                shouldActivate = true;
             }
 
-            if (shouldActivate) {
-                getRecipeLogic().setStatus(RecipeLogic.Status.WORKING);
+            getRecipeLogic().setStatus(RecipeLogic.Status.WORKING);
 
-                level.playSound(null, getBlockPos(),
-                        stack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE,
-                        SoundSource.BLOCKS, 1.0f, 1.0f);
-                return InteractionResult.CONSUME;
-            }
+            level.playSound(player, getBlockPos(),
+                    stack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE,
+                    SoundSource.BLOCKS, 1.0f, 1.0f);
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.onUse(context);
     }

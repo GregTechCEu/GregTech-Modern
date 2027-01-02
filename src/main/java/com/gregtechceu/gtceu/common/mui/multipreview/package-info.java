@@ -1,4 +1,4 @@
 @NotNullByDefault
-package com.gregtechceu.gtceu.common.mui.multi_preview;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import org.jetbrains.annotations.NotNullByDefault;

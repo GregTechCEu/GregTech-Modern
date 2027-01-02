@@ -1,16 +1,18 @@
-package com.gregtechceu.gtceu.common.mui.multi_preview;
+package com.gregtechceu.gtceu.common.mui.multipreview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
-import com.gregtechceu.gtceu.api.multiblock.util.AbstractStructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureBlockMap;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.sync_system.data_transformers.SyncSystemCodecs;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -32,7 +34,6 @@ import lombok.Setter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -76,10 +77,10 @@ public class MultiblockSchemaInfo {
     @Getter
     private final IntList userDimensions;
     @Getter
-    private final Map<BlockPos, BlockInfo> structureBlocks = new HashMap<>();
+    private StructureBlockMap structureBlocks = new StructureBlockMap(BlockPos.ZERO, Vec3i.ZERO);
 
     @Getter
-    private @Nullable AbstractStructureHelper structureHelper;
+    private @Nullable StructureHelper structureHelper;
 
     public MultiblockSchemaInfo(MultiblockMachineDefinition definition) {
         this.definition = definition;
@@ -103,16 +104,18 @@ public class MultiblockSchemaInfo {
         this.blockPreferences.putAll(blockPreferenceMap);
     }
 
+    public PatternOrientation getOrientation() {
+        return PatternOrientation.of(definition, flipped);
+    }
+
     @ApiStatus.Internal
-    public void refreshSchema(MultiblockMachineDefinition multiblockDefinition, Direction frontFacing,
-                              Direction upFacing, boolean isFlipped, @Nullable Runnable onSchemaRefresh) {
-        Map<BlockPos, BlockInfo> resultStructure = new HashMap<>();
-        IBlockPattern pattern = multiblockDefinition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
+    public void refreshSchema(@Nullable Runnable onSchemaRefresh) {
+        StructurePattern pattern = definition.getStructurePatterns().get(DEFAULT_STRUCTURE).get();
 
         this.structureHelper = pattern.createStructureHelperFromSchemaInfo(this);
 
-        this.structureHelper.populate(this, resultStructure, pattern, this.userGlobalBlockPreferences,
-                frontFacing, upFacing, isFlipped);
+        StructureBlockMap resultStructure = this.structureHelper.populate(this, pattern,
+                this.userGlobalBlockPreferences, getOrientation());
 
         Long2ReferenceMap<BlockState> schemaMap = new Long2ReferenceOpenHashMap<>();
         this.blockCounts.clear();
@@ -127,8 +130,7 @@ public class MultiblockSchemaInfo {
         } else {
             this.mapSchema.setBlocks(schemaMap);
         }
-        this.structureBlocks.clear();
-        this.structureBlocks.putAll(resultStructure);
+        this.structureBlocks = resultStructure;
 
         if (onSchemaRefresh != null) {
             onSchemaRefresh.run();
