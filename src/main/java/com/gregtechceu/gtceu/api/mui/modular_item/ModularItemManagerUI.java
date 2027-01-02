@@ -86,8 +86,9 @@ public class ModularItemManagerUI implements IUIHolder<ModularItemUIFactory.Modu
                             }));
                     IWidget shortSettings = applied.getModule().getShortSettings(applied, syncManager, 1_000_000 + pageIndex * 100 + index);
                     if (shortSettings != null) row.child(shortSettings);
-                    if (!applied.getData().isEnabled())
-                        row.child(new ItemDrawable(Items.BARRIER).asWidget().addTooltipLine(Text.lang("gui.gtceu.item_module.disabled")));
+                    row.child(new ItemDrawable(Items.BARRIER).asWidget()
+                            .setEnabledIf(w -> !applied.getUpdated().getData().isEnabled())
+                            .addTooltipLine(Text.lang("gui.gtceu.item_module.disabled")));
                     moduleList.child(row);
                 }
                 if (modular.getAllModuleInstances().isEmpty()) {
@@ -123,6 +124,7 @@ public class ModularItemManagerUI implements IUIHolder<ModularItemUIFactory.Modu
         return new ModularPanel<>(name)
                 .background(GTGuiTextures.BACKGROUND)
                 .coverChildren()
+                .closeOnOutOfBoundsClick(true)
                 .child(Flow.col()
                         .margin(4)
                         .coverChildren()
