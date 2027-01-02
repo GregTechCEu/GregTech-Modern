@@ -7,7 +7,8 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
-import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
+import com.gregtechceu.gtceu.api.multiblock.util.autobuild.AutobuildHandler;
+import com.gregtechceu.gtceu.api.multiblock.util.autobuild.AutobuildHelper;
 import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 import com.gregtechceu.gtceu.common.mui.multipreview.TerminalPreviewWidget;
 import com.gregtechceu.gtceu.common.network.GTNetwork;
@@ -22,6 +23,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -52,7 +54,6 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
     private static final String CONTROLLER_INFO_TAG = "controller";
     private static final String SCHEMA_INFO_TAG = "schema";
 
-    // todo somewhere client panel warning if the structure to be built is invalid
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
@@ -97,33 +98,35 @@ public class TerminalBehavior implements IInteractionItem, IAddInformation, IIte
             return InteractionResult.FAIL;
         }
 
-        var result = AutobuildHelper.tryBuildStructure(level, serverPlayer, context.getItemInHand(), schemaInfo, controller, false);
+        var plan = AutobuildHelper.createBuildPlan(serverPlayer, context.getItemInHand(), schemaInfo, controller);
 
-        if (!result.success() && result.ae2LinkError() != null) {
-            serverPlayer.displayClientMessage(result.ae2LinkError(), true);
+        if (!plan.shouldSucceed() && plan.ae2LinkError() != null) {
+            serverPlayer.displayClientMessage(plan.ae2LinkError(), true);
         }
 
-        if (!result.consumedFromAE2().isEmpty()) {
+        if (!plan.toUseFromAE2().isEmpty()) {
             AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.ae_blocks").withStyle(ChatFormatting.AQUA),
-                    result.consumedFromAE2(), player);
+                    plan.toUseFromAE2(), player);
         }
 
-        if (!result.missingItems().isEmpty()) {
+        if (!plan.missingItems().isEmpty()) {
             AutobuildHelper.printBlockList(Component.translatable("gui.gtceu.autobuild.missing_blocks").withStyle(ChatFormatting.RED),
-                    result.missingItems(), player);
+                    plan.missingItems(), player);
         }
 
-        if (!result.obstructedPositions().isEmpty()) {
+        if (!plan.obstructedPositions().isEmpty()) {
             serverPlayer.displayClientMessage(Component.translatable("gui.gtceu.autobuild.unplaced_blocks").withStyle(ChatFormatting.RED),
                     false);
-            GTNetwork.sendToPlayer(serverPlayer, new SPacketAutobuildHighlight(result.obstructedPositions().toLongArray()));
+            GTNetwork.sendToPlayer(serverPlayer, new SPacketAutobuildHighlight(plan.obstructedPositions().toLongArray()));
         }
 
-        if (result.success()) {
+        if (plan.shouldSucceed()) {
             SoundType soundType = controller.getBlockState().getSoundType();
             level.playSound(null, player.blockPosition(), soundType.getPlaceSound(), SoundSource.BLOCKS,
                     (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
         }
+
+        AutobuildHandler.get((ServerLevel) controller.getLevel()).beginAutobuild(plan);
 
         return InteractionResult.CONSUME;
     }

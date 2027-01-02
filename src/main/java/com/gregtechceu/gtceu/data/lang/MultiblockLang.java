@@ -91,7 +91,7 @@ public class MultiblockLang {
         provider.add("gui.gtceu.terminal.me_network_missing", "Cannot access ME network.");
 
         provider.add("gui.gtceu.terminal_autobuild.cannot_build", "Cannot build full structure.");
-        provider.add("gui.gtceu.terminal_autobuild.build_preview", "Building %s at %s");
+        provider.add("gui.gtceu.terminal_autobuild.build_preview", "Building %s");
         provider.add("gui.gtceu.terminal_autobuild.obstructed", "Some build positions are obstructed.");
         provider.add("gui.gtceu.terminal_autobuild.show_obstructed", "Show obstructed positions");
         provider.add("gui.gtceu.terminal_autobuild.already_placed", "Already Placed");

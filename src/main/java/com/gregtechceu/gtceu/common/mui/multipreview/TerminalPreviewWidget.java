@@ -7,12 +7,14 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.MultiPredicate;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
 import com.gregtechceu.gtceu.api.multiblock.predicates.BasePredicate;
-import com.gregtechceu.gtceu.api.multiblock.util.AutobuildHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.BlockInfo;
 import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureBlockMap;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
 import com.gregtechceu.gtceu.api.multiblock.util.StructureTransform;
+import com.gregtechceu.gtceu.api.multiblock.util.autobuild.AutobuildHandler;
+import com.gregtechceu.gtceu.api.multiblock.util.autobuild.AutobuildHelper;
+import com.gregtechceu.gtceu.api.multiblock.util.autobuild.AutobuildPlan;
 import com.gregtechceu.gtceu.client.mui.schema.MutableSchema;
 import com.gregtechceu.gtceu.client.renderer.AABBHighlightRenderer;
 import com.gregtechceu.gtceu.client.renderer.PatternPreviewRenderer;
@@ -28,6 +30,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -553,15 +556,15 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
     }
 
     private void createAutobuildSyncHandlers() {
-        AtomicReference<AutobuildHelper.@Nullable AutobuildResult> currentResult = new AtomicReference<>(null);
+        AtomicReference<@Nullable AutobuildPlan> currentPlan = new AtomicReference<>(null);
 
-        GenericSyncValue<AutobuildHelper.@Nullable AutobuildResult> autobuildResultSyncValue = GenericSyncValue
-                .builder(AutobuildHelper.AutobuildResult.class)
+        GenericSyncValue<@Nullable AutobuildPlan> autobuildResultSyncValue = GenericSyncValue
+                .builder(AutobuildPlan.class)
                 .nullable()
                 .copyImmutable()
-                .getter(currentResult::get)
+                .getter(currentPlan::get)
                 .serializer((b, v) -> v.writeToBuffer(b))
-                .deserializer(AutobuildHelper.AutobuildResult::fromBuffer)
+                .deserializer(AutobuildPlan::fromBuffer)
                 .build();
 
         this.autobuildErrorSyncValue = GenericSyncValue.builder(Component.class)
@@ -575,7 +578,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 })
                 .build();
 
-        syncManager.syncValue("autobuildResult", autobuildResultSyncValue);
+        syncManager.syncValue("autobuildPlan", autobuildResultSyncValue);
         syncManager.syncValue("errorComponent", autobuildErrorSyncValue);
 
         var linkedSyncHandler = new DynamicLinkedSyncHandler<>(autobuildResultSyncValue)
@@ -613,16 +616,18 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 return;
             }
 
-            var result = AutobuildHelper.tryBuildStructure(guiData.getLevel(), serverPlayer, guiData.getUsedItemStack(), info,
-                    multiController, !execute);
+            var plan = AutobuildHelper.createBuildPlan(serverPlayer, guiData.getUsedItemStack(), info,
+                    multiController);
 
             if (!execute) {
-                currentResult.set(result);
+                currentPlan.set(plan);
+            } else {
+                AutobuildHandler.get((ServerLevel) multiController.getLevel()).beginAutobuild(plan);
             }
         });
     }
 
-    private ParentWidget<?> createAutobuildPanelContent(AutobuildHelper.AutobuildResult buildData) {
+    private ParentWidget<?> createAutobuildPanelContent(AutobuildPlan buildData) {
         ItemStack controllerItem = controller.definition().asStack();
 
         Flow col = Flow.col()
@@ -632,15 +637,16 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                 .childPadding(2)
                 .crossAxisAlignment(Alignment.CrossAxis.CENTER);
 
-        col.child(Text.lang("gui.gtceu.terminal_autobuild.build_preview", controllerItem.getHoverName(),
-                controller.pos().pos().toShortString())
+        col.child(Text.lang("gui.gtceu.terminal_autobuild.build_preview", controllerItem.getHoverName())
                 .asWidget()
-                .marginBottom(2));
+                .marginBottom(1));
+
+        col.child(Text.str(controller.pos().pos().toShortString()).asWidget().marginBottom(2));
 
         col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
                 .height(1).widthRel(0.9f).leftRel(0.5f));
 
-        if (!buildData.success()) {
+        if (!buildData.shouldSucceed()) {
             col.child(Text.lang("gui.gtceu.terminal_autobuild.cannot_build").withStyle(ChatFormatting.DARK_RED)
                     .asWidget().margin(0, 2));
 
@@ -718,7 +724,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .height(1).widthRel(0.9f).leftRel(0.5f));
         }
 
-        if (!buildData.consumedFromInventory().isEmpty()) {
+        if (!buildData.toUseFromInventory().isEmpty()) {
             col.child(Text.lang("gui.gtceu.terminal_autobuild.in_inventory").withStyle(ChatFormatting.UNDERLINE)
                     .asWidget().marginTop(2).marginBottom(1));
 
@@ -728,7 +734,7 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                     .widthRel(1)
                     .childPadding(2)
                     .marginBottom(2)
-                    .children(buildData.consumedFromInventory(), i -> new ItemDisplayWidget().item(i)
+                    .children(buildData.toUseFromInventory(), i -> new ItemDisplayWidget().item(i)
                             .tooltip(r -> r.addFromItem(i))));
 
             col.child(new Rectangle().color(UI_TEXT_COLOR).asWidget()
@@ -741,13 +747,13 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
             col.child(new TextWidget<>(buildData.ae2LinkError().copy().withStyle(ChatFormatting.DARK_GRAY))
                     .marginTop(2)
                     .marginBottom(2));
-        } else if (!buildData.consumedFromAE2().isEmpty()) {
+        } else if (!buildData.toUseFromAE2().isEmpty()) {
             col.child(Flow.row()
                     .coverChildrenHeight()
                     .wrap()
                     .widthRel(1)
                     .childPadding(2)
-                    .children(buildData.consumedFromAE2(), i -> new ItemDisplayWidget().item(i)
+                    .children(buildData.toUseFromAE2(), i -> new ItemDisplayWidget().item(i)
                             .tooltip(t -> t.addFromItem(i))));
         }
 
@@ -762,11 +768,11 @@ public class TerminalPreviewWidget extends ParentWidget<TerminalPreviewWidget> {
                             Objects.requireNonNull(autobuildPanelHandler).closePanel();
                             return true;
                         }))
-                .childIf(!(buildData.consumedFromInventory().isEmpty() && buildData.consumedFromAE2().isEmpty()),
+                .childIf(!(buildData.toUseFromInventory().isEmpty() && buildData.toUseFromAE2().isEmpty()),
                         () -> new ButtonWidget<>()
                                 .padding(4)
                                 .coverChildren()
-                                .child(Text.lang("gui.gtceu.terminal.build_" + (buildData.success() ? "structure" : "anyway"))
+                                .child(Text.lang("gui.gtceu.terminal.build_" + (buildData.shouldSucceed() ? "structure" : "anyway"))
                                         .asWidget().color(Color.WHITE.main).shadow(true))
                                 .right(2)
                                 .onMousePressed((ctx, b) -> {

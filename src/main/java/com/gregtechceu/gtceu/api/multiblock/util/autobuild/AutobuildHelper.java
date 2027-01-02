@@ -1,4 +1,4 @@
-package com.gregtechceu.gtceu.api.multiblock.util;
+package com.gregtechceu.gtceu.api.multiblock.util.autobuild;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -6,12 +6,15 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.multiblock.PredicateContext;
 import com.gregtechceu.gtceu.api.multiblock.pattern.PatternState;
 import com.gregtechceu.gtceu.api.multiblock.pattern.StructurePattern;
+import com.gregtechceu.gtceu.api.multiblock.util.PatternOrientation;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureBlockMap;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureHelper;
+import com.gregtechceu.gtceu.api.multiblock.util.StructureTransform;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 import com.gregtechceu.gtceu.common.mui.multipreview.MultiblockSchemaInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -39,10 +42,9 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArraySet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.*;
-import lombok.Builder;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import java.util.*;
 
 import static com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.DEFAULT_STRUCTURE;
 
@@ -80,9 +82,8 @@ public class AutobuildHelper {
         return player.blockPosition().closerThan(info.pos().pos(), 64);
     }
 
-    public static AutobuildResult tryBuildStructure(Level level, ServerPlayer player, ItemStack stack,
-                                                    MultiblockSchemaInfo schemaInfo, MultiblockControllerMachine controller,
-                                                    boolean simulate) {
+    public static AutobuildPlan createBuildPlan(ServerPlayer player, ItemStack stack, MultiblockSchemaInfo schemaInfo,
+                                                MultiblockControllerMachine controller) {
         PatternOrientation schemaOrientation = schemaInfo.getOrientation();
         PatternOrientation worldOrientation = PatternOrientation.of(controller, schemaInfo.isFlipped());
 
@@ -96,29 +97,11 @@ public class AutobuildHelper {
         if (schemaControllerPos == null) schemaControllerPos = BlockPos.ZERO;
 
         BlockPos worldControllerPos = controller.getBlockPos();
-        StructureTransform structureTransform = new StructureTransform(schemaControllerPos, schemaOrientation,
-                worldControllerPos, worldOrientation);
+        StructureTransform structureTransform = new StructureTransform(schemaControllerPos, schemaOrientation, worldControllerPos,
+                worldOrientation);
         StructureBlockMap worldStructure = structureHelper.reorient(schemaStructure, structureTransform);
 
-        AutobuildResult result;
-        if (player.isCreative()) {
-            if (!simulate) {
-                worldStructure.forEach((pos, info) -> level.setBlockAndUpdate(pos, info.getBlockState()));
-            }
-            result = new AutobuildResult(true, new Long2ObjectOpenHashMap<>(), LongSet.of(),
-                    List.of(), List.of(), null, List.of());
-        } else {
-            result = AutobuildHelper.autobuild(player, stack, pattern, worldStructure, structureTransform,
-                    structureHelper, simulate);
-        }
-
-        if (!simulate) {
-            // needed to force the multiblock to do a clean check, kinda sus
-            controller.getDefaultPatternState().getCache().clear();
-            controller.checkAndFormStructure();
-        }
-
-        return result;
+        return planBuild(player, controller, stack, pattern, worldStructure, structureTransform, structureHelper);
     }
 
     /*
@@ -128,8 +111,8 @@ public class AutobuildHelper {
      * - if that block can be replaced(air, tall grass, etc? block property replaceable) add to replaceableBlocks
      * - if that block CANT be replaced and not valid, add to canNotPlace,
      * maybe add what already exists there to another list for reporting(invalidBlocks)?
-     * 
-     * 
+     *
+     *
      * for each replaceableBlock
      * - if that candidate from the predicate exists in the inventory, add to some blocksToRemove list
      * (small size for chunked building)
@@ -137,59 +120,69 @@ public class AutobuildHelper {
      * - if the candidate does not exist, add to blocksMissing(for later reporting)
      */
 
-    public static AutobuildResult autobuild(ServerPlayer player, ItemStack item,
-                                            StructurePattern pattern,
-                                            StructureBlockMap blocksToPlace, StructureTransform structureTransform,
-                                            StructureHelper structureHelper,
-                                            boolean simulate) {
-        PatternOrientation schemaOrientation = structureTransform.getFrom();
+    private static AutobuildPlan planBuild(ServerPlayer player, MultiblockControllerMachine controller,
+                                           ItemStack item,
+                                           StructurePattern pattern,
+                                           StructureBlockMap blocksToPlace,
+                                           StructureTransform structureTransform,
+                                           StructureHelper structureHelper) {
         Long2ObjectMap<BlockState> alreadyValidPlaced = new Long2ObjectOpenHashMap<>();
-        Long2ObjectMap<BlockState> positionsToSet = new Long2ObjectOpenHashMap<>();
+        Long2ObjectMap<BlockState> allPlacements = new Long2ObjectOpenHashMap<>();
         LongSet obstructedPositions = new LongArraySet();
 
-        AutobuildResult.AutobuildResultBuilder result = AutobuildResult.builder();
-
-        Level level = player.level();
-
         PredicateContext cxt = new PredicateContext(null);
-        cxt.updateLevel(level);
+        cxt.updateLevel(controller.getLevel());
         int checkedBlocks = 0;
+
+        ObjectArrayFIFOQueue<Long2ObjectMap<BlockState>> steps = new ObjectArrayFIFOQueue<>();
+
+        Long2ObjectMap<BlockState> currentStep = new Long2ObjectOpenHashMap<>();
+
+        Reference2IntOpenHashMap<Item> whatWeWant = new Reference2IntOpenHashMap<>();
 
         // Step 1. Check for existing blocks and obstructions to placement.
         for (var entry : blocksToPlace.entrySet()) {
-            BlockPos pos = entry.getKey();
-            var blockState = level.getBlockState(pos);
+            if (checkedBlocks >= 32) {
+                steps.enqueue(currentStep);
+                currentStep = new Long2ObjectOpenHashMap<>();
+                checkedBlocks = 0;
+            }
 
+            BlockPos pos = entry.getKey();
+            BlockState blockStateToPlace = entry.getValue().getBlockState();;
+            var existingBlockState = controller.getLevel().getBlockState(pos);
+
+            if (existingBlockState.isAir()) {
+                if (blockStateToPlace.isAir()) continue;
+
+                currentStep.put(pos.asLong(), blockStateToPlace);
+                allPlacements.put(pos.asLong(), blockStateToPlace);
+                checkedBlocks++;
+                whatWeWant.addTo(blockStateToPlace.getBlock().asItem(), 1);
+
+                continue;
+            }
             // world -> schema mapping to have predicate lookup relative to the pattern
             BlockPos schemaPos = structureTransform.toSource(pos);
-            var predicate = structureHelper.getPredicateFromPos(pattern, schemaPos, schemaOrientation);
+            var predicate = structureHelper.getPredicateFromPos(pattern, schemaPos, structureTransform.getFrom());
 
             cxt.updatePos(pos);
             var innerPredicate = predicate.getPredicateAtPos(cxt);
             if (innerPredicate.hasMatched() && !(predicate.isAir() || predicate.isAny())) {
-                alreadyValidPlaced.put(pos.asLong(), blockState);
+                alreadyValidPlaced.put(pos.asLong(), existingBlockState);
             } else {
-                if (blockState.canBeReplaced()) {
-                    positionsToSet.put(pos.asLong(), entry.getValue().getBlockState());
+                if (existingBlockState.canBeReplaced()) {
+                    currentStep.put(pos.asLong(), blockStateToPlace);
+                    allPlacements.put(pos.asLong(), blockStateToPlace);
+                    whatWeWant.addTo(blockStateToPlace.getBlock().asItem(), 1);
                     checkedBlocks++;
                 } else {
                     obstructedPositions.add(pos.asLong());
                 }
             }
-            if (checkedBlocks > 32) {
-                break;
-            }
         }
 
-        result.obstructedPositions(obstructedPositions);
-        result.alreadyPlaced(alreadyValidPlaced);
-
-        // Step 2. Making the "what we want" list
-        Reference2IntOpenHashMap<Item> whatWeWant = new Reference2IntOpenHashMap<>();
-        for (var block : positionsToSet.values()) {
-            if (block.isAir()) continue;
-            whatWeWant.addTo(block.getBlock().asItem(), 1);
-        }
+        steps.enqueue(currentStep);
 
         // Step 3. Try to fetch from inventory
         Reference2IntOpenHashMap<Item> whatWeHave = new Reference2IntOpenHashMap<>();
@@ -203,14 +196,12 @@ public class AutobuildHelper {
             var playerSlotStack = player.getInventory().getItem(slotIndex);
             int toDeduct = Math.min(playerSlotStack.getCount(), desiredAmount);
 
-            if (!simulate) playerSlotStack.shrink(toDeduct);
-
             whatWeHave.put(desiredItem, toDeduct);
         }
 
-        result.consumedFromInventory(whatWeHave.reference2IntEntrySet().stream()
+        List<ItemStack> inInventory = whatWeHave.reference2IntEntrySet().stream()
                 .map(e -> new ItemStack(e.getKey(), e.getIntValue()))
-                .toList());
+                .toList();
 
         // Step 3a. Calculate remaining items
         Reference2IntOpenHashMap<Item> whatWeDontHave = new Reference2IntOpenHashMap<>();
@@ -224,22 +215,21 @@ public class AutobuildHelper {
 
         // Step 3b. Try to fetch from AE
         Reference2IntOpenHashMap<Item> whatWeHaveAE = new Reference2IntOpenHashMap<>();
+        Component linkError = null;
         if (GTCEu.Mods.isAE2Loaded()) {
-            result.ae2LinkError(AEWrapper.getLinkError(item, level));
-            whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, level, item, player, simulate);
+            linkError = AEWrapper.getLinkError(item, controller.getLevel());
+            whatWeHaveAE = AEWrapper.tryGrid(whatWeDontHave, controller.getLevel(), item, player, true);
         }
 
-        result.consumedFromAE2(whatWeHaveAE.reference2IntEntrySet().stream()
-                .map(e -> new ItemStack(e.getKey(), e.getIntValue())).toList());
+        List<ItemStack> inAE2 = whatWeHaveAE.reference2IntEntrySet().stream()
+                .map(e -> new ItemStack(e.getKey(), e.getIntValue())).toList();
 
-        // Step 4. Place what was fetched
-        for (var entry : positionsToSet.long2ObjectEntrySet()) {
-            BlockPos pos = BlockPos.of(entry.getLongKey());
+        // Step 4. Calculate what is missing
+        for (var entry : allPlacements.long2ObjectEntrySet()) {
             BlockState toPlace = entry.getValue();
             Item itemToUse = toPlace.getBlock().asItem();
 
             if (toPlace.isAir()) {
-                if (!simulate) level.setBlockAndUpdate(pos, toPlace);
                 continue;
             }
 
@@ -250,13 +240,6 @@ public class AutobuildHelper {
                 blocksLeft = whatWeHaveAE.getInt(itemToUse);
                 if (blocksLeft < 0) continue;
             }
-            ItemStack placedStack = new ItemStack(itemToUse);
-            if (!simulate) {
-                if (!placeAsPlayer(player, pos, toPlace, placedStack)) {
-                    player.getInventory().placeItemBackInInventory(placedStack);
-                    continue;
-                }
-            }
             whatWeWant.addTo(itemToUse, -1);
             int remainingNeeded = whatWeWant.getInt(itemToUse);
             if (remainingNeeded <= 0) {
@@ -264,10 +247,11 @@ public class AutobuildHelper {
             }
         }
 
-        result.missingItems(whatWeWant.reference2IntEntrySet().stream()
-                .map(e -> new ItemStack(e.getKey(), e.getIntValue())).toList());
+        var missingItems = whatWeWant.reference2IntEntrySet().stream()
+                .map(e -> new ItemStack(e.getKey(), e.getIntValue())).toList();
 
-        return result.success(result.obstructedPositions.isEmpty() && result.missingItems.isEmpty()).build();
+        return new AutobuildPlan(player, controller, obstructedPositions.isEmpty() && missingItems.isEmpty(),
+                steps, alreadyValidPlaced, obstructedPositions, inInventory, inAE2, missingItems, linkError);
     }
 
     private static boolean placeAsPlayer(ServerPlayer player, BlockPos pos, BlockState state, ItemStack stack) {
@@ -300,43 +284,6 @@ public class AutobuildHelper {
                 first = false;
             }
             player.displayClientMessage(toPrint, false);
-        }
-    }
-
-    @Builder
-    public record AutobuildResult(boolean success, Long2ObjectMap<BlockState> alreadyPlaced, LongSet obstructedPositions,
-                                  List<ItemStack> consumedFromInventory, List<ItemStack> missingItems,
-                                  @Nullable Component ae2LinkError, List<ItemStack> consumedFromAE2) {
-
-        public void writeToBuffer(FriendlyByteBuf buf) {
-            buf.writeBoolean(success);
-            buf.writeMap(alreadyPlaced, FriendlyByteBuf::writeLong, (b, v) -> b.writeId(Block.BLOCK_STATE_REGISTRY, v));
-            buf.writeLongArray(obstructedPositions.toLongArray());
-            buf.writeCollection(consumedFromInventory, FriendlyByteBuf::writeItem);
-            buf.writeCollection(missingItems, FriendlyByteBuf::writeItem);
-
-            buf.writeBoolean(ae2LinkError != null);
-            if (ae2LinkError != null) {
-                buf.writeComponent(ae2LinkError);
-            }
-            buf.writeCollection(consumedFromAE2, FriendlyByteBuf::writeItem);
-        }
-
-        public static AutobuildResult fromBuffer(FriendlyByteBuf buf) {
-            boolean success = buf.readBoolean();
-            Long2ObjectMap<BlockState> alreadyPlaced = buf.readMap(Long2ObjectOpenHashMap::new, FriendlyByteBuf::readLong,
-                    b -> b.readById(Block.BLOCK_STATE_REGISTRY));
-            LongSet obstructedPositions = LongSet.of(buf.readLongArray());
-            List<ItemStack> consumedFromInventory = buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem);
-            List<ItemStack> missingItems = buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem);
-            Component ae2LinkError = null;
-            if (buf.readBoolean()) {
-                ae2LinkError = buf.readComponent();
-            }
-            List<ItemStack> consumedFromAE2 = buf.readCollection(ObjectArrayList::new, FriendlyByteBuf::readItem);
-
-            return new AutobuildResult(success, alreadyPlaced, obstructedPositions, consumedFromInventory, missingItems, ae2LinkError,
-                    consumedFromAE2);
         }
     }
 
