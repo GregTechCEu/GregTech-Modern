@@ -136,7 +136,7 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
                         x -> GTStringUtils.formatInt((long) (x * electricItem.getMaxCharge())) + " EU");
         ItemStack stack = moduleContext.getAppliedTo();
         if (stack.getItem() instanceof ModularArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.CHEST) {
-            settings.bool(Text.lang("gui.gtceu.armor_config.charge_inventory"),
+            settings.bool(Text.lang("gui.gtceu.modular_item_config.charge_inventory"),
                     () -> stack.getTag() != null && stack.getOrCreateTag().getBoolean("DischargeMode"),
                     v -> stack.getOrCreateTag().putBoolean("DischargeMode", v));
         }
