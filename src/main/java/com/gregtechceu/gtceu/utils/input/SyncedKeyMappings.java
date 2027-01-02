@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.utils.input;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.mui.modular_item.ModularArmorUIFactory;
+import com.gregtechceu.gtceu.api.mui.modular_item.ModularItemUIFactory;
 
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.settings.KeyConflictContext;
@@ -39,7 +39,7 @@ public final class SyncedKeyMappings {
             "keybind.gtceu.modular_item_gui", KeyConflictContext.IN_GAME,
             InputConstants.KEY_V).registerGlobalListener((player, key, isDown) -> {
                 if (isDown && player.containerMenu == player.inventoryMenu) {
-                    ModularArmorUIFactory.INSTANCE.open(player);
+                    ModularItemUIFactory.INSTANCE.open(player);
                 }
             });
     public static final SyncedKeyMapping STEP_ASSIST_ENABLE = SyncedKeyMapping.createConfigurable(

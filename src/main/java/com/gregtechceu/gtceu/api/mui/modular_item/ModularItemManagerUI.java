@@ -8,78 +8,103 @@ import com.gregtechceu.gtceu.common.mui.GTMuiWidgets;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import brachy.modularui.api.IPanelHandler;
 import brachy.modularui.api.IUIHolder;
+import brachy.modularui.api.drawable.IIcon;
 import brachy.modularui.api.drawable.Text;
-import brachy.modularui.factory.PlayerInventoryGuiData;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.drawable.ItemDrawable;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.utils.Alignment;
+import brachy.modularui.value.BoolValue;
 import brachy.modularui.value.sync.*;
 import brachy.modularui.widgets.*;
 import brachy.modularui.widgets.layout.Flow;
-import brachy.modularui.widgets.layout.Grid;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ModularItemManagerUI implements IUIHolder<PlayerInventoryGuiData<?>> {
+public class ModularItemManagerUI implements IUIHolder<ModularItemUIFactory.ModularItemGuiData> {
 
     @Override
-    public ModularPanel<?> buildUI(PlayerInventoryGuiData<?> data, PanelSyncManager syncManager, UISettings settings) {
-        ItemStack stack = Objects.requireNonNull(data.getUsedItemStack());
-        IModularItem modularItem = Objects.requireNonNull(GTCapabilityHelper.getModularItem(stack));
-        List<ItemModuleSlot> slots = modularItem.getSlots();
-
-        Flow moduleList = Flow.col()
-                .coverChildren()
-                .childPadding(2)
-                .child(Flow.row().coverChildren()
-                        .childPadding(5)
-                        .child(new ItemDisplayWidget().item(stack))
-                        .child(new TextWidget<>(Text.dynamic(stack::getHoverName))))
-                .child(new Grid()
-                        .gridOfSizeWidth(slots.size(), 2, (x, y, index) -> {
-                            ModuleContext appliedModule = modularItem.getModuleContextForSlot(index);
-                            if (appliedModule == null) {
-                                ButtonWidget<?> button = new ButtonWidget<>()
-                                        .height(20)
-                                        .width(150)
-                                        .overlay(Text.lang("gui.gtceu.item_module.empty_module_slot"));
-                                if (index < slots.size()) {
-                                    button.backgroundOverlay(slots.get(index).getSlotTexture());
+    public ModularPanel<?> buildUI(ModularItemUIFactory.ModularItemGuiData data, PanelSyncManager syncManager,
+                                   UISettings settings) {
+        ModularPanel<?> panel = new ModularPanel<>("modularItems")
+                .size(284, 224)
+                .background(GTGuiTextures.BACKGROUND);
+        PagedWidget<?> pages = new PagedWidget<>().pos(52, 8).size(224, 208);
+        pages.addPage(new TextWidget<>(Text.lang("gui.gtceu.modular_item_config.select")).textAlign(Alignment.CENTER)
+                .width(216).horizontalCenter().verticalCenter());
+        List<IPanelHandler> popouts = new ArrayList<>();
+        ListWidget<ToggleButton, ?> armorList = new ListWidget<>();
+        armorList.pos(8, 8).width(40).heightRelOffset(1, -8).childSeparator(IIcon.EMPTY_2PX.asIcon().height(6));
+        for (int itemIndex = 0; itemIndex < data.items.size(); itemIndex++) {
+            int pageIndex = itemIndex + 1;
+            ItemStack stack = data.items.get(itemIndex);
+            IModularItem modular = GTCapabilityHelper.getModularItem(stack);
+            ToggleButton button = new ToggleButton().size(36)
+                    .overlay(stack.isEmpty() ? Text.str("-") : new ItemDrawable(stack).asIcon().size(20))
+                    .tooltipDynamic(tooltip -> {
+                        tooltip.addFromItem(stack);
+                        tooltip.autoUpdate(true);
+                    })
+                    .value(new BoolValue.Dynamic(() -> pages.getCurrentPageIndex() == pageIndex, selected -> {
+                        if (!selected || modular == null) return;
+                        popouts.forEach(IPanelHandler::closePanel);
+                        pages.setPage(pageIndex);
+                    }));
+            armorList.child(button);
+            Flow moduleList = Flow.col().size(224, 208).childPadding(2);
+            moduleList.child(new TextWidget<>(Text.dynamic(stack::getHoverName))
+                    .width(224).height(22).scale(0.75f));
+            if (modular != null) {
+                for (int slotIndex = 0; slotIndex < modular.getSlots().size(); slotIndex++) {
+                    ModuleContext applied = modular.getModuleContextForSlot(slotIndex);
+                    if (applied == null) continue;
+                    int index = slotIndex;
+                    String name = "item" + itemIndex + "_module" + index;
+                    IPanelHandler handler = syncManager.syncedPanel(name, true,
+                            (psm, h) -> createPanelForModule(psm, modular, index, pageIndex * 100 + index, name));
+                    popouts.add(handler);
+                    Flow row = Flow.row().width(224).coverChildrenHeight().marginBottom(2);
+                    row.child(new ButtonWidget<>().expanded()
+                            .overlay(Text.dynamic(() -> applied.getModule().getDisplayName(applied)).scale(0.75f))
+                            .tooltipDynamic(tooltip -> GTMuiWidgets.addWrappedModuleDescription(tooltip,
+                                    applied.getModule().getInfo()))
+                            .onMousePressed((ctx, mouseButton) -> {
+                                if (mouseButton != 0) return false;
+                                for (IPanelHandler other : popouts) {
+                                    if (other != handler) other.closePanel();
                                 }
-                                return button;
-                            } else {
-                                ItemModule module = appliedModule.getModule();
-                                IPanelHandler panelHandler = syncManager.syncedPanel("module" + index, false,
-                                        (psm1, handler) -> createPanelForModule(psm1, modularItem, index));
-                                return new ButtonWidget<>()
-                                        .onMousePressed((ctx, button) -> {
-                                            panelHandler.togglePanel();
-                                            return false;
-                                        })
-                                        .height(20)
-                                        .width(150)
-                                        .overlay(Text.of(module.getDisplayName(appliedModule)))
-                                        .backgroundOverlay(slots.get(index).getSlotTexture())
-                                        .tooltipDynamic(tooltip -> GTMuiWidgets.addWrappedModuleDescription(tooltip,
-                                                module.getInfo()));
-                            }
-                        }));
-
-        return new ModularPanel<>("modularItem")
-                .horizontalCenter()
-                .coverChildren()
-                .padding(6)
-                .child(GTMuiWidgets.createTitleBar(Component.translatable("gui.gtceu.modules"), 250,
-                        GTGuiTextures.BACKGROUND))
-                .child(moduleList);
+                                handler.togglePanel();
+                                return true;
+                            }));
+                    IWidget shortSettings = applied.getModule().getShortSettings(applied, syncManager, 1_000_000 + pageIndex * 100 + index);
+                    if (shortSettings != null) row.child(shortSettings);
+                    row.child(new ItemDrawable(Items.BARRIER).asWidget()
+                            .setEnabledIf(w -> !applied.getUpdated().getData().isEnabled())
+                            .addTooltipLine(Text.lang("gui.gtceu.item_module.disabled")));
+                    moduleList.child(row);
+                }
+                if (modular.getAllModuleInstances().isEmpty()) {
+                    moduleList.child(new TextWidget<>(Text.lang("gui.gtceu.modular_item_config.no_modules")));
+                }
+            }
+            pages.addPage(moduleList);
+        }
+        return panel.child(GTMuiWidgets.createTitleBar(null,
+                Component.translatable("gui.gtceu.modular_item_config.title"), 284, GTGuiTextures.BACKGROUND))
+                .child(armorList).child(pages);
     }
 
-    private ModularPanel<?> createPanelForModule(PanelSyncManager psm, IModularItem modularItem, int index) {
+    private ModularPanel<?> createPanelForModule(PanelSyncManager psm, IModularItem modularItem, int index,
+                                                 int settingsId,
+                                                 String name) {
         ModuleContext initial = Objects.requireNonNull(modularItem.getModuleContextForSlot(index));
         ModuleContext appliedModule = new ModuleContext(initial.getAppliedTo(), modularItem, initial.getData()) {
 
@@ -96,18 +121,21 @@ public class ModularItemManagerUI implements IUIHolder<PlayerInventoryGuiData<?>
         ItemModule module = appliedModule.getModule();
         ItemStack moduleItem = appliedModule.getData().getModuleItem();
 
-        return new ModularPanel<>("module" + index)
+        return new ModularPanel<>(name)
+                .background(GTGuiTextures.BACKGROUND)
                 .coverChildren()
+                .closeOnOutOfBoundsClick(true)
                 .child(Flow.col()
                         .margin(4)
                         .coverChildren()
                         .crossAxisAlignment(Alignment.CrossAxis.START)
-                        .childIf(moduleItem.isEmpty(),
+                        .childIf(moduleItem == null || moduleItem.isEmpty(),
                                 () -> new TextWidget<>(Text.dynamic(() -> module.getDisplayName(appliedModule)))
                                         .scale(0.75f)
                                         .horizontalCenter()
                                         .paddingBottom(2))
-                        .childIf(!moduleItem.isEmpty(), () -> {
+                        .childIf(moduleItem != null && !moduleItem.isEmpty(), () -> {
+                            assert moduleItem != null;
                             return Flow.row()
                                     .coverChildren()
                                     .padding(4)
@@ -126,11 +154,11 @@ public class ModularItemManagerUI implements IUIHolder<PlayerInventoryGuiData<?>
                                                     .scale(0.6f)
                                                     .left(0)));
                         })
-                        .children(module.getSettings(appliedModule, psm, index)));
+                        .children(module.getSettings(appliedModule, psm, settingsId)));
     }
 
     @Override
-    public ModularScreen createScreen(PlayerInventoryGuiData<?> data, ModularPanel<?> mainPanel) {
+    public ModularScreen createScreen(ModularItemUIFactory.ModularItemGuiData data, ModularPanel<?> mainPanel) {
         return new GTGuiScreen(mainPanel);
     }
 }

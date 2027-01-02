@@ -21,6 +21,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import lombok.Getter;
@@ -191,6 +192,10 @@ public abstract class ItemModule {
         return settings
                 .bool(Text.lang("gui.gtceu.item_module.enabled"), () -> isEnabled(moduleContext),
                         b -> setEnabled(moduleContext, b));
+    }
+
+    public @Nullable IWidget getShortSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
+        return null;
     }
 
     // Allows a custom armour texture to be used.

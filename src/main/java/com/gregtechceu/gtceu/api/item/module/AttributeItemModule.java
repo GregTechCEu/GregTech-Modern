@@ -8,9 +8,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.drawable.UITexture;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.widgets.layout.Flow;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
@@ -84,8 +88,8 @@ public abstract class AttributeItemModule extends ItemModule {
 
     protected String getSliderString(ModuleContext moduleContext, double value) {
         return switch (getAttributeModifier(moduleContext).getOperation()) {
-            case ADDITION -> "+%.2f".formatted(value);
-            case MULTIPLY_BASE, MULTIPLY_TOTAL -> "+%.2f%%".formatted(value * 100);
+            case ADDITION -> "%+.2f".formatted(value);
+            case MULTIPLY_BASE, MULTIPLY_TOTAL -> "%+.2f%%".formatted(value * 100);
         };
     }
 
@@ -97,6 +101,33 @@ public abstract class AttributeItemModule extends ItemModule {
                         x -> setModifier(moduleContext, x),
                         getMinModifier(moduleContext), getMaxModifier(moduleContext),
                         x -> getSliderString(moduleContext, x));
+    }
+
+    @Override
+    public @Nullable IWidget getShortSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
+        ResourceLocation effect = findRelatedEffect(moduleContext);
+        ResourceLocation icon = effect == null ? null :
+                ResourceLocation.fromNamespaceAndPath(effect.getNamespace(), "textures/mob_effect/" + effect.getPath() + ".png");
+        // noinspection DataFlowIssue
+        return Flow.row()
+                .coverChildren()
+                .marginLeft(2)
+                .childIf(icon != null, () -> UITexture.fullImage(icon).asWidget())
+                .child(Text.str(getSliderString(moduleContext, getModifier(moduleContext))).asWidget());
+    }
+
+    private @Nullable ResourceLocation findRelatedEffect(ModuleContext moduleContext) {
+        Attribute attr = getAttribute(moduleContext);
+        double mod = getModifier(moduleContext);
+        return ForgeRegistries.MOB_EFFECTS.getEntries().stream()
+                .filter(entry -> {
+                    AttributeModifier modifier = entry.getValue().getAttributeModifiers().get(attr);
+                    if (modifier == null) return false;
+                    return Mth.sign(entry.getValue().getAttributeModifierValue(0, modifier)) == Mth.sign(mod);
+                })
+                .map(entry -> entry.getKey().location())
+                .findAny()
+                .orElse(null);
     }
 
     public abstract Attribute getAttribute(ModuleContext moduleContext);

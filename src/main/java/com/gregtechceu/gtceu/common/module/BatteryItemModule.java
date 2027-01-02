@@ -25,7 +25,13 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.capabilities.Capability;
 
 import brachy.modularui.api.drawable.Text;
+import brachy.modularui.api.widget.IWidget;
+import brachy.modularui.value.sync.DoubleSyncValue;
 import brachy.modularui.value.sync.PanelSyncManager;
+import brachy.modularui.value.sync.SyncHandlers;
+import brachy.modularui.widgets.ItemDisplayWidget;
+import brachy.modularui.widgets.TextWidget;
+import brachy.modularui.widgets.layout.Flow;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -130,10 +136,21 @@ public class BatteryItemModule extends CapabilityProviderItemModule<IElectricIte
                         x -> GTStringUtils.formatInt((long) (x * electricItem.getMaxCharge())) + " EU");
         ItemStack stack = moduleContext.getAppliedTo();
         if (stack.getItem() instanceof ModularArmorItem armor && armor.getEquipmentSlot() == EquipmentSlot.CHEST) {
-            settings.bool(Text.lang("gui.gtceu.armor_config.charge_inventory"),
+            settings.bool(Text.lang("gui.gtceu.modular_item_config.charge_inventory"),
                     () -> stack.getTag() != null && stack.getOrCreateTag().getBoolean("DischargeMode"),
                     v -> stack.getOrCreateTag().putBoolean("DischargeMode", v));
         }
         return settings;
+    }
+
+    @Override
+    public @Nullable IWidget getShortSettings(ModuleContext moduleContext, PanelSyncManager psm, int id) {
+        IElectricItem electricItem = GTCapabilityHelper.getElectricItem(moduleContext.getAppliedTo());
+        if (electricItem == null) return super.getShortSettings(moduleContext, psm, id);
+        DoubleSyncValue syncValue = SyncHandlers.doubleNumber(() -> (double) electricItem.getCharge() / electricItem.getMaxCharge(), null);
+        psm.syncValue(id, syncValue);
+        return Flow.row().coverChildren()
+                .child(new ItemDisplayWidget().item(moduleContext.getData().getModuleItem()))
+                .child(new TextWidget<>(() -> Component.literal("%6.2f%%".formatted(syncValue.getDoubleValue() * 100))));
     }
 }

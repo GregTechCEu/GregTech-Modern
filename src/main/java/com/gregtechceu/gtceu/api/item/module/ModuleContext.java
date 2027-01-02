@@ -3,6 +3,9 @@ package com.gregtechceu.gtceu.api.item.module;
 import net.minecraft.world.item.ItemStack;
 
 import lombok.Getter;
+import org.jetbrains.annotations.Contract;
+
+import java.util.Objects;
 
 public class ModuleContext {
 
@@ -47,5 +50,13 @@ public class ModuleContext {
         }
         this.data = data;
         modularItemStack.setData(modularItemStack.getData().withModuleInSlot(data.getSlot(), data));
+    }
+
+    /**
+     * {@return a copy of this context with updated data}
+     */
+    @Contract(pure = true)
+    public ModuleContext getUpdated() {
+        return Objects.requireNonNull(modularItemStack.getModuleContextForSlot(getData().getSlot()));
     }
 }

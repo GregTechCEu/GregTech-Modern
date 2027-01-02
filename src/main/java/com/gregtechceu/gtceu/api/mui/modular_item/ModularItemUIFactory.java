@@ -1,17 +1,19 @@
 package com.gregtechceu.gtceu.api.mui.modular_item;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import brachy.modularui.api.IUIHolder;
 import brachy.modularui.factory.*;
-import brachy.modularui.factory.inventory.InventoryType;
-import brachy.modularui.factory.inventory.InventoryTypes;
 
-public class ModularItemUIFactory extends AbstractUIFactory<PlayerInventoryGuiData<?>> {
+import java.util.ArrayList;
+import java.util.List;
+
+public class ModularItemUIFactory extends AbstractUIFactory<ModularItemUIFactory.ModularItemGuiData> {
 
     public static final ModularItemUIFactory INSTANCE = new ModularItemUIFactory();
 
@@ -19,35 +21,54 @@ public class ModularItemUIFactory extends AbstractUIFactory<PlayerInventoryGuiDa
         super(GTCEu.id("modular_item"));
     }
 
-    public void openFromHand(Player player, InteractionHand hand) {
-        GuiManager.open(
-                this, PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null, player.getInventory().selected),
-                verifyServerSide(player));
+    public void open(Player player) {
+        GuiManager.open(this, ModularItemGuiData.fillFrom(player), verifyServerSide(player));
     }
 
     @Override
-    public IUIHolder<PlayerInventoryGuiData<?>> getGuiHolder(PlayerInventoryGuiData<?> data) {
+    public IUIHolder<ModularItemGuiData> getGuiHolder(ModularItemGuiData data) {
         return new ModularItemManagerUI();
     }
 
     @Override
-    public void writeGuiData(PlayerInventoryGuiData<?> guiData, FriendlyByteBuf buffer) {
-        guiData.getInventoryType().write(buffer);
-        writeContext(buffer, guiData.getInventoryType(), guiData.getContext());
-        buffer.writeVarInt(guiData.getSlotIndex());
-    }
-
-    private static <T> void writeContext(FriendlyByteBuf buffer, InventoryType<T> type, Object context) {
-        type.writeContext(buffer, type.castContext(context));
+    public boolean canInteractWith(Player player, ModularItemGuiData data) {
+        return player == data.getPlayer() && player.isAlive();
     }
 
     @Override
-    public PlayerInventoryGuiData<?> readGuiData(Player player, FriendlyByteBuf buffer) {
-        return readContext(player, buffer, InventoryType.read(buffer));
+    public void writeGuiData(ModularItemGuiData data, FriendlyByteBuf buffer) {
+        buffer.writeInt(data.items.size());
+        for (ItemStack stack : data.items) buffer.writeItem(stack);
     }
 
-    private static <T> PlayerInventoryGuiData<?> readContext(Player player, FriendlyByteBuf buffer,
-                                                             InventoryType<T> inventoryType) {
-        return PlayerInventoryGuiData.of(player, inventoryType, inventoryType.readContext(buffer), buffer.readVarInt());
+    @Override
+    public ModularItemGuiData readGuiData(Player player, FriendlyByteBuf buffer) {
+        ModularItemGuiData data = new ModularItemGuiData(player);
+        int length = buffer.readInt();
+        for (int i = 0; i < length; i++) {
+            data.items.add(buffer.readItem());
+        }
+        return data;
+    }
+
+    public static class ModularItemGuiData extends GuiData {
+
+        // Server-side references remain attached to the equipped items, clients receive display copies.
+        final List<ItemStack> items = new ArrayList<>();
+
+        ModularItemGuiData(Player player) {
+            super(player);
+        }
+
+        public static ModularItemGuiData fillFrom(Player player) {
+            ModularItemGuiData data = new ModularItemGuiData(player);
+            for (int i = player.getInventory().getContainerSize() - 1; i >= 0; i--) {
+                ItemStack stack = player.getInventory().getItem(i);
+                if (GTCapabilityHelper.getModularItem(stack) != null) {
+                    data.items.add(stack);
+                }
+            }
+            return data;
+        }
     }
 }
