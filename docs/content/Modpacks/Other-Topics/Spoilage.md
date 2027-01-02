@@ -6,26 +6,185 @@ title: Spoilage
 Spoilable items spoil based on the amount of ticks that passed from their creation,
 or, more specifically, from one of these events (due to Minecraft's limitations):
 
-- The item is in a block exposing an `IItemHandlerModifiable` capability (if the block is not blacklisted for spoilage updates)
-- The item is in an entity exposing an `IItemHandlerModifiable` capability (if the entity is whitelisted for spoilage updates)
+- The item is in a block exposing an item handler capability (`Capabilities.ItemHandler.BLOCK`) that implements `IItemHandlerModifiable`
+- The item is in an entity exposing an item handler capability (`Capabilities.ItemHandler.ENTITY`) that implements `IItemHandlerModifiable`
 - The item was crafted in a GregTech recipe
 - The item was crafted in a crafting table
 - The item was in a player's inventory for at least 1 tick
 - The item was dropped
 - `SpoilUtils.update(ItemStack, SpoilContext)` was called
 
-By default, all blocks with item handlers will be updated by the spoilage handler. 
-To blacklist a block class (and it's subclasses) from being updated, call `SpoilUtils.blacklistBlockClass(Class)`.
+By default, all blocks with item handlers will be updated by the spoilage handler. To blacklist a block from being updated, call `SpoilUtils.blacklistBlockClass(Class<? extends Block>)`.
 By default, all AE2 blocks are blacklisted.
 
-By default, only item entities will be have spoilage updates. 
-To whitelist an entity class (and it's subclasses) for spoilage updates, call `SpoilUtils.whitelistEntityClass(Class)`
+By default, only `ItemEntities` and players will be updated by the spoilage handler. To allow an entity class to be updated, call `SpoilUtils.whitelistEntityClass(Class<? extends Entity>)`
 
 The whole spoilage system can be disabled with the `spoilage` option in `config/gtceu-early.properties` (requires a restart).
 You can check whether it is enabled with `SpoilUtils.spoilageEnabled()`.
 
 If you want to make an item spoil, you need to attach the `ISpoilableItem` capability to it.
 Please note that the spoilage timer still decrements even if the stack is in an unloaded chunk.
+
+
+### Adding spoilable behaviour
+
+Spoilage behavior for an item is defined using the `SpoilableItemBehavior` class.
+
+Spoilable data is attached as a [Data Map](https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/) to the item registry.
+
+The spoilage behavior for an item consists of two components:
+
+- A `SpoilDurationProvider` that calculates how long an item will stay fresh for.
+- One or multiple `SpoilResultProvider`(s), which determine what happens when the item spoils.
+
+GT has the following spoilage providers by default:
+
+- `ConstantSpoilDuration`: `SpoilDurationProvider` that simply makes the stack spoil after a specific number of ticks.
+- `ItemSpoilResult`: a `SpoilResultProvider` that replaces the spoiling item stack with a new item stack.
+- `EntitySpoilResult`: a `SpoilResultProvider` that spawns entities when the item spoils.
+
+#### Datamap generation via Java Datagen 
+
+The following code shows an example of generating datamaps using Registrate.
+For an example using normal NeoForge datagen without registrate, see the [NeoForge docs](https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/#data-generation)
+
+```java title="AddonDataMapsProvider.java"
+public class AddonDataMapsProvider {
+
+    public static void init(RegistrateDataMapProvider provider) {
+
+        DataMapProvider.Builder<SpoilableItemBehavior, Item> spoilables = provider.builder(GTDataMaps.SPOILABLE_BEHAVIOR);
+
+        spoilables.add(AddonItems.CUSTOM_SPOILABLE, SpoilableItemBehavior.builder()
+                .ticks(20 * 60) // (1)
+                .result(Items.DRAGON_EGG, 3) // (2)
+                .entityResult(EntityType.PIG.builtInRegistryHolder(), 3) // (3)
+                .build(),
+                false); // (4)
+    }
+
+}
+```
+
+1. How long the item should stay fresh for in ticks.
+2. Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier.
+3. Adds an entity result to this spoilable, which will spawn 3 pigs.
+4. If this datamap entry should replace an existing one from another mod. Data load conditions can also be passed as additional arguments.
+
+Remember to initialise the data generator somewhere in your mod's initialisation:
+
+```java
+public class MyMod {
+    
+    public static final String MOD_ID = "my_mod";
+
+    public static final GTRegistrate REGISTRATE = GTRegistrate.create(MyMod.MOD_ID);
+
+    public MyMod(IEventBus modBus, FMLModContainer container) {
+        REGISTRATE.addDataGenerator(ProviderType.DATA_MAP, AddonDataMapsProvider::init);
+    }
+}
+```
+
+#### Datamap definition using JSON/KubeJS
+
+See the [NeoForge docs](https://docs.neoforged.net/docs/1.21.1/resources/server/datamaps/#json-structure) for more information about the datamap JSON structure.
+
+To define a spoilable using JSON, create a file at `data/gtceu/data_maps/item/spoilable_behavior.json`:
+!!! note "resource path"
+    The file must be _exactly_ at the specified path to be loaded. You cannot change the namespace to your own!
+
+```json5 title="spoilable_behavior.json"
+{
+    "values": {
+        "my_mod:custom_spoilable": { // (1)
+            "duration": 10, // (2)
+            "results": [
+                {
+                    // (3) 
+                    "type": "gtceu:item", 
+                    "item": {
+                        "count": 3,
+                        "id": "minecraft:dragon_egg"
+                    }
+                    // (4)
+                    // "modifier": {} 
+                },
+                {
+                    // (5)
+                    "type": "gtceu:entity",
+                    "count": 3,
+                    "entity_type": "minecraft:pig"
+                }
+            ]
+        }
+    }
+}
+```
+
+To define a datamap using KubeJS, listen to the `ServerEvents.generateData` event:
+
+```js
+ServerEvents.generateData("after_mods", event => {
+
+    const $GT_DATA_MAPS = Java.loadClass('com.gregtechceu.gtceu.common.data.GTDataMaps')
+
+    event.dataMap($GT_DATA_MAPS.SPOILABLE_BEHAVIOR, map => {
+    map.add(Item.getItem("my_mod:custom_spoilable"), { // (1)
+        duration: 10, // (2)
+        results: [
+            {
+                // (3)
+                type: "gtceu:item",
+                item: {
+                    count: 3,
+                    id: "minecraft:dragon_egg"
+                },
+                // (4)
+                // modifier: {} 
+            },
+            {
+                // (5)
+                type: "gtceu:entity",
+                count: 3,
+                entity_type: "minecraft:pig"
+            }
+        ]
+    })
+  })
+})
+```
+
+1. The item ID to add spoilable behavior to. May also be a tag.
+2. The number of ticks until the item should spoil, or a custom spoilable duration provider object.
+3. Adds an item result to this spoilable, which will convert the stack to dragon eggs with a 3x multiplier.
+4. A custom item modifier can also be added.
+5. Adds an entity result to this spoilable, which will spawn 3 pigs.
+
+#### Behavior builder
+
+The `SpoilableItemBehavior.Builder` class provides a builder for creating spoilable behavior.
+
+It has the following methods:
+
+- `.ticks(long)`
+  Used to specify ticks until spoiled.
+- `.duration(SpoilDurationProvider)`
+  Used to specify a custom `SpoilDurationProvider`, which allows for advanced logic when calculating how long an item should remain fresh for.
+  Custom SpoilDurationProviders must be registered to the `gtceu:spoil_duration_provider_type` registry on startup.
+- `.result(ItemStack)`
+  Used to specify the result item stack.
+- `.result(ItemLike)`
+  Used to specify the result item.
+- `.result(ItemLike, int)`
+  Used to specify the result item and count.
+- `.entityResult(Holder<EntityType<?>>)`
+  Used to add an entity result.
+- `.entityResult(Holder<EntityType<?>>, int)`
+  Used to add an entity result that spawns more than one entity.
+- `.result(SpoilResultProvider)`
+  Used to specify a custom `SpoilResultProvider`, which allows for advanced logic when calculating the spoilage result.
+  Custom SpoilResultProviders must be registered to the `gtceu:spoil_result_provider_type` registry on startup.
 
 ### SpoilContext
 A `SpoilContext` is an object that represents the environment in which an item spoils.
@@ -38,38 +197,6 @@ It may contain:
 The `SpoilContext` must also have a way to set the result stack, typically by setting the slot in the handler where the stack is located.
 
 This info is used to spawn entities when the item spoils, or do something more complex.
-The `SpoilableBehavior.builder()` can accept a function as a `result`, so you can do whatever you want there :)
-
-### SpoilableBehavior
-`SpoilableBehavior` is a helper class used to make items spoilable.
-
-`SpoilableBehavior` builders can be obtained from a `RegisterSpoilablesEvent` and are used to create behaviors, currently they have the following methods:
-
-- `.ticks(long)`
-    used to specify ticks until spoiled
-- `.ticks(ToLongFunction<ItemStack>)`
-    used to specify a ticks until spoiled value that may depend on the stack itself, for example having more items in the stack may make it spoil slower
-- `.result(ItemLike)`
-    used to specify the resulting item
-- `.result(ItemStack)`
-    used to specify the resulting stack (may have data components, but not count)
-- `.result(Function<ItemStack, ItemStack>)`
-    used to specify the resulting stack that may depend on the original stack
-- `.result(EntityType<? extends Mob>)`
-    used to specify the mob into which the item will spoil (it can still spoil into an item as well, but the item has to be specified first)
-- `.result(Supplier<? extends EntityType<? extends Mob>>`
-    same as `.result(EntityType<? extends Mob>)`, exists for convenience
-- `.result(SpoilResultProvider)`
-    used to specify a result function ((`ItemStack`, `SpoilContext`, `ticksOverdue`, `simulate`) -> `ItemStack`) for custom spoiling logic
-- `.multiplyResult(int)`
-    multiply all previously specified results (spoil into multiple items, spawn multiple mobs, etc.)
-- `.tooltip(Component)`
-    used to specify things to show in `Spoils into: ...` in the tooltip
-- `.tooltip(Function<ItemStack, Component>)`
-    same as `.tooltip(Component)`, but can depend on the stack
-
-To attach a `SpoilableBehavior` to an item, you can use the `attachTo(ItemLike)` method.
-It can be chained if you want to make multiple items spoil using the same behavior.
 
 ### SpoilUtils
 `SpoilUtils` is a utility class with some static methods for updating items and blocks:
@@ -83,21 +210,7 @@ It can be chained if you want to make multiple items spoil using the same behavi
 !!! example
     ```java
     public class Example {
-            
-        // Make diamonds spoil into dirt and a dragon in 100 seconds, apples into jigsaws in 35 seconds
-        @SubscribeEvent
-        public static void attachSpoilables(RegisterSpoilablesEvent event) {
-            event.getBuilder()
-                    .ticks(20*100)
-                    .result(Items.DIRT)
-                    .result(EntityType.ENDER_DRAGON)
-                    .build().attachTo(Items.DIAMOND);
-            event.getBuilder()
-                    .ticks(20*35)
-                    .result(Items.JIGSAW)
-                    .build().attachTo(Items.APPLE);
-        }
-        
+             
         public void getAndSetValuesAndStuff(ItemStack stack) {
             ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(stack);
             // If spoilable is null, it means the stack cannot spoil
