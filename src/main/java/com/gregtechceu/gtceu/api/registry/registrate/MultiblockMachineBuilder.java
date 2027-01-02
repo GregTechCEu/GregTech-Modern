@@ -43,6 +43,8 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
     private final List<Supplier<ItemStack[]>> recoveryItems = new ArrayList<>();
     private PartSorter partSorter = PartSorter.DEFAULT;
     private PartAppearanceProvider partAppearance = PartAppearanceProvider.DEFAULT;
+    private boolean renderWorldPreview = true;
+    private boolean renderRecipeViewerPreview = true;
 
     @Getter
     private AdditionalDisplayWidgetProvider additionalDisplay = AdditionalDisplayWidgetProvider.DEFAULT;
@@ -52,8 +54,7 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
                                     BiFunction<MetaMachineBlock, Item.Properties, MetaMachineItem> itemFactory,
                                     MachineInstanceFactory<MACHINE> blockEntityFactory) {
         super(registrate, name, (loc -> (DEFINITION) new MultiblockMachineDefinition(loc)),
-                blockFactory,
-                itemFactory, blockEntityFactory);
+                blockFactory, itemFactory, blockEntityFactory);
         patterns = new Object2ReferenceOpenHashMap<>();
         allowExtendedFacing(true);
         allowCoverOnFront(true);
@@ -78,6 +79,22 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
 
     public SELF allowFlip(boolean allowFlip) {
         this.allowFlip = allowFlip;
+        return getThis();
+    }
+
+    public SELF renderWorldPreview(boolean worldPreview) {
+        this.renderWorldPreview = worldPreview;
+        return getThis();
+    }
+
+    public SELF renderRecipeViewerPreview(boolean recipeViewerPreview) {
+        this.renderRecipeViewerPreview = recipeViewerPreview;
+        return getThis();
+    }
+
+    public SELF previewRenderer(boolean worldPreview, boolean recipeViewerPreview) {
+        this.renderWorldPreview = worldPreview;
+        this.renderRecipeViewerPreview = recipeViewerPreview;
         return getThis();
     }
 
@@ -125,6 +142,8 @@ public class MultiblockMachineBuilder<DEFINITION extends MultiblockMachineDefini
         }
 
         definition.setAllowFlip(allowFlip);
+        definition.setRenderWorldPreview(renderWorldPreview);
+        definition.setRenderRecipeViewerPreview(renderRecipeViewerPreview);
         if (!recoveryItems.isEmpty()) {
             definition.setRecoveryItems(
                     () -> recoveryItems.stream().map(Supplier::get).flatMap(Arrays::stream).toArray(ItemStack[]::new));

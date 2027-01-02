@@ -336,7 +336,7 @@ public class FluidRecipeCapability extends RecipeCapability<FluidIngredient> {
         }
     }
 
-    // Maps fluids to a FluidEntryList for XEI: either a FluidTagList or a FluidStackList
+    // Maps fluids to a FluidEntryList for recipe viewers: either a FluidTagList or a FluidStackList
     public static FluidEntryList mapIngredientToEntryList(FluidIngredient ingredient) {
         int amount;
         if (ingredient instanceof IRangedIngredient<?> provider) {

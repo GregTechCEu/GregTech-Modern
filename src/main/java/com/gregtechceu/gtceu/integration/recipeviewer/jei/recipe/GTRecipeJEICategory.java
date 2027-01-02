@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.integration.recipeviewer.jei.recipe;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
@@ -157,7 +156,7 @@ public class GTRecipeJEICategory extends ModularUIJeiCategory<GTRecipe> {
         for (MachineDefinition machine : GTRegistries.MACHINES) {
             for (GTRecipeType type : machine.getRecipeTypes()) {
                 for (GTRecipeCategory category : type.getCategories()) {
-                    if (!category.isXEIVisible() && !GTCEu.isDev()) continue;
+                    if (!category.isVisibleInRecipeViewer()) continue;
                     registration.addRecipeCatalyst(machine.asStack(), machineType(category));
                 }
             }

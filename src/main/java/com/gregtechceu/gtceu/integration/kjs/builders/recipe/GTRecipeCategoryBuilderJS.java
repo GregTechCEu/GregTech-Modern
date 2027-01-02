@@ -23,7 +23,7 @@ public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
     @Setter
     private transient CategoryIcon icon;
     @Setter
-    private transient boolean isXEIVisible;
+    private transient boolean isVisibleInRecipeViewer;
     @Setter
     private transient String langValue;
 
@@ -31,7 +31,7 @@ public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
         super(id);
         recipeType = null;
         icon = null;
-        isXEIVisible = true;
+        isVisibleInRecipeViewer = true;
         langValue = null;
     }
 
@@ -56,7 +56,7 @@ public class GTRecipeCategoryBuilderJS extends BuilderBase<GTRecipeCategory> {
     public GTRecipeCategory register() {
         var category = GTRecipeCategories.register(id, recipeType)
                 .setIcon(icon)
-                .setXEIVisible(isXEIVisible);
+                .setVisibleInRecipeViewer(isVisibleInRecipeViewer);
         return value = category;
     }
 }

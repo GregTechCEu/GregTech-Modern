@@ -75,20 +75,18 @@ public class MultiblockMachineBuilderJS extends MachineBuilderJS<MultiblockMachi
         return getThis();
     }
 
-    public MultiblockMachineBuilderJS renderMultiblockWorldPreview(boolean renderMultiblockWorldPreview) {
-        getInternal().renderMultiblockWorldPreview(renderMultiblockWorldPreview);
+    public MultiblockMachineBuilderJS renderWorldPreview(boolean renderWorldPreview) {
+        getInternal().renderWorldPreview(renderWorldPreview);
         return getThis();
     }
 
-    public MultiblockMachineBuilderJS renderMultiblockXEIPreview(boolean renderMultiblockXEIPreview) {
-        getInternal().renderMultiblockXEIPreview(renderMultiblockXEIPreview);
+    public MultiblockMachineBuilderJS renderRecipeViewerPreview(boolean renderRecipeViewerPreview) {
+        getInternal().renderRecipeViewerPreview(renderRecipeViewerPreview);
         return getThis();
     }
 
-    public MultiblockMachineBuilderJS multiblockPreviewRenderer(boolean multiblockWorldPreview,
-                                                                boolean multiblockXEIPreview) {
-        renderMultiblockWorldPreview(multiblockWorldPreview);
-        renderMultiblockXEIPreview(multiblockXEIPreview);
+    public MultiblockMachineBuilderJS previewRenderer(boolean worldPreview, boolean recipeViewerPreview) {
+        getInternal().previewRenderer(worldPreview, recipeViewerPreview);
         return getThis();
     }
 

@@ -732,7 +732,7 @@ public class GTRecipeTypes {
             .setMaxTooltips(4);
 
     public static final GTRecipeType DUMMY_RECIPES = register("dummy", DUMMY)
-            .setXEIVisible(false);
+            .setVisibleInRecipeViewer(false);
 
     public static GTRecipeType register(ResourceLocation id, String group, RecipeType<?>... proxyRecipes) {
         var recipeType = new GTRecipeType(id, group, proxyRecipes);

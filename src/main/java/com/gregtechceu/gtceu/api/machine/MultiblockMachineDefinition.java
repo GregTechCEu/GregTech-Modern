@@ -37,7 +37,10 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     private boolean allowFlip;
     @Getter
     @Setter
-    private boolean renderXEIPreview;
+    private boolean renderWorldPreview;
+    @Getter
+    @Setter
+    private boolean renderRecipeViewerPreview;
     @Setter
     @Getter
     @Nullable
@@ -58,5 +61,13 @@ public class MultiblockMachineDefinition extends MachineDefinition {
 
     public void setPattern(String structureName, Supplier<StructurePattern> pattern) {
         structurePatterns.put(structureName, pattern);
+    }
+
+    public boolean renderWorldPreview() {
+        return renderWorldPreview;
+    }
+
+    public boolean renderRecipeViewerPreview() {
+        return renderRecipeViewerPreview;
     }
 }

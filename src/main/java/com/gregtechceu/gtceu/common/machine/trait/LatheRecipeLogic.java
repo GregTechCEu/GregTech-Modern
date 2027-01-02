@@ -65,7 +65,7 @@ public class LatheRecipeLogic extends RecipeLogic {
         return super.checkMatchedRecipeAvailable(prepared);
     }
 
-    /** Creates the lubricated variant shared by XEI's and logic. */
+    /** Creates the lubricated variant shared by recipe viewers and logic. */
     public static @Nullable GTRecipe createLubricatedRecipe(GTRecipe match) {
         if (!isLubricatedRod(match)) return null;
 

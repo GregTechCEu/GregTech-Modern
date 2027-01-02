@@ -52,7 +52,7 @@ public class MultiblockInfoJeiCategory extends ModularUIJeiCategory<MultiblockMa
         registry.addRecipes(RECIPE_TYPE, GTRegistries.MACHINES.values().stream()
                 .filter(MultiblockMachineDefinition.class::isInstance)
                 .map(MultiblockMachineDefinition.class::cast)
-                .filter(MultiblockMachineDefinition::isRenderXEIPreview)
+                .filter(MultiblockMachineDefinition::renderRecipeViewerPreview)
                 .toList());
     }
 

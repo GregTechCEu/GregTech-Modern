@@ -107,8 +107,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
      */
     private boolean allowExtendedFacing = false;
     private boolean hasBER = ConfigHolder.INSTANCE.client.machinesHaveBERsByDefault;
-    private boolean renderMultiblockWorldPreview = true;
-    private boolean renderMultiblockXEIPreview = true;
     private NonNullUnaryOperator<BlockBehaviour.Properties> blockProp = p -> p;
     private NonNullUnaryOperator<Item.Properties> itemProp = p -> p;
     @Nullable
@@ -207,16 +205,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
 
     public SELF hasBER(boolean hasBER) {
         this.hasBER = hasBER;
-        return getThis();
-    }
-
-    public SELF renderMultiblockWorldPreview(boolean renderMultiblockWorldPreview) {
-        this.renderMultiblockWorldPreview = renderMultiblockWorldPreview;
-        return getThis();
-    }
-
-    public SELF renderMultiblockXEIPreview(boolean renderMultiblockXEIPreview) {
-        this.renderMultiblockXEIPreview = renderMultiblockXEIPreview;
         return getThis();
     }
 
@@ -647,13 +635,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         return getThis();
     }
 
-    public SELF multiblockPreviewRenderer(boolean multiBlockWorldPreview,
-                                          boolean multiBlockXEIPreview) {
-        this.renderMultiblockWorldPreview = multiBlockWorldPreview;
-        this.renderMultiblockXEIPreview = multiBlockXEIPreview;
-        return getThis();
-    }
-
     protected DEFINITION createDefinition() {
         return definition.apply(registrate.makeResourceLocation(name));
     }
@@ -756,8 +737,6 @@ public class MachineBuilder<DEFINITION extends MachineDefinition, MACHINE extend
         definition.setAllowExtendedFacing(allowExtendedFacing);
         definition.setShape(shape);
         definition.setDefaultPaintingColor(paintingColor);
-        definition.setRenderXEIPreview(renderMultiblockXEIPreview);
-        definition.setRenderWorldPreview(renderMultiblockWorldPreview);
         GTRegistries.MACHINES.register(definition.getId(), definition);
         return definition;
     }
